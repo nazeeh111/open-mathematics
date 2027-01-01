@@ -1,0 +1,7 @@
+**Bounded pass.** I found no mathematical defect in the claimed dimensions, constants, or transfer. I read only `BRIEF.md`, `paper/contact-cover.tex`, `paper/power-game.tex`, and `paper/power-transfer.tex` from packet `5758dc473e7678a13f1234bd80fb1d27803c6146a7e6c0e50f49c2dc031aeaef`.
+
+- **Covering and fixed designs** (`contact-cover.tex` lines 3–35, `power-game.tex` lines 36–51). The inner and outer radii are both asymptotic to \(2\sqrt\eta\). The quotient halves the product volume, giving \(\lambda_{p+q}A_pA_q/2^{p+q+1}\). The compactness argument makes the cap bound uniform over histories.
+- **Adaptive designs** (`power-game.tex` lines 53–79). The adversary preserves two nonempty compact sets for \(B_R(K_p)+B_R(K_q)-2\) replies, so two fixed explanations survive the full history. The upper comparison deletes one incompatible cap per reading. For \(p>q\), \(q(1+\delta)<p\) makes the smaller list lower order. The unequal-dimensional limit and both equal-dimensional bounds follow. The tied case leaves the stated factor \(2^{d/2}\) between constants.
+- **Transfer** (`power-game.tex` line 32, `power-transfer.tex` lines 11–18, 56–60, 122–128). Choose \(T<e_*<1/\sqrt2\). Fixed \(N,\rho\) and \(\alpha=o(\eta)\) ensure admissibility. The lower and upper comparisons use \(\eta+\sqrt2\Delta\) and \(\eta-\sqrt2\Delta\), respectively. Both are asymptotic to \(\eta\), preserving the bounds for this changing family of conductors.
+
+I took the cited spherical isodiametric theorem and stated PDE transfer theorem as given. No edits made.

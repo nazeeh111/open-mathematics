@@ -76,6 +76,14 @@ For each review below a new AI reader received a pinned selection with a fresh c
 
 No review establishes the unrestricted connected Schiffer conjecture or constitutes external peer review.
 
+## Testing the cost of fixed and adaptive currents
+
+- **P1** [Transferring the vector problem](transfer.md). Used a fresh bounded review of the integral expansion, the high harmonics and both transcript simulations. Wrote the physical reply explicitly as Γ times the scaled response after the known shift.
+- **P2** [Covering the sets of directions](cover.md). The review checked the local covering argument and adversarial quantifiers, taking the stated spherical isodiametric theorem and transfer result as given. The tied-dimensional adaptive constant remains bracketed.
+- **P3** [Finite currents and both replays](duel.md). Changed the wording of the angular reflection to a quarter turn. The formula and program already used that value. The controller tests, [proof inequalities](../proofs/power.py) and [complete adversarial runs](../benchmarks/bands.py) passed. A separate [weak solver](../benchmarks/bands_weak.py) checks the small-signal calculation numerically.
+
+These are fresh-context AI-assisted checks of the specified snapshots, with no external peer review or formal verification.
+
 ## Rational walls and feedback
 
 The following are bounded, independent AI-assisted checks against the cited snapshots. Interrupted attempts were repeated before recording a review. Each report states the material it inspected. No entry substitutes for external review or formalization.

@@ -1,10 +1,12 @@
 """Package a single offline lab page from the verified solver outputs."""
 
 import json
+from fractions import Fraction
 from pathlib import Path
 
 import numpy as np
 
+from inverse_physics.band_solver import profile
 from inverse_physics.eit import PanelTank
 from inverse_physics.waves import ball, circle
 
@@ -56,6 +58,21 @@ def bundle():
                 {k: s[k] for k in ("drive", "phase", "coefficients", "raw_reply")} for s in steps
             ]
     bench["feedback"] = {"plan": data["plan"], "traces": short}
+    power = read("benchmarks/bands.json")
+    bench["bands"] = {
+        "materials": [
+            dict(order=order, terms=[[j, float(w / 100)] for (j, _), w in profile(x).items()])
+            for order, x in zip((2, 4), power["worlds"], strict=True)
+        ],
+        "weights": [
+            list(map(lambda q: float(Fraction(q)), s["weights"]))
+            for s in power["adaptive"]["design"]
+        ],
+        **{
+            name: {k: power[name][k] for k in ("readings", "final_replies")}
+            for name in ("adaptive", "fixed")
+        },
+    }
     bench["rod"] = read("benchmarks/thermal.json")
     bench["crossed"] = read("benchmarks/crossed.json")
     bench["fronts"] = read("work/buffered-views.json")

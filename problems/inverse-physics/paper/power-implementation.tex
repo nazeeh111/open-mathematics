@@ -1,0 +1,58 @@
+\section{A check using actual transmission solutions}\label{sec:psolve}
+
+We construct one pair, $x=(0,1,0,0)$ and $y=(0,0,0,1)$, that can force both displayed procedures to take their last reading. This claim concerns these particular designs. The lower bound of 1,830 against \emph{all} fixed procedures used a continuum of possible pairs.
+
+\subsection{Solving the forward problem without the decision model}
+
+We solve the inner and outer transmission problems using rational operations throughout. The program is \code{inverse_physics/band_solver.py}. Both the material and the drives are even under reflection about the horizontal axis. Write the potential as a series in $\alpha$, with coefficient $v_j$ at order $j$. Inside the reference disk put $t=r/\rho$. Suppress the common trigonometric normalization. At order zero the inner solution for drive $\cos(m\theta)$ is $c_m\rho^m t^m\cos(m\theta)/m$. For $j\ge1$ the inner problem is
+\[
+       2\Delta v_j=-\operatorname{div}(h\nabla v_{j-1}),
+       \qquad
+       (2\partial_t+\beta_m)v_{j,m}|_{t=1}
+                   =-(h\partial_t v_{j-1})_m|_{t=1},
+       \quad \beta_m=m\frac{1-\rho^{2m}}{1+\rho^{2m}} .
+\]
+Here the derivatives in the equation refer to the rescaled disk, $h$ is the perturbation polynomial, and subscripts after a comma denote cosine coefficients. The boundary condition follows by eliminating the outer annulus solution, proportional to $r^m+r^{-m}$ at positive order $m$ because the applied current does not change. The order-zero angular coefficient has constant exterior potential, chosen zero. The code checks the mean-flux equality separately.
+
+For a product of $t^a\cos(i\theta)$ in $h$ and $t^b\cos(l\theta)$ in $v_{j-1}$, the divergence has the two terms
+\[
+           \tfrac12\big(b(a+b)-l(l\pm i)\big)
+                 t^{a+b-2}\cos((l\pm i)\theta).
+\]
+Here $i$ is an integer index. For each sign, divide the negative coefficient by $2((a+b)^2-(l\pm i)^2)$ to get a particular solution of radial degree $a+b$. If the denominator is zero, the numerator vanishes since $a\ge i,b\ge l$ and all indices are nonnegative. Then add the regular homogeneous power to satisfy the flux equation. The change in the outer potential in angular mode $m\ge1$ is its trace at $t=1$ times $2\rho^m/(1+\rho^{2m})$. Pair with the applied current, reverse the sign for loss and sum the orders. The five basis solves give the entire symmetric matrix at each order. The computational weights have common factor $1/\sqrt{2\pi}$, so the quadratic evaluation includes a factor $1/2$.
+
+To control all subsequent terms use the reference energy space modulo constants with inner product $\langle v,w\rangle_0=\int \sigma_0\nabla v\cdot\nabla w$. Let $S$ represent $\int_{r<\rho} h\nabla v\cdot\nabla w$ in this inner product. Then $\|S\|\le L_*/2$ and $v_x=(I+\alpha S)^{-1}v_0$. Also
+\[
+     \|Sv_0\|_0^2\le\tfrac12\int_{r<\rho} h^2|\nabla v_0|^2
+                                    \le\Gamma K/(2\alpha).
+\]
+The factor one half uses conductivity two inside. Write $Q_x(f)=\langle v_0,v_0-v_x\rangle_0$. By self-adjointness the tail after order $J\ge1$ is bounded in absolute value by
+\[
+                  \frac{\Gamma\alpha K}{2}
+                      \frac{z^{J-1}}{1-z},\qquad
+                  z=\alpha\cdot44000/2 .
+\]
+This is the geometric series estimate after taking a factor $S$ on each side. At order three the radius divided by $\Gamma$ is below $1.1\cdot10^{-18}$. No substitution of the dot product for the true power is needed.
+
+\subsection{Numerical control of the actual currents}
+
+The controller measures angles in turns and uses rational enclosures. Its implementation is \code{inverse_physics/bands.py}. It encloses each cosine inequality by a union of closed arcs. Here we specify the errors to distinguish these implementations from the ideal geometry.
+
+The directions are stored as rational turns. Reduce to a quadrant and multiply the remaining fraction of a turn by $6.283185307179586476$, rounding the result down to a multiple of $10^{-18}$. The angle error is below $2\cdot10^{-18}$ by the bound on $\pi$ in \code{proofs/power.py}. The sine and cosine sums use twelve terms each, beginning at degree one and zero respectively, with positive term magnitudes rounded down to the same step after each recurrence. For arguments below $1.58$ the first recurrence multiplier is below $1.25$ and all later ones are below $1/4$. The initial terms are exact at the rounded argument. Each term error is therefore below two steps. The first omitted terms are at most $1.58^{24}/24!$ and $1.58^{25}/25!$. The total error per coordinate is less than $10^{-15}$.
+
+For a pure probe multiply the computed direction by $1-10^{-12}$. For a balanced probe multiply each by $0.707106781186$ and use a half-turn in the second factor. Each realized measurement vector has norm at most one and differs from its ideal choice by less than $10^{-10}$. The squared norm is also checked exactly. The interval routines use the same multipliers and compare a normalized reply with the corresponding cosines at radius $E=0.706424$. We have
+\begin{equation}\label{eq:pstrip}
+           e+\Delta+10^{-9}< E < (1-\eta_{\rm lo})/\sqrt2-10^{-9}.
+\end{equation}
+
+For clarity, the lower endpoint routine for $\cos(2\pi s)\le v$ on $0\le s\le1/2$ bisects down to one step of size $2^{-37}$ turns. After the trivial endpoint checks it moves the left end to a midpoint only when the computed cosine is above $v+10^{-13}$. Thus the returned left end never discards any valid point. At the right end the true cosine is at most $v+2\cdot10^{-13}$. By the angular step, the retained interval obeys the original inequality relaxed by less than $10^{-10}$. Reflect the half-turn interval about a quarter turn for the other inequality by $\cos(2\pi(1/2-s))=-\cos(2\pi s)$. Then rotate, split at the cut and intersect. These are outer enclosures at radius $E$, and each retained point satisfies every original strip with less than $10^{-9}$ extra error relative to the ideal probes, including their multipliers. Errors in the strip widths do not add over intersections. The shortest containing arc is obtained by cutting at the longest gap.
+
+By \eqref{eq:pstrip} the true direction survives this procedure. Conversely the geometric width estimates for the first ten shots and the contradiction for a full fixed grid still apply to the retained directions. For the subsequent balanced comparisons, the true direction in a tested cell must give the corresponding strict sign by the same slack and the cosine bound. Thus rational evaluation preserves the two upper budgets under the original physical error bound. The input to this calculation is the raw change of power. Calibration and digitization must be included in that bound.
+
+\subsection{Two possible endings}
+
+Rotate the fixed grid by a constant in each factor so its last representative has center $(\pi/2,\pi/2)$. In the adaptive experiment take the first remaining cell on each list in increasing angle from the selected cut. Use the following reproducible common-response rule. For a pure probe on either factor, evaluate the computed direction against $(0,1)$ and $(39999,400)/40001$ and include zero. Use the midpoint of the extreme values, less $\Delta$, in units of $\Gamma$. The second vector serves only to propose an answer. For a balanced probe use the midpoint of the two order-three predicted losses. Round both rules to the nearest multiple of $10^{-12}\Gamma$, breaking ties to even.
+
+The code checks, at every step before the last, that each of the two computed losses differs from the proposed reply by at most $0.7063996744\Gamma$ \emph{including} its truncation radius. This lies below $\Gamma e$. On the final shot the two error intervals are disjoint even after allowing both radii. Feeding the rounded predicted loss of either conductor then returns the appropriate class. The stored predictions and readings in \code{benchmarks/bands.json} use integer units of $10^{-12}\Gamma$. One such unit covers the rounding and tail of a stored prediction.
+
+The checks find 44 common replies for the adaptive policy and 1,971 for the fixed list. Both prefixes use exactly the same two physical conductivities. If their identities were given as the only candidates, one could apply the last fixed current immediately. This illustrates the cost of allowing unknown alternatives. No one pair witnesses the lower bound for every fixed list.

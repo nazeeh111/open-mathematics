@@ -927,6 +927,84 @@ def feedback():
     writer.save()
 
 
+def band_example():
+    """Two exact conductivity profiles and the counting intervals."""
+    import sys
+    from math import asinh, atan2, cos
+
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from inverse_physics.band_solver import profile
+
+    start("power-bands", 210)
+    text(4, 195, "Which pattern is hidden in the same disk?", 11, ink, bold=True)
+    text(4, 180, "Both disks have the same size, interface and radial mean conductivity.", 9, gray)
+
+    def texture(x):
+        q = profile(x)
+        n = 342
+        pixels = []
+        for row in range(n):
+            for col in range(n):
+                u, v = (2 * col + 1) / n - 1, 1 - (2 * row + 1) / n
+                r = (u * u + v * v) ** 0.5
+                if r > 1:
+                    pixels.append((255, 255, 255))
+                    continue
+                theta = atan2(v, u)
+                val = sum(float(a) * r**j * cos(k * theta) for (j, k), a in q.items()) / 100
+                s = min(1, abs(asinh(2 * val)) / asinh(70))
+                end = (2, 109, 95) if val > 0 else (183, 66, 13)
+                pixels.append(tuple(round(b + s * (t - b)) for b, t in zip((238, 242, 241), end)))
+        im = Image.new("RGB", (n, n))
+        im.putdata(pixels)
+        return ImageReader(im)
+
+    for loc, x, lab in [(57, (0, 1, 0, 0), "Order 2"), (171, (0, 0, 0, 1), "Order 4")]:
+        writer.drawImage(texture(x), loc - 49, 61, 98, 98)
+        arc = [
+            (loc + 49 * cos(i * 0.01), 110 + 49 * cos(i * 0.01 - 1.570796326795))
+            for i in range(631)
+        ]
+        stroke(arc, "#9aaaa8", 0.52)
+        text(loc, 48, lab, 8.8, ink, "mid", True)
+    text(6, 28, "Change from conductivity 2", 8.5, gray)
+    for i, p in enumerate((-0.99, -0.66, -0.33, 0, 0.33, 0.66, 0.99)):
+        tint = (2, 109, 95) if p > 0 else (183, 66, 13)
+        color = "#%02x%02x%02x" % tuple(
+            round(b + abs(p) * (t - b)) for b, t in zip((238, 242, 241), tint)
+        )
+        block(7 + 31 * i, 10, 31, 9, color)
+    text(8, 4, "lower", 7.6, copper)
+    text(224, 4, "higher", 7.6, green, "right")
+    stroke([(236, 3), (236, 166)], line, 0.75)
+    text(249, 151, "Guaranteed reading budgets", 9.7, ink, bold=True)
+    data = json.loads((ROOT / "proofs/power.json").read_text())
+    for plan, name, col, y in (
+        ("adaptive", "With feedback", green, 123),
+        ("fixed", "Fixed currents", copper, 81),
+    ):
+        a, b = data[plan]
+        text(249, y, name, 8.8, col, bold=True)
+        text(443, y, f"{a:,} to {b:,}", 9.2, ink, "right", True)
+
+        def pos(x):
+            return 252 + 182 * log10(x / 20) / 2
+
+        stroke([(252, y - 12), (434, y - 12)], line, 1)
+        stroke([(pos(a), y - 12), (pos(b), y - 12)], col, 4)
+        for u in (a, b):
+            dot(pos(u), y - 12, 2, "#ffffff", col, 1)
+    for n in (20, 50, 100, 200, 500, 1000, 2000):
+        x = pos(n)
+        stroke([(x, 52), (x, 56)], gray, 0.65)
+        if n in (20, 50, 100, 500, 2000):
+            text(x, 42, format(n, ","), 7.8, gray, "mid")
+    text(249, 23, "A single loss of power per current.", 8.8, ink)
+    text(249, 9, "Same noise and current limit on both plans.", 8.8, ink)
+    writer.save()
+
+
 if __name__ == "__main__":
     for fun in (
         rates,
@@ -948,5 +1026,6 @@ if __name__ == "__main__":
         maps_holdout,
         pole_resolution,
         feedback,
+        band_example,
     ):
         fun()

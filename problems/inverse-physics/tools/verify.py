@@ -123,6 +123,7 @@ def check_math():
         "ends",
         "poles",
         "feedback",
+        "power",
         "jets",
         "twins",
         "sweep",
@@ -806,6 +807,80 @@ def feedback_checks():
     )
 
 
+def band_checks():
+    import math
+
+    from benchmarks.bands import run as regenerate
+    from inverse_physics.bands import DELTA, GAMMA, NOISE
+
+    bounds = json.loads((ROOT / "proofs/power.json").read_text())
+    archive = record("bands")
+    require(
+        bounds["adaptive"] == [25, 45] and bounds["fixed"] == [1830, 1972],
+        "two-band integer bounds",
+    )
+    require(F(bounds["Gamma"]) == GAMMA and F(bounds["delta"]) == DELTA, "two-band scaling")
+    require(
+        archive == json.loads(json.dumps(regenerate())),
+        "two nonlinear complete common prefixes and both last shots",
+    )
+    scale = archive["normalized_scale"]
+    require(
+        archive["unit"] == str(GAMMA / scale) and F(archive["safe_normalized_noise"]) == NOISE,
+        "power normalization",
+    )
+    for plan in ("adaptive", "fixed"):
+        trial = archive[plan]
+        require(len(trial["readings"]) == trial["budget"] == bounds[plan][1], "power replay length")
+        for i, (a, b, y) in enumerate(trial["readings"]):
+            if i < trial["common"]:
+                require(
+                    max(abs(y - a), abs(y - b)) + 1 < NOISE * scale,
+                    "one reply must fit both power intervals",
+                )
+            else:
+                require(
+                    y is None and (abs(a - b) - 2) ** 2 > 2 * (F(999, 1000) * scale) ** 2,
+                    "disjoint last intervals",
+                )
+    weak = record("bands_weak")
+    require(
+        len(weak["rows"]) == 6 and weak["resolutions"] == [[12, 9, 43], [19, 15, 64]],
+        "weak solver scope",
+    )
+    for row in weak["rows"]:
+        v = row["normalized"]
+        ref = row["reference"]
+        require(
+            len(v) == 11
+            and all(len(y) == 11 for y in v)
+            and len(ref) == 5
+            and all(len(t) == 5 for t in ref),
+            "weak matrix dimensions",
+        )
+        require(
+            0 <= row["discretization_gap"] < 1.7e-9 and 0 <= row["formula_gap"] < 3.4e-12,
+            "observed weak bounds",
+        )
+        require(
+            0 <= row["reciprocity"] < 3e-15 and row["scaled_residual"] < 4e-16,
+            "reciprocity and residual",
+        )
+        require(all(math.isfinite(y) for line in v for y in line), "weak finite")
+        require(
+            max(abs(v[i][j] - ref[i][j]) for i in range(5) for j in range(5))
+            <= row["formula_gap"] + 1e-16,
+            "weak discrepancy entries",
+        )
+        require(
+            max(abs(v[i][j] - v[j][i]) for i in range(11) for j in range(11)) < 3e-15,
+            "weak matrix symmetry",
+        )
+    print(
+        "Two-band proof, exact replays at 45 and 1972 shots, and six separate matrix records checked."
+    )
+
+
 def documents():
     for p in [ROOT / "README.md", ROOT / "THIRD_PARTY.md", *(ROOT / "docs").glob("*.md")]:
         for url in re.findall(r"\]\(([^)]+)\)", p.read_text()):
@@ -826,6 +901,7 @@ def documents():
         "exterior-maps",
         "four-receivers",
         "one-or-two",
+        "power-of-feedback",
         "one-sided",
         "one-tone",
         "second-look",
@@ -849,6 +925,7 @@ if __name__ == "__main__":
     mapped_checks()
     pole_checks()
     feedback_checks()
+    band_checks()
     documents()
     print(
         "Verification complete. Full numerical regeneration, browser layout and review of PDE proofs are separate checks."

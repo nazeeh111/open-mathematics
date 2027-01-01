@@ -75,6 +75,21 @@ The [finite-data paper](../paper/one-tone.pdf) treats a fixed, unknown C² obsta
 
 The practical [pressure-path program](../inverse_physics/paths.py) uses a fixed image window and much smaller continuation orders. A [development run](../benchmarks/paths.json) exposed leaks. A revised rule was tested on [24 new shapes and a separate disk pair](../benchmarks/buffered.json) with [an independent integral-equation solver](../inverse_physics/layers.py). Mean overlap exceeded 97% at both noise settings on the 24 smooth shapes. Both reconstructions of the separate pair incorrectly joined the disks. These are finite experiments with known error magnitudes. They do not validate the asymptotic constants or certify individual shapes.
 
+## Why feedback can change the exponent
+
+[When feedback changes the exponent](../paper/power-of-feedback.pdf) asks which band of angular variations lies inside a disk. The interface is known. All candidates have the same radial mean conductivity. The coefficients are unknown points on one of two spheres of dimensions p and q. The measurement is scalar power relative to a known reference at an arbitrary mean-zero real current of norm at most one.
+
+The [transfer theorem](../paper/power-transfer.tex) constructs a polynomial perturbation for each vector. It controls **all** currents, including infinite series. The radial polynomials cancel the first unwanted couplings. Spending more current energy at high orders reduces the useful measurement by enough to pay for the remaining tail. Thus any physical protocol can be simulated using unit linear probes, and conversely, with an explicit small adjustment of the error. This works for arbitrary subsets of a finite-dimensional unit ball and arbitrary acceptable reports.
+
+As the fractional noise margin η goes to zero, the fixed budget grows as η<sup>−(p+q)/2</sup>. The adaptive budget grows as η<sup>−max(p,q)/2</sup>. The [proof](../paper/power-game.tex) gives the leading constants when the dimensions differ. With equal dimensions it brackets the adaptive constant. The actual conductivity perturbation tends to zero faster than η. The disk radius stays fixed. The [singular value comparison](../paper/power-singular.tex) transfers the experiment exactly to heat diffusion and to a model with unknown acoustic sources and weighted angular measurements.
+
+| Scalar readings in the [finite example](../paper/power-small.tex) | Proved necessary | Proved sufficient | Compatible prefix for two named conductors |
+|---|---:|---:|---:|
+| With feedback | 25 | 45 | 44 |
+| Fixed list | 1,830 | 1,972 | 1,971 |
+
+The finite example uses an inner disk of radius 3/4 in a unit tank, reference conductivity two in the inner disk and one outside. The error is at most about 1.25724 × 10⁻¹² in normalized model power units. The [transmission series](../paper/power-implementation.tex) bounds every omitted order of the true nonlinear response. The two conductors fit the entire common prefix of each particular strategy and separate at its final experiment. Both possible final replies are checked. A [separate weak solver](../benchmarks/bands_weak.json) tested six profiles including two outside the classification promise. The first five cosine modes differed from the second-order calculation by at most 3.4 × 10⁻¹² of the signal scale in spectral norm. The programs share the circular geometry. These are proofs and synthetic replays for a continuum model.
+
 ## How many electrical readings distinguish one disk from two?
 
 The [paper](../paper/one-or-two.pdf) assumes the unit tank, full access and one scalar per real unit-norm current. The pair has centers ±h along an unknown axis, known radius a, a < h ≤ 1/16, and fixed known polarization p = q/(2 + q) where conductivity is 1 + q. The single rival may be any strictly interior round disk of positive contrast. The [minimum operator gap](../paper/sharp.tex) is asymptotic to U = √(6√3) p^(3/2) a³. The hardest half-spacing is asymptotic to (√3 p/8)^(1/4) √a. Smaller spacing raises the directional interaction.

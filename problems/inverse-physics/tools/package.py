@@ -41,6 +41,7 @@ def sources():
                     "exterior-maps-source.zip",
                     "four-receivers-source.zip",
                     "one-or-two-source.zip",
+                    "power-of-feedback-source.zip",
                     "one-sided-source.zip",
                     "one-tone-source.zip",
                     "second-look-source.zip",

@@ -40,6 +40,29 @@ print(lab.predict("mid4"))
 
 Here mid4 measures through the center of slot 4, where the known profile has half its extra capacity on each side. The predicted boxes include measurement error and a rigorous allowance for departures from linear response. With unknown profiles, use the gap menu by leaving median_known false. The counts for this menu attain the lower bounds against all continuously placed sensors in the stated small-step regimes. Outside those regimes the program still uses safe intervals but the counts only optimize the finite box model.
 
+## Test two continuous families inside a known disk
+
+[BandExperiment](../inverse_physics/bands.py) selects a current based only on its previous readings. Each drive exposes five rational weights. Multiply by the corresponding cosine modes starting at order one, sum, then divide by √(2π). The controller expects the raw loss relative to the known reference. The following replay decodes the stored integer powers and tries the second ending.
+
+~~~python
+import json
+from fractions import Fraction
+from pathlib import Path
+from inverse_physics.bands import BandExperiment
+
+data = json.loads(Path("benchmarks/bands.json").read_text())
+test = BandExperiment()
+trial = data["adaptive"]
+for row, expected in zip(trial["readings"], trial["design"], strict=True):
+    drive = test.next_drive()
+    assert list(map(str, drive.weights)) == expected["weights"]
+    ticks = row[2] if row[2] is not None else trial["final_replies"][1]
+    test.observe(ticks * Fraction(data["unit"]))
+assert test.verdict == "high" and len(test.history) == 45
+~~~
+
+Change the ending index to zero to get `low`. For the fixed list use `BandExperiment(adaptive=False)` and iterate over `data["fixed"]["readings"]`. The [exact solver](../inverse_physics/band_solver.py) accepts a four-vector of rational coefficients of norm at most one in `PowerSeries.for_world(x, order=3)`. Its `enclosure(drive.weights)` returns lower and upper power changes. All angular positions in this controller are measured in turns. The final scan's `cells()` gives the remaining lists of closed angular cells. A cell may wrap past one turn. The theory assumes one of the two specified bands. See the [finite theorem](../paper/power-small.tex) and the [replay code](../benchmarks/bands.py).
+
 ## Choose a current to distinguish one disk from two
 
 [SplitExperiment](../inverse_physics/feedback.py) operates on a continuum of possible disks. It needs the radius and polarization of each member of the hypothesized pair and the fractional margin η below the limiting noise diameter. The [model and proof](../paper/one-or-two.pdf) define the units and the permitted parameter regime. Both strategies receive exactly one scalar after each drive. Here is a complete replay using raw power losses.

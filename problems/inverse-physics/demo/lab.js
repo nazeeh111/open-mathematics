@@ -1541,7 +1541,155 @@ function split(){
 }
 
 
-const pages={scattering,twins,split,passage,crossed,tank,resolution,reconstruct,waves,data:water,heat,design,bead,strip,walls};
+const bandView={mode:"adaptive",idx:43,hidden:0,done:false};
+const bandTiles=[];
+function bandSlice(which){
+  if(bandTiles[which])return bandTiles[which];
+  const n=230,layer=document.createElement("canvas");
+  layer.height=layer.width=n;
+  const g=layer.getContext("2d");
+  const {order,terms}=DATA.bands.materials[which];
+  for(let r=0;r<n;r++)for(let j=0;j<n;j++){
+    const x=(2*j+1)/n-1,y=1-(2*r+1)/n,t=Math.hypot(x,y);
+    if(t>1)continue;
+    const val=terms.reduce((a,[k,w])=>a+w*t**k,0)*Math.cos(order*Math.atan2(y,x));
+    const m=Math.min(1,Math.asinh(2*Math.abs(val))/Math.asinh(70));
+    const target=val>0?[0,122,103]:[191,67,8];
+    g.fillStyle="rgb("+[235,242,239].map((a,i)=>Math.round(a+(target[i]-a)*m)).join(",")+")";
+    g.fillRect(j,r,1,1);
+  }
+  bandTiles[which]=layer;
+  return layer;
+}
+function bandRecord(){
+  const B=DATA.bands, S=bandView, direct=S.mode==="known";
+  const run=direct?B.fixed:B[S.mode], index=direct?run.readings.length-1:S.idx;
+  const [lo,hi,common]=run.readings[index];
+  const ticks=BigInt(Math.abs(lo-hi)), threshold=2n*999000000000n**2n;
+  const separates=ticks>2n&&(ticks-2n)**2n>threshold;
+  const shared=(ticks+2n)**2n<=threshold;
+  if((common===null&&!separates)||(common!==null&&!shared))throw Error("Unresolved interval check");
+  if(shared){
+    for(const pred of [lo,hi]){
+      if(2n*(BigInt(Math.abs(common-pred))+1n)**2n>999000000000n**2n)
+        throw Error("Illegal common reply");
+    }
+  }
+  const step=direct?1:index+1;
+  const read=step-1+Number(S.done);
+  const reply=separates?run.final_replies[S.hidden]:common;
+  const e=.999/Math.SQRT2;
+  if(separates&&2n*(BigInt(Math.abs(reply-[lo,hi][S.hidden]))+1n)**2n>999000000000n**2n)
+    throw Error("Illegal final reply");
+  const weights=S.mode==="adaptive"?B.weights[index]:(()=>{
+    const j=Math.floor(index/58),col=index%58;
+    const u=2*Math.PI*(.25+(2*col+j%2-115)/116);
+    const v=2*Math.PI*(.25+(j-33)/68);
+    return [1,Math.cos(u)/Math.SQRT2,Math.sin(u)/Math.SQRT2,-Math.cos(v)/Math.SQRT2,-Math.sin(v)/Math.SQRT2]
+  })();
+  return {read,step,budget:direct?1:run.readings.length,pred:[lo/1e12,hi/1e12],
+    e,reply:reply/1e12,separates,direct,weights,mode:S.mode};
+}
+function drawBands(){
+  const d=bandRecord(), [c,w,h]=area("bandBoard"), small=w<395;
+  const r=Math.min(w*.205,h*.208),y=h*.251;
+  for(let i=0;i<2;i++){
+    const x=w*(.25+i*.5);
+    disk(c,x,y,r,"#1b3438","#57767a",1);
+    const sz=r*.75;
+    c.drawImage(bandSlice(i),x-sz,y-sz,2*sz,2*sz);
+    disk(c,x,y,sz,null,"#d5e1df",.8);
+    // Current scale is common to both candidates. Orange enters, green leaves.
+    for(let j=0;j<160;j++){
+      const t=Math.PI*j/80,m=d.weights.reduce((a,v,k)=>a+v*Math.cos((k+1)*t),0);
+      c.beginPath();c.arc(x,y,r+3,t-.018,t+.018);
+      c.strokeStyle=m>=0?hot:cool;c.lineWidth=1+2*Math.abs(m);c.stroke();
+    }
+    label(c,["A   Order 2","B   Order 4"][i],x,y+r+23,light,"center",small?11:13);
+  }
+  const a=small?31:47,b=w-(small?12:20);
+  const range=d.pred.map(v=>[v-d.e,v+d.e]);
+  const g=Math.abs(d.pred[0]-d.pred[1])-2*d.e;
+  const close=Math.abs(g)<.035&&!(bandView.done&&d.separates);
+  const center=close?(d.pred[0]+d.pred[1])/2:0;
+  const m=close?Math.max(.002,Math.abs(g)*1.24):Math.max(1.5,Math.abs(d.pred[0])+d.e+.05,Math.abs(d.pred[1])+d.e+.05);
+  const X=v=>a+(b-a)*(.5+(v-center)/(2*m));
+  const inside=v=>Math.abs(v-center)<m;
+  const clipped=v=>Math.max(a,Math.min(b,X(v)));
+  const y0=h*.676,y1=h*.786;
+  label(c,close?"Power near the decision · zoom":"Allowed power readings",a,h*.582,light,"left",small?11:13);
+  if(inside(0))line(c,X(0),y0-15,X(0),y1+18,"#54696b",1);
+  for(const [i,[lo,hi]] of range.entries()){
+    const c0=[cool,hot][i],yy=i?y1:y0;
+    label(c,i?"B":"A",a-14,yy,c0,"right",13);
+    line(c,clipped(lo),yy,clipped(hi),yy,c0,3);
+    for(const end of [lo,hi])if(inside(end))line(c,X(end),yy-7,X(end),yy+7,c0,2);
+    if(inside(d.pred[i]))disk(c,X(d.pred[i]),yy,5.2,c0,"#102426",1.7);
+  }
+  if(bandView.done){
+    const x=X(d.reply);
+    line(c,x,y0-15,x,y1+16,"#f9ffff",1.5);
+    disk(c,x,(y0+y1)/2,3.2,"#f9ffff");
+  }
+  for(const t of [-1,0,1]){
+    const value=close?center+t*m*.7:t;
+    label(c,close?fmt(value,5):String(value),X(value),h*.875,"#a5bdc0","center",11);
+  }
+  const gap=Math.abs(d.pred[0]-d.pred[1])-2*d.e;
+  label(c,(d.separates?"Gap   ":"Overlap   ")+fmt(Math.abs(gap),7),w/2,h*.955,d.separates?hot:cool,"center",13);
+}
+
+function bandLab(){
+  const d=bandRecord(), s=bandView;
+  const last=d.step===d.budget, final=last&&s.done;
+  const headline=final?(s.hidden===0?"Only the lower band fits":"Only the higher band fits"):
+    d.separates?"The next reading can settle it":s.done?"Both patterns still fit":"One reply can fit both patterns";
+  const hint=final?"This answer is legal for "+(s.hidden===0?"A":"B")+" and outside the other interval. Switch endings to check the same entire prefix with the other answer.":
+    d.direct?"Given just the two pictured candidates, go directly to the current that separates them. The larger budgets allow a continuum of other patterns.":
+    d.separates?"The two allowed intervals are disjoint. Every earlier reply in this run was compatible with both conductors. Take the last reading or return to any earlier shot.":
+    "The two intervals overlap, even after accounting for the numerical error. A common answer leaves both conductors possible."+
+    (s.mode==="adaptive"?" Feedback can still eliminate other patterns.":" The current grid is fixed before the first reading.");
+  const controls=select("bandPlan","What is known",[
+    opt("adaptive","Two bands · feedback",s.mode==="adaptive"),
+    opt("fixed","Two bands · fixed list",s.mode==="fixed"),
+    opt("known","Just these two patterns",s.mode==="known")]);
+  const slider=d.direct?"":'<label class="stack"><span>Inspect shot '+d.step+' of '+d.budget+'</span><input type="range" min="1" max="'+d.budget+'" value="'+d.step+'" id="bandRange" aria-label="Shot number"></label>';
+  const skip=d.direct?"":btn("bandStart",last?"Start over":"Last shot");
+  const primary=final?"Switch ending":s.done?"Next current":"Take reading";
+  render(title("How long can two conductors agree?","Two different interiors share a sequence of readings. Change the current strategy, then test the last reply.",controls)+
+    '<div class="layout"><section class="board"><div class="board-head"><h3>Two possible interiors</h3><span class="minor">Power in units of Γ</span></div>'+
+    '<div class="figure">'+canvas("bandBoard","Two conductivity patterns on the same disk, applied currents around the tank and permitted scalar readings with a magnified view near separation")+'</div>'+
+    '<div class="legend">'+key(cool,"A interval",true)+key(hot,"B interval",true)+(s.done?key("#f9ffff","Reply"):"")+'</div></section>'+
+    '<section class="sheet">'+grid([["Readings",d.read],["Pair left",final?1:2],["Plan length",d.budget]])+
+    '<div class="prompt" aria-live="polite"><h2>'+headline+'</h2><p>'+hint+'</p></div>'+
+    '<div><div class="entry">Prediction A<span class="mono">'+fmt(d.pred[0],8)+'</span></div>'+
+    '<div class="entry">Prediction B<span class="mono">'+fmt(d.pred[1],8)+'</span></div>'+
+    '<div class="entry">Allowed error<span class="mono">± '+fmt(d.e,8)+'</span></div>'+
+    (s.done?'<div class="entry"><b>Reading</b><span class="mono">'+fmt(d.reply,8)+'</span></div>':'')+'</div>'+
+    slider+'<div class="actions">'+skip+btn("bandTake",primary,true)+'</div></section></div>'+
+    '<div class="details split"><div class="stacked"><h2>45 readings or at least 1,830?</h2><p>The task is to tell which band of variation the interior contains. Any mixture of the first two angular modes is allowed in one band, and any mixture of the third and fourth in the other, with unit coefficient norm and known radial profiles. The two pictured cases use just order 2 and order 4.</p>'+
+    '<p>Every fixed design needs at least 1,830 readings under these assumptions. The displayed grid uses 1,972. With feedback, 45 suffice for the same problem. A single comparison can exclude a whole group of possibilities on one side.</p></div>'+
+    '<div class="stacked"><h2>What the color shows</h2><p>Inside the disk, teal marks increases and orange decreases from conductivity 2. Both pictures amplify the tiny variations on the same nonlinear scale. Ring segments show opposite signs of the applied current. The two bars show permitted readings for the pictured pair.</p>'+
+    '<p>These simulated powers come from the nonlinear transmission equation. Each reading is a loss from a known reference, in units of Γ ≈ 1.77979 × 10⁻¹². The lab replays exact integer records. This sensitivity has not been demonstrated with physical electrodes.</p></div></div>',
+    "Nonlinear simulation · Two possible endings · Full boundary access");
+  draw=drawBands;
+  const reset=(idx,id)=>{s.idx=idx;s.done=false;s.hidden=0;bandLab();$(id)?.focus?.({preventScroll:true})};
+  $("bandPlan").onchange=e=>{s.mode=e.target.value;reset(({fixed:1970,adaptive:43,known:0})[s.mode],"bandPlan")};
+  if(!d.direct){
+    $("bandStart").onclick=()=>reset(last?0:d.budget-1,"bandStart");
+    $("bandRange").onchange=e=>reset(Number(e.target.value)-1,"bandRange");
+  }
+  $("bandTake").onclick=()=>{
+    if(final)s.hidden=1-s.hidden;
+    else if(s.done){s.idx++;s.done=false}
+    else s.done=true;
+    bandLab();$("bandTake")?.focus?.({preventScroll:true});
+  };
+  draw();
+}
+
+
+const pages={scattering,twins,bands:bandLab,split,passage,crossed,tank,resolution,reconstruct,waves,data:water,heat,design,bead,strip,walls};
 function route(){
   const name=Object.hasOwn(pages,location.hash.slice(1))?location.hash.slice(1):"scattering";
   for(const a of document.querySelectorAll("nav a")){
@@ -1552,7 +1700,7 @@ function route(){
   pages[name]();window.scrollTo(0,0);
 }
 $("about").onclick=()=>{
-  $("copy").innerHTML="<h2>How the instrument decides</h2><p>Fifth receiver uses a disk and the center of a certified parameter box. The four shared directions come from an exact existence proof. Other predictions use an explicit error allowance. One disk or two replays simulated raw power losses and recomputes the protocol in this browser. One wave replays an ellipse fit. Pressure paths compares two stopping rules on the same measured signal. Two drives tests before and after readings with one active electrode pair at a time. The field image is computed from the known simulator. The estimator received only the 12 indicated complex amplitudes, the incidence, the frequency and an initial parameter guess.</p><p>In the tank library, each candidate predicts an interval of readings for each experiment. A measurement rules out exactly the candidates whose intervals miss it. The count is known within the library when all survivors have the same number of inclusions.</p><p>In Blind tank, the 25 candidates use a Fourier and electrode-panel solver. The hidden readings use an independent triangular mesh, with shifts in geometry, conductivity and contacts. The uncertainty allowance was calibrated on four other simulations. A larger noise setting widens the allowance on the same observations.</p><p>The ring shows a background field computed before any reading. It does not display the hidden material. Check the candidate comparison below the evidence log for a direct disagreement test.</p><p>Wave imaging searches a radial wall or traces an energy current. External probe compares a separate point-source solver against an angular expansion. Two wires replays 28 scalar readings and a passive matrix inversion. Tank shape inverts the selected raw voltages directly in this browser. Its ambiguity test uses a separate model with unknown contact and physical arc lengths.</p><p>Resolution uses rational error bounds for two specified physical models. Real data uses archived water-tank voltages. Heat flow compares a flux prediction bound with a separate ODE simulation. At the highest noise the lab returns the midpoint of the simulated range. Neither the translated disks nor the radial sound example answers the connected plane-wave conjecture.</p>";
+  $("copy").innerHTML="<h2>How the instrument decides</h2><p>Fifth receiver uses a disk and the center of a certified parameter box. The four shared directions come from an exact existence proof. Other predictions use an explicit error allowance. Twin conductors shows two different internal profiles and replays common power readings checked by an exact transmission series. One disk or two replays simulated raw power losses and recomputes the protocol in this browser. One wave replays an ellipse fit. Pressure paths compares two stopping rules on the same measured signal. Two drives tests before and after readings with one active electrode pair at a time. The field image is computed from the known simulator. The estimator received only the 12 indicated complex amplitudes, the incidence, the frequency and an initial parameter guess.</p><p>In the tank library, each candidate predicts an interval of readings for each experiment. A measurement rules out exactly the candidates whose intervals miss it. The count is known within the library when all survivors have the same number of inclusions.</p><p>In Blind tank, the 25 candidates use a Fourier and electrode-panel solver. The hidden readings use an independent triangular mesh, with shifts in geometry, conductivity and contacts. The uncertainty allowance was calibrated on four other simulations. A larger noise setting widens the allowance on the same observations.</p><p>The ring shows a background field computed before any reading. It does not display the hidden material. Check the candidate comparison below the evidence log for a direct disagreement test.</p><p>Wave imaging searches a radial wall or traces an energy current. External probe compares a separate point-source solver against an angular expansion. Two wires replays 28 scalar readings and a passive matrix inversion. Tank shape inverts the selected raw voltages directly in this browser. Its ambiguity test uses a separate model with unknown contact and physical arc lengths.</p><p>Resolution uses rational error bounds for two specified physical models. Real data uses archived water-tank voltages. Heat flow compares a flux prediction bound with a separate ODE simulation. At the highest noise the lab returns the midpoint of the simulated range. Neither the translated disks nor the radial sound example answers the connected plane-wave conjecture.</p>";
   $("guide").showModal();
 };
 window.addEventListener("hashchange",route);

@@ -73,6 +73,17 @@ python -B -m unittest discover -s tests -v
 
 The numerics depend only on NumPy and SciPy. If those already exist, run the commands with that interpreter. The package can also be imported directly from this directory. Keep assertions enabled in tests and benchmark scripts.
 
+## Twin conductors
+
+~~~sh
+python3 -B proofs/power.py
+python3 -B -m benchmarks.bands
+python3 -B -m unittest discover -s tests -p test_bands.py
+python -B -m benchmarks.bands_weak
+~~~
+
+Use the project root or a fresh extraction of the [standalone paper](../paper/power-of-feedback-source.zip). The first three checks require only the standard library. The last uses NumPy and SciPy. Append `--write` to a benchmark in a working copy to regenerate its JSON. The [arithmetic check](../proofs/power.json) bounds the thresholds reported in the paper. The [two histories](../benchmarks/bands.json) contain integer power changes, one common prefix per strategy and two different endings. Pass the raw power loss to the policy. The code applies the scale and offset internally.
+
 ## Scalar power and feedback
 
 ~~~sh
@@ -90,6 +101,8 @@ Run a row with python -B -m benchmarks.NAME using the first column. The order be
 
 | Module | What to inspect |
 |---|---|
+| bands | Enclose every nonlinear response of both witnesses on two complete protocols. Add `--write` to save. |
+| bands_weak | Compare two Jacobi basis resolutions with the transmission calculation. Add `--write` to save. |
 | feedback | Recompute the controller decisions for all 1,152 episodes and four complete traces. Use `--write` to save. |
 | feedback_modes | Compare all 144 six-mode power matrices with a separate implementation. Use `--write` to save. |
 | poles | Compare graded and uniform quadratures with a disk derivative for 14 nearly cancelling wall pairs. Use `--write` to save. |
@@ -152,7 +165,7 @@ node tests/ui.test.cjs
 sh paper/build.sh
 ~~~
 
-Fifth receiver uses benchmarks/twins.json. One disk or two uses only the drive specifications and raw replies from benchmarks/feedback.json. The browser recomputes the next choice. Heat flow uses benchmarks/thermal.json. The wave path comparison uses work/buffered-views.json from benchmarks.buffered and the records in benchmarks/crossed.json. Building the demo also needs work/tank_visual.json produced by the real-data step, as well as work/tank_demo.json and work/preview.json. The shipped HTML works without those tables. Open it as a local file in a browser. The optional rebuild of paper illustrations additionally needs Pillow and ReportLab, the preview table, the new wave comparison, the real-data visual table, NumPy and the benchmark records. Run python -B paper/figures.py before sh paper/build.sh. The supplied vector illustrations are already typeset. The default build typesets the book and all nine stand-alone papers. To build a subset, append one or more names to the shell command. Valid choices are main, schiffer, exterior-maps, four-receivers, one-sided, one-tone, second-look, two-drives, one-current and contact-scan. The build uses pdfLaTeX with standard packages including Latin Modern, microtype, geometry, booktabs and hyperref. Shell escape is off. To redraw the repository animation after the preview calculation, run python -B tools/cover.py with Pillow and NumPy. It takes the chart from the archived complex amplitudes, labels and pressure field. To redraw the receiver illustration from its archived readings and continuous certificate, run python -B tools/receiver.py with the same dependencies. Fonts depend on the host.
+Fifth receiver uses benchmarks/twins.json. Twin conductors uses benchmarks/bands.json, with currents and powers checked against the exact replay. One disk or two uses only the drive specifications and raw replies from benchmarks/feedback.json. The browser recomputes the next choice. Heat flow uses benchmarks/thermal.json. The wave path comparison uses work/buffered-views.json from benchmarks.buffered and the records in benchmarks/crossed.json. Building the demo also needs work/tank_visual.json produced by the real-data step, as well as work/tank_demo.json and work/preview.json. The shipped HTML works without those tables. Open it as a local file in a browser. The optional rebuild of paper illustrations additionally needs Pillow and ReportLab, the preview table, the new wave comparison, the real-data visual table, NumPy and the benchmark records. Run python -B paper/figures.py before sh paper/build.sh. The supplied vector illustrations are already typeset. The default build typesets the book and all nine stand-alone papers. To build a subset, append one or more names to the shell command. Valid choices are main, schiffer, exterior-maps, four-receivers, one-sided, one-tone, second-look, two-drives, one-current and contact-scan. The build uses pdfLaTeX with standard packages including Latin Modern, microtype, geometry, booktabs and hyperref. Shell escape is off. To redraw the repository animation after the preview calculation, run python -B tools/cover.py with Pillow and NumPy. It takes the chart from the archived complex amplitudes, labels and pressure field. To redraw the receiver illustration from its archived readings and continuous certificate, run python -B tools/receiver.py with the same dependencies. Fonts depend on the host.
 
 ## Electromagnetic integration
 
@@ -168,6 +181,6 @@ Compare source_sha256, reciprocity, the independent sparse residual and the meas
 
 ## Packaging
 
-Each stand-alone paper has a separate source ZIP. Extract it to an empty directory and run `pdflatex -no-shell-escape -halt-on-error schiffer.tex` there three times, replacing the filename with the relevant root filename for the other papers. Use a current TeX distribution with the AMS classes and the packages listed above. The figures are included. Run `python3 -B tools/articles.py` from the project root to regenerate all ten archives.
+Each stand-alone paper has a separate source ZIP. Extract it to an empty directory and run `pdflatex -no-shell-escape -halt-on-error schiffer.tex` there three times, replacing the filename with the relevant root filename for the other papers. Use a current TeX distribution with the AMS classes and the packages listed above. The figures are included. Run `python3 -B tools/articles.py` from the project root to regenerate all eleven archives.
 
 Run python3 -B tools/package.py to create a local, deterministic source ZIP under release/. It includes the paper, standalone demo, reviewed sources, benchmarks, examples, tests and a SHA-256 file manifest. It excludes environments, working data, raw measurements, review packet snapshots and other private working state. Extract the archive into a clean directory and run tools/verify.py from its project root before regenerating any files. Generated output changes will intentionally change their hashes.

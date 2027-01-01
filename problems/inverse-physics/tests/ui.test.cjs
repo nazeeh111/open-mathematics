@@ -58,7 +58,7 @@ const native = process.env.RENDER_CHARTS ? require("@napi-rs/canvas") : null;
 const noop=()=>{};
 const fakeContext=()=>new Proxy({}, {get:(t,k)=>k in t?t[k]:noop});
 let nodes={},buttons=[];
-const sizes={splitMap:[588,456],fifthMap:[588,456],tankMap:[500,500],bands:[420,136],pulse:[400,128],shapes:[560,213],polar:[620,452],
+const sizes={bandBoard:[588,456],splitMap:[588,456],fifthMap:[588,456],tankMap:[500,500],bands:[420,136],pulse:[400,128],shapes:[560,213],polar:[620,452],
              signal:[560,190],splits:[530,190],bench:[620,380],recon:[320,320],known:[320,320],realPlot:[400,190]};
 function makeNode(id,tag="div"){
   const [w,h]=sizes[id]||[520,300];
@@ -352,4 +352,43 @@ nodes.splitTake.onclick();
 assert.equal(run("splitTrial.shots"),0);
 console.log("Two blind electrical cases, both strategies, 172 issued drives and replies agree");
 
-console.log("All 15 views and primary interactions completed. Native drawing:",!!native);
+page("bands");
+const proofBand=JSON.parse(read("benchmarks/bands.json"));
+for(const plan of ["adaptive","fixed","known"]){
+  nodes.bandPlan.onchange({target:{value:plan}});
+  const transcript=proofBand[plan==="known"?"fixed":plan];
+  if(plan!=="known"){
+    assert.equal(run("bandRecord().step"),transcript.budget-1);
+    assert.match(fixed.screen.innerHTML,/One reply can fit/);
+    nodes.bandTake.onclick();
+    assert.match(fixed.screen.innerHTML,/Both patterns still fit/);
+    if(plan==="adaptive")chart("bandBoard","bandCommon");
+    nodes.bandTake.onclick();
+  }
+  assert.match(fixed.screen.innerHTML,/The next reading can settle it/);
+  assert.equal(run("bandRecord().separates"),true);
+  if(plan==="adaptive")chart("bandBoard","bandSplit");
+  nodes.bandTake.onclick();
+  assert.match(fixed.screen.innerHTML,/Only the lower band fits/);
+  if(plan==="fixed")chart("bandBoard","bandLower");
+  nodes.bandTake.onclick();
+  assert.match(fixed.screen.innerHTML,/Only the higher band fits/);
+  if(plan==="known")continue;
+  nodes.bandStart.onclick();
+  assert.equal(run("bandRecord().step"),1);
+  nodes.bandRange.onchange({target:{value:13}});
+  assert.equal(run("bandRecord().step"),13);
+  if(plan==="adaptive")chart("bandBoard","band13");
+  nodes.bandStart.onclick();
+  const checks=run("(()=>{const a=[];for(let j=0;j<bandRecord().budget;j++){bandView.idx=j;const z=bandRecord();a.push([z.pred[0],z.pred[1],z.reply,z.separates,z.weights.reduce((t,x)=>t+x*x,0)])}return a})()");
+  for(let i=0;i<checks.length;i++){
+    const [a,b,y]=transcript.readings[i],z=checks[i];
+    assert.equal(z[0],a/1e12);assert.equal(z[1],b/1e12);
+    assert.equal(z[2],(y??transcript.final_replies[0])/1e12);
+    assert.equal(z[3],y===null);
+    assert.ok(Math.abs(z[4]-2)<1e-10);
+  }
+}
+console.log("Nonlinear witnesses, 2,017 precomputed power pairs and both last replies checked");
+
+console.log("All 16 views and primary interactions completed. Native drawing:",!!native);

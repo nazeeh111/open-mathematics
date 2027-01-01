@@ -10,6 +10,7 @@ ARTICLES = (
     "exterior-maps",
     "four-receivers",
     "one-or-two",
+    "power-of-feedback",
     "one-sided",
     "one-tone",
     "second-look",
@@ -36,6 +37,22 @@ def dependencies(name):
                     queue.append(arg + ".tex")
             for arg in re.findall(r"\\includegraphics(?:\[.*?\])?\{([^}]+)\}", tex):
                 queue.append(f"art/{arg}.pdf")
+    if name == "power-of-feedback":
+        for filename in (
+            "proofs/power.py",
+            "proofs/power.json",
+            "benchmarks/bands.py",
+            "benchmarks/bands.json",
+            "benchmarks/bands_weak.py",
+            "benchmarks/bands_weak.json",
+            "benchmarks/__init__.py",
+            "inverse_physics/bands.py",
+            "inverse_physics/band_solver.py",
+            "tests/test_bands.py",
+            "LICENSE",
+        ):
+            files[filename] = (PAPER.parent / filename).read_bytes()
+        files["inverse_physics/__init__.py"] = b""
     if name == "one-or-two":
         for filename in ("feedback.py", "feedback.json"):
             files["proofs/" + filename] = (PAPER.parent / "proofs" / filename).read_bytes()

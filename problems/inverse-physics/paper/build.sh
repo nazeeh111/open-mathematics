@@ -5,12 +5,12 @@ out="$(cd .. && pwd)/work/typeset"
 mkdir -p "$out"/tex-var "$out"/tex-config "$out"/tex-home
 export TEXMFVAR="$out/tex-var" TEXMFCONFIG="$out/tex-config" TEXMFHOME="$out/tex-home"
 export SOURCE_DATE_EPOCH=1798675200 FORCE_SOURCE_DATE=1
-if [ "$#" -eq 0 ]; then set -- schiffer exterior-maps four-receivers one-or-two one-sided one-tone second-look two-drives one-current contact-scan main; fi
+if [ "$#" -eq 0 ]; then set -- schiffer exterior-maps four-receivers one-or-two power-of-feedback one-sided one-tone second-look two-drives one-current contact-scan main; fi
 for doc in "$@"; do
   case "$doc" in
     main) dst=inverse-physics ;;
-    contact-scan|one-current|schiffer|exterior-maps|four-receivers|one-or-two|one-sided|one-tone|second-look|two-drives) dst="$doc" ;;
-    *) echo 'Select schiffer, exterior-maps, four-receivers, one-or-two, one-sided, one-tone, second-look, two-drives, one-current, contact-scan or main' >&2; exit 2 ;;
+    contact-scan|one-current|schiffer|exterior-maps|four-receivers|one-or-two|power-of-feedback|one-sided|one-tone|second-look|two-drives) dst="$doc" ;;
+    *) echo 'Select schiffer, exterior-maps, four-receivers, one-or-two, power-of-feedback, one-sided, one-tone, second-look, two-drives, one-current, contact-scan or main' >&2; exit 2 ;;
   esac
   for pass in 1 2 3; do
     pdflatex -no-shell-escape -halt-on-error -file-line-error -interaction=nonstopmode \

@@ -20,6 +20,13 @@ Save the HTML file and open it offline. Choose **Fifth receiver** and set the er
 
 ## Can feedback beat every fixed experiment?
 
+[![Two conductors with the same interface and radial mean. The minimum feedback budget lies between 25 and 45 scalar powers. Every fixed plan needs at least 1,830.](docs/power-bands.png)](paper/power-of-feedback.pdf)
+
+**45 readings suffice. Every fixed list needs at least 1,830.** The task is to decide which band of variation is present in a conducting disk. Every permitted current can test two possible patterns against each other. A fixed grid has to cover all pairs. A feedback experiment can rule out an entire group on one side with each comparison. The gap between the required budgets grows without bound in a family of weak perturbations near the noise limit.
+
+In **Twin conductors**, take the common reading. Select **Next current**, measure again and switch endings. The two pictured conductors can share 44 feedback readings and 1,971 readings of the displayed fixed grid. If those were the only two candidates, one current could settle it. The general bounds cover two continuous families, one scalar per unit current, complete boundary access and extreme precision. [Proof and protocols](paper/power-of-feedback.pdf) · [Check both endings](benchmarks/bands.py) · [Exact power intervals](inverse_physics/band_solver.py)
+
+
 **One disk or two.** In a conducting tank, a single disk can change its size, position and conductivity to imitate a pair. You choose a pattern of current and get one number back. In a [proved example](paper/one-or-two.pdf), **28 adaptive readings suffice and every fixed list needs at least 48**.
 
 Open **One disk or two** in the [lab](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/inverse-physics/demo/index.html). Jump to shot 24 on sample A and take two readings. Watch the current reverse its phase. Choose **Compare** to test the same sample against a fixed grid. The lab recomputes the next current from the measured powers at each step.
@@ -55,6 +62,7 @@ These are research manuscripts with reproducible computations and bounded indepe
 | [One wave and a hidden shape](paper/schiffer.pdf) · [TeX](paper/schiffer-source.zip) | Recognize ellipses and ellipsoids, recover their centers and differences of squared semiaxes, and see the limits of a general reconstruction rule. |
 | [Four matching readings](paper/four-receivers.pdf) · [TeX and proof checks](paper/four-receivers-source.zip) | Place the fifth receiver, see why finite samples can never certify a ball, and identify the mass moment that changes the answer. |
 | [Reading an exterior map](paper/exterior-maps.pdf) · [TeX](paper/exterior-maps-source.zip) | Distinguish rational exterior maps, compare a Laurent map with an algebraic rival, and quantify the loss of resolution for narrow features. |
+| [When feedback changes the exponent](paper/power-of-feedback.pdf) · [TeX, controller and checks](paper/power-of-feedback-source.zip) | Realize finite-dimensional linear decisions in a nonlinear tank. Test the two patterns and quantify how the result transfers to heat and acoustic sources. |
 | [One disk or two?](paper/one-or-two.pdf) · [TeX and proof checks](paper/one-or-two-source.zip) | Find the hardest spacing, compute the price of feedback, and use the [controller](inverse_physics/feedback.py) to resolve a split. |
 | [One-sided recognition](paper/one-sided.pdf) · [TeX](paper/one-sided-source.zip) | Use a size bound on just one candidate. See why a very long connected object can still pass a test based on a positive potential. |
 | [One more measurement](paper/second-look.pdf) · [TeX](paper/second-look-source.zip) | Discover when feedback changes what can be measured. Try the heat-flow experiment, then see how choosing the receiver phase changes the noise threshold in scattering. |
