@@ -40,6 +40,38 @@ One construction begins with triangles on the surface. Pick a vertex $p$ and loo
 
 ## Which paper should I read?
 
+### Can different pieces use different centers?
+
+**[Prescribed pairs and pentagonal gluing in Hamiltonian tetrahedralizations](pentagonal-gluing.pdf)** · 33 pages · 7 figures
+
+[Figure 1](pentagonal-gluing.pdf#page=2) shows how the same four faces can require two different pairings. Suppose the graph is five-connected and the vertices beyond two steps from one center induce a forest. At any vertex where five triangular facets meet and there are no other incident facets, we can request any two for the ends of a walk. We can also request two paths covering the cells, with either noncrossing pairing of any four facets. The chosen mesh can depend on the request.
+
+Cut out the stars of independent degree-five vertices in a triangulated sphere, leaving five-sided openings. Each can be filled with another piece that supplies all twenty requests. For a tree of such gluings the center can change from piece to piece. In the [binary trees](pentagonal-gluing.pdf#page=28), the original cone serves 10 choices at height zero, 16 at height one and all 20 thereafter. At height two or more, every choice of a single center leaves a five-cycle beyond two steps.
+
+[Section 10](pentagonal-gluing.pdf#page=25) treats polygonal facets and triangular sections. The host can use the [simple-polytope](simple/) or [two-plane](two-plane-join.md) construction. Only the visit to the host cell against the section changes.
+
+[LaTeX](pentagonal-gluing.tex) · [arXiv source](pentagonal-gluing-arxiv.tar.gz) · [Checks and Lean scope](pentagonal-gluing/) · [Integer examples](pentagonal-gluing/branching.py)
+
+### When is a drawing of the connections enough?
+
+**[Five tree deletions and prescribed paths in a pentagonal disk](five-trees.pdf)** · 15 pages · 5 figures
+
+Suppose the facets missing a vertex form a disk with a five-sided rim. Require every set of at least two vertices of the disk to span at most twice its size minus three edges. Two features decide whether cones from that vertex can supply all twenty choices. An edge joining nonconsecutive rim vertices prevents it, as does an interior vertex with four or more rim neighbors. If neither occurs, every choice works. With at least two far facets a cycle is possible too.
+
+[Figure 5](five-trees.pdf#page=14) explains the limit. The left drawing uses real polygonal facets. The right drawing shows why grouping two triangles in different planes does not give the same freedom. In the 12-vertex example, all 64 cone meshes together serve all twenty requests. The best individual mesh serves nineteen.
+
+[LaTeX](five-trees.tex) · [arXiv source](five-trees-arxiv.tar.gz) · [Checks and Lean scope](five-trees/) · [Cone enumeration](five-trees/tube.py)
+
+### What if a single tetrahedron has to stay?
+
+**[Retaining one tetrahedron in a Hamiltonian tetrahedralization](one-retained.pdf)** · 21 pages · 8 figures
+
+A cone already gives a walk. Change only the exit face. In a family with $57k+23$ vertices, keeping one specified tetrahedron forces the loss of at least $2k$ original cells. Exactly $k$ flips suffice, and the paper counts every minimizing mesh. These results hold in every convex realization of the graph.
+
+Without that requirement, the coordinates matter. For one realization, a single flip suffices even if any one other original cell must stay. For another the optimum is still $k$ flips. Forbidding the specified cell in this second realization raises the cost to $15k+4$ flips. [Figure 8](one-retained.pdf#page=17) shows why the whole ring around an edge has to go.
+
+[LaTeX](one-retained.tex) · [arXiv source](one-retained-arxiv.tar.gz) · [Checks and Lean scope](one-retained/) · [Two realizations](one-retained/erase.py)
+
 ### How far can the distant vertices extend?
 
 **[Hamiltonian tetrahedralizations with polygonal blocks beyond two layers](polygon-blocks.pdf)** · 19 pages · 7 figures
@@ -536,7 +568,7 @@ One round of disjoint flips can leave an unbounded number of paths necessary at 
 
 ## What has been checked
 
-All sixty-four papers above are author preprints. Each source contains its bibliography and vector figures. Each arXiv archive contains the standalone source, so no checkout is needed to typeset the paper. The separate checks link to the code and data needed to reproduce the computations. The [four figures in this guide](figures/) have their own source and a small exact test.
+All sixty-seven papers above are author preprints. Each source contains its bibliography and vector figures. Each arXiv archive contains the standalone source, so no checkout is needed to typeset the paper. The separate checks link to the code and data needed to reproduce the computations. The [four figures in this guide](figures/) have their own source and a small exact test.
 
 Each of these manuscripts was reviewed in a separate Codex context. The programs were run again on copies of the release inputs. Both a clean direct build and a clean build from the unpacked archive produced the same PDF for each paper. The review is internal. The [Lean 4 record](lean/README.md) identifies exactly which statements have formal proofs. The general existence question has no formal proof here.
 
