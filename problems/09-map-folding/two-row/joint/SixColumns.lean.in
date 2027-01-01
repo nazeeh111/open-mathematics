@@ -1,0 +1,30 @@
+import CheckEncoding
+
+/-! Evaluate the public joint solver on the width-six comparison set.
+    When preprocessing needs a genuine search, evaluate all necessary
+    openings using the equivalent uncached solver. No expected answer
+    or diagram is supplied to Lean. -/
+open MapFormats.Public MapFolding MapFolding.GluingCandidate
+
+private def letter : Junction → Char
+  | .north => 'N'
+  | .east => 'E'
+  | .south => 'S'
+  | .west => 'W'
+
+def main : IO Unit := do
+  let stdin ← IO.getStdin
+  repeat
+    let line ← stdin.getLine
+    if line.isEmpty then break
+    let s := line.trimAscii.toString.toList
+    unless s.length == 16 && s.all (fun c => c == '1' || c == '0') do
+      throw <| IO.userError "Expected 16 grouped labels"
+    let mv := mapOf 5 (s.map (· == '1'))
+    let some w := mv.junctions | throw <| IO.userError "Expected an odd junction at each vertex"
+    let core := Preprocess.core w
+    let scan := Preprocess.scan core
+    let hard := scan.valley && !scan.adjacent
+    let result := if hard then solveWord core else solveAssignmentFast mv
+    let kind := if hard then "search" else "short"
+    IO.println s!"{String.ofList (w.map letter)} {kind} {result}"
