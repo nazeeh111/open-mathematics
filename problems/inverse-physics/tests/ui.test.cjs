@@ -58,7 +58,7 @@ const native = process.env.RENDER_CHARTS ? require("@napi-rs/canvas") : null;
 const noop=()=>{};
 const fakeContext=()=>new Proxy({}, {get:(t,k)=>k in t?t[k]:noop});
 let nodes={},buttons=[];
-const sizes={fifthMap:[588,456],tankMap:[500,500],bands:[420,136],pulse:[400,128],shapes:[560,213],polar:[620,452],
+const sizes={splitMap:[588,456],fifthMap:[588,456],tankMap:[500,500],bands:[420,136],pulse:[400,128],shapes:[560,213],polar:[620,452],
              signal:[560,190],splits:[530,190],bench:[620,380],recon:[320,320],known:[320,320],realPlot:[400,190]};
 function makeNode(id,tag="div"){
   const [w,h]=sizes[id]||[520,300];
@@ -305,4 +305,51 @@ nodes.crossType.onchange({target:{value:"different_fixed_contacts"}});
 nodes.crossNoise.onchange({target:{value:4}});
 assert.match(fixed.screen.innerHTML,/readings separate/);
 nodes.crossFlip.onclick();assert.match(fixed.screen.innerHTML,/intervals overlap/);
-console.log("All 14 views and primary interactions completed. Native drawing:",!!native);
+page("split");
+chart("splitMap","splitOpen");
+const electricalCases=JSON.parse(read("benchmarks/feedback.json"));
+for(const sample of ["A","B"])for(const plan of ["feedback","fixed"]){
+  nodes.splitCase.onchange({target:{value:sample}});
+  nodes.splitPlan.onchange({target:{value:plan}});
+  const expected=electricalCases.traces[(sample==="A"?"pair":"single")+"-"+plan];
+  const rows=info.feedback.traces[sample+"-"+plan];
+  assert.equal(rows.length,expected.steps.length);
+  for(let i=0;i<rows.length;i++){
+    const step=expected.steps[i];
+    assert.equal(rows[i].raw_reply,step.raw_reply);
+    assert.deepEqual(rows[i].coefficients,step.coefficients);
+    assert.doesNotMatch(fixed.screen.innerHTML,/Hidden sample [AB]<\/strong>/);
+    const state=run("splitReplay(DATA.feedback.traces['"+sample+"-"+plan+"'].slice(0,"+i+").map(x=>x.raw_reply),"+(plan==="feedback")+")");
+    assert.equal(state.verdict,null);
+    assert.equal(state.drive,step.drive);
+    assert.ok(Math.abs(state.phase-step.phase)<1e-10);
+    if(state.arc){
+      assert.ok(Math.abs(state.arc[0]-step.arc_before[0])<1e-12);
+      assert.ok(Math.abs(state.arc[1]-step.arc_before[1])<1e-12);
+    }
+    if(sample==="A" && plan==="feedback" && [11,13,19,25].includes(i))chart("splitMap","split"+i);
+    nodes.splitTake.onclick();
+  }
+  assert.match(fixed.screen.innerHTML,new RegExp("<h2>"+(sample==="A"?"Two disks":"One disk")+"</h2>"));
+  assert.match(fixed.screen.innerHTML,/Hidden sample [AB]<\/strong>/);
+  chart("splitMap","split"+sample+plan);
+  nodes.splitBack.onclick();
+  assert.equal(run("splitTrial.shots"),rows.length-1);
+  nodes.splitTake.onclick();
+  nodes.splitJump.onclick();
+  assert.equal(run("splitTrial.shots"),0);
+  assert.equal(run("splitTrial.adaptive"),plan==="fixed");
+}
+nodes.splitJump.onclick();
+assert.equal(run("splitTrial.shots"),9);
+nodes.splitJump.onclick();
+assert.equal(run("splitTrial.shots"),13);
+nodes.splitJump.onclick();
+assert.equal(run("splitTrial.shots"),24);
+nodes.splitJump.onclick();
+assert.match(fixed.screen.innerHTML,/<h2>One disk<\/h2>/);
+nodes.splitTake.onclick();
+assert.equal(run("splitTrial.shots"),0);
+console.log("Two blind electrical cases, both strategies, 172 issued drives and replies agree");
+
+console.log("All 15 views and primary interactions completed. Native drawing:",!!native);

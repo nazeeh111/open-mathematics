@@ -9,6 +9,7 @@ ARTICLES = (
     "schiffer",
     "exterior-maps",
     "four-receivers",
+    "one-or-two",
     "one-sided",
     "one-tone",
     "second-look",
@@ -35,6 +36,9 @@ def dependencies(name):
                     queue.append(arg + ".tex")
             for arg in re.findall(r"\\includegraphics(?:\[.*?\])?\{([^}]+)\}", tex):
                 queue.append(f"art/{arg}.pdf")
+    if name == "one-or-two":
+        for filename in ("feedback.py", "feedback.json"):
+            files["proofs/" + filename] = (PAPER.parent / "proofs" / filename).read_bytes()
     if name == "four-receivers":
         files["benchmarks/twins.json"] = (PAPER.parent / "benchmarks/twins.json").read_bytes()
         for filename in (
@@ -49,7 +53,15 @@ def dependencies(name):
         ):
             files["proofs/" + filename] = (PAPER.parent / "proofs" / filename).read_bytes()
     if name == "exterior-maps":
-        for filename in ("maps.py", "maps.json"):
+        for filename in (
+            "maps.py",
+            "maps.json",
+            "ends.py",
+            "ends.json",
+            "poles.py",
+            "poles.json",
+            "equator.py",
+        ):
             files["proofs/" + filename] = (PAPER.parent / "proofs" / filename).read_bytes()
     return files
 

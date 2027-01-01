@@ -75,3 +75,15 @@ For each review below a new AI reader received a pinned selection with a fresh c
 - **M11** [Mixed observations](inertia.md). Specified the worst admissible reply for deterministic protocols receiving at least one inertia measurement. Added the planar kernel bound and the exact planar radial identity. The three-dimensional moment is one scalar assembled from three axial measurements. It requires an extra physical capability.
 
 No review establishes the unrestricted connected Schiffer conjecture or constitutes external peer review.
+
+## Rational walls and feedback
+
+The following are bounded, independent AI-assisted checks against the cited snapshots. Interrupted attempts were repeated before recording a review. Each report states the material it inspected. No entry substitutes for external review or formalization.
+
+- **R1** [Algebraic arcs](period.md). Separated the points where the period field vanishes from the selected arc. Made the logarithmic continuation and the treatment of constant levels explicit.
+- **R2** [Simple pole](flat.md). Included the compact initial connector in the transform and specified the two families of coefficients at the characteristic branches.
+- **R3** [Angular transfer](localjump.md). Retained the endpoint contribution in the transformed angular operator. [Independent arithmetic](../proofs/ends.py) checks the local identities.
+- **R4** [Return and normalization](localreturn.md). Kept the branch assumptions explicit. The common exterior argument applies to maps with the specified single-valued continuation and meromorphic germ.
+- **R5** [Nearly cancelling poles](polerate.md). Wrote the common disk prefactor and the simplex volume factor in the divided difference formula. The normal derivative condition is required at lower degree.
+- **E1** [Optimal counts](feedback.md). Specified the unit-norm opening currents at the centered location. The optional rescaling for conformally displaced cases does not apply here.
+- **E2** [Finite comparisons](gates.md). Retained all six ordered comparisons, with a [separate rational check](../proofs/feedback.py) for the integer budgets. The [implementation](../inverse_physics/feedback.py) additionally screens raw floating-point resolution. A test at radius 10⁻¹⁸ exposed loss of the entire signal on top of the baseline. [Regression cases](../tests/test_feedback.py) exercise both the controller and its opening routine. The proof uses real arithmetic.
