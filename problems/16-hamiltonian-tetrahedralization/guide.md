@@ -40,6 +40,24 @@ One construction begins with triangles on the surface. Pick a vertex $p$ and loo
 
 ## Which paper should I read?
 
+### Can we go beyond two steps?
+
+**[Hamiltonian tetrahedralizations with an independent third layer](deeper-layers.pdf)** · 24 pages · 10 figures
+
+Start at one vertex and go up to three steps along the original edges. If every vertex can be reached and no two vertices needing three steps are neighbors, every simplicial convex realization has a traversal. There is no degree bound. [Figure 6](deeper-layers.pdf#page=10) shows how the three rows of contacts fit together. [Figure 9](deeper-layers.pdf#page=21) gives a case where changing just the inner five triangles misses a required connection. Allow one neighboring triangle to change as well and the connection becomes possible.
+
+A marked version works for polygonal facets if no two vertices in the third layer share a facet. It gives a cycle and the choice of two end faces for a strict stack on a triangular facet through the center. For the unmarked result with polygonal facets see the additional hypothesis of Corollary 8.3.
+
+[LaTeX](deeper-layers.tex) · [arXiv source](deeper-layers-arxiv.tar.gz) · [Checks](deeper-layers/) · [Independent calculation](deeper-layers/VERIFICATION.md)
+
+**[Changing centers at four-cycle cuts in Hamiltonian tetrahedralizations](changing-centers.pdf)** · 17 pages · 7 figures
+
+What if there is no good starting vertex for the whole polytope? Split a four-connected triangulated sphere at separating four-cycles. A temporary point at a quadrangular opening lets us measure distances inside each piece. On each final piece with at least six original sites, find one point within two edges of every original site. The choice can differ from piece to piece. Only original vertices are used in the tetrahedra.
+
+[Figure 1](changing-centers.pdf#page=2) shows why specifying a pair of ends is sometimes insufficient. There are two different ways for a walk to pass through the same region twice. [Figure 7](changing-centers.pdf#page=16) shows how to make the pieces as large and the chain as long as desired. The theorem gives a traversal in every simplicial convex realization. The paper states the fan condition for the same argument on polygonal facets.
+
+[LaTeX](changing-centers.tex) · [arXiv source](changing-centers-arxiv.tar.gz) · [Checks](changing-centers/) · [What Lean proves](changing-centers/LEAN.md)
+
 ### How far can one vertex reach?
 
 **[Hamiltonian tetrahedralizations of convex three-polytopes of graph radius at most two](radius-two.pdf)** · 23 pages · 10 figures
@@ -458,7 +476,7 @@ One round of disjoint flips can leave an unbounded number of paths necessary at 
 
 ## What has been checked
 
-All fifty-six papers above are author preprints. Each source contains its bibliography and vector figures. Each arXiv archive contains the standalone source, so no checkout is needed to typeset the paper. The separate checks link to the code and data needed to reproduce the computations. The [four figures in this guide](figures/) have their own source and a small exact test.
+All fifty-eight papers above are author preprints. Each source contains its bibliography and vector figures. Each arXiv archive contains the standalone source, so no checkout is needed to typeset the paper. The separate checks link to the code and data needed to reproduce the computations. The [four figures in this guide](figures/) have their own source and a small exact test.
 
 Each of these manuscripts was reviewed in a separate Codex context. The programs were run again on copies of the release inputs. Both a clean direct build and a clean build from the unpacked archive produced the same PDF for each paper. The review is internal. The [Lean 4 record](lean/README.md) identifies exactly which statements have formal proofs. The general existence question has no formal proof here.
 

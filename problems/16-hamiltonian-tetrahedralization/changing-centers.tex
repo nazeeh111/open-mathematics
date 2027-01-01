@@ -1,0 +1,1400 @@
+\documentclass{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage{amsmath,amssymb,booktabs,microtype,tikz}
+\usetikzlibrary{calc}
+\usepackage[hidelinks,pdfusetitle]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\conv}{conv}
+\newcommand{\A}{\mathcal A}
+\newcommand{\C}{\mathcal C}
+\newcommand{\D}{\mathcal D}
+\newcommand{\F}{\mathcal F}
+\newcommand{\U}{\mathcal U}
+\newcommand{\W}{\mathcal W}
+\definecolor{sea}{RGB}{0,80,92}
+\definecolor{rust}{RGB}{145,55,12}
+\tikzset{pic/.style={line cap=round,line join=round,font=\small},
+  site/.style={circle,fill=black,inner sep=1.2pt},
+  greenp/.style={circle,fill=sea,inner sep=1.6pt},
+  redp/.style={circle,draw=rust,line width=.7pt,fill=white,inner sep=1.5pt},
+  route/.style={sea,line width=1.3pt},
+  other/.style={rust,line width=1.2pt,dashed},
+  aux/.style={line width=.45pt,black!55},
+  boxnode/.style={draw,fill=white,circle,inner sep=2pt,font=\footnotesize},
+  port/.style={font=\footnotesize,inner sep=1pt,fill=white}}
+\raggedbottom
+\title[Changing centers at four-cycle cuts]{Changing centers at four-cycle cuts\\
+in Hamiltonian tetrahedralizations}
+\author{Nazeeh Abdul-Hadi}
+\date{December 31, 2026}
+\subjclass[2020]{Primary 52B45, 05C45. Secondary 05C10, 52B10}
+\keywords{Tetrahedralization, Hamiltonian path, plane graph,
+separator, path cover}
+
+\begin{document}
+\begin{abstract}
+Cut a four-connected triangulated sphere along separating
+four-cycles until no further such cut is possible. In each
+resulting map put a temporary vertex in every quadrangular
+face, adjacent to its four corners. Suppose that in each map
+on at least six original vertices some vertex is within two
+edges of every original vertex. We prove that every simplicial
+convex realization of the sphere admits a tetrahedralization on
+its vertices with a Hamiltonian path in the face-adjacency dual.
+The center can change at every cut and can be a temporary
+vertex. We give families with unbounded diameter and unbounded
+piece size. The local theorem serves all eight noncrossing
+requests at any quadrangular opening, including the one whose
+temporary vertex is the center. A prescribed-end version
+applies to triangulated boundaries with polygonal facets. The
+proof uses finite checks of path covers, including a calculation
+on ordered trees with four marked gaps.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+A \emph{mesh} of a convex three-polytope is
+a covering by positive-volume tetrahedra on its vertices. Two
+tetrahedra must intersect in the convex hull of their common
+vertices, possibly empty. A \emph{traversal} visits every
+tetrahedron once and steps across a triangular face each time.
+Equivalently it is a Hamiltonian path in the face-adjacency
+dual. Problem~29 of the Open Problems Project~\cite{topp} asks
+whether every convex three-polytope has a mesh with a traversal.
+
+Suppose two regions meet along four triangular interfaces.
+A traversal may visit one region in two separate intervals.
+To assemble the whole path we need to know which interfaces
+are paired by these visits. Joining the wrong two ends can
+leave a closed circuit disjoint from the rest of the walk.
+
+\subsection{The condition on the boundary}
+
+Start with a simple triangulation $S$ of the sphere with at least
+six vertices in which every three-cycle is facial. Equivalently,
+$S$ is a four-connected plane triangulation. Call its vertices
+\emph{sites}. A cycle is \emph{separating} if both sides contain
+sites strictly off the cycle.
+
+Cut along any separating four-cycle. Keep the four edges in
+each of the two resulting maps and put a quadrangular face in
+place of the discarded side. Repeat until no piece has a
+separating four-cycle. The cuts use only edges of the current
+maps. Triangular faces belong to a single final piece, and the
+quadrangles join the pieces into a tree. This is the splitting
+of~\cite{cuts}. It does not require the four corners of a
+quadrangle to be coplanar in space.
+
+For each final piece $H$ let $\widehat H$ be the triangulated
+sphere obtained by adding one \emph{virtual site} in each
+quadrangle and joining it to its four corners. The old sites of
+$H$ are those present before these additions. The distance in the
+following condition is graph distance.
+\begin{equation}\label{eq:center}
+  \text{There is }p\in V(\widehat H)\text{ such that }
+      d_{\widehat H}(p,x)\le2\quad\text{for all }x\in V(H).
+\end{equation}
+Call $p$ a \emph{center} of the piece. The condition is tested
+separately on each piece. It counts virtual sites in the paths
+and allows one as the center. Other virtual sites can be at
+distance three. No virtual site is used as a vertex of a mesh.
+
+\begin{theorem}\label{th:global}
+Suppose $S$ admits a splitting for which every final piece on
+at least six old sites satisfies~\eqref{eq:center}.
+\begin{enumerate}
+\item Every simplicial convex three-polytope with boundary $S$
+has a mesh with a traversal.
+\item Suppose $S$ is a triangulation of the boundary of a
+convex three-polytope $Q$, on its own vertices. Let $F$ be any
+true triangular facet. Add $q$ strictly beyond $F$ and strictly
+beneath every other facet. For any two distinct sides $e,f$ of
+$F$, the polytope $\conv(Q\cup\{q\})$ has a traversal starting
+on $qe$ and ending on $qf$.
+\end{enumerate}
+\end{theorem}
+
+Here and below juxtaposition denotes convex hull. The mesh in
+the second assertion can depend on the chosen sides. In particular
+a piece satisfying this condition can be attached at a triangular
+section of true edges to a traversed host. The vertex $q$ is then
+an existing vertex, the tip of the host tetrahedron at the section.
+The two sides are dictated by the old visit. This application
+allows polygonal facets. We give a further nonsimplicial version
+of the first assertion in Section~\ref{sec:assembly}.
+
+\subsection{The local problem}
+
+A \emph{port} of a face or disk is an incidence at a boundary
+side. In its face-adjacency graph a path joins two ports by
+visiting their owners at its ends. A single face may join
+two of its own ports. We require a cover by disjoint paths
+visiting every node once in total.
+
+A \emph{request} specifies a nonempty partial matching of the
+ports, with the matched pairs to be connected by these paths.
+We allow only noncrossing matchings in the boundary order.
+A triangle offers any of its three pairs. A quadrangle called
+\emph{full} offers all six single pairs and the two noncrossing
+double pairs (Figure~\ref{fig:requests}). When a quadrangle
+supplies two paths, the paths represent two disjoint visits in
+the disk it stands for. In particular both visits have to be
+chosen together.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[pic]
+ \foreach \x/\word in {0/$02$,3.65/$01\mid23$,7.3/$03\mid12$}{
+  \begin{scope}[xshift=\x cm]
+   \draw (0,0) rectangle (2,1.65);
+   \node[above] at (1,1.65) {$0$};
+   \node[right] at (2,.825) {$1$};
+   \node[below] at (1,0) {$2$};
+   \node[left] at (0,.825) {$3$};
+   \node at (1,-.72) {\word};
+  \end{scope}}
+ \draw[route] (1,1.65)--(1,0);
+ \begin{scope}[xshift=3.65cm]
+   \draw[route] (1,1.65) to[out=-90,in=180] (2,.825);
+   \draw[other] (1,0) to[out=90,in=0] (0,.825);
+ \end{scope}
+ \begin{scope}[xshift=7.3cm]
+   \draw[route] (1,1.65) to[out=-90,in=0] (0,.825);
+   \draw[other] (1,0) to[out=90,in=180] (2,.825);
+ \end{scope}
+\end{tikzpicture}
+\caption{One single pair and the two ways to request two
+visits. The ports here have cyclic order $0,1,2,3$.}
+\label{fig:requests}
+\end{figure}
+
+\begin{theorem}\label{th:local}
+Let $H$ be a final piece on at least six old sites
+satisfying~\eqref{eq:center}. Open any face $R$ by deleting its
+interior. Give all the other quadrangles full tables. Then every
+request at $R$ is possible.
+\end{theorem}
+
+In particular the opening need not contain $p$. The main
+difficulty is the case where $p$ is precisely the virtual site
+removed with a quadrangular opening.
+
+\subsection{Prior work}
+
+The rendering problem in~\cite{arkin} led to the tetrahedralization
+question. Chin, Ding and Wang~\cite{chin} and Escalona,
+Fabila-Monroy and Urrutia~\cite{esc} gave limitations on pulling
+from a single vertex. For the simple and two-plane results and a
+marked obstruction to gluing particular traversals, see~\cite{notes}.
+
+The four-cycle method and its eight requests are from~\cite{cuts}.
+That work provides local tests using order, the number of
+triangles and a density bound. The radius-two theorem~\cite{radius}
+uses a single center and proves its marked assertion for openings
+through that center. We use its four- and five-sided pieces.
+The additional operation at distance three is related to the
+independent third layer studied in~\cite{deep}. Here the sites
+at that distance are virtual and have exactly four neighbors.
+We use the full table there and need no choice of geometric
+flips inside a large final piece. The tree calculation for a
+deleted center is related to the disk method in~\cite{rim},
+where a quadrangular rim permits one prescribed end under
+different hypotheses. Here we also prescribe both visits
+when the opening is used twice.
+
+
+\section{Patches of the augmented map}\label{sec:patches}
+
+We recall the structural facts about final pieces
+from~\cite[Section~3]{cuts}. Throughout the local proof
+$H$ has at least six old sites.
+
+\begin{lemma}\label{lem:form}
+In $\widehat H$ every three-cycle is facial and every chordless
+four-cycle has one side with exactly one site strictly inside.
+Old sites have degree at least five. Virtual sites are independent
+and have degree four. The two opposite corners of a quadrangle
+of $H$ have only the other two corners as common neighbors in $H$.
+\end{lemma}
+
+\begin{proof}
+Every cut keeps existing edges, and its cycle is chordless.
+Indeed a chord in the original triangulation would give two
+facial triangles on one side. Thus three-cycles retained from
+the original sphere keep their faces. Any two old sites have
+at most two common neighbors in $H$. An embedded $K_{2,3}$
+would have four-sided faces with a fifth site on the opposite
+side of each. A sixth site would give a separating four-cycle
+in $H$.
+
+Adding a virtual site creates only facial three-cycles, since
+its quadrangle has no chord. A chordless four-cycle through
+that site would have two opposite corners of its quadrangle
+as the neighboring sites. An old fourth site is excluded by
+the common-neighbor bound and the chords to the virtual site.
+A virtual fourth site would require a second quadrangle on the
+same boundary, leaving only four old sites. A chordless four-cycle
+on old sites must bound a face on one side in $H$, hence encloses
+one added site on that side. A site of degree three in
+$\widehat H$ would have a separating triangle as link. The link
+of any degree-four site is chordless. At an old site it would
+give a four-cycle on old sites separating that site from other
+old sites in $H$, which is impossible.
+\end{proof}
+
+We work temporarily in $\widehat H$. The opening removes
+either a triangle or the four triangles at a virtual site $g$.
+At any other virtual site we may replace its entire wheel of
+four triangles by a full quadrangle. We may also leave its four
+triangles in place for the calculation. Indeed any final cover
+uses such a wheel in one or two disjoint passages and thus
+specifies one request for the actual quadrangle. This restriction
+cannot contain a closed component. The wheels of distinct
+virtual sites do not share triangles. This explains how a
+construction in $\widehat H$ gives a cover on $H$.
+
+\subsection{Combining tables}
+
+A \emph{profile} is a set of requests known to be possible
+individually. Use two digits for a pair, separating pairs by
+a vertical bar. We concatenate the paths at each shared
+port used on both sides. A shared port used only once is a
+failure. So is a closed circuit. A \emph{wire} means that two
+labels are identified directly, with no node in between. We
+can use both ends of the wire or neither.
+
+The following rule specifies all the finite table calculations.
+Relabel the pairs in the chosen requests by the names of their
+interfaces. A name inside the union must occur zero or two
+times. For two occurrences $hx,hy$ delete them and insert
+$xy$, rejecting the choice if $x=y$. Suppress all internal
+names in any order. The remaining pairs are a request for
+the union. The rule is sound since the paths in each used
+component concatenate to a path and the test discards every
+closed component. The operation is monotone under enlarging
+any input profile. This permits calculations with lower
+bounds on the available choices.
+
+\subsection{The two bands}
+
+At $p$ remove the open star, leaving a disk $D$. The neighbors
+of $p$ are the \emph{green} rim of $D$. There is no chord
+between green sites since all three-cycles are facial.
+Every rim edge therefore has an interior third site.
+An interior site with a green neighbor is called \emph{red}.
+All others are \emph{deep}. By~\eqref{eq:center}, a deep
+site is virtual. All four of its neighbors are red.
+
+The next two patches are from~\cite{radius}. They include
+a row of triangles incident to $p$, as in
+Figure~\ref{fig:patch}. A green arc has width equal to its
+number of edges.
+
+\begin{itemize}
+\item Write $X(r;a,b)$ for the patch over a green arc from
+$a$ to $b$, bounded by $pa,ar,rb,bp$, with $r$ red. Its ports
+$0,1,2,3$ are $pa,pb,ra,rb$.
+\item Write $Y(y,z;a,b)$ for the patch bounded by
+$pa,ay,yz,zb,bp$, with $y,z$ red. Within this patch $y$ has
+no green neighbor other than $a$, and $z$ none other than
+$b$. Its ports $0,1,2,3,4$ are $pa,pb,ya,zb,yz$.
+\end{itemize}
+In both descriptions take the part between the green arc and
+the indicated red boundary together with the triangles from
+$p$ on the arc. We require the patch to be free of the
+opening in its interior, with the given boundary sides
+available. An arc of width zero gives two optional wires
+for $X$, and a triangle $ayz$ plus an optional upper wire
+for $Y$. The latter patch is called a \emph{leaf}. We first
+allow distinct green ends at positive width. A slit along
+one edge to $p$ in Section~\ref{sec:ports} will also permit
+two copies of the same green site.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[pic]
+ \foreach \xx in {0,6.05}{
+ \begin{scope}[xshift=\xx cm]
+  \coordinate (p) at (2,1.7);
+  \node[site,label=above:$p$] at (p){};
+  \foreach \j in {0,...,4}{
+    \draw[aux] (p)--(\j,0);
+    \node[greenp] at (\j,0){};}
+  \draw (0,0)--(p)--(4,0);
+  \draw[sea,line width=.8pt] (0,0)--(4,0);
+  \node[left] at (0,0){$a$};\node[right] at (4,0){$b$};
+  \node[port] at (.75,.98){$0$};\node[port] at (3.25,.98){$1$};
+ \end{scope}}
+ \draw (0,0)--(2,-1.45)--(4,0);
+ \node[redp,label=below:$r$] at (2,-1.45){};
+ \node[port] at (.8,-.85){$2$}; \node[port] at (3.2,-.85){$3$};
+ \node at (2,-.58){$X$};
+ \begin{scope}[xshift=6.05cm]
+  \draw (0,0)--(1,-1.45)--(3,-1.45)--(4,0);
+  \node[redp,label=below:$y$] at (1,-1.45){};
+  \node[redp,label=below:$z$] at (3,-1.45){};
+  \node[port] at (.22,-.82){$2$}; \node[port] at (3.78,-.82){$3$};
+  \node[port] at (2,-1.72){$4$};
+  \node at (2,-.58){$Y$};
+ \end{scope}
+\end{tikzpicture}
+\caption{The two patches with their port labels. Filled dots
+on the horizontal line are green sites and open dots are red
+sites. The part below the arc may have many more triangles.}
+\label{fig:patch}
+\end{figure}
+
+For $X$ the four ports have cyclic order $0,2,3,1$. Use
+the following profiles at widths $0,1,\ge2$, respectively.
+Here $\varnothing$ inside $Z$ means using neither wire.
+\begin{align*}
+ Z&=\{\varnothing,01,23,01\mid23\},\\
+ A&=\{02,03,12,13,01\mid23\},\\
+ \F&=\{01,02,03,12,13,23,01\mid23,02\mid13\}.
+\end{align*}
+For $Y$ let $\U$ be the twenty nonempty noncrossing partial
+matchings in the order $0,2,4,3,1$. A leaf has
+\[
+            L=\{23,24,34,01\mid23,01\mid24,01\mid34\}.
+\]
+The remaining lower bounds are in Table~\ref{tab:cards}.
+
+\begin{table}[tb]
+\caption{Sufficient profiles for $Y$. A row requires every
+member of $\U$ outside its displayed list. The auxiliary
+conditions are explained in the proof of Lemma~\ref{lem:bands}.}
+\label{tab:cards}
+\centering
+\begin{tabular}{@{}cccl@{}}
+\toprule
+Width & Name & Removed from $\U$ & Auxiliary\\
+\midrule
+$1$ & $W$ & $01,\ 02\mid13,\ 02\mid14,\ 04\mid13,\ 23,\ 24,\ 34$ & \\
+$\ge2$ & $Q$ & $02\mid13,\ 04,\ 14,\ 23$ & both\\
+ & $P$ & $02,\ 14$ & left\\
+ & $P'$ & $04,\ 13$ & right\\
+ & $R$ & $03,\ 14$ & \\
+ & $R'$ & $04,\ 12$ & \\
+ & $S$ & $23$ & \\
+ & $T$ & $24$ & \\
+ & $T'$ & $34$ & \\
+ & $V$ & $01$ & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\section{Proof of the band rules}
+
+\begin{lemma}\label{lem:bands}
+The profiles $Z,A,\F$ are available at the stated widths
+of $X$. Each $Y$ admits one of its stated records, with $Q$
+needed only when a red pivot has two leaf children and a
+wide $X$ between them.
+\end{lemma}
+
+\begin{proof}
+Induct simultaneously on the number of triangles. We give
+the decompositions and all label lists for the finite checks.
+A list such as $(0,5,2,6)$ gives the new labels of local ports
+$0,1,2,3$ in order. Shared labels are suppressed by the rule
+of Section~\ref{sec:patches}. Widths are added with all sums
+at least two recorded as two.
+
+\smallskip
+\noindent\emph{The four-port rule.}
+Width one consists of the two triangles $pab,rab$, since
+$rab$ is facial. An intermediate green neighbor $c$ of $r$
+splits $X$ into two smaller patches across $pc,rc$. Use
+$(0,4,2,5)$ and $(4,1,5,3)$ for their lists. If either
+patch has width at least two the result contains $\F$.
+For two single columns the four triangles around $c$ make
+a wheel. Its center is virtual by Lemma~\ref{lem:form}, so
+$\F$ again applies.
+
+For greater width and no such neighbor, let $ary$ be the
+triangle at $ar$. Its third site is a red $y$, since there
+is no green chord. Take its last green neighbor $c$ on the
+arc starting at $a$. The decomposition is $X(y;a,c)$,
+$Y(y,r;c,b)$ and $ary$. The three lists are
+\[
+                 (0,5,7,6),\quad (5,1,6,3,8),\quad (7,8,2).
+\]
+Indeed the first site $a$ is the only possible other green
+neighbor of $r$ and the edge $ra$ lies outside the second
+patch, including when $c=a$. Combining any of the three
+$X$ profiles and eleven $Y$ records except the all-zero
+widths gives the required row at their sum. Only their
+ordinary profiles are used.
+
+\smallskip
+\noindent\emph{The triangular step at five ports.}
+For a positive $Y$ the triangle at $yz$ cannot have a
+green third site, by the restrictions on the two ends.
+If it has a red third site $v$, let $c,d$ be its first
+and last green neighbors in the patch. Its whole star
+lies in the patch and it has at least one such neighbor.
+Write
+\[
+ I=Y(y,v;a,c),\qquad M=X(v;c,d),\qquad J=Y(v,z;d,b).
+\]
+The patch consists of $I,M,J$ and $yvz$. Call this
+operation $C(I,M,J)$. The relabelings are
+\begin{equation}\label{eq:lists}
+ (0,5,2,6,7),\quad (5,8,6,9),\quad
+ (8,1,9,3,10),\quad (7,10,4).
+\end{equation}
+The two outside children cannot both be leaves with the
+middle empty, since $v$ would have degree three. With two
+leaves and middle width one we also have the wheel at $v$
+and a single top triangle. In this alternative the wheel,
+in cyclic order, and the triangle have lists $(2,5,3,4)$
+and $(0,1,5)$.
+
+Here is the auxiliary condition used in the triangle rule
+of~\cite{radius}. If $I$ is a leaf, $M$ is empty and
+$J=C(L,M',J')$ with pivot $w$, the four triangles at $v$
+are $ayv,yvz,avw,vwz$. The wheel at $v$ is disjoint from
+$M'$ and $J'$. Use the wheel together with those two parts,
+opening the wheel in cyclic order. The label lists, this time
+in the order $M',J'$, wheel, are
+\[
+                  (0,7,5,8),\quad (7,1,8,3,6),\quad (2,5,6,4).
+\]
+A \emph{left auxiliary} for $J$ promises this structure and
+all twenty requests for the enlarged parent by this rule.
+A right auxiliary is its reflection, interchanging $0,1$ and
+$2,3$ and keeping $4$. In particular an auxiliary declared
+for the new output $C(I,M,J)$ on its left requires $I=L$
+and the last combination to give all twenty when applied
+with $M,J$ in place of $M',J'$.
+
+There are $11^2\cdot3-1=362$ input triples. For each take
+the union of the outputs of~\eqref{eq:lists} and the applicable
+wheel alternatives. Require the resulting set to contain
+a row of Table~\ref{tab:cards} at the correct width, with
+its indicated auxiliaries. Exclude $Q$ as an output unless
+the triple is $L,\F,L$. All tests pass. This verifies in
+particular the triangle step with the extra row $V$.
+
+\smallskip
+\noindent\emph{The four-sided step at five ports.}
+Suppose now the third site at $yz$ is deep. The other two
+sites of its link are red. List the link as $y,u,v,z$ in
+order. By taking the first and last green neighbors of
+$u,v$, split the region into
+\[
+                         I,\ M,\ J,\ N,\ K
+\]
+in order along the arc, with $I,J,K$ of type $Y$ and
+$M,N$ of type $X$. The remaining region is the full
+quadrangle $yuvz$ (Figure~\ref{fig:deep}). The order
+of the green incidences follows by noncrossing. In this
+and the preceding decompositions each cut follows existing
+edges. Any interior red site of a child can reach its green
+neighbor only in that child.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[pic]
+ \foreach \i/\s in {0/$I$,1/$M$,2/$J$,3/$N$,4/$K$}{
+  \draw[aux] ({1.8*\i},0) rectangle ({1.8*\i+1.8},1.7);
+  \node at ({1.8*\i+.9},.85){\s};
+ }
+ \foreach \i in {0,1,2,3,4,5}{
+  \node[greenp] at ({1.8*\i},1.24){};
+  \node[redp] at ({1.8*\i},.42){};}
+ \node[left] at (0,1.24){$0$}; \node[left] at (0,.42){$2$};
+ \node[right] at (9,1.24){$1$}; \node[right] at (9,.42){$3$};
+ \draw[aux] (2,-.5) rectangle (7,-1.62);
+ \draw[route] (.9,0)--(.9,-1.06)--(2,-1.06);
+ \draw[route] (8.1,0)--(8.1,-1.06)--(7,-1.06);
+ \draw[route] (4.5,0)--(4.5,-.5) (4.5,-1.62)--(4.5,-2.04);
+ \node at (4.5,-1.06){full quadrangle};
+ \node[below] at (4.5,-2.04){$4$};
+ \foreach \i in {.9,4.5,8.1} \node[site] at (\i,0){};
+\end{tikzpicture}
+\caption{The interfaces in the four-sided step. Consecutive
+patches share the two contacts shown on each vertical segment.
+The three lower contacts from $I,J,K$ meet three consecutive
+sides of the full quadrangle. Its fourth side is exposed.}
+\label{fig:deep}
+\end{figure}
+
+Two consecutive $Y$ leaves with the $X$ between them
+empty would make the corresponding intermediate red site
+a degree-four neighbor of a virtual site. This is excluded
+by Lemma~\ref{lem:form}. Apart from these exclusions, join
+the five children by identifying the two right contacts
+$1,3$ of each with $0,2$ of the next, in order. The fifth
+contacts of $I,J,K$ meet the quadrangle cyclically, with
+the remaining side giving output $4$.
+
+The number of choices is
+\[
+              11^3\cdot3^2-2\cdot11\cdot3+1=11\,914 .
+\]
+Of these, $11\,911$ give all twenty requests. The inputs
+\[
+                (L,A,L,A,L),\qquad (L,Z,Q,Z,L)
+\]
+give $V$, and $(L,Z,W,Z,L)$ gives $W$, of width one.
+These are direct comparisons by the rule for shared labels.
+The test needs no auxiliary for any of these outputs.
+For a shorter check one can reduce $S,T,T',V$ to the subset
+$W$. This leaves $3\,046$ products. A reduced width one can
+mask a larger true width only in the four additional products
+$(L,Z,j,Z,L)$ for the four reduced types $j$. This gives
+the same lower bounds.
+\end{proof}
+
+
+\section{Placing the opening}\label{sec:ports}
+
+Suppose the center $p$ is still present after opening $R$.
+If $p$ lies on a triangular opening $pab$, let $rab$ be the
+other triangle on $ab$. After temporarily removing this
+triangle as well, what remains is $X(r;a,b)$ on the long
+arc, of width at least two. To join $pa$ to $pb$ take
+$02\mid13$ there and connect the lower ends through $rab$.
+For a request using $ab$, take a single upper-to-lower
+passage and append $rab$. If $p$ lies on a quadrangular
+opening $parb$, the rest is already $X(r;a,b)$ after
+deleting the wheel of $g$. The two rim edges at $g$
+have been removed from the row of $p$. The remaining width
+is at least two, giving all eight requests.
+
+\subsection{The order of the bands}
+
+Now let $p$ be off the opening. The number $t$ of green
+corners of $R$ is $0,1$ or $2$. Two green corners must be
+consecutive on $R$ and on the green rim. Indeed a triangular
+opening has no opposite corners, and opposite corners of a
+quadrangle cannot have the additional common neighbor $p$,
+by Lemma~\ref{lem:form} and its proof. Any two adjacent
+greens are consecutive on the rim. Three green corners of
+a triangle would require a rim of length three.
+
+All remaining corners of $R$ are red, by~\eqref{eq:center}.
+Read them in order as a chain, or as a circle if $t=0$.
+Each has at least one green neighbor. In their order, use
+an $X$ over the interval between the first and last green
+neighbors of each red corner. Between successive red
+corners put a $Y$ on the intervening arc, with their common
+side on $R$ as its fifth contact. This gives a continuous
+sequence of patches as in Figure~\ref{fig:opening}.
+To see the order, draw the edges from the red corners to
+the green rim in the annular region between the two boundaries.
+They cannot interlace. In the circular case cut first at
+any one of these edges and read its two copies at the ends.
+In the chain case the first and last incidences are at the
+green ends of the chain. Any zero-width intervals give the
+leaves and wires already described. No red corner can have an
+edge to another nonconsecutive red corner across this region,
+since $R$ has no chord.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[pic]
+ \foreach \j/\lab in {0/$X_1$,1/$Y_1$,2/$X_2$,3/$Y_2$,4/$X_3$}{
+   \node[draw,minimum width=1.04cm,minimum height=1.2cm] (n\j)
+       at ({1.75*\j},0){\lab};}
+ \foreach \i/\j in {0/1,1/2,2/3,3/4}{
+   \draw[route] ($(n\i.east)+(0,.27)$)--($(n\j.west)+(0,.27)$);
+   \draw[other] ($(n\i.east)+(0,-.27)$)--($(n\j.west)+(0,-.27)$);}
+ \draw[route] ($(n0.west)+(0,.27)$)--(-1,.27)--(-1,1.16)
+   --(8,1.16)--(8,.27)--($(n4.east)+(0,.27)$);
+ \node[port] at (3.5,1.16){shared side $pa$};
+ \draw[other] ($(n0.west)+(0,-.27)$)--(-1,-.27) node[left,black]{$ay_1$};
+ \draw[other] ($(n4.east)+(0,-.27)$)--(8,-.27) node[right,black]{$y_3a$};
+ \draw (n1.south)--++(0,-.44) node[below]{$y_1y_2$};
+ \draw (n3.south)--++(0,-.44) node[below]{$y_2y_3$};
+\end{tikzpicture}
+\caption{A quadrangular opening with one green corner $a$.
+The solid and dashed links are the upper and lower shared
+contacts. The four labeled sides of the opening remain free
+for the request.}
+\label{fig:opening}
+\end{figure}
+
+There is a detail when a single green corner $a$ occurs at
+both ends. Slit at $pa$ and distinguish the two copies of
+$a$. An $X$ with positive width cannot use both copies,
+since its red site has only one edge to $a$. A $Y$ running
+from one copy to the other would have the two red ends
+$y,z$ adjacent to $a$. The triangle $ayz$ is facial and
+cannot be present in the slit disk, since its two edges
+at $a$ would end at different copies.
+
+Thus a full turn of $Y$ is possible when $ayz$ itself is
+the deleted triangle. In that case the triangle across $yz$
+has third site outside the green rim. Another green is
+forbidden by the end conditions, and $a$ already occurs
+on the missing side. The proof of Lemma~\ref{lem:bands}
+now applies to the slit patch. No proper descendant can
+again be such a $Y$, since the facial triangle just discussed
+would have to be present there. In the circular case $t=0$,
+a $Y$ spanning the entire rim is excluded by the same
+facial-triangle argument, cutting at $pa$ for the repeated
+green site if necessary.
+
+\subsection{Widths for the terminal tests}
+
+For a triangular opening with two greens, the remaining
+single red gives $X$ on the long arc and we close through
+the triangle at $p$ as at the start of this section.
+In every other case considered in this section with $p$
+off the opening, an $X$ of width at least two has width
+\emph{exactly} two, including nested occurrences. Indeed
+its four-cycle contains $p$, two greens and one red.
+The complementary side has an old site strictly off it.
+At least two old red corners of the opening are available,
+and none can lie inside $X$. If the two green ends were
+neighbors, their chord would leave only the two facial
+triangles on the complementary side. The cycle is therefore
+chordless. By Lemma~\ref{lem:form} one side is a singleton
+and that site has degree four, hence is virtual. This can
+only be the $X$ side. It has a single intermediate green.
+It follows also that $Q$ in Table~\ref{tab:cards} has width
+exactly two here, by its prescribed origin in
+Lemma~\ref{lem:bands}.
+
+Write $X_k$ for the profiles at widths $k=0,1,2$.
+The following integer weights give the actual width for
+$X_k,L,W,Q$. For other $Y$ records use four as a permissive
+value in testing whether the total width is at least four.
+\[
+             w(X_k)=k,\quad w(L)=0,\quad w(W)=1,\quad
+             w(Q)=2,\quad w(\text{other }Y)=4 .
+\]
+A sequence must have total weight at least four after
+adding one for a top triangle when $t=2$. The true sum
+is the degree of $p$. Reject an empty first $X$ with leaf
+first $Y$ in a chain, and likewise at the other end.
+This would give the corresponding red corner at most three
+neighbors. Also reject two consecutive leaves separated
+by an empty $X$. Their intervening red corner would have
+degree at most four. These are old corners, so both exclusions
+are valid.
+
+\begin{lemma}\label{lem:end}
+The terminal combinations in Table~\ref{tab:end} supply
+all requests, with one possible exception when $H$ is
+a square antiprism and the center is virtual.
+\end{lemma}
+
+\begin{proof}
+Use each $Y$ record just for its stated profile.
+Join consecutive patches as in Figure~\ref{fig:opening}.
+The join rule in each row is given below. The two integers
+$r,t$ count all corners and green corners of $R$.
+\begin{table}[tb]
+\caption{The terminal tests. An $X$ or a $Y$ denotes one
+record, chosen independently at each occurrence before the
+exclusions. Circular rows are grouped as in the proof.}
+\label{tab:end}
+\centering
+\begin{tabular}{@{}ccllr@{}}
+\toprule
+$r$&$t$&Sequence&Join at the ends&Tests\\
+\midrule
+3&1&$XYX$ &upper wire &82\\
+4&2&$XYX$ &upper triangle &89\\
+4&1&$XYXYX$ &upper wire &3\,051\\
+3&0&$(YX)^3$ &both wires &4\,816\\
+4&0&$(YX)^4$ &both wires &20\,882\\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{itemize}
+\item If $t=2$, join the upper ends to two sides of the
+triangle at $p$. Its third side is the green-green port.
+For $t=1$ identify the two upper ends across the slit.
+In either case the two lower ends and the fifth ports of
+the $Y$ patches give the remaining contacts.
+\item For $t=0$ identify both end pairs, upper to upper and
+lower to lower. The fifth ports in cyclic order are exactly
+the ports of the opening.
+\end{itemize}
+
+For reproducibility, in a circular row group the first
+two stations $Y_i X_k Y_j X_l$ by their six-port output
+table, the three truth values
+\[
+                    i\ne L,\qquad j\ne L,\qquad l\ne0 ,
+\]
+and their total weight capped at four. Here $i,j$ are
+the $Y$ records. These data suffice for the remaining
+exclusions. Join to one more station in the triangular
+case, or to a second group in the quadrangular case.
+For example if the two groups have port lists
+$(A,B,C,D,E,F)$ and $(B,A,D,C,G,H)$, suppress
+$A,B,C,D$ and read the output on $E,F,G,H$.
+These are the comparisons in \texttt{openings} in
+the accompanying verifier.
+
+Only the circular word $(L X_1)^4$ for a quadrangular
+opening misses a request. It misses the two opposite pairs.
+Its four columns and four leaves leave no sites beyond the
+two four-cycles and the two virtual centers. In particular
+$p$ has degree four, so it is virtual. Here both virtual
+sites are centers and we can use the deleted one instead.
+\end{proof}
+
+
+\section{When the center is removed}\label{sec:tree}
+
+Suppose that $R$ is a quadrangle and that the center is its
+own virtual site. The green rim consists of the four corners
+of $R$. Every deep site is a virtual site with four red
+neighbors. Replace the wheel of each deep site by a full
+quadrangle.
+
+\subsection{A polygon with four distinguished corners}
+
+\begin{lemma}\label{lem:ring}
+The red graph is a polygon dissected into triangles and
+quadrangles. Each red site has one or two green neighbors.
+Exactly four red sites have two. In the outer ring of mixed
+triangles there is one triangle per polygon side, with one
+extra triangle in each of the four gaps at those sites.
+\end{lemma}
+
+\begin{proof}
+All red sites see the green rim, so the red graph is
+outerplane. Every face in the disk has connected red part,
+and every interior edge has a red end. Thus the graph is
+connected, by following adjacent faces of the disk. No red
+site can see two opposite greens. An old site would contradict
+the common-neighbor bound of Lemma~\ref{lem:form}, and
+a virtual one would require a second quadrangle with the
+same four sides. Hence two green neighbors are consecutive
+and form a face with the red site.
+
+After deleting a red site the remaining red neighbors of
+that site are connected along its link, using the other
+sides of red quadrangles where needed. Indeed its green
+neighbors occupy one interval. Thus the red graph has no
+cut vertex. There are at least four red sites, since the
+four green edges have distinct opposite sites. The red graph
+is therefore two-connected. Its outer cycle bounds a polygon
+dissected by the other red edges. Its bounded faces are
+precisely the red triangles and the quadrangles just obtained.
+
+Each polygon side has one mixed triangle outside, with a
+single green corner. Between consecutive such triangles
+there is one further mixed triangle precisely when their
+common red site sees two greens. These are the four triangles
+with a side of $R$.
+\end{proof}
+
+Call the four red sites with two green neighbors
+\emph{pivots}. Take the dual tree of the dissection, adding
+a leaf for each polygon side. Join its leaves in cyclic
+order. Each leaf represents the mixed triangle on its
+side. Subdivide the joining edge at each pivot by a node
+for the extra triangle. We call these four nodes \emph{markers}.
+Each carries an external port of $R$. Figure~\ref{fig:tree}
+shows this description of the face-adjacency graph.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[pic]
+ \foreach \i in {0,...,7}{
+   \coordinate (a\i) at ({112.5-45*\i}:1.9);
+   \coordinate (b\i) at ({90-45*\i}:2.27);}
+ \draw (a0)--(a1)--(a2)--(a3)--(a4)--(a5)--(a6)--(a7)--cycle;
+ \draw (a7)--(a2) (a6)--(a3);
+ \foreach \i in {0,...,7}\node[redp] at (a\i){};
+ \foreach \i in {0,1,4,5}\node[site] at (a\i){};
+ \begin{scope}[xshift=6.15cm]
+   \foreach \i in {0,...,7}\coordinate (c\i) at ({90-45*\i}:2.02);
+   \draw[aux] (c0)--(c1)--(c2)--(c3)--(c4)--(c5)--(c6)--(c7)--cycle;
+   \coordinate (h) at (0,1.05);
+   \coordinate (u) at (0,0);
+   \coordinate (v) at (0,-1.05);
+   \draw[route] (h)--(u)--(v);
+   \foreach \i in {7,0,1}\draw[route] (h)--(c\i);
+   \foreach \i in {2,6}\draw[route] (u)--(c\i);
+   \foreach \i in {3,4,5}\draw[route] (v)--(c\i);
+   \foreach \i in {0,...,7}\node[site] at (c\i){};
+   \foreach \i in {h,u,v}\node[draw,fill=white,rectangle,inner sep=2.4pt] at (\i){};
+   \foreach \i/\j/\k in {7/0/112.5,0/1/67.5,3/4/-67.5,4/5/-112.5}{
+    \coordinate (m) at ($(c\i)!.5!(c\j)$);
+    \draw (m)--++(\k:.47);
+    \node[draw=rust,fill=white,circle,inner sep=2pt] at (m){};}
+ \end{scope}
+\end{tikzpicture}
+\caption{Left, a dissected red polygon with the four pivots
+filled. Right, the tree of the three quadrangles, its eight
+leaves and the four markers carrying the outside ports.
+The square nodes each supply a full table.}
+\label{fig:tree}
+\end{figure}
+
+\subsection{Two reductions at virtual red sites}
+
+An ear of the polygon means a site with just two red
+neighbors, counting all dissection diagonals. At an ear
+the incident red face is unique. If this is a triangle,
+minimum degree four in $\widehat H$ makes the ear a
+pivot of degree four, hence virtual. If the face is a
+quadrangle, the ear must also be a pivot. Otherwise it
+would have degree four and be adjacent to the virtual
+center of the quadrangle.
+
+Any virtual red site avoids the deep quadrangles by
+independence. We use its full table in the following way.
+\begin{enumerate}
+\item A virtual pivot has just two red neighbors. Its
+incident red triangle, two consecutive leaves and the
+marker in their gap form a wheel. Replace this by a
+\emph{marked leaf}, a full square with a stem to the
+tree, one marker port and the two connections along the
+outer ring.
+\item A virtual nonpivot has three red neighbors. Its
+two red triangles and the two leaves at their boundary
+sides give a full square. This \emph{side square} links
+two parts of the tree and has two further contacts in
+the outer ring. Neither of the two edges to the tree
+leads directly to an ordinary leaf. Indeed that would
+give a neighboring ear whose incident face is a triangle.
+The ear would be another virtual site.
+\end{enumerate}
+The two kinds of squares arise from disjoint sets of
+triangles, so all the reductions can be made at once.
+Figure~\ref{fig:reduce} shows the positions of their
+connections.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[pic]
+ \begin{scope}
+   \draw (0,0) rectangle (2.3,1.15);
+   \draw (-.52,.575)--(0,.575) (2.3,.575)--(2.82,.575)
+        (1.15,0)--(1.15,-.48) (1.15,1.15)--(1.15,1.63);
+   \node[left] at (-.52,.575){$L$};
+   \node[right] at (2.82,.575){$R$};
+   \node[above] at (1.15,1.63){$U$};
+   \node[below] at (1.15,-.48){marker};
+   \node at (1.15,.575){full};
+ \end{scope}
+ \begin{scope}[xshift=5cm]
+   \draw (0,0) rectangle (1.7,1.15);
+   \draw (3,0) rectangle (4.95,1.15);
+   \draw (.85,1.15)--(.85,1.63) node[above]{$U$};
+   \draw (-.48,.4)--(0,.4) (4.95,.4)--(5.43,.4);
+   \node[left] at (-.48,.4){$L$};
+   \node[right] at (5.43,.4){$R$};
+   \draw[route] (1.7,.86)--(3,.86);
+   \draw[other] (1.7,.24)--(3,.24);
+   \node[port] at (2.35,1.18){stem};
+   \node[port] at (2.35,-.1){gap};
+   \node at (.85,.575){full};
+   \node at (3.975,.575){child};
+ \end{scope}
+\end{tikzpicture}
+\caption{The marked leaf and a side square to the left of
+a child. The upper internal link in the second drawing is
+the child's stem. The lower link can contain an extra marker.}
+\label{fig:reduce}
+\end{figure}
+
+\subsection{A finite calculation on branches}
+
+Cut at a marked leaf, removing it as the last part to be
+joined. If there is none, take an ear on a red quadrangle.
+Such an ear exists by taking a leaf face of the polygon
+dissection, or its sole face. Remove one of the two ordinary
+leaves there. Reserve the intervening marker for the last
+join. In either case reserve also any other markers in the
+two gaps next to the removed leaf. The remaining tree is
+rooted at the cut stem. At least one of the four markers
+has been reserved.
+
+The profile of a rooted branch has slots, in cyclic order,
+\[
+               L,\quad\text{its markers in order},\quad R,\quad U.
+\]
+The two outside connections $L,R$ lead along the ring and
+$U$ is the stem. This use of $L,R$ as ports is local to the
+tree calculation. Each branch has at most three markers.
+Every branch other than a single ordinary leaf has at
+least one. To see this, a terminal pair of ordinary leaves
+at a triangle would have given a marked leaf already. At
+a quadrangle they require a marker between them. A side
+square cannot have just a single ordinary leaf as its child.
+These observations give the assertion by induction.
+
+Here are all the rules used to generate lower bounds on the
+branch profiles.
+\begin{itemize}
+\item Begin with an ordinary leaf giving all three pairs,
+and a marked leaf giving all eight requests.
+\item At an ordinary triangle join two branches, at least
+one having a marker. Connect their stems to the two child
+sides and their adjacent outside ports to each other.
+One marker may be inserted in the latter link.
+\item At a full quadrangle join three branches in order.
+Connect their stems to its three child sides. In each gap
+join the adjacent outside ports directly or through a
+marker. For each pair of consecutive branches, at least
+one of the pair and the intervening gap must have a marker.
+\item A side square to the left of a child has, in cyclic
+order, the new left port, the link to the left gap, the
+child stem and its own stem. Join the link to the child's
+left port with an optional marker in the gap. Keep the
+child's right port. Also use the reflected rule. Require
+at least one marker in the child.
+\end{itemize}
+
+All inserted markers are ordinary triangles whose third
+contact remains available. Each rule counts the total
+number of marker ports, rejecting totals above three.
+
+\begin{lemma}\label{lem:tree}
+When the center is removed, every request at its four
+sides can be served.
+\end{lemma}
+
+\begin{proof}
+For each marker count keep inclusion-minimal tables.
+A discarded superset can be replaced in any test by the
+retained subset. Indeed the rules use only marker counts
+and the available covers, and gluing is monotone. Generate
+every product of the current tables by the rules above,
+add the results to the current lists and minimize again.
+The following are the numbers of minimal tables.
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Marker count&0&1&2&3\\
+\midrule
+Initially&1&1&0&0\\
+After four passes&1&1&9&58\\
+At closure&1&1&9&168\\
+\bottomrule
+\end{tabular}
+\end{center}
+The eleventh pass leaves all four sets unchanged. The
+calculation is the function \texttt{branches\_of\_tree} of
+the verifier. At closure every actual branch profile contains
+one of the retained tables for its marker count, by induction
+on height.
+
+Join the stem at the removed leaf, and close both gaps,
+with zero or one marker each. Use an ordinary or a marked
+leaf and require exactly four markers in total. The numbers
+of final comparisons are therefore
+\[
+                 1+3\cdot9+3\cdot168=532 .
+\]
+In all of them the output contains the full square table.
+The outside order is the marker order. This proves the lemma.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:local}]
+Lemmas~\ref{lem:bands} and~\ref{lem:end} and the direct
+cases of Section~\ref{sec:ports} cover every surviving center
+except the indicated square antiprism. In that map the
+removed site is also a center, since all old sites of the
+other square have neighbors on its rim. Lemma~\ref{lem:tree}
+covers this exception and every opening at the center.
+\end{proof}
+
+
+\section{Putting the pieces together}\label{sec:assembly}
+
+\subsection{The geometry of the cone}
+
+In a pull from a vertex $q$ triangulate the facets missing
+$q$ on their own vertices and cone the triangles to $q$.
+Central projection from $q$ to a plane strictly separating
+$q$ from the other vertices gives a straight triangulation
+of a convex polygon. Indeed the inequalities strict at $q$
+determine the unique last point on each ray of its tangent
+cone. Cones on neighboring triangles meet in a full triangle
+through $q$. In the strict stack of Theorem~\ref{th:global}(2)
+the disk to be coned is exactly the triangulated boundary
+of $Q$ outside $F$, since $F$ is the only facet visible
+from $q$. We use $F$ as the opening.
+
+The following local fact from~\cite{cuts,radius} is the
+only geometric replacement needed.
+
+\begin{lemma}\label{lem:wheel}
+Four cones around an interior site of degree four in the
+projected disk offer a full table on their four lateral
+interfaces. Their filling can be chosen separately for
+each request, preserving all four interfaces.
+\end{lemma}
+
+\begin{proof}
+Let $z$ be the interior site, with neighbors $a,b,c,d$
+in cyclic order. The original four cells form a cycle,
+which gives each adjacent pair and both noncrossing double
+pairs. Consider an opposite pair.
+
+Triangulate the simple link quadrilateral by a diagonal
+with both triangles positive, say $ac$. If the projected
+$z$ is off the diagonal, one of the spokes, say $zb$,
+crosses it strictly in the drawing. In space the crossing
+ray reaches $ac$ on or before $zb$, by the last-point
+property. Thus $ac$ pierces $qzb$ in its relative interior
+or meets the open edge $zb$. In the first case replace
+$qzab,qzbc$ by the three cells $qabc,zabc,qzac$. In
+the second case the four sites $z,a,b,c$ are on one
+supporting plane. Switch the diagonal of that quadrangle,
+using $qabc,qzac$. Only an exposed base changes. The new
+cells in either replacement are pairwise adjacent, with
+one end cell carrying the two ports of the old pair and
+another touching both unchanged cells. Traverse this group
+and the two unchanged cells in order to join the requested
+opposite ports.
+
+If the projected $z$ lies on $ac$, then $qz$ and $ac$
+cross in their relative interiors by the same ray property
+and extremality of $z$. Switch the base diagonal of the
+two pyramids on the flat quadrilateral with apices $b,d$.
+Use the path $qabc,zabc,zacd,qacd$. Every opposite pair
+has a port on its first cell and one on its last.
+\end{proof}
+
+\subsection{Five-site pieces}
+
+For completeness consider a final piece on just five
+sites. A cut leaves at least five sites on either side.
+A five-site piece has a quadrangle because a triangulated
+sphere on five sites has a separating triangle.
+The site off the quadrangle has two, three or four
+neighbors among its corners. With two they must be opposite,
+since every face has size at most four. Thus the possibilities
+are $K_{2,3}$, that graph with one extra edge, and a square
+pyramid.
+
+The square pyramid opened at its square uses
+Lemma~\ref{lem:wheel}. Opened at a triangle it leaves
+three triangles in a chain, each adjacent to the full
+quadrangle. For the two chain ends insert the quadrangle
+at a link of the chain. For an end and the quadrangle,
+traverse the chain first.
+
+For the other two maps opened at a quadrangle there are
+two regions with a common two-edge boundary. One region
+is a full quadrangle. The other may also be full or may
+be divided into two triangles. In the latter region write
+the external sides as $A,B$ and the common sides as $M,N$
+with $A,M$ on one triangle and $B,N$ on the other. Call
+the exterior sides of the full region $C,D$ in the cyclic
+order $A,B,C,D$. To join $A,B$, pass from one triangle
+to the other through the full region. For $C,D$, connect
+$C$ to $N$ and $D$ to $M$ there and use the triangles
+between them. For one end on each side, use the two
+triangles consecutively. The double requests follow by
+using separate paths in the two regions or connecting
+them across both shared sides. A second full region
+also admits every one of these choices. Finally a triangular
+opening of the map with the extra edge leaves two full
+quadrangles and one triangle, pairwise adjacent and with
+one port each. This proves the small cases of~\cite{cuts}
+needed here.
+
+\subsection{Finding a leaf}
+
+\begin{lemma}\label{lem:leaf}
+A final piece on at least six old sites satisfying
+\eqref{eq:center} has at least two quadrangles.
+\end{lemma}
+
+\begin{proof}
+Suppose there is at most one virtual site. If there is
+no deep site, the red graph is connected and outerplane,
+with bounded faces triangular. Indeed it is connected
+by following adjacent faces of the disk, and every
+red site has a green neighbor. If there is just one red
+site every green site has degree four.
+
+Otherwise the red graph has two distinct noncut sites
+of red degree at most two. In a single block take the
+two ends of an edge or two ears of a triangulated polygon.
+With several blocks use two end blocks, avoiding their
+attachment sites. At each chosen site the green neighbors
+form a consecutive interval. To see this, paths in the
+connected red graph after its deletion join successive
+red neighbors. The resulting cycles through the site
+separate the bounded side from the green rim. Thus the
+green edges lie in one gap in the link. Consecutive green
+neighbors there are consecutive on the rim. The assertion
+is immediate with just one red neighbor.
+
+If the site has degree four it is virtual. Otherwise it
+has at least three consecutive green neighbors and a
+middle one of them has degree four, since the triangles
+there with $p$ and the chosen red site fill its star.
+Such a green neighbor has just one red neighbor, so the
+two choices force different virtual sites.
+
+In the remaining case the sole virtual site is deep and
+the red graph has one quadrangular face and otherwise
+triangles. If there is a branch outside the block containing
+this face, take a noncut end site as above. If the block
+has a dissection diagonal, choose a leaf face away from
+the quadrangle in its dissection tree. Its ear is again
+a noncut site of red degree two avoiding the quadrangle.
+Both alternatives force a further virtual site. Thus the
+red graph is exactly the four-cycle around the deep site.
+Each red has two red neighbors and one deep neighbor, so
+must have at least two greens. Three would force a green
+of degree four. Each red therefore accounts for exactly
+one rim edge and the degree of $p$ is four. This is
+impossible because $p$ is old.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:global}]
+For the marked assertion root the tree at the piece
+containing $F$. Open every nonroot piece at its quadrangle
+towards its parent. By Theorem~\ref{th:local} and the
+five-site cases, its eight requests are available as soon
+as each child supplies all eight. This induction starts
+at leaves, using Lemma~\ref{lem:wheel} on actual cone cells
+at an interior site. At a cut the two representatives of
+each side designate the same lateral triangle. Substitute
+the prescribed disjoint paths and retain every interface.
+The changed regions have disjoint interiors. At the root
+the two requested sides of $F$ give the desired ends on
+$qe,qf$.
+
+For a simplicial input there must be at least one cut,
+by Lemma~\ref{lem:leaf}. Take a leaf. It has just one
+quadrangle, so by that lemma it has five sites and is a
+square pyramid. Its fifth site $q$ has degree four in $S$.
+Removing its star leaves the disk represented on the other
+side of the cut. Pull at $q$. Use any single pair on that
+opening and apply the same induction. This gives a traversal.
+\end{proof}
+
+The latter proof also applies to a triangulated boundary
+with polygonal facets whenever one of these leaf sites $q$
+has all its incident facets triangulated as fans from $q$.
+This ensures that deleting its star leaves exactly the
+far disk of the pull. For a tree with $\ell$ leaves the
+marked construction needs at most $\ell$ disjoint changes
+of Lemma~\ref{lem:wheel}, at most one per leaf. Pulling at
+one of the leaf sites needs at most $\ell-1$ such changes.
+
+\begin{corollary}\label{cor:insert}
+Suppose a plane cuts a convex three-polytope into two parts
+along a triangle $F$ whose three sides are true edges of
+the polytope. If one part has a mesh with a traversal and the
+other satisfies the boundary hypothesis of
+Theorem~\ref{th:global}(2), the whole polytope admits a
+traversal. A Hamiltonian dual cycle in the first part may
+likewise be extended to a cycle.
+\end{corollary}
+
+\begin{proof}
+Write $qF$ for the first part's cell at $F$. The other
+part together with $qF$ is a strict stack. Indeed each
+of its nonsection facets lies in a support of the original
+polytope. A support containing $q$ would straddle the
+section plane in the interior of a facet, contrary to
+the true edges on $F$. The two faces used by the visit
+at $qF$ specify the two contacts. If fewer are used,
+complete them arbitrarily to two. Replacing the visit by
+the supplied traversal leaves all other transitions intact.
+\end{proof}
+
+
+\section{Independent centers at unbounded depth}\label{sec:examples}
+
+We give examples to separate the sizes involved in the
+theorem. Choose $s\ge3$ and set $k=2s+2$. Take two cyclic
+lists $a_i,b_i$, $i$ modulo $k$, and a pole $p$. Use the
+following three families of triangles.
+\[
+        pa_i a_{i+1},\qquad a_i a_{i+1}b_i,\qquad
+        b_{i-1} b_i a_i .
+\]
+The remaining face has boundary the $b$-cycle. Write its
+vertices in cyclic order as
+\[
+                      u_0,\ldots,u_s,v_s,\ldots,v_0 .
+\]
+Insert the edges $u_iv_i$ for
+$1\le i<s$. This gives $s$ quadrangles in a row. The first
+and last of them are vertex-disjoint. See
+Figure~\ref{fig:family}.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[pic]
+ \foreach \i in {0,...,7}{
+   \coordinate (g\i) at ({135-45*\i}:2.53);
+   \coordinate (r\i) at ({112.5-45*\i}:1.42);}
+ \fill[sea!11] (r7)--(r0)--(r1)--(r2)--cycle;
+ \fill[sea!11] (r3)--(r4)--(r5)--(r6)--cycle;
+ \draw (r7)--(r2) (r6)--(r3);
+ \foreach \i in {0,...,7}{
+   \pgfmathtruncatemacro{\j}{mod(\i+1,8)}
+   \draw[aux] (g\i)--(r\i)--(g\j);
+   \draw (g\i)--(g\j) (r\i)--(r\j);
+   \node[greenp] at (g\i){};
+   \node[redp] at (r\i){};}
+ \node at (0,.91){$1$};\node at (0,0){$2$};\node at (0,-.91){$3$};
+ \node[above left] at (g0){$a_0$};
+ \node[port] at ($(r0)+(-.215,.37)$){$b_0$};
+ \begin{scope}[xshift=5.3cm]
+  \draw[route] (-.86,0)--(4.16,0);
+  \foreach \x/\j in {0/1,1.65/2,3.3/3}{
+   \draw[aux] (\x,0)--(\x,1.04);
+   \node[draw,fill=white,minimum height=.78cm,minimum width=.86cm] at (\x,0) {$p_{\j}$};
+   \node[site] at (\x,1.04){};
+  }
+  \node[site] at (-.86,0){};
+  \node[site] at (4.16,0){};
+  \node at (1.65,-1.05){three joined pieces};
+ \end{scope}
+\end{tikzpicture}
+\caption{Left, a piece for $s=3$. The pole is outside,
+joined to all eight outer sites. The shaded end quadrangles
+are disjoint. Right, three pieces joined along end quadrangles.
+Dots represent individual four-sector wheels closing unused
+openings in the schematic tree.}
+\label{fig:family}
+\end{figure}
+
+This map is final. All three-cycles are the indicated
+triangles. A four-cycle containing $p$ has a chord, since
+each red $b_i$ sees two consecutive $a$ sites. A four-cycle
+using just one site of one of the two rings has a chord
+for the same reason. In a cycle using two sites of each
+ring, either it alternates, impossible since distinct
+$b$ sites do not have two common $a$ neighbors, or the
+two $a$ sites are consecutive. In the latter case the
+two $b$ sites are consecutive or at cyclic distance two.
+There is no chord of the $b$ polygon at distance two.
+For consecutive sites the corresponding two triangles
+supply the diagonal. Finally a four-cycle in the dissected
+$b$ polygon bounds a face, since a union of $j$ of its
+quadrangles with simple boundary has $2j+2$ sides.
+
+The map has $2k+1$ old sites and $3k$ triangles. Its
+center $p$ sees every old site in at most two steps.
+The augmented order $2k+1+s$ is unbounded. For comparison,
+at the first quadrangle let $U$ contain all the old sites
+off that quadrangle. It is connected, has $2k-3$ sites,
+$(11k-32)/2$ internal edges and ten edges to that square.
+The density test of~\cite{cuts} would require
+$66k-122\le50k-73$, which fails.
+
+Join an arbitrary number of copies in a chain along their
+end quadrangles, matching the boundaries in reverse order.
+Close each remaining quadrangle by a four-wheel. These are
+simple sphere triangulations. A three-cycle cannot cross
+a joining square since there is no edge between the two
+open sides. As all the squares are chordless, all three-cycles
+remain facial. By Steinitz's theorem~\cite[Theorem~4.1]{ziegler}
+these spheres have simplicial convex realizations.
+Cutting at the joins and the added wheels gives the specified
+pieces and square pyramids. The successive joining squares
+are disjoint. A graph path between the first and last poles
+must meet every one, so the diameter is unbounded even at
+fixed $s$. The theorem applies to every realization.
+
+\section{Verification and limitations}
+
+The finite comparisons in the proof are implemented in
+\texttt{check.py}, using only the standard library of Python.
+They concern profile inclusions and the four-marker tree
+closure. They require no enumeration of coordinate sets.
+The Lean supplement verifies the positive inclusions for
+the square products of Lemma~\ref{lem:bands}. It does not
+formalize the planar decompositions, the opening tests, the
+tree calculation or the lifting to a geometric mesh.
+
+A center in the theorem can be different on the two sides
+of each cut. This does not give such a center in every
+final piece. For example the icosahedral triangulation has
+no separating four-cycle, no quadrangle, and a site at
+distance three from every choice of center. The proof also
+uses the fan condition at a selected leaf in the unmarked
+case with polygonal facets. We make no claim to resolve
+Problem~29 for unrestricted convex three-polytopes.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi developed the research framework, selected
+the problem and directed the investigation, including its
+requirements for exact geometry, verification and exposition.
+OpenAI Codex developed the proof, examples, figures, programs,
+Lean checks and manuscript. Independent checks within the
+project were made in separate Codex contexts.
+
+\begin{thebibliography}{99}
+\newcommand{\pre}[2]{\href{https://github.com/nazeeh111/open-mathematics/blob/139737dacd0e80a6261e12e2127473c10d35e651/problems/16-hamiltonian-tetrahedralization/#1}{\emph{#2}}}
+
+\bibitem{cuts}
+N.~Abdul-Hadi,
+\pre{four-cycle-cuts.pdf}{Four-cycle cuts and Hamiltonian
+tetrahedralizations of convex three-polytopes}, Open Mathematics,
+problem~16, revision \texttt{139737da} (2026).
+
+\bibitem{radius}
+N.~Abdul-Hadi,
+\pre{radius-two.pdf}{Hamiltonian tetrahedralizations of convex
+three-polytopes of graph radius at most two}, Open Mathematics,
+problem~16, revision \texttt{139737da} (2026).
+
+\bibitem{deep}
+N.~Abdul-Hadi, \emph{Hamiltonian tetrahedralizations with an
+independent third layer}, concurrent manuscript, Open Mathematics,
+problem~16 (2026).
+
+\bibitem{rim}
+N.~Abdul-Hadi,
+\pre{rim-paths.pdf}{Paths through triangulated disks with small
+boundary and Hamiltonian tetrahedralizations}, Open Mathematics,
+problem~16, revision \texttt{139737da} (2026).
+
+\bibitem{arkin}
+E.~M. Arkin, M.~Held, J.~S.~B. Mitchell and S.~S. Skiena,
+\href{https://doi.org/10.1007/BF01782475}{\emph{Hamiltonian
+triangulations for fast rendering}}, The Visual Computer
+\textbf{12} (1996), 429--444.
+
+\bibitem{chin}
+F.~Chin, Q.-H. Ding and C.~A. Wang,
+\href{https://www.aporc.org/LNOR/5/ISORA2005F16.pdf}{\emph{On
+Hamiltonian tetrahedralizations of convex polyhedra}}, Operations
+Research and Its Applications, Lecture Notes in Operations Research
+\textbf{5} (2005), 206--216.
+
+\bibitem{esc}
+F.~Escalona, R.~Fabila-Monroy and J.~Urrutia,
+\href{https://doi.org/10.1007/s40590-015-0080-8}{\emph{Hamiltonian
+tetrahedralizations with Steiner points}}, Bol. Soc. Mat. Mex.
+\textbf{23} (2017), 537--547.
+
+\bibitem{notes}
+Open Mathematics, \emph{Hamiltonian tetrahedralizations}, problem~16,
+notes on \pre{simple/README.md}{simple polytopes},
+\pre{two-plane-join.md}{vertices on two planes}
+and the \pre{gluing/seam.md}{triangular seam}, revision
+\texttt{139737da} (2026).
+
+\bibitem{topp}
+The Open Problems Project, \emph{Hamiltonian tetrahedralizations},
+Problem~29, \url{https://topp.openproblem.net/p29}.
+
+\bibitem{ziegler}
+G.~M. Ziegler,
+\href{https://doi.org/10.1007/978-1-4613-8431-1}{\emph{Lectures on
+Polytopes}}, Graduate Texts in Mathematics \textbf{152},
+Springer, New York (1995).
+
+\end{thebibliography}
+\end{document}

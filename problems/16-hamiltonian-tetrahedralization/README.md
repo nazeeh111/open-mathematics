@@ -11,6 +11,15 @@
 
 The general problem remains open. For an overview, see [simple polytopes](simple/), [two planes](two-plane-join.md), [maximum degree four](noncofacial.pdf) and the [computer-assisted theorem through 21 vertices](four-cycle-cuts.pdf). Degrees in the maximum-degree theorem count the original edges of the polytope.
 
+### Beyond a single center of radius two
+
+Two further results apply to simplicial convex polytopes, with separate versions for polygonal facets.
+
+* **[An independent third layer](deeper-layers.pdf)** suffices if a vertex can reach every other vertex in at most three edges and no two vertices at distance three are adjacent.
+* **[Different centers in different pieces](changing-centers.pdf)** suffice under the splitting hypothesis of Theorem 1.1. Cut a four-connected surface triangulation along separating four-cycles. Place a temporary site in each quadrangle of a final piece and join it to its corners. For each piece with at least six original sites, some site must reach all original sites of that piece within two edges. No new point enters the mesh.
+
+The [guide](guide.md#can-we-go-beyond-two-steps) explains the prescribed contacts, the additional conditions for polygonal facets and the examples of unbounded diameter.
+
 ### Two steps along the original edges
 
 **If one vertex can reach all the others in at most two edges, the answer is yes.** This [radius-two theorem](radius-two.pdf) allows any number of vertices, arbitrary degrees, polygonal facets and coplanarities. Distances are measured before choosing any facet diagonals.
