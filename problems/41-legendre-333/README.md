@@ -1,6 +1,6 @@
 # Length-333 Legendre pairs
 
-**Open.** No pair passing all 332 nonzero shifts and no unrestricted nonexistence proof are known here.
+**Open.** There is no verified pair or unrestricted nonexistence proof here. [Read the handoff and the exact gap](HANDOFF.md).
 
 [Fourth moments of binary Legendre pairs (PDF)](moments/paper.pdf) · [LaTeX](moments/paper.tex) · [Source bundle](moments/arxiv.tar.gz) · [Two numerical checks](moments/anc/) · [Lean inequalities](lean/MomentCoupling.lean)
 
@@ -140,6 +140,8 @@ the sites and signs up to translation, reflection and overall sign.
 The second frequency may depend on the first reading. Three frequencies
 are necessary and sufficient if selected in advance. Finding the other
 325 signs remains open, as does the case without the rationality assumption.
+
+A [supplement with six further certificates](ninth/update/) leaves **222 placements in 74 classes** under the same hypotheses. The earlier optimality statements about the number of readings refer to the original 132 classes.
 
 [LaTeX](ninth/paper.tex) · [Source and certificates](ninth/arxiv.tar.gz) ·
 [Check the list or decode a reading](ninth/anc/README.md).
@@ -453,6 +455,8 @@ The second exclusion is over the field of 1,997 elements. It permits
 any Boolean function of three quadratic characters of linear forms,
 with free outputs at zeros. Both programs test 405,322,624 labeled
 assignments. Neither theorem excludes general sign words.
+
+A [separate check of quartic-character products](evidence/quartic/) evaluated 18,868,860,252 parameter settings. Of the 130 surviving the first five shifts, all fail a later shift. Both implementations agree. This search covers only the specified products.
 
 ## An equivalent Hadamard problem
 
