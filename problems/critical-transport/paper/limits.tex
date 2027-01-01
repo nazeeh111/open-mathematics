@@ -1,0 +1,43 @@
+\section{Why an unrestricted predictor cannot terminate}\label{sec:limits}
+There is a sharp logical distinction between an algorithm for a specified class of recursions and an algorithm for arbitrary microscopic rules. We give an explicit obstruction involving critical exponents, even with the critical point and every marginal law supplied. The construction is artificial. Its purpose is to specify a limit to the scope of the question.
+
+\begin{theorem}[Identical marginals, undecidable joint exponents]\label{thm:undecidable}
+There is a fixed synchronous finite-state stochastic rule on the triangular lattice, using only nearest neighbors and independent site randomness with polynomial transition probabilities in $p\in[0,1]$. The local rule is translation invariant. Its initial condition is a specified finite seed on a uniform background. There are two spreading populations. For every admissible seed, each population viewed separately has the full law of breadth-first exploration of independent site percolation of parameter $p$ with the origin open. The following quantities exist for all these seeds.
+\begin{enumerate}
+\item The threshold for both populations to survive forever is always $p_c=1/2$.
+\item At criticality the probability that both populations reach graph distance $R$ is $R^{-h+o(1)}$, with $h=5/48$ or $5/24$.
+\item The probability of both surviving forever as $p\downarrow1/2$ is $(p-1/2)^{b+o(1)}$, with $b=5/36$ or $5/18$, respectively.
+\end{enumerate}
+There is no algorithm which on every admissible finite seed determines which of these two pairs occurs. Even distinguishing the critical distance exponents to absolute accuracy $1/25$ is impossible in that sense.
+\end{theorem}
+
+\begin{proof}
+Use a fixed universal deterministic Turing machine on a separate track along the horizontal lattice direction. Its finite input and head lie in the row through the origin. Blank rows with no head stay blank. This is a nearest-neighbor update on a finite alphabet. Store a tape letter and optionally the head state at each vertex. A head site writes the new letter and a neighbor accepts the new head state when the transition points to it. Halting ignites an irreversible signal bit, copied to all neighbors at each time. The input does not affect the growth tracks except through this bit. Arbitrary finite words for the fixed universal machine are admissible. This is the usual finite-input halting problem \cite{turing}. In particular an algorithm deciding all these inputs could be applied to the program which, on input a program description, does the opposite of the predicted halting behavior of that program on its own description, giving a contradiction on its own description.
+
+Start each population active only at the origin. Use two synchronous phases per growth round, a clock bit initially identical at every site. On the growth phase an untested site adjacent to an active site in a population tries once to become active for the next round. Failure closes the site permanently for that population. Currently active sites retire, and the other phase holds the growth state. The signal and the machine update on both phases. Before the signal the two populations use the same Bernoulli trial at a site. After the signal their trials are independent. All sites and times use independent sources. In particular the update probabilities are polynomials of degree at most two. The end of activity in one population is absorbing for that population.
+
+Within either population the untested sites chosen for this round are determined by past states. They receive independent parameter-$p$ trials even given the entire past. Thus each marginal is exactly the classical exploration for all times. If the machine does not halt, the two explorations coincide. The claimed critical point and first pair of exponents follow from triangular site percolation \cite{onearm,smirperc}. Forcing the origin open divides the usual probabilities by $p$ near criticality. Graph and Euclidean distances are comparable, which preserves these exponents.
+
+If the machine halts at a finite time $T$ at a site $y$, the signal reaches a vertex $v$ by time $T+\operatorname{dist}(y,v)+O(1)$. The first possible trial there is at time at least $2\operatorname{dist}(0,v)-O(1)$. Outside a fixed ball $K$ depending only on the input, every trial therefore uses independent randomness between populations. We can assign two independent percolation configurations in advance outside $K$ by revealing each assigned bit at its unique trial. Call $E$ either reaching distance $R$ larger than the radius of $K$ or reaching infinity, and let $\theta_E$ be its one-population probability with the origin open. Let $H_E$ be its probability with all of $K$ forced open. The two-population probability $\Theta_E$ satisfies
+\[
+       p^{2|K|}\theta_E^2\le p^{2|K|}H_E^2
+              \le\Theta_E\le H_E^2\le p^{-2|K|}\theta_E^2 .
+\]
+For the lower bound require all attempted trials inside $K$ to succeed. Conditional on the exterior there are at most $2|K|$ such trials, with sharing possibly reducing the number. Along this all-success history both explorations reach all of $K$. For the upper bound simply force all of $K$ open. The last inequality follows by requiring the vertices of $K$ to be open in the marginal model. Constants are bounded for $p$ near $1/2$ at every fixed input. This proves the doubled exponents without any change of control coordinate. It also proves the same threshold, including no survival at criticality.
+
+Deciding either exponent pair decides whether the machine halted. The two intervals of radius $1/25$ around the distance exponents are disjoint. This completes the reduction.
+\end{proof}
+
+\begin{corollary}[No general convergence certificate]
+There is no computable rule of the seed giving a radius after which $-\log\Theta_R/\log R$ at criticality is always within $1/25$ of its limiting exponent.
+\end{corollary}
+\begin{proof}
+At any specified integer $R>1$ the probability is positive and computable by a finite sum. Before reaching distance $R$ there can be only as many active generations as there are vertices in the ball. The finite time bound gives a finite space-time dependence region. Evaluate the log ratio there to precision $1/200$ and use the gap between the two exponent intervals to decide halting.
+\end{proof}
+
+A variation also makes the location of a transition undecidable. Use one population and change its trial probability from $p$ to $p^2$ when reached by the signal. With no halt its threshold is $1/2$. On halting the same finite-core argument compares survival above and below by fixed positive multiples of ordinary percolation survival at $p^2$ for $0<p<1$, giving threshold $1/\sqrt2$. These intervals of parameters are separated by a fixed amount. Thus even an a priori promise of two candidate critical points would not suffice for a terminating predictor on that class.
+
+\notehead{A finite check of the coupling}
+The program \file{src/coupled.py} tests a small instance in which the first ring is shared and the trials beyond it are independent. To reach graph distance two, condition on the subset $S$ of successful first-ring trials. Let $c(S)$ be the number of its distinct neighbors on the second ring. The conditional probability is $q(S)=1-(1-p)^{c(S)}$. The three answers for independent, partly shared and identical explorations are $(\E q)^2,\E(q^2),\E q$ respectively. Direct enumeration of all $2^{18}$ one-color configurations at $p=1/2$ independently checks all 64 conditional counts. This tests the finite rule. The proof of undecidability uses the unbounded range of possible signal delays, which no finite list of tests can certify.
+
+There are strong earlier results on uncomputability in quantum phase diagrams \cite{bcw}. The construction here concerns a seeded stochastic evolution and joint observables of two colors. It says nothing against solving a particular honeycomb model, an equilibrium system with a prescribed symmetry, or a recursion satisfying the hypotheses of Theorem~\ref{thm:normal}. It explains why an algorithm should state which inputs guarantee its termination.

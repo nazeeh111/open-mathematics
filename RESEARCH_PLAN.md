@@ -55,6 +55,8 @@ Other unnumbered targets · [Balan–Wang stability for real phase retrieval](#b
 
 [Additional investigation · Inverse physics and Schiffer’s problem](#inverse-physics) · [Interactive lab, papers and verification](problems/inverse-physics/)
 
+[Additional investigation · Critical polymers and conformal loops](#critical-transport) · [Offline lab, manuscripts and checks](problems/critical-transport/)
+
 ## Prior work
 
 These eight investigations are outside the active queue. The ID links to the original question and the last column to the research record. All eight have partial results.
@@ -1326,3 +1328,14 @@ Does every finite loopless multigraph of maximum degree at most three admit a pr
 **Noisy and incomplete observations.** A [one-wave reconstruction rule](problems/inverse-physics/paper/one-tone.pdf) gives power rates in the angular resolution parameter for fixed objects outside shrinking frequency intervals. An extra low-frequency modulus bounds the remaining uncertainty on compact shape families. The [24-shape replay](problems/inverse-physics/benchmarks/buffered.json) checks a cheaper approximation with different numerical assumptions. In the planar tank, [two switched drives](problems/inverse-physics/paper/two-drives.pdf) compare ordered conductivity changes under fixed unknown contacts. The results do not imply unrestricted identification from two readings.
 
 **Wider aim.** Determine which hidden structures remain compatible with noisy data and how much another experiment can resolve. The project includes [electrical shape recovery](problems/inverse-physics/paper/one-current.pdf), [switchable contacts](problems/inverse-physics/paper/contact-scan.pdf), [physical tank data](problems/inverse-physics/benchmarks/tank_comparison.json) and a [programmable experiment engine](problems/inverse-physics/docs/engine.md). These are research drafts with explicit limits and reproducible checks.
+
+<a id="critical-transport"></a>
+## Critical polymers and conformal loops
+
+[Can a magnet predict a polymer?](problems/critical-transport/) · [Full study](problems/critical-transport/output/pdf/critical-transport.pdf) · [All experiments](problems/critical-transport/verification.md)
+
+**Open question.** Cut a boundary obstacle out of a simply connected domain, away from two marked ends. Measure the probability of polymer avoidance. Then take after-to-before ratios for expected visits by a killed walk and for the free boundary spin correlation. Do the eighth, fifth and tenth powers, respectively, approach the same limit as the honeycomb mesh shrinks?
+
+**Finite evidence.** A forecast for eight visit bits works well, but adding two side bits produces negative predicted probabilities. The [public side forecast](problems/critical-transport/FORECAST.md) predates those counts. A separate [forecast for three loop weights and two activation models](problems/critical-transport/FOLLOWUP.md) tests which corrections survive a change of scale.
+
+**Proofs and limits.** The [ordered walk argument](problems/critical-transport/output/pdf/ordered-walks.pdf) reduces the polymer problem to stated boundary estimates and cancellation of winding sums on a family of domains. The general lattice scaling limits remain open. The [loop estimates](problems/critical-transport/output/pdf/common-loops.pdf) and [bridge displacement law](problems/critical-transport/output/pdf/bridge-slopes.pdf) start in the continuum. A [separate calculation](problems/critical-transport/output/pdf/critical-laws.pdf) derives critical exponents for a class of recursive systems and gives an obstruction to a universal algorithm.

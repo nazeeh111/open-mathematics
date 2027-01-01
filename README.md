@@ -2,7 +2,7 @@
 
 Public repository for open research in mathematics.
 
-[Research plan and target index](RESEARCH_PLAN.md) · [Research engine · methods project](RESEARCH_PLAN.md#m20) · [Inverse Physics · interactive lab](problems/inverse-physics/) · [Prior work](#prior-work)
+[Research plan and target index](RESEARCH_PLAN.md) · [Research engine · methods project](RESEARCH_PLAN.md#m20) · [Inverse Physics · interactive lab](problems/inverse-physics/) · [Can a magnet predict a polymer?](problems/critical-transport/) · [Prior work](#prior-work)
 
 **[Featured study · Learning a decision tree from its answers](problems/23-decision-tree-learning/gate-rank/guards/)**
 
@@ -29,8 +29,14 @@ Draw four points in a square. Keep the first two if both others lie inside the q
 - [42 · Ten Layers — optimal sorting depth on 18 inputs](RESEARCH_PLAN.md#m42)
 - [Balan–Wang stability at the minimum measurement count](RESEARCH_PLAN.md#balan-wang) · [Open · Two blocks out of 16 trillion](problems/balan-wang/#a-certificate-for-47-sensors) · [Noise comparison](problems/balan-wang/tilt/)
 - [Inverse physics · Schiffer’s single-wave problem](RESEARCH_PLAN.md#inverse-physics) · [Partial results and open cases](problems/inverse-physics/docs/results.md)
+- [Self-avoiding walks and dilute loops](RESEARCH_PLAN.md#critical-transport) · [Conditional path theorem and open step](problems/critical-transport/output/pdf/ordered-walks.pdf)
 
 ## Results
+
+**[Can a magnet predict a polymer?](problems/critical-transport/)** Pick any of eight regions on a honeycomb lattice. Which will a self-avoiding path visit? A magnet and an ordinary random walk predict all 256 patterns without fitting polymer data. On the centered 992-site graph the largest error over any combination of patterns was **0.480 percentage points**. A second test asks which side of the path two points will occupy. It also shows where the rule breaks.
+
+[Try the offline lab](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/critical-transport/Lab.html) · [See the forecast before the count](problems/critical-transport/FORECAST.md) · [Read the study](problems/critical-transport/output/pdf/critical-transport.pdf) · [Reproduce the results](problems/critical-transport/verification.md)
+
 
 [01 · A 21-point representation of relation algebra 61₆₅](problems/01-relation-algebra-61-65/) gives an explicit Heawood-line-graph description of a 21-point representation; a representation on the same group of order 21 was found earlier by Peter Jipsen (communicated by R. Maddux). All 7,056 product cases pass the repository's checker and a second, separately written checker (neither is a third-party check). The existence of a representation on fewer than 27 points is Lean-verified in Lean 4 (RA6165.smaller_than_27, standard axioms only); the identification of the table with Atkins' 61₆₅ rests on the repository's mapping, which its checker cross-checks. The minimal number of points is not determined.
 

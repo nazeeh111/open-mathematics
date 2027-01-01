@@ -1,0 +1,97 @@
+"""Render GitHub illustrations from the actual honeycomb entries of the experiment."""
+from pathlib import Path
+import csv,json,subprocess,os
+from math import sqrt,log10,cos,sin,pi
+from reportlab.lib.colors import HexColor
+from PIL import Image
+import figures as f
+from pdfcheck import conf
+from figures import text,line,shape,dot,ink,sea,rust,gray,blue
+def data():
+    return json.loads(Path('Lab.html').read_text().split('application/json">')[1].split('</script>')[0])
+def rect(x,y,w,h,col):
+    f.c.setFillColor(HexColor(col));f.c.rect(x,y,w,h,stroke=0,fill=1)
+def begin(name,w,h):
+    f.folder=Path('tmp/pdfs');f.start(name,h,w)
+    rect(0,0,w,h,'#FCFCF9')
+def render(name):
+    f.finish()
+    target=Path('media');target.mkdir(exist_ok=True)
+    subprocess.run(['pdftoppm','-singlefile','-png','-scale-to','1860',str(f.folder/(name+'.pdf')),str(target/name)],check=True)
+    pic=Image.open(target/(name+'.png'))
+    pic.thumbnail((1040,576),Image.Resampling.LANCZOS);pic.save(f.folder/(name+'-preview.png'))
+def words():
+    begin('eight-probes',1024,462)
+    d=data();bit=d['sites']['8']
+    law=d['words']['8']['0'];graph=d['grid']['8']['full']
+    hit=lambda p:sum(1<<t for t in set(bit[i] for i in p) if t>=0)
+    path=next(p for p in graph['paths'] if hit(p)==42)
+    text(28,432,'ONE OF 256 PATTERNS',14,sea,True)
+    text(28,401,'A walk visits regions 2, 4 and 6',23,ink,True)
+    s=10.25
+    def at(i):
+        return 47+s*(1.5*(i//31)+(.25 if not i%2 else -.25)),95+(30-i%31)*s*sqrt(3)/2
+    for i,b in enumerate(bit):
+        if b>=0:
+            x,y=at(i)
+            shape([(x+s*1.035*cos((2*j+int(not i%2))*pi/3),y+s*1.035*sin((2*j+int(not i%2))*pi/3)) for j in range(3)],lw=0,fill='#87DABC' if (42>>b)&1 else '#E2E8EA',close=True)
+    for i,b in enumerate(bit):
+        for j in (([i+1] if i%31<30 else [])+([i+31] if i%2==0 and i//31<31 else [])):
+            line(*at(i),*at(j),('#439583' if (42>>b)&1 else '#97ACB5') if b>=0 and b==bit[j] else '#BED2D2',.8)
+    for j in range(8):
+        xs=[at(i)[0] for i,t in enumerate(bit) if t==j]
+        text(sum(xs)/len(xs),70 if j%2 else 374,str(j+1),16,sea if (42>>j)&1 else gray,True,'center')
+    shape([at(i) for i in path],'#FFFFFF',7.5)
+    shape([at(i) for i in path],'#00574F',4.6)
+    for i,lab,off in [(path[0],'a',-16),(path[-1],'b',16)]:
+        x,y=at(i);dot(x,y,6.4,ink,'#FFFFFF',1.3)
+        text(x+off,y-5,lab,17,ink,True,'center')
+    text(28,26,'Forecast',16,gray)
+    text(113,25,f"{100*law['joint'][42]:.4f}%",23,sea,True)
+    text(282,26,'Counted',16,gray)
+    text(364,25,f"{100*law['probability'][42]:.4f}%",23,ink,True)
+    line(572,24,572,438,'#CADADD',1.1)
+    text(600,432,'ALL 256 PATTERNS',14,sea,True)
+    text(600,401,'How close is the forecast?',23,ink,True)
+    text(600,365,'Forecast probability',14.5,gray)
+    X=lambda x:665+79*x
+    Y=lambda y:112+58*y
+    for j,t in enumerate(['0.001%', '0.01%', '0.1%', '1%', '10%']):
+        line(X(0),Y(j),X(4),Y(j),'#CCD9DC',.9)
+        line(X(j),Y(0),X(j),Y(4),'#DBE4E5',.8)
+        text(X(0)-11,Y(j)-4,t,14,gray,align='right')
+        text(X(j),Y(0)-21,t,14,gray,align='center')
+    line(X(0),Y(0),X(4),Y(4),ink,.8)
+    for ch,col,r in [('independent','#DD8455',2.35),('joint',sea,2.15)]:
+        for x,y in zip(law['probability'],law[ch]):
+            dot(X(log10(x)+5),Y(log10(y)+5),r,col)
+    text(818,63,'Counted probability',14.5,gray,align='center')
+    for offset,col,name in [(606,sea,'Magnet + walk'),(808,'#DD8455','Independent visits')]:
+        dot(offset,30,4.6,col)
+        text(offset+12,25,name,14.5,ink,True)
+    render('eight-probes')
+def reversal():
+    begin('reversal',1024,428)
+    text(28,398,'THE TWO-POINT TEST',14,sea,True)
+    text(28,368,'A polymer doubles back',23,ink,True)
+    f.colored_path(f.reversal(),10.3,51,58)
+    text(28,20,'Count upward from each dot. A has one crossing, B has two.',15,gray)
+    line(577,24,577,404,'#CADADD',1.15)
+    text(604,398,'992 SITES   /   CENTERED ENDS',14,sea,True)
+    text(604,368,'Chance of reversal',23,ink,True)
+    t=next(r for r in f.rows('side_laws') if (r['k'],r['shift'],r['pair'],r['outcome'])==('8','0','primary','1'))
+    for i,(value,col,lab) in enumerate([('independent',blue,'If independent'),('prediction',sea,'Walk prediction'),('polymer',rust,'Polymer count')]):
+        y=297-84*i;v=float(t[value])
+        text(607,y,lab,17,ink)
+        text(991,y,f'{v*100:.4f}%',22,col,True,'right')
+        rect(607,y-29,378,12,'#E7EFEE')
+        rect(607,y-29,v*5600,12,col)
+    line(605,68,988,68,'#CADADD',1.2)
+    gap=100*abs(float(t['prediction'])-float(t['polymer']))
+    text(607,30,'Absolute error',16,gray)
+    text(989,30,f'{gap:.4f} points',20,sea,True,'right')
+    render('reversal')
+
+if __name__=='__main__':
+    words()
+    reversal()
