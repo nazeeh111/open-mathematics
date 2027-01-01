@@ -1,6 +1,6 @@
 # Adjacent horizons in the IID multi-unit prophet inequality
 
-**ORdős Problem 58, 31 December 2026.** The [consolidated computer-assisted proof](horizon-comparison/comparison.pdf) gives strict decrease for every integer $1\le k\le T$. Each horizon has its own infimum over known nonnegative i.i.d. laws of finite positive mean.
+**ORdős Problem 58, revised 1 January 2027.** The [consolidated computer-assisted proof](horizon-comparison/comparison.pdf) gives strict decrease for every integer $1\le k\le T$. Each horizon has its own infimum over known nonnegative i.i.d. laws of finite positive mean.
 
 The unrestricted result is an author claim in an unrefereed preprint. Frontier's review concerns the [two-choice theorem](two-choice-kernel/) only. The [Lean proof of that theorem](monotonicity/lean/Prophet58/PairComplete.lean) covers the infimum over laws. Other formal results have their own verification records below. The general proof uses additional integer calculations outside Lean.
 
@@ -10,6 +10,22 @@ $$
 \mathrm{val}(k,T)-\mathrm{val}(k,T+1)>
 \frac{1}{400T}\sqrt{\frac{k}{(T+1)(T+1-k)}} .
 $$
+
+### Why the allowed laws matter
+
+The horizon comparison can reverse even with a fresh optimization
+at each horizon. Restrict the laws so that any two distinct positive
+finite odds of exceeding reward levels differ by a factor of at least
+16. There is no support size limit. With nine places the worst
+guarantee in that class goes **up** by more than $1/400000$ from
+23 to 24 offers. [Section 8](horizon-comparison/comparison.pdf#page=17)
+gives a three-value witness for 23 draws and a rule for every
+eligible law in the class at 24. [Check the inequalities](horizon-comparison/anc/spacing.py).
+
+A proof for the full class has to allow enough changes in the law.
+Nondecreasing changes to rewards, conditioning on an interval and
+taking an order statistic of independent copies all preserve this
+particular restriction.
 
 ### Start with two slots
 
@@ -42,7 +58,7 @@ The best split on this tree guarantees **89.9726%**. To get the full four-offer 
 
 The [two-choice replay](two-choice-kernel/kernel/) checks 117 modules in the Lean kernel, ending with the statement in terms of observable decisions and the two infima. The proofs now cover every horizon for $k\le4$ and for $k\ge1500$. They also cover every capacity when the longer horizon is at least 24,245. The [new reduction](horizon-comparison/anc/Row18.lean) also covers every capacity at 18 passes and every $k\ge 8M+108$ when $M=T+1-k\ge18$. The selected reduction for weak and strict decrease leaves [11,296,390 pairs](horizon-comparison/review.md) requiring separate work in Lean. The coefficient $1/400$ has its own [formal range](uniform-lower-bound/review.md).
 
-The [independent Lean replays](horizon-comparison/review.md) include the 452 project modules for the article input and 834 for the formal reduction. The [random clock](horizon-comparison/clock.md) and [two-endpoint test](horizon-comparison/capacities.md) reduce a range of comparisons to one local table and two price calculations. The [worked example](horizon-comparison/credit.md) shows how forced decisions affect the price. These tests are conditional. The remaining set has not been discharged.
+The [kernel replay records](horizon-comparison/review.md) cover the article input, the formal reduction and the [ordered comparison](horizon-comparison/order.md). This last argument accounts for how a larger selection budget changes the probability of taking an offer. The local estimates needed to apply it everywhere remain open. [Exact remaining work](horizon-comparison/review.md#what-would-close-the-formal-gap)
 
 To look up a case, run `python3 -I -B horizon-comparison/audit/cases.py 5 22` in this directory. Replace 5 with the number of slots and 22 with the shorter horizon. The program identifies a Lean theorem or checks the recorded cost bounds from the first and corrected second implementations. Run without numbers to check coverage of the entire reduction.
 
@@ -83,14 +99,14 @@ $$
 v_{k,T}-r\ge \frac{C-Z}{MT}>\frac{D}{400MT}.
 $$
 
-**Where to check each case.** Use the first matching row for the bound at the top of this page. Section numbers refer to the [uniform lower bound](uniform-lower-bound/reach.pdf).
+**Where to check each case.** Use the first matching row for the bound at the top of this page. Section numbers refer to the [consolidated paper](horizon-comparison/comparison.pdf).
 
 | Parameters | Verification |
 | --- | --- |
-| $k=2$, every $T\ge2$ | Section 3. [Two-choice proof](two-choice-kernel/) and [stronger estimate in Lean](uniform-lower-bound/anc/Check.lean) |
+| $k=2$, every $T\ge2$ | Section 4. [Two-choice proof](two-choice-kernel/) and [stronger estimate in Lean](uniform-lower-bound/anc/Check.lean) |
 | $k\le4$, $M\le12$, $k\ge44M$ or $D\ge73$ | Section 4, including $M=1$. [Lean theorem](monotonicity/lean/Prophet58/ReachComplete.lean) and [dependency reports](uniform-lower-bound/verified/lean.txt) |
-| $M\le3000$, or both $k\le15$ and $M\le6000$ | Section 6. [Rectangle data](uniform-lower-bound/anc/rectangles.txt) and [both calculations](horizon-comparison/review.md) |
-| All other pairs | Section 7. They have $D<73$ and either $M\ge6001$ or both $k\ge16$ and $M\ge3001$. [Region data](uniform-lower-bound/anc/bands.txt) and [both calculations](horizon-comparison/review.md) |
+| $M\le3000$, or both $k\le15$ and $M\le6000$ | Proposition 5.4. [Rectangle data](uniform-lower-bound/anc/rectangles.txt) and [both calculations](horizon-comparison/review.md) |
+| All other pairs | Proposition 6.2. They have $D<73$ and either $M\ge6001$ or both $k\ge16$ and $M\ge3001$. [Region data](uniform-lower-bound/anc/bands.txt) and [both calculations](horizon-comparison/review.md) |
 
 The last two rows bound the cost over whole ranges of parameters. Separate checks work directly with laws and policies in [162 adjacent comparisons](uniform-lower-bound/audit/finite.py) and [41 two-sided tests under reward caps](bounded-witnesses/).
 
@@ -100,6 +116,9 @@ For every capacity the all-horizon infimum equals the limit $\beta_k$, and
 $$
 v_{k,T}>\beta_k+\frac{\sqrt{k}}{200T(1+\sqrt{1-k/(T+1)})}.
 $$
+
+<details>
+<summary>Finite witnesses, upper bounds and leading constants</summary>
 
 For a fixed number $k$ of selections, the [minimum support size](list-length/list.pdf) of a law whose $n$-draw ratio beats $v_{k,n-1}$ has order $n$. Uniform lists sampled with replacement require order $n^2$ entries for every fixed $k\ge2$, and asymptotically $\beta_1 n^3$ for one selection. [Lean](list-length/anc/Check.lean) proves sufficiency of every length $L\ge12n^2$ for two choices at every horizon. At a **fixed** horizon the list-length comparison behaves differently. With one selection the infimum decreases strictly from length two. For $2\le k<n$ it increases from $L$ to $L+1$ for infinitely many $L$. [Exact example](list-length/verified/example.txt) · [LaTeX](list-length/list.tex) · [Source archive](list-length/arxiv.tar.gz) · [Verification](list-length/review.md)
 
@@ -126,6 +145,11 @@ $$
 $$
 
 The paper characterizes the optimizer, estimates weighted averages of adjacent drops and studies the large-capacity behavior of the fixed-capacity expansion. The [formal proof](monotonicity/lean/Prophet58/VirtualComplete.lean) covers the finite comparison used to reach the Brownian problem. [LaTeX](gaussian-limit/limit.tex) · [Source archive](gaussian-limit/arxiv.tar.gz) · [Reproduction](gaussian-limit/) · [Scope and verification](gaussian-limit/review.md)
+
+</details>
+
+<details>
+<summary>Earlier comparisons, individual laws and other selection budgets</summary>
 
 For $N=n+1\ge130000$ the [long-horizon theorem](long-horizons/time.pdf) proves, for every $1\le k\le n$,
 
@@ -211,6 +235,11 @@ For **the first twelve increments at every capacity**, the [affine bound](affine
 
 The [first three increments](early-steps/early.pdf) have a separate proof with explicit constants. For shorter horizons $k$, $k+1$ and $k+2$ the respective drops are at least $3/(512(k+1))$, greater than $3/(2800(k+1))$ and greater than $1/(1500(k+2))$. The [Lean theorem](monotonicity/lean/Prophet58/Early.lean) proves all three together for every $k\ge1$ without the general numerical estimates. [Source and checks](early-steps/) · [Review](early-steps/review.md) · [Submission archive](early-steps/arxiv.tar.gz)
 
+</details>
+
+<details>
+<summary>Historical estimates, proof packages and exploration notes</summary>
+
 Write $v_{k,T}=\mathrm{val}(k,T)$, $N=T+1$, $M=N-k$ and $D=\sqrt{kM/N}$ for adjacent horizons. The first two rows cover all cases. The earlier finite-reduction bound in the third row assumes $k\ge5$ and $M\ge2$.
 
 | Capacity and horizon | Comparison | Evidence |
@@ -287,7 +316,9 @@ For fixed $r$ forced rejections, the [normalized worst-case regret](near-capacit
 
 For fixed capacity the [positive body frequency](extremal/positive-frequency.md) eventually decreases at every horizon. The [two-sided finite-to-limit estimate](extremal/finite-limit-error.md) bounds the absolute error by $O_k(1/T)$. Neither estimate settles every adjacent sign. [Review and replay](ordered-cuts/finite-search/review.md)
 
-The [current Lean project](monotonicity/lean/) verifies specified parts of the proof. The full theorem uses the mathematics and integer programs in the [submission package](monotonicity/arxiv.tar.gz).
+For the corrected general comparison, use the [current proof package](horizon-comparison/arxiv.tar.gz) and [verification record](horizon-comparison/review.md).
+
+</details>
 
 ## Earlier two-choice pilot
 
@@ -301,8 +332,6 @@ The right endpoint applies to every admissible law. The left endpoint comes from
 
 The [three-draw proof](lower.md) uses a single quantile policy simultaneously across all reward levels. The [four-draw proof](upper.md) evaluates optimal Bellman decisions and the exact prophet benchmark. For fixed $r$ forced rejections, the [normalized worst-case regret](near-capacity/fixed-rejections.md) converges to the sharp additive regret of a bounded Poisson selection problem. Strict separation of the two- and three-rejection constants, followed by finite certificates, proves the third adjacent step at every capacity. A separate [support-size bound](extremal/support-size.md) shows that an ordinary-law sequence approaching the optimum at $k<T$ must allow at least $T+1$ atoms if its laws have finite support. [Rare-mean retuning](extremal/retuning.md) alone can fail on a fixed body.
 
-For fixed capacity the [positive body frequency](extremal/positive-frequency.md) eventually decreases at every horizon. The [two-sided finite-to-limit estimate](extremal/finite-limit-error.md) bounds the absolute error by $O_k(1/T)$. Neither estimate settles every adjacent sign. [Review and replay](ordered-cuts/finite-search/review.md)
-
-No external validation has been obtained.
+The pilot was an internal calculation. The [later review of the two-choice theorem](two-choice-kernel/) has a different scope from the general result.
 
 The [calibrated branch extension](ordered-cuts/root-extension.md) gives an exact cost formula and a quantitative obstruction to retaining a near-optimal shorter witness.

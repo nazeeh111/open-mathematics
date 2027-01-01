@@ -10,7 +10,7 @@ COST = (50643496448130551799808 + Fr(14143310853144437723938816, 21800)) / (
 )
 
 
-def certified(k, p, credit):
+def certified(k, p, credit, rate=Fr(1, 400), multiplier=1):
     lo = isqrt(S*S*k*p // (k+p))
     x, y = Fr(lo, S), Fr(lo+1, S)
     assert x*x*(k+p) <= k*p <= y*y*(k+p)
@@ -23,10 +23,10 @@ def certified(k, p, credit):
     high = y * (c0 + c1*y - c2*x*x)
     loss = x * Fr(lower, S)
     assert y/400 <= loss <= high <= k
-    q = MU / R
+    q = MU * multiplier / R
     for i in range(1, 14):
         q *= Fr((k+i)*p, (p-i)*R)
-    gain = loss - COST - (k-loss)*(1-credit)*q - y/400
+    gain = loss - COST - (k-loss)*(1-credit)*q - y*rate
     upper = high - COST - (k-high)*q
     assert upper >= 0
     return gain, upper/x, k-loss
@@ -58,7 +58,15 @@ def main():
             previous = remainder
             assert gain > 0
             print(p, k, gain * 10**9 // 1)
-    print("Both endpoint tests passed. Local acceptance remains a separate condition.")
+    for p, lo, hi, denom, factor in [(6200, 59, 68, 14000, Fr(1)),
+                                      (6100, 61, 66, 2000, Fr(62, 61)**13)]:
+        previous = 0
+        for k in (lo, hi):
+            gain, _, remainder = certified(k, p, 0, Fr(1, denom), factor)
+            assert previous <= remainder and gain > 0
+            previous = remainder
+            print(p, k, gain * 10**9 // 1)
+    print("All endpoint tests passed. Local acceptance is a separate condition.")
 
 
 if __name__ == "__main__":

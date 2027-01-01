@@ -34,7 +34,7 @@ The listed result folders are defaults for new work. Existing folders containing
 | [18](#m18) | Qubit minimum-output-entropy additivity | `problems/18-qubit-entropy-additivity` |
 | [19](#m19) | Efficient convex tiles for the integer lattice | [Proof and verification](problems/19-integer-lattice-tiles/) |
 | [21](#m21) | Hebbian learning stability | `problems/21-hebbian-learning-stability` |
-| [22](#m22) | Multi-unit prophet inequality | [Strict decrease for all capacities and horizons](problems/22-multi-unit-prophet-inequality/) |
+| [22](#m22) | Multi-unit prophet inequality | [Computer-assisted proof and formal scope](problems/22-multi-unit-prophet-inequality/) |
 | [23](#m23) | Polynomial-time proper learning of decision trees | [Partial result and checks](problems/23-decision-tree-learning/) |
 | [24](#m24) | P versus NP | [Open · robust retrieval bounds](problems/24-p-vs-np/) |
 | [25](#m25) | AME(8,6) on eight six-level systems | [Partial · 28 perfect cut pairs and six-site entanglement bounds](problems/25-ame-8-6/) |
@@ -377,6 +377,8 @@ Work in nazeeh111/open-mathematics under problems/21-hebbian-learning-stability.
 <a id="m22"></a>
 
 ### 22. Multi-unit prophet inequality
+
+**Current question.** Can the two external estimates in the [revised paper](problems/22-multi-unit-prophet-inequality/horizon-comparison/comparison.pdf) be proved inside Lean or replaced by a uniform comparison? [The ordered rule](problems/22-multi-unit-prophet-inequality/horizon-comparison/order.md) uses more information about the optimal policy. Its price still needs an upper bound. [Section 8](problems/22-multi-unit-prophet-inequality/horizon-comparison/comparison.pdf#page=17) rules out a family of shortcuts by proving a reversal for independently optimized laws with gaps in their tail odds. See the [verification record](problems/22-multi-unit-prophet-inequality/horizon-comparison/review.md#what-would-close-the-formal-gap) before extending any numerical checks.
 
 **1 January 2027.** The [kernel checks](problems/22-multi-unit-prophet-inequality/horizon-comparison/review.md) passed for the article input and the separate formal reduction. The [clock argument](problems/22-multi-unit-prophet-inequality/horizon-comparison/clock.md) uses a single finite time grid for many pass budgets. The [endpoint proof](problems/22-multi-unit-prophet-inequality/horizon-comparison/capacities.md) lets one table cover a whole interval of selection budgets. The [numerical example](problems/22-multi-unit-prophet-inequality/horizon-comparison/credit.md) still needs its local table checked. This work leaves the formal count at 11,296,390.
 

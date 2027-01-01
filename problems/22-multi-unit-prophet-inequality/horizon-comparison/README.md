@@ -40,6 +40,32 @@ formal range. To locate the proof used for five places and 22 versus
 The same command without the two numbers checks coverage of the
 whole reduction against the external computations.
 
+## How a restriction can reverse the answer
+
+Suppose the odds of exceeding any two reward levels are either equal
+or differ by a factor of at least 16. Ignore probabilities zero and
+one in this condition. The rewards can have any size and there can be
+infinitely many of them. The condition is imposed at both horizons.
+
+With **nine places**, the worst guarantee in this class **increases**
+from 23 to 24 draws by more than $1/400000$. For 23 draws put 39
+zeros, 45 sevens and 7 copies of 46 in a bag and draw with replacement.
+Even the optimal policy gets a ratio below $508/523-1/400000$. For
+24 draws the ten rows of [Table 1](comparison.pdf#page=19) supply
+rules that guarantee at least $508/523$ for every law in the class.
+
+The adversary can choose a new distribution at the longer horizon.
+This is stronger than a reversal for one fixed law. It also shows why
+the class of laws matters. Any attempt to turn the 23-draw witness
+into a 24-draw law with as low a ratio must create two closer odds.
+Changing reward sizes in order, conditioning on an interval, taking
+order statistics, and rescaling all odds preserve the separation.
+
+See [Section 8](comparison.pdf#page=17) and the [exact arithmetic](anc/spacing.py).
+A [two-choice example](odds.md) treats a narrower family with a single
+adjustable parameter. Both restrictions leave the original ORdős
+question about all laws unchanged.
+
 ## New arguments in the formal work
 
 * [One corner of a rectangle](corners.md) bounds the share of charges
@@ -47,6 +73,10 @@ whole reduction against the external computations.
 * [Two paths](paths.md) give an alternative comparison. One path
   records the decisions in the longer game. A second path records
   the value of one extra offer in the shorter game.
+* [Ordering the decisions](order.md) shows why the probability of
+  taking an offer increases weakly with the number of places at
+  a fixed pass budget. The resulting comparison uses a whole
+  column of decision probabilities at once.
 * [A bounded interval](levels.md) suffices to check a local inequality
   for that second comparison. Its universal cost estimate remains open.
 * [Four corners](rectangles.md) suffice to check a local bound on

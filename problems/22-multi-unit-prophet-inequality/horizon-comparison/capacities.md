@@ -135,3 +135,27 @@ arbitrary independent seed laws at the two horizons. The [endpoint
 arithmetic](anc/Comparison/EndValues.lean) uses a lower bound on $D_i$
 in the loss calculation and an upper bound in the saving. These
 bounds can be checked by squaring integers.
+
+## Starting a little earlier
+
+Keep the same table and choose $18\le Q\le P$ with $j<Q$.
+The scalar test can be made at the smaller starting budget $Q$
+if we replace $\mu$ there by $\mu(P/Q)^j$.
+
+To see why, fix the actual pass budget $M\ge Q$. Run the clock
+bound for $L=\max(M,P)$ and retain only the steps through $M$.
+On the steps that require payment, the two nonnegative branch terms
+have sizes $a<b$. The gain from the best split at budget $L$ is
+$b(a/b)^L$. This can only increase when $L$ decreases to $M$.
+The upper bound at the end of the shorter walk is no larger since
+the clock bounds are nondecreasing in the pass index. See
+[the shortening rule](anc/Comparison/ShorterBudget.lean).
+
+The charge still uses $L$ as its budget parameter. At a given
+probability $p$ that charge is
+$\mu L^j p^{j+1}/(R^{j+1}(1-p)^j)$. Since $L/M\le P/Q$, the new
+coefficient at $M$ pays for it. The power is $j$ because the price
+had a factor $1/L$. The moment bound then uses $Q$ as the lower
+budget, exactly as before. [The price comparison](anc/Comparison/Borrow.lean)
+and [the transfer](anc/Comparison/BorrowRange.lean) use the calibrated
+policy for the actual game throughout.

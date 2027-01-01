@@ -58,6 +58,11 @@ def plan (items : Array Item) : IO (Array Import) := do
     | "Comparison.EncounterMin" => ["Comparison.Encounter","Comparison.EncounterGoal",
         "Comparison.EncounterBirth"]
     | "Comparison.ShorterBudget" => ["Comparison.FromClock","Comparison.Rising"]
+    | "Comparison.RaceSupport" => ["Comparison.ContactOrder","Comparison.OrderedPolicy",
+        "Comparison.RaceMeeting","Comparison.RaceCredit","Comparison.RaceLine",
+        "Comparison.RaceTime","Comparison.RaceBound","Comparison.OneSide"]
+    | "Comparison.Earlier" => ["Comparison.Borrow","Comparison.BorrowRange",
+        "Comparison.CapacityModel","Comparison.ShorterBudget","Comparison.ClockTest"]
     | "Comparison.ClockTest" => ["Comparison.Settlement","Comparison.Redeem",
         "Comparison.EndValues","Comparison.FastParcel","Comparison.Assemble",
         "Comparison.FirstFrame","Comparison.OpenBound","Comparison.CapacityModel",
@@ -92,6 +97,20 @@ def requireTheorems (name : Name) : List String :=
   | "LongFive" => ["Prophet58.Support.LongFive.private_shorter"]
   | "ChannelFive" => ["Prophet58.Support.Cruise.strongInterval"]
   | "Comparison.ShorterBudget" => ["Prophet58.Encounter.Rising.trim","Prophet58.Encounter.Rising.short_gap"]
+  | "Comparison.Diagonal" => ["Prophet58.Threshold.Maximizer.diagonal"]
+  | "Comparison.ContactOrder" => ["Prophet58.Threshold.Matched.monotone"]
+  | "Comparison.OrderedPolicy" => ["Prophet58.Race.choose_plan"]
+  | "Comparison.Race" => ["Prophet58.Race.ordered","Prophet58.Race.Plan.branches"]
+  | "Comparison.RaceSum" => ["Prophet58.Race.Plan.reward","Prophet58.Race.reversed"]
+  | "Comparison.RaceCredit" => ["Prophet58.Race.Plan.column","Prophet58.Race.Plan.row","Prophet58.Race.Plan.total"]
+  | "Comparison.RaceMeeting" => ["Prophet58.Race.Covers.settle"]
+  | "Comparison.RaceBound" => ["Prophet58.Race.Test.gap","Prophet58.Race.Test.bound"]
+  | "Comparison.RaceLine" => ["Prophet58.Race.linear_iff"]
+  | "Comparison.RaceTime" => ["Prophet58.Race.Piece.suffices","Prophet58.Race.Holds.join","Prophet58.Race.Holds.finish"]
+  | "Comparison.RaceSupport" => ["Prophet58.Race.guard","Prophet58.Race.from_rays"]
+  | "Comparison.Borrow" => ["Prophet58.Encounter.Wait.Line.short_comparison","Prophet58.Capacity.short_price"]
+  | "Comparison.BorrowRange" => ["Prophet58.Capacity.Span.shortened","Prophet58.Capacity.Table.reuse"]
+  | "Comparison.Earlier" => ["Prophet58.Capacity.Credit.rent","Prophet58.Capacity.Credit.earlier_test"]
   | "Comparison.Copositive" => ["Prophet58.Encounter.Wait.Square.exact"]
   | "Comparison.CompleteCell" => ["Prophet58.Encounter.Wait.Integer.exact_test"]
   | "Comparison.Drift" => ["Prophet58.Encounter.Wait.Integer.left_covers","Prophet58.Encounter.Wait.Integer.right_covers"]

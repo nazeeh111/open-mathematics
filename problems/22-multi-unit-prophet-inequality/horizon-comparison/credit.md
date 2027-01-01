@@ -7,7 +7,8 @@ power of the odds of a take. The forced visits have the highest labels,
 so excluding them can make an appreciable difference to that price.
 
 This example proves an implication. The [Lean statements](anc/Comparison/ClockTest.lean)
-use the same hypothesis in both rows below. A complete table for the
+and [the earlier starting point](anc/Comparison/Earlier.lean) use
+the same hypothesis in all three rows. A complete table for the
 given grid must pass [the integer test](anc/Comparison/LawClock.lean),
 including every local comparison and the entire walk in time.
 
@@ -15,6 +16,7 @@ including every local comparison and the entire walk in time.
 | --- | --- | --- |
 | 59 to 68 | At least 6,200 | $1/14{,}000$ |
 | 63 to 66 | At least 6,200 | $1/400$ |
+| 61 to 66 | At least 6,100 | $1/2{,}000$ |
 
 Here $T=K+M-1$. A coefficient $s$ means that the drop between the
 two separately optimized guarantees exceeds
@@ -92,6 +94,14 @@ fraction excluded.
 | --- | ---: | ---: | ---: |
 | 6,200 | 0.0185 | 277,102 | 117,450 |
 | 7,500 | 0 | 975,282 | 454,639 |
+
+For the range from 61 through 66, apply the
+[shorter clock bound](capacities.md#starting-a-little-earlier).
+The multiplier is $(62/61)^{13}$. At 6,100 passes use no subtraction
+and a saving of $D/2000$. The endpoint margins in billionths,
+rounded down, are 2,564,957 and 110,116. For 59 through 68, the
+original test at 6,200 passes with saving $D/14000$ has margins
+of 20,748 and 7,503,330.
 
 Run `python3 -I -B audit/credit.py` to check these numbers and
 the obstruction by exact rational arithmetic. The [Lean proof](anc/Comparison/Credit.lean)
