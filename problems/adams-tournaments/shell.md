@@ -2,7 +2,7 @@
 
 [Paper](shell.pdf) · [LaTeX](shell.tex) · [Source bundle](shell-arxiv.tar.gz) · [Head table](shell-choices.txt) · [Status and references](reversal-status.md) · [Formal scope](lean/dense/README.md)
 
-**Paused on 20 December 2026.** This is a computer-assisted partial result. The full conjecture remains open. The count sums simple directed cycles of all lengths at least three, identifying cyclic rotations. Each comparison reverses a single arc. A tie does not qualify.
+**20 December 2026.** See the [later local matching and triangle bounds](windows.md). This is a computer-assisted partial result. The full conjecture remains open. The count sums simple directed cycles of all lengths at least three, identifying cyclic rotations. Each comparison reverses a single arc. A tie does not qualify.
 
 ## The result
 
