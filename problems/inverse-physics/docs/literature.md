@@ -39,6 +39,14 @@ In the strictly nested case the outer wall must be an extra closed zero surface 
 
 A different illumination, a frequency derivative, a second frequency, a point source, a dissipative medium, a shape change, an exterior source synthesizing a wave, and the missing corners in a smoothing limit all require separate experimental permissions. None is silently included in the single lossless wave.
 
+## From complex continuation to finite receiver data
+
+[Kirsch's domain derivative](https://doi.org/10.1088/0266-5611/9/1/005) supplies the linearized Dirichlet data from a normal displacement. [Savina](https://arxiv.org/abs/1009.1262) describes why continuation across an analytic wall for a general elliptic equation can be nonlocal. The [map paper](../paper/exterior-maps.pdf) uses a characteristic integral in each of two complex coordinates. It uses the boundary correspondence in [Marshall, Theorem 3.1](https://sites.math.washington.edu/~marshall/math_536/caratheodory.pdf) for the density statement. For the analytic jump argument compare [Kaneko, Lemma 8](https://www.numdam.org/article/AST_1981__89-90__11_0.pdf). The paper includes the local continuation argument it needs.
+
+In the [finite receiver paper](../paper/four-receivers.pdf), the outgoing trace estimate uses the flux identity of [Spence and coauthors, Lemma 2.2](https://people.bath.ac.uk/eas25/scom.pdf#page=9). The small-radius argument uses [Coste on semialgebraic projection](https://arxiv.org/abs/2611.31550). The all-size argument uses the Bessel [integer series](https://dlmf.nist.gov/10.8), [large-order asymptotics](https://dlmf.nist.gov/10.19), [spherical Wronskians](https://dlmf.nist.gov/10.50) and [plane-wave expansions](https://dlmf.nist.gov/10.60). [Bos and Waldron](https://www.math.auckland.ac.nz/~waldron/Preprints/Ball/ball.pdf) give the simplex interpolation formula. Its repeated-node property is proved directly in the paper. [Axler, Bourdon and Ramey, Chapter 5](https://www.axler.net/HFT.pdf#page=86) supplies the harmonic polynomial decomposition for the potential argument.
+
+These inputs do not decide whether a whole complex pattern identifies every connected smooth wall. The rank test here concerns finitely many angular values and derivatives. Likewise the result about gravitational probes fixes finitely many points and orders. A full exterior potential would give infinitely many harmonic moments.
+
 ## Calderón and electrode measurements
 
 | Setting | Scope and remaining caveat |

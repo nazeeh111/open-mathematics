@@ -2,15 +2,27 @@
 
 **Can one sound wave reveal the shape of a hidden object?**
 
-For every ellipse in the plane and every ellipsoid in space, the [scattering paper](paper/schiffer.pdf) gives a proof that it can. The wave has one fixed frequency and one direction. The observation is its complete complex far-field pattern, including phase. The competing shape may be any bounded C² sound-soft obstacle with connected exterior.
+A disk and a different smooth, strictly convex object give **exactly the same four complex readings**. One encloses over 7.448% more area. Place a fifth receiver at 338° and a noisy reply can still fit both. Move it a fraction of a degree and one reading settles the choice.
+
+[![A disk and its rival under one plane wave. Four identical readings. With absolute error 0.026945, moving the fifth receiver from 338 to 337.78125 degrees separates the two.](docs/fifth-receiver.png)](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/inverse-physics/demo/index.html)
+
+[**Download the interactive lab**](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/inverse-physics/demo/index.html) · [**Read the proof**](paper/four-receivers.pdf) · [**Get all code and papers**](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/inverse-physics/inverse-physics.zip) · [Reproduce the results](docs/reproduce.md)
+
+Save the HTML file and open it offline. Choose **Fifth receiver** and set the error to **±0.026945**. Select **Best whole degree** and take a reading. Then choose **Fine placement** and read again. The graph uses the computed complex signals. The [integer checks](proofs/twins.py) and [continuous bound](proofs/sweep.py) enclose the underlying continuum example.
+
+## A finite list and a complete pattern
+
+**No finite list certifies roundness.** For any disk or ball at any positive frequency, a different nonround, strictly convex analytic wall can match every chosen complex sample of the same plane wave. A deterministic experimenter can choose the next direction after each reply. A rival exists for each finite transcript, even with angular derivatives. The fifth reading resolves the two pictured candidates. A new rival can match all five.
+
+**Changing the kind of observation matters.** Give the experimenter exact mass, center of mass, any finite number of harmonic moments and fixed exterior potential readings as well. The ambiguity persists. One more scalar, the second moment of mass about the known center, certifies the ball. The [joint result](paper/map-inertia.tex) gives the sharp leading error for this comparison when that last measurement is noisy.
+
+**With all angles**, the [scattering paper](paper/schiffer.pdf) gives a proof for every ellipse in the plane and every ellipsoid in space. The rival may be any bounded C² sound-soft obstacle with connected exterior. The [exterior map paper](paper/exterior-maps.pdf) also proves uniqueness between members of a dense class of planar walls of unbounded complexity. Both results use one fixed frequency, direction and phase reference. **Arbitrary connected C² obstacles remain an open case here.**
+
+## See a reconstruction
 
 [![One-wave simulation. A hidden ellipse is estimated using 12 complex receiver samples. The model predicts 180 held-out directions.](docs/one-wave.gif)](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/inverse-physics/demo/index.html)
 
-*Simulation from the [archived measurements](benchmarks/ellipses.json). The finite fit assumes an ellipse. The proof uses the complete pattern and allows arbitrary smooth rivals.*
-
-[**Download the interactive lab**](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/inverse-physics/demo/index.html) · [**Read the scattering paper**](paper/schiffer.pdf) · [**Get the standalone project**](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/inverse-physics/inverse-physics.zip) · [Reproduce the results](docs/reproduce.md)
-
-Save the HTML file and open it locally. It runs offline. Start with **One wave**, fit the twelve complex readings and test the predictions. The rotating signal is a computed field. The estimator receives only marked far-field samples, the illumination and an initial guess.
+In **One wave**, fit twelve complex readings and check the predicted pattern at 180 unseen directions. The rotating signal is a computed field from the [acoustic simulation](benchmarks/ellipses.json). The finite fit assumes an ellipse. The proof uses the complete pattern and permits arbitrary smooth rivals.
 
 **Try to break the reconstruction.** In **Pressure paths**, reveal shape 02. The search slips through a gap and reaches 57% of the solid by mistake. Widen the guard band with the same measurements. Overlap rises from 32.4% to 97.0%. Now try the two disks. The revised algorithm still joins them. [See every trial](benchmarks/buffered.json) · [Read the finite-data proof](paper/one-tone.pdf)
 
@@ -33,6 +45,8 @@ These are research manuscripts with reproducible computations and bounded indepe
 | Start with | What you can learn |
 |---|---|
 | [One wave and a hidden shape](paper/schiffer.pdf) · [TeX](paper/schiffer-source.zip) | Recognize ellipses and ellipsoids, recover their centers and differences of squared semiaxes, and see the limits of a general reconstruction rule. |
+| [Four matching readings](paper/four-receivers.pdf) · [TeX and proof checks](paper/four-receivers-source.zip) | Place the fifth receiver, see why finite samples can never certify a ball, and identify the mass moment that changes the answer. |
+| [Reading an exterior map](paper/exterior-maps.pdf) · [TeX](paper/exterior-maps-source.zip) | Recover a planar shape from a dense class using one complete pattern. Compare receiver counts with and without feedback for bounded degree. |
 | [One-sided recognition](paper/one-sided.pdf) · [TeX](paper/one-sided-source.zip) | Use a size bound on just one candidate. See why a very long connected object can still pass a test based on a positive potential. |
 | [One more measurement](paper/second-look.pdf) · [TeX](paper/second-look-source.zip) | Discover when feedback changes what can be measured. Try the heat-flow experiment, then see how choosing the receiver phase changes the noise threshold in scattering. |
 | [One noisy wave](paper/one-tone.pdf) · [TeX](paper/one-tone-source.zip) | Follow paths from infinity, learn why a guard band matters and see how one extra low-frequency amplitude can control all compatible shapes in a compact family. |
@@ -105,6 +119,7 @@ For each experiment collect every group of physical worlds that can still give o
 ## Evidence and limits
 
 - [Arithmetic certificates](proofs/ball.py) and [rational electrical solver](inverse_physics/certified.py) check specified inequalities. The PDE proofs are human-readable mathematics. No machine formalization of the full paper is claimed.
+- [Withheld wave tests](benchmarks/maps.json) use a different forward solver from the inverse model. A local adaptive design improved the wall estimate over one fixed extra receiver in only three of 16 trials. A later [retry experiment](benchmarks/restart.json) reuses the same eleven readings. It changed one of 16 new in-family fits and reduced the worst sampled wall error from 1.525 to 0.0125. Four controls outside the fitted family still gave larger errors.
 - [Independent electrical discretizations](benchmarks/cross_solver.json) compare a circular expansion with electrode panels against linear triangles with perturbed geometry, contacts and material values. The synthetic allowance is empirical. An unmodeled object can survive if it happens to resemble a catalog entry.
 - [Water-tank replay](benchmarks/tank_comparison.json) uses 12 drives designed from the water reference, with 496 held-out voltage changes per phantom. Mean relative error was 19.43% versus 22.47% for 128 random equal-budget designs. One of the four phantoms favored random choice. These are existing measurements, with no live acquisition.
 - [Wave imaging](benchmarks/flow.json) uses independently fitted sources and a different inverse expansion. A poorly chosen cutoff fails. [Cutting the disk](benchmarks/cut.json) includes fixed-geometry transfer to finer meshes, on which the low residual of the fitting mesh does not persist.

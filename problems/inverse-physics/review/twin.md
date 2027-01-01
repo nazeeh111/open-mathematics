@@ -1,0 +1,8 @@
+**No consequential defect found in the four-receiver existence proof.** The argument establishes equality at the four specified angles and separation at 338°. It leaves the full-aperture uniqueness question open.
+
+- The far-field normalization, outgoing Green pairing and Morawetz flux give a stability factor below 44.789, within the stated 50. The strip estimate gives an interpolation error below \(3.27\times10^{-20}\). The manuscript’s rounded thresholds give a Brouwer bound below \(2.752\times10^{-11}\), inside the \(10^{-10}\) box.
+- I checked the signed interval operations, coefficient and derivative ordering, series tails, constant enclosures and geometry. Independent calculations from the tables gave a maximum four-angle trial discrepancy of about \(1.84\times10^{-15}\) and maximum complex row mismatch of \(2.47\times10^{-14}\) or less. The leading trial gaps were 0.05388742729 at 338° and 0.05385402670 at 337°. Ten trace checks per object, including two between nodes, agreed with the stated bounds. These independent calculations were numerical spot checks. I did not repeat the full interval run.
+
+**Low severity, wording only.** `paper/map-twin.tex` line 3 assigns degrees to all angles, while lines 87–111 use a radian parameter in \(e^{i\phi}\) and the Fourier strip. `proofs/twins.py` lines 192–194 use \(2\pi i/n\) for sample index \(i\). Explicitly stating that reported directions use degrees and the analytic parameter \(\phi\) uses radians would resolve the ambiguity.
+
+I read `BRIEF.md`, `paper/map-twin.tex`, `proofs/twins.py`, `proofs/twins-input.json` and `proofs/equator.py` from packet `8536c7ce…225f`. I reviewed `equator.py` only for the shared constants and arithmetic. No edits made.

@@ -5,7 +5,17 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 PAPER = Path(__file__).resolve().parents[1] / "paper"
-ARTICLES = ("schiffer", "one-sided", "one-tone", "second-look", "two-drives", "one-current", "contact-scan")
+ARTICLES = (
+    "schiffer",
+    "exterior-maps",
+    "four-receivers",
+    "one-sided",
+    "one-tone",
+    "second-look",
+    "two-drives",
+    "one-current",
+    "contact-scan",
+)
 
 
 def dependencies(name):
@@ -25,6 +35,22 @@ def dependencies(name):
                     queue.append(arg + ".tex")
             for arg in re.findall(r"\\includegraphics(?:\[.*?\])?\{([^}]+)\}", tex):
                 queue.append(f"art/{arg}.pdf")
+    if name == "four-receivers":
+        files["benchmarks/twins.json"] = (PAPER.parent / "benchmarks/twins.json").read_bytes()
+        for filename in (
+            "equator.py",
+            "twins.py",
+            "twins.json",
+            "twins-input.json",
+            "jets.py",
+            "jets.json",
+            "sweep.py",
+            "sweep.json",
+        ):
+            files["proofs/" + filename] = (PAPER.parent / "proofs" / filename).read_bytes()
+    if name == "exterior-maps":
+        for filename in ("maps.py", "maps.json"):
+            files["proofs/" + filename] = (PAPER.parent / "proofs" / filename).read_bytes()
     return files
 
 

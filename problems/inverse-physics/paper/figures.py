@@ -711,6 +711,125 @@ def heat_budget():
     writer.save()
 
 
+def twin_directions():
+    from math import cos, hypot, pi, sin
+
+    start("twin-directions", 211)
+    data = json.loads((ROOT / "benchmarks/twins.json").read_text())
+    text(6, 195, "Which wall made the wave?", 11, ink, bold=True)
+    text(207, 195, "Distance between the complex predictions", 10.8, ink, bold=True)
+    cx, cy, scale = 89, 105, 58
+    stroke([(cx - 78, cy), (cx + 78, cy)], line, 0.55)
+    stroke([(cx, cy - 76), (cx, cy + 76)], line, 0.55)
+
+    def pos(x, y):
+        return cx + scale * x, cy + scale * y
+
+    def radial(i, r):
+        return pos(r * cos(i * pi / 180), r * sin(i * pi / 180))
+
+    for i in range(0, 360, 5):
+        stroke([radial(i, 1.25), radial(i, 1.30 if i % 30 == 0 else 1.27)], gray, 0.6)
+    path = data["outline"] + [data["outline"][0]]
+    stroke([pos(x, y) for x, y in path], copper, 1.9)
+    stroke([radial(i, 0.8) for i in range(361)], green, 1.5)
+    for i in data["first_angles"]:
+        dot(*radial(i, 1.29), 2.6, ink)
+    stroke([radial(338, 1.04), radial(338, 1.40)], ink, 0.7)
+    dot(*radial(338, 1.29), 4.2, "#f7cd80", ink, 1.0)
+    text(176, 58, "338°", 8.3, ink, "mid", True)
+    for i in (-9, 0, 9):
+        stroke([(6, cy + i), (26, cy + i)], gray, 1)
+        stroke([(23, cy + i + 2), (26, cy + i), (23, cy + i - 2)], gray, 1)
+    text(10, cy - 20, "p", 8.4, gray, "mid")
+    stroke([(17, 9), (31, 9)], green, 1.8)
+    text(36, 6, "Disk", 8.6, ink)
+    stroke([(83, 9), (97, 9)], copper, 1.8)
+    text(102, 6, "Second wall", 8.6, ink)
+
+    def x(i):
+        return 227 + 209 * i / 360
+
+    def y(v):
+        return 48 + 2020 * v
+
+    gap = [hypot(a - b, c - d) for (a, c), (b, d) in zip(data["disk"], data["rival"], strict=True)]
+    for tick in (0, 0.02, 0.04, 0.06):
+        stroke([(x(0), y(tick)), (x(360), y(tick))], line, 0.6)
+        text(x(0) - 6, y(tick) - 3, format(tick, ".2f"), 8, gray, "right")
+    for i in (0, 90, 180, 270, 360):
+        text(x(i), 20, str(i) + "°", 8.2, gray, "mid")
+    stroke([(x(i), y(a)) for i, a in enumerate(gap + [gap[0]])], green, 1.6)
+    for i in data["first_angles"]:
+        dot(x(i), y(gap[i]), 2.7, ink)
+        text(x(i), y(0) - 13, str(i) + "°", 7.8, ink, "mid", True)
+    i = data["selected"]
+    dot(x(i), y(gap[i]), 3.8, "#f7cd80", ink, 1.0)
+    stroke([(x(i) - 5, y(gap[i])), (x(i) - 39, y(gap[i]))], ink, 0.65)
+    text(x(i) - 43, y(gap[i]) - 3, "Fifth reading", 8.6, ink, "right", True)
+    text((x(0) + x(360)) / 2, 6, "Receiver direction", 8.6, gray, "mid")
+    writer.save()
+
+
+def mapped_walls():
+    from math import cos, pi, sin
+
+    start("mapped-walls", 180)
+    text(5, 165, "One parameter circle, many possible walls", 11, ink, bold=True)
+    for x, coeff, cap in [
+        (73, [0.33, 0.17], "Two negative powers"),
+        (224, [0.07, 0.02, 0.174j], "Three negative powers"),
+        (375, [0.1j, 0.035, 0.02, 0.014j, 0.092], "Five negative powers"),
+    ]:
+
+        def z(phi, coeff=coeff):
+            return complex(cos(phi), sin(phi)) + sum(
+                c * complex(cos(j * phi), -sin(j * phi)) for j, c in enumerate(coeff, 1)
+            )
+
+        def pt(i, x=x, z=z):
+            w = z(2 * pi * i / 432)
+            return x + 48 * w.real, 89 + 48 * w.imag
+
+        stroke([(x - 65, 89), (x + 65, 89)], line, 0.65)
+        stroke([(x, 27), (x, 151)], line, 0.65)
+        stroke([pt(i) for i in range(433)], green, 1.7)
+        for i in range(0, 432, 36):
+            dot(*pt(i), 1.9, copper)
+        text(x, 8, cap, 9, ink, "mid")
+    writer.save()
+
+
+def maps_holdout():
+    start("maps-holdout", 205)
+    data = json.loads((ROOT / "benchmarks/maps.json").read_text())
+    text(5, 190, "Maximum sampled wall error", 11, ink, bold=True)
+    rows = data["cases"]
+
+    def x(i):
+        return 49 + 20.1 * i
+
+    def y(v):
+        return 28 + 45.5 * (log10(v) + 3)
+
+    block(x(16) - 9, 22, 78, 151, pale)
+    text(x(17.5), 184, "Higher degree", 8.6, gray, "mid")
+    for val in (1, 0.1, 0.01, 0.001):
+        stroke([(35, y(val)), (441, y(val))], line, 0.6)
+        text(30, y(val) - 3, format(val, "g"), 8.4, gray, "right")
+    for i, r in enumerate(rows):
+        q = [y(r[key]["wall_error"]) for key in ("fixed", "adaptive")]
+        stroke([(x(i), q[0]), (x(i), q[1])], ink, 0.65)
+        dot(x(i), q[0], 2.65, "#ffffff", green, 1.15)
+        dot(x(i), q[1], 1.9, copper)
+        text(x(i), 8, str(i + 1), 8, gray, "mid")
+    dot(203, 193, 2.65, "#ffffff", green, 1.15)
+    text(209, 190, "Fixed", 8.6, ink)
+    dot(250, 193, 1.9, copper)
+    text(256, 190, "Adaptive", 8.6, ink)
+    writer.save()
+
+
 if __name__ == "__main__":
     for fun in (
         rates,
@@ -727,5 +846,8 @@ if __name__ == "__main__":
         two_drives,
         one_sided,
         heat_budget,
+        twin_directions,
+        mapped_walls,
+        maps_holdout,
     ):
         fun()
