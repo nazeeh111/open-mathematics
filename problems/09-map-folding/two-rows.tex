@@ -26,7 +26,7 @@
 \raggedbottom
 \title[Two-row map folding]{A cubic algorithm for two-row map folding}
 \author{Nazeeh Abdul-Hadi}
-\date{December 31, 2026}
+\date{December 31, 2026. Revised January 1, 2027}
 \keywords{Map folding, origami, dynamic programming, interval parsing}
 \begin{abstract}
 Can the squares of a fully labelled $2\times n$ map be stacked
@@ -1886,39 +1886,38 @@ and concatenation in $U,F$ to obtain \eqref{eq:test}.
 Proposition~\ref{prop:time} supplies the bounds.
 \end{proof}
 
-\section*{Scope and provenance}
-The construction concerns fully assigned unit grids. It gives
-no test for a prescribed folding motion or a partially labelled
-map. The method uses the fact that the seam pairs every
-square with exactly one other square. A third row gives two
-seam matchings sharing the middle row, so this single forest
-of intervals is no longer available.
+\section*{Scope and verification}
+The result concerns final stacks of fully labelled unit grids.
+It gives no test for a prescribed motion or a partially labelled
+map. With two rows the seam pairs all squares. With three, the
+two seam matchings share the middle row and we lose the single
+laminar family of intervals.
 
-The accompanying Lean~4 development proves that the executable
-Boolean chart accepts precisely $L_2$ on all bit strings. It
-also proves $\mathrm{P}$ membership on a deterministic one-tape
-machine with the same input convention as \cite{A}. These are
-separate checks. In particular the polynomial machine clock
-need not be cubic.
+Lean~4 verifies that the executable chart accepts precisely $L_2$
+on all bit strings. It separately proves membership in $\mathrm P$
+on a deterministic one-tape machine with the input convention
+of \cite{A}. The polynomial machine clock need not be cubic.
 
-For $m=2n$, the Lean chart has $m$ rows of $2m+1$ addresses
-with six Boolean answers per address. The measured version
-charges every candidate index even when a scan could stop
+For $m=2n$ the chart has $m$ rows of $2m+1$ addresses.
+Charge a visit to every candidate even if a scan could stop
 early. After a successful local check the exact charge is
 \[
                  4m^3+3m^2+n+1 .
 \]
-To see the count, the local and prefix passes cost $n$ and
-$2m+1$. Allocating the rows and visiting their addresses costs
-$m(2m+2)$. At length $j$, precisely $2m+1-j$ intervals fit.
-Each has six scans of $j$ positions. Finally the two cuts
-cost $m^2$ visits. Summing for $0\le j<m$ gives the formula.
-For example the five-column map in Figure~\ref{fig:enws}
-has charge $4306$. Lean verifies the shape, the charge and
-agreement with the executable. Proposition~\ref{prop:time}
-counts word operations on preallocated RAM arrays. These
-counts describe the algorithm, independently of compiler and
-memory-allocation costs.
+Indeed the local and prefix passes cost $n$ and $2m+1$.
+Allocating the rows and visiting their addresses costs $m(2m+2)$.
+At length $j$ precisely $2m+1-j$ intervals fit, each with six
+scans of $j$ positions. Sum over $0\le j<m$ and add $m^2$ for
+the cuts. Figure~\ref{fig:enws} costs $4306$ visits. Lean verifies
+this count. Proposition~\ref{prop:time} gives the word RAM bound,
+independently of the compiler and allocator.
+
+Lean also verifies a flat array implementation. For length $j$
+and start $i$, store six bits at address $j(2m+1)+i$.
+Follow the chart by the $2m+1$ prefix sums, adding $2m$ to
+each so that it lies between $0$ and $4m$. The two arrays
+occupy $(m+1)(2m+1)=8n^2+6n+1$ words. If $1\le n<2^k$,
+then $2k+4$ bits suffice for each address and stored value.
 
 \subsection*{Acknowledgments}
 I thank Erik D. Demaine for sharing his repair of the two

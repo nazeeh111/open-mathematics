@@ -6,10 +6,10 @@
 
 | Fully labelled grid | Static recognition | Evidence |
 | --- | --- | --- |
-| 2 × n | $O(n^3)$ time and $O(n^2)$ words on a word RAM | [Proof guide](two-rows.md) · [Executable](lean/CyclicChart.lean) · [Exact scheduled count](lean/ExactVisits.lean) |
+| 2 × n | $O(n^3)$ time and $O(n^2)$ words on a word RAM | [Proof guide](two-rows.md) · [Executable](lean/CyclicChart.lean) · [Flat array](lean/FlatChart.lean) · [Exact scheduled count](lean/ExactVisits.lean) |
 | 3 × n | NP-complete, even with both seam strings fixed | [Physical statement](lean/PhysicalClassification.lean) · [Reduction and checks](verification.md) |
 
-Both heights use the same [bit convention](lean/HeightLanguage.lean) and [one-tape complexity classes](lean/MachineCompleteness.lean). Lean proves the two classifications, correctness of the two-row program and its exact loop charge. The RAM cost of one visit and the comparison with textbook NP are written arguments.
+Both heights use the same [bit convention](lean/HeightLanguage.lean) and [one-tape complexity classes](lean/MachineCompleteness.lean). Lean proves the two classifications, correctness of both two-row implementations, the scheduled loop count and the array bounds. The RAM cost of one visit and the comparison with textbook NP are written arguments.
 
 ## Two rows
 
@@ -322,7 +322,7 @@ For a prescribed pair of nine-column strip orders, some interior cut is necessar
   author = {Nazeeh Abdul-Hadi},
   title = {A cubic algorithm for two-row map folding},
   year = {2026},
-  note = {Research preprint, 31 December},
+  note = {Research preprint, 31 December 2026, revised 1 January 2027},
   url = {https://github.com/nazeeh111/open-mathematics/blob/main/problems/09-map-folding/two-rows.pdf}
 }
 ```
