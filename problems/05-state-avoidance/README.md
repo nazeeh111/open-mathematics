@@ -28,7 +28,16 @@ $$
 
 Consequently $\liminf_{n\to\infty} A_2(n)/n^{3/2}\ge1/64$. The coefficient $1/64$ describes this family. A [second parameter choice](exponent/ramp/Density.lean) gives the same order of growth as a lower bound for any prescribed fraction below one of the targets in a single table.
 
-**The unrestricted exponent remains open.** The earlier linear conjecture is false. The new lower bound removes the square-root logarithmic loss in [Xinping Su’s construction](https://doi.org/10.5281/zenodo.25666048). The [two-cycle upper bound](exponent/) gives $O(n^{3/2})$ when one letter has exactly two directed cycles, even with trees leading into them. [Su’s general upper bound](https://doi.org/10.5281/zenodo.25337336) is quadratic.
+**The unrestricted exponent remains open.** For $n\ge257$ the bounds are
+
+$$
+\max\left\{\frac{n^{3/2}}{1024},\,\frac{n^{3/2}}{64}-n\right\}
+\le A_2(n)\le \frac{n(n+1)}{2}-2.
+$$
+
+See [the remaining obstacle](exponent/#what-would-change-the-answer) for the distinction between this family and the maximum.
+
+The interval construction removes the square-root logarithmic loss in [Xinping Su’s construction](https://doi.org/10.5281/zenodo.25666048). The [two-cycle upper bound](exponent/) gives $O(n^{3/2})$ when one letter has exactly two directed cycles, even with trees leading into them. [Su’s general upper bound](https://doi.org/10.5281/zenodo.25337336) is quadratic.
 
 ## How the interval works
 
@@ -52,18 +61,27 @@ The gap occurs in an infinite family. The [proof](exponent/relay/#what-forces-th
 
 When a predecessor disappears on one ring, an interval of predecessors can take its place on another. The [proof counts their contributions across many cuts](exponent/cascade/#counting-intervals-across-cuts). On 786,433 states the explicit avoiding word lets the count rise from **8 to 60** before clearing it. The obstruction concerns the decreasing strategy. The same family admits avoiding words of length $O(n^{4/3}\log n)$.
 
+## How many starts can still matter?
+
+Pick a prefix and look at its image. During the rest of the word, two visits to the target need different starting states if the letters between the visits do not bring the target back to itself. If enough such visits are required, some prefix must miss the target.
+
+The [four-page note on counting returns](exponent/returns/returns.pdf) gives an infinite family where the cheapest proof using this count against the full prefix image costs $\Theta(n^2/\log n)$ letters. Actual avoidance takes $\Theta(n^{3/2})$. Extra states keep the image large while the avoiding word leaves them alone. The [proof](exponent/returns/) identifies the states that account for this extra cost.
+
 ## Verify the results
 
-From this directory, use Lean 4.19.0 and Python 3.10 or later. All four builds use the [original definitions](lean/StateAvoidance.lean). The example and the finite checks need only the Python standard library.
+From this directory, use Lean 4.19.0 and Python 3.10 or later. All five builds use the [original definitions](lean/StateAvoidance.lean). The example and the finite checks need only the Python standard library.
 
 ```sh
 sh exponent/ramp/replay.sh
 sh exponent/lean/replay.sh
 sh exponent/relay/replay.sh
 sh exponent/cascade/replay.sh
+sh exponent/returns/replay.sh
 ```
 
-The first command rebuilds the [construction](exponent/ramp/EveryOrder.lean), compares [nine axiom reports](exponent/ramp/axioms.txt) and checks the [finite certificates](exponent/ramp/certificates.json), including 1,497,928 interval cases. The second checks the [upper-bound and alphabet-reduction results](exponent/#reproducible-checks). That guide distinguishes the conditional Lean statements from the arguments on paper. The third checks the [two suffixes](exponent/relay/) and replays the [numerical examples](exponent/relay/certificates.json). The fourth verifies the [finite count across cuts](exponent/cascade/Cuts.lean) and [rebuilds both rows](exponent/cascade/check.py) at five orders. The [window estimates](exponent/cascade/#the-two-window-properties) used by that count have written proofs.
+The first command rebuilds the [construction](exponent/ramp/EveryOrder.lean), compares [nine axiom reports](exponent/ramp/axioms.txt) and checks the [finite certificates](exponent/ramp/certificates.json), including 1,497,928 interval cases. The second checks the [upper-bound and alphabet-reduction results](exponent/#reproducible-checks). That guide distinguishes the conditional Lean statements from the arguments on paper.
+
+The third checks the [two suffixes](exponent/relay/) and replays the [numerical examples](exponent/relay/certificates.json). The fourth verifies the [finite count across cuts](exponent/cascade/Cuts.lean) and [rebuilds both rows](exponent/cascade/check.py) at five orders. The [window estimates](exponent/cascade/#the-two-window-properties) used by that count have written proofs. The fifth checks the [incompatible cuts and conditional cost bound](exponent/returns/#replay) and rebuilds the binary examples.
 
 ## The original counterexample
 
