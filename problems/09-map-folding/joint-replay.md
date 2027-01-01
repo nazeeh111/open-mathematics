@@ -1,52 +1,96 @@
-# A clean replay of the map-folding proofs
+# Replaying the two-height map folding proof
 
-On 29 December 2026 a [fresh Linux build and kernel replay](https://github.com/nazeeh111/open-mathematics/actions/runs/52557883987/job/162617067925) checked both heights in a single Lean environment. The [research commit](https://github.com/nazeeh111/open-mathematics/tree/672e256981ede99f43e0b13ba9dd42ecacffd1f3/problems/09-map-folding) and [runner commit](https://github.com/nazeeh111/open-mathematics/tree/9314f623c11ca429d5599c3ec3e78c9fef444329/.github/workflows/verify-09.yml) have the same Git tree for the problem directory, `eb5303aec8ed9d66dcfeb517c585df2648a27dbe`.
+**The [clean Linux run](https://github.com/nazeeh111/open-mathematics/actions/runs/53053330695/job/164280694027) passed on 31 December 2026.** One uninterrupted invocation of [KernelReplay](lean/KernelReplay.lean) rechecked 20,069 logical declarations, including 15,058 theorems in 599 project modules. It started from Lean and Std. The two heights share one kernel environment.
 
-## What passed
+[Theorem statements](lean/TwoRows.lean) · [Reader’s guide](two-rows.md) · [Log extract](two-row/evidence/kernel.txt) · [Input checksums](two-row/evidence/inputs.sha256) · [Offline proof archive](two-rows-replay.tar.gz)
 
-| Kernel replay | Count |
-| --- | ---: |
-| Original three-row modules | 161 |
-| Additional modules | 354 |
-| Modules together | 515 |
-| Logical declarations replayed | 17,885 |
-| Theorems among them | 13,382 |
+## What the result says
 
-The dependency audit reported only `propext`, `Quot.sound` and `Classical.choice`. The final invocation of [KernelReplay](lean/KernelReplay.lean) started from Lean and Std. It submitted the logical declarations from both developments to that kernel environment. The initial three-row dependency audit ran separately. The runner checked that each compiled project module was replayed and that the tracked inputs kept the same checksums.
+The binary input gives one mountain or valley for every internal unit crease. Neither an order nor an auxiliary comparison is part of the input. In [the definition of a stack](lean/RowExtension.lean), the creases on each side form a matching. Alternation is forbidden for any two edges of the same matching. [ConsecutiveRanks](lean/ConsecutiveRanks.lean) proves that allowing arbitrary gaps between ranks does not change existence.
 
-* **Three rows.** [PhysicalClassification](lean/PhysicalClassification.lean) proves NP-completeness on binary words in the project's one-tape model. [HeightLanguage](lean/HeightLanguage.lean) identifies the static folding language at height three. The comparison with textbook NP is written out in the three-row paper.
-* **Two rows.** [BoundaryTarget](lean/BoundaryTarget.lean) gives a polynomial clock for the interval test and [WordSound](lean/WordSound.lean) proves that every accepted word folds. [ResidualCore](lean/ResidualCore.lean) reduces a missed word to a path without a matching. [FirstDivision](lean/FirstDivision.lean) proves the existence of an initial split on every full core with more than two straight steps. It describes two obstructions after restriction. Excluding both would prove completeness. [InteriorCuts](lean/InteriorCuts.lean) gives two interior starts when no step has exactly one strict descendant. [ExposedTurn](lean/ExposedTurn.lean) excludes a class of mixed returns from a shortest failure.
+* **Correctness and completeness.** `TwoRows.recognition` identifies the Boolean chart, the cyclic interval criterion and the one-tape parser with physical foldability on every bit string, including invalid lengths. `TwoRows.finite_decision` uses consecutive ranks and an existential width. The program is [Morgan.Chart.accepts](lean/CyclicChart.lean).
+* **Cost.** With $n$ columns and $m=2n$, `TwoRows.work` verifies $m$ rows of $2m+1$ positions with six Boolean entries per position. `TwoRows.schedule` gives exactly $4m^3+3m^2+n+1$ scheduled visits after a successful local test. It charges all candidates even if an implementation can stop early. The written RAM argument charges a constant number of word operations per visit in preallocated arrays. Neither the theorem nor that argument counts the instructions or allocations of the Lean runtime.
+* **Complexity classes.** `TwoRows.classification` and `TwoRows.finite_classification` put two rows in P and prove three rows NP-complete under deterministic polynomial many-one reductions. They also give the equivalence between polynomial recognition for three rows and P = NP. The [clock](lean/BoundedCode.lean), [machines](lean/ClockedMachine.lean), [transducers](lean/MachineTransducer.lean) and [definitions of P and NP-completeness](lean/MachineCompleteness.lean) are shared. Lean proves a polynomial bound on actual steps of a deterministic one-tape machine deciding the two-row language. The machine uses a more conservative schedule than the RAM chart. The identification with textbook complexity classes is a written argument in the [three-row paper](grid-hardness.pdf).
+* **Proof boundary.** This is static, fully assigned flat foldability. The Lean proof is for the new interval algorithm. It does not certify a continuous motion, the literal Demaine–Liu–Morgan strip search, the cost of compiling Lean, or the Python, C++ and JavaScript programs.
 
-## Reproduce the checks
+## Run the proof
 
-Use Lean 4.19.0 (commit `6caaee842e94`), Python 3.10 or later, a C compiler and a C++17 compiler. Run these commands from the problem directory or from `anc/` in the source package.
+Use Lean 4.19.0 (commit `6caaee842e94`), `leanc`, a C compiler and Python 3.10 or newer. The scripts use only the standard libraries. Start in the problem directory, or extract [the replay archive](two-rows-replay.tar.gz) and enter its `two-rows` directory. The separate [arXiv archive](two-rows-arxiv.tar.gz) is for typesetting only.
 
 ```sh
 set -eu
 unset GRID_BUILD
+export ELAN_TOOLCHAIN="$(cat lean/lean-toolchain)"
 d=$(mktemp -d)
-sh boundary/check.sh "$d/orders" 11
-python3 -B boundary/chain_example.py
-python3 -B boundary/wide_example.py
-python3 -B boundary/counterexamples.py
-python3 -B boundary/windows.py
-python3 -B boundary/returns.py
-python3 -B boundary/closure.py
-python3 -B boundary/divisions.py
-python3 -B boundary/starts.py
-python3 -B boundary/check_trace.py --lean "$d/Examples.lean"
-sh verify-two-rows.sh "$d/both"
+sh verify-two-rows.sh "$d/both" > "$d/replay.log" 2>&1
+tail -n 5 "$d/replay.log"
+python3 -B two-row/audit.py "$d/replay.log"
+```
+
+The last line of the replay should be
+
+```text
+Kernel replay passed for 20069 declarations in 599 modules, including 15058 theorems.
+```
+
+The **161 base modules** include the unchanged three-row proof. The build regenerates its positive and negative certificates and verifies 41 LRAT refutations. [The runner](verify-two-rows.sh) then compiles **438 additional modules** with warnings treated as errors. The final replay rejects unexpected postulates, admissions and skipped theorems. Its axiom audit found only `propext`, `Quot.sound` and `Classical.choice`. It skipped 7,836 nonlogical compiler declarations and checked 53 duplicate equation theorems for identical statements and proofs.
+
+To try the compiled Lean decision and check the negative control, continue in the same shell.
+
+```sh
 export LEAN_PATH="$d/both/additions:$d/both/base"
+lean -j1 -s 131072 --run lean/TwoRowCLI.lean 1110101111010 1000010000001
+python3 -B boundary/check_trace.py --lean "$d/Examples.lean"
 lean -j1 -s 131072 -DwarningAsError=true "$d/Examples.lean"
 sed 's/Free o 6 8 1/Free o 6 8 0/' lean/ENWSTrace.lean > "$d/WrongBalance.lean"
 if lean -j1 -s 131072 -DwarningAsError=true "$d/WrongBalance.lean" > "$d/rejected.log" 2>&1
 then
-    printf '%s\n' 'The incorrect balance was accepted.'
-    exit 1
+  echo 'The invalid certificate was accepted.'
+  exit 1
 fi
 grep 'error: type mismatch' "$d/rejected.log"
 ```
 
-The order enumeration and the interval test agree through width 11. At width 11 the run checked 25,540,922 orders and found 764,214 positive words among 1,048,576 with the first seam fixed. The Python programs also check the examples in the paper. The trace check tests decoding on 16,383 binary strings, covers both seam choices on 10,922 inputs through width seven and generates ten Lean examples covering the twelve rules. It also reproduces the [136-column trace](lean/LargeInput.lean) from 406 input bits. That certificate uses 234 applications of the interval rules. The final negative control changes the balance on the interval $[6,8)$ in the five-column certificate. Lean rejects that change.
+The answers are `fold` and `no fold`. The altered ENWS balance must fail. [ArticleExamples](lean/ArticleExamples.lean) separately proves that NENWS folds and NEWS does not, including a proof of the geometric obstruction independent of the parser.
 
-The clean build regenerates the three-row certificates. This includes checking 41 LRAT refutations, comparing the original recognizer on 13 fixtures, accepting a valid stack, rejecting an invalid transfer and checking the binary compiler on 15 inputs, eight malformed. The finite comparisons test the implementations and examples. The all-width statements are the theorems linked above.
+## What was replayed
+
+The [research snapshot](https://github.com/nazeeh111/open-mathematics/tree/cc3127638b3d36f850e4fff0a31550435d3686c5/problems/09-map-folding) and the [verification commit](https://github.com/nazeeh111/open-mathematics/tree/88723fc191235cafec7de209931fb17ccf782eb2/problems/09-map-folding) have the identical problem tree `11415229e825816296fc15e141b0c159079660af`. Those snapshots pin the executable proofs. The current paper, guides and separate distribution archives accompany them. The [Linux workflow](https://github.com/nazeeh111/open-mathematics/blob/88723fc191235cafec7de209931fb17ccf782eb2/.github/workflows/verify-09.yml) verifies the Lean distribution digest, checksums the tracked files before and after the build and compares the replayed module count with the compiled file count.
+
+The log extract retains the theorem dependency lines, actual binary test output, every module line and the joint kernel totals. It omits timestamps and routine build output. Run `python3 -B two-row/audit.py` to check the pinned inputs, module membership, dependencies reported for the main theorems and declaration totals against this extract. A log check alone does not replay a proof. The older [515-module record](https://github.com/nazeeh111/open-mathematics/blob/89cedcaa7db3d226a13aa961950437c2499d49ae/problems/09-map-folding/joint-replay.md) predates the proof of completeness.
+
+## Independent finite checks
+
+| Test | Range | What was compared |
+| --- | --- | --- |
+| [Lean on raw bits](two-row/checks/compare_lean.py) | All 131,071 strings through length 16 | The interpreter agreed with direct order enumeration. All 56,173 malformed lengths were rejected. |
+| [Python](two-row/evidence/assignments.txt) | All compass words through 8 columns | Enumerate legal orders independently by tracing open arches. Also check every raw assignment through 5 columns. |
+| [Literal grammar](two-row/evidence/grammar.txt) | 21,844 candidate cap words and 5,461 compass words | Compare signed derivations with the Boolean rules and test the choices of cut. |
+| [Constructed ranks](two-row/evidence/orders.txt) | All words through 8 columns and samples through 72 | Check ranks directly, reverse every positive witness and reject mutations. |
+| [C++](two-row/evidence/census.txt) | All 1,398,101 compass words through 11 columns | Compare a separate implementation with [all noncrossing orders](boundary/physical.cpp) up to reversal. |
+| [Browser solver](two-row/evidence/browser-solver.txt) | All 87,381 words through 9 columns | Compare the JavaScript decisions and reconstructed ranks with the physical census. |
+
+At width 11 the enumerator produced 25,540,922 orders after fixing one orientation. Of 1,048,576 compass words, 764,214 fold and 284,362 do not. The all-width proof is independent of these experiments.
+
+To repeat the finite comparisons use a C++17 compiler and, for JavaScript, Node.js 18 or newer.
+
+```sh
+python3 -B two-row/checks/compare_lean.py --width 6
+sh two-row/checks/run.sh "$d/intervals" 11
+sh boundary/check.sh "$d/earlier" 11
+```
+
+The first command uses the build and `LEAN_PATH` above. The other two need no Lean installation. The width-11 enumeration is the longest part. For a shorter run use 8 as the last argument to each shell script.
+
+## Rebuild the paper and archives
+
+```sh
+python3 -B package_two_rows.py --logs "$d/typeset"
+python3 -B two-row/replay.py
+```
+
+The first command runs pdfLaTeX three times in each of two fresh directories, once from the source and once from the extracted arXiv archive. It checks the final logs and requires the two PDFs to match. The figures are native TikZ and the references are in the source. The second command assembles the offline proof package and checks every member. Add `--check` to compare with existing files on the same toolchain. Differences in TeX distributions or compression libraries can change the bytes. The released PDF was built with pdfTeX 1.40.29 from TeX Live 2026.
+
+## Review and scope
+
+Independent Codex readers reconstructed the two directions, the normalization proof, the corner cancellations and the cost count. They caught a greedy first-piece choice in a development parser, the need to prove linearity for entire exterior subtrees, and the empty-gap case of reconstruction. The corrected code includes the ENEN regression. Separate reviews checked the raw bits, widths, rank and machine definitions against the theorem statements. These were bounded independent AI readings. They do not represent journal peer review or an endorsement by the people credited for the earlier algorithms.

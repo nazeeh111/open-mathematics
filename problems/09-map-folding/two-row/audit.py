@@ -46,7 +46,7 @@ def expected():
         require(name not in modules, 'repeated module '+name)
         require(set(imports(name)) <= modules, 'late dependency of '+name)
         modules.add(name)
-    must_see = {'ConsecutiveRanks','ArticleExamples','TwoRows','ExactVisits','PhysicalClassification',
+    must_see = {'ConsecutiveRanks','ArticleExamples','TwoRows','FlatChart','ExactVisits','PhysicalClassification',
                 'ClassificationTwo','MachineCompleteness','HeightLanguage','CyclicChart'}
     require(must_see <= modules, 'missing central theorem')
     return modules, base
@@ -78,9 +78,14 @@ def audit(text):
     require(len(items)==len(seen), 'a module occurs twice')
     require(seen==expected_names, 'module mismatch '+repr(sorted(seen ^ expected_names)))
     require(lines.count('Checked the Lean executable on 13 inputs.')==1, 'missing executable test')
+    require(lines.count('Compared both Lean charts on 131071 bit strings of lengths 0 through 16')==1,
+            'missing physical comparison for one of the charts')
+    require(lines.count('Rejected 56173 malformed lengths')==1, 'missing malformed inputs')
     for name in ['TwoRows.recognition','TwoRows.work','TwoRows.schedule',
                  'TwoRows.classification','TwoRows.finite_decision',
-                 'TwoRows.finite_classification','TwoRows.Examples.deleting_ray']:
+                 'TwoRows.finite_classification','TwoRows.Examples.deleting_ray',
+                 'Morgan.Chart.Flat.correct','Morgan.Chart.Flat.layout',
+                 'Morgan.Chart.Flat.payload','Morgan.Chart.Flat.word_bound']:
         row = next((s for s in lines if s.startswith("'"+name+"' depends on axioms: ")), '')
         require(row and set(row.split('[')[-1].strip(']').split(', ')) <=
                 {'propext','Classical.choice','Quot.sound'}, 'axiom list for '+name)

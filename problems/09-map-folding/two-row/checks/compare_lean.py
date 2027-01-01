@@ -1,8 +1,8 @@
-"""Challenge the Lean entry point with the physical order census.
+"""Challenge both Lean array layouts with the physical order census.
 
 Use the LEAN_PATH from a completed joint build. Each bit string up
-to the requested length is sent to the actual Lean interpreter. The
-reference answer comes from the physical pages alone. No grammar or
+to the requested length is sent to both programs in the Lean interpreter.
+The reference answer comes from the physical pages alone. No grammar or
 compass encoder supplies the expected answer.
 """
 import argparse
@@ -26,19 +26,23 @@ def test(width):
                   '--run',str(ROOT/'lean'/'TwoRowCLI.lean')]
     # Keep stdin and stdout bounded by the requested length range.
     samples = [''.join(x) for k in range(3*width-1) for x in product('01',repeat=k)]
-    run = subprocess.run(executable, input='\n'.join(samples)+'\n', text=True,
-                         stdout=subprocess.PIPE, check=True)
-    answers = run.stdout.splitlines()
+
+    def run(*opts):
+        result = subprocess.run([*executable, *opts], input='\n'.join(samples)+'\n',
+                                text=True, stdout=subprocess.PIPE, check=True)
+        return result.stdout.splitlines()
+
+    rows, flat = run(), run('flat')
     yes = Counter()
-    for bits, actual in zip(samples,answers,strict=True):
+    for bits, a, b in zip(samples,rows,flat,strict=True):
         orders = cache.get(len(bits))
         ok = orders is not None and (bits in orders or bits.translate(flip) in orders)
         expected = 'fold' if ok else 'no fold'
-        if expected != actual:
-            raise ValueError((bits,expected,actual))
+        if expected != a or expected != b:
+            raise ValueError(dict(bits=bits, expected=expected, rows=a, flat=b))
         if ok:
             yes[len(bits)] += 1
-    print('Compared',len(samples),'bit strings of lengths 0 through',3*width-2)
+    print('Compared both Lean charts on',len(samples),'bit strings of lengths 0 through',3*width-2)
     print('Rejected',sum(1 for w in samples if len(w) not in cache),'malformed lengths')
     for size in sorted(cache):
         print('bits',size,'fold',yes[size],'no fold',2**size-yes[size])

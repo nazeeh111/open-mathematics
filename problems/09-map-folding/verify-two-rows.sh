@@ -84,7 +84,7 @@ InwardGate TurnExchange ExitOrder AdjacentGates TurnLine OuterCut OutsideIn Clos
 ReverseWall ClearOrder PackedOrder ClassificationTwo BooleanCaps BooleanTwo
 PaperCriterion OrientedSlice CapCell CapFill EndCell BalanceTape ChartRows CyclicChart
 MeasuredScans MeasuredRows MeasuredDecision ExactVisits
-ConsecutiveRanks TwoRows ArticleExamples'
+ConsecutiveRanks TwoRows FlatChart ArticleExamples'
 mkdir "$out/additions"
 for name in $modules KernelReplay; do
     cp "lean/$name.lean" "$out/additions/"
@@ -104,6 +104,6 @@ printf '%s\n' 1110101111010 1000010000001 0100001 0000010001001 \
 printf '%s\n' fold 'no fold' fold 'no fold' fold 'no fold' fold fold \
     'no fold' fold fold 'no fold' 'no fold' | cmp - decisions.txt
 echo 'Checked the Lean executable on 13 inputs.'
-# Test the interpreter on every short binary input, including the empty word.
+# Test both array layouts on every short binary input, including the empty word.
 python3 "$root/two-row/checks/compare_lean.py" --width 6
 lean -j 1 -s 131072 --run KernelReplay.lean "$@" $modules
