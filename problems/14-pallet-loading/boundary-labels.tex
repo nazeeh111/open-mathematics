@@ -1,0 +1,1895 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.12in,includehead]{geometry}
+\usepackage{lmodern,mathtools,amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,patterns}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Boundary labels for rectangular tilings with holes and prescribed tile phases},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\VV}{\mathsf V}
+\newcommand{\TA}{\mathsf A}
+\newcommand{\TB}{\mathsf B}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\bd}{\partial F}
+\newcommand{\res}[2]{[\,#1\,]_{#2}}
+\newcommand{\fl}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\fr}{\mathcal R}
+\newcommand{\ct}{\mathcal T}
+\newcommand{\Ax}{\mathcal L}
+\newcommand{\solve}{\operatorname{solve}}
+\definecolor{ink}{HTML}{133449}
+\definecolor{sea}{HTML}{166864}
+\definecolor{mist}{HTML}{EBF5F5}
+\definecolor{sky}{HTML}{87C5CA}
+\definecolor{sand}{HTML}{FAE3AA}
+\definecolor{rust}{HTML}{9A3C13}
+\definecolor{pale}{HTML}{F8DBCF}
+\tikzset{diagram/.style={font=\small,text=ink,line join=round,line cap=round},
+ frame/.style={draw=ink,line width=.8pt},
+ fine/.style={draw=ink!75,line width=.37pt},
+ gridline/.style={draw=ink!26,line width=.25pt},
+ longtile/.style={draw=ink,line width=.6pt,fill=sand},
+ shorttile/.style={draw=ink,line width=.6pt,fill=sky!74},
+ walk/.style={draw=sea,line width=1.2pt,dash pattern=on 4pt off 2pt,
+   preaction={draw=white,solid,line width=2.35pt}},
+ route/.style={draw=rust,line width=1.3pt,preaction={draw=white,line width=2.5pt}},
+ cut/.style={draw=ink!80,dash pattern=on 3pt off 2pt,line width=.6pt}}
+\raggedbottom
+\allowdisplaybreaks[2]
+\setlength{\emergencystretch}{1.3em}
+\renewcommand{\topfraction}{.91}
+\renewcommand{\bottomfraction}{.8}
+\renewcommand{\textfraction}{.08}
+\title[Boundary labels for rectangular tilings]{Boundary labels for rectangular tilings\\ with holes and prescribed tile phases}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{Primary 05B45, 68Q25. Secondary 52C20, 05C85}
+\keywords{Rectangular tiling, boundary words, free products, height functions,
+monodromy, difference constraints}
+\begin{document}
+\begin{abstract}
+Consider a grid disk with one interior rectangular hole.
+For two orientations of an \(a\times b\) rectangle with
+\(2\le a<b\) coprime we give a polynomial algorithm for
+tiling this region if \(a=2\) or \(b\) divides a hole
+dimension. The input lists the unit cells. We first solve a
+completion problem with prescribed boundary labels, allowing
+several holes. The labels record words in two free products.
+Transport around a hole can be nontrivial. A remaining
+arrangement of stacks reduces to integer difference constraints.
+When a boundary word is trivial we obtain a polynomial list of
+labels by enlarging the hole in entire strips. At most a quadratic
+number of completion tests in the tile count suffices. We also study
+prescribed lists of tile phases on a marked column, one list
+per orientation. On a full rectangle of height less than twice
+the tile area, every attainable pair admits every interleaving.
+At equality some pairs admit just the two extreme interleavings.
+\end{abstract}
+\maketitle
+
+\section{Which parts of a tiling must be specified?}
+
+Read the last column in the first two panels of
+Figure~\ref{fig:opening}. In both we meet three tiles of height two,
+each starting at abscissa two, and two tiles of height three, each
+starting at abscissa three. Does the order between these two lists
+matter? The crossed regions on the right suggest that it can. The proof
+below shows that at any smaller height on a rectangular board
+the answer changes.
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[diagram]
+ \foreach \k/\dx in {0/0,1/4.55,2/9.1}{
+ \begin{scope}[shift={(\dx cm,0cm)}]
+ \begin{scope}[x=.37cm,y=.37cm]
+ \ifnum\k<2
+  \ifnum\k=0\def\ay{0}\def\by{6}\else\def\ay{6}\def\by{0}\fi
+  \foreach \i in {0,2,4}{
+    \draw[longtile] (2,\ay+\i) rectangle ++(3,2);
+    \draw[longtile] (0,\by+\i) rectangle ++(3,2);
+    \node at (3.5,\ay+\i+1){\(\TA\)};
+  }
+  \foreach \i in {0,3}{
+    \draw[shorttile] (0,\ay+\i) rectangle ++(2,3);
+    \draw[shorttile] (3,\by+\i) rectangle ++(2,3);
+    \node at (4,\by+\i+1.5){\(\TB\)};
+  }
+ \else
+  \foreach \y in {0,2,10}{
+    \draw[longtile] (2,\y) rectangle ++(3,2);
+    \node at (3.5,\y+1){\(\TA\)};
+  }
+  \foreach \y in {4,7}{
+    \draw[shorttile] (3,\y) rectangle ++(2,3);
+    \node at (4,\y+1.5){\(\TB\)};
+  }
+  \foreach \y in {4,6,8}{\draw[longtile] (0,\y) rectangle ++(3,2);}
+  \foreach \y/\h in {0/4,10/2}{
+    \fill[pale] (0,\y) rectangle ++(2,\h);
+    \draw[rust,line width=.85pt] (.22,\y+.22)--(1.78,\y+\h-.22)
+                  (.22,\y+\h-.22)--(1.78,\y+.22);
+  }
+ \fi
+ \draw[frame] (0,0) rectangle (5,12);
+ \draw[cut] (4.52,-.23)--(4.52,12.23);
+ \end{scope}
+ \ifcase\k
+  \node at (.925,-.42){\(\TA\TA\TA\TB\TB\)};
+ \or
+  \node at (.925,-.42){\(\TB\TB\TA\TA\TA\)};
+ \or
+  \node at (.925,-.42){\(\TA\TA\TB\TB\TA\)};
+ \fi
+ \end{scope}
+ }
+\end{tikzpicture}
+\caption{Two tilings and a failed attempt on the \(5\times12\)
+board. Read the tiles meeting the dashed line from bottom
+to top. In the third panel the two crossed regions have width two
+and heights four and two. Neither height is divisible by three.}
+\label{fig:opening}
+\end{figure}
+
+An analogous question arises when we specify a few individual
+tiles. After they are removed, the uncovered part can have holes.
+A boundary label describes the position of a removed tile relative
+to the other tiles in a sense that coordinates alone do not capture.
+We use two such labels. They record horizontal and vertical steps in
+two different free products.
+
+\subsection{Setting and results}
+Let \(F\) be a finite union of closed unit cells with integer vertices.
+It may have several components or holes, including contacts at
+single points. A tiling covers \(F\) exactly with disjoint interiors.
+Use the two tile types
+\[
+         \TA=b\times a,\qquad \TB=a\times b,\qquad
+            2\le a<b,\quad \gcd(a,b)=1 .
+\]
+The first dimension is horizontal. All tilings have integer origins.
+For example a generic horizontal line through a tile meets it after
+traversing whole widths from an integral endpoint of the region.
+The same argument applies vertically.
+
+The input lists the unit cells of \(F\). Polynomial time below refers
+to the explicit input, counting the given words and charging
+integer transport coefficients in unary. The polynomial is
+independent of \(a,b\). A disk is a grid region with connected
+interior and connected complement.
+
+\begin{theorem}\label{annulus}
+Remove an interior rectangle of positive integral dimensions
+\(r,s\) from a disk. Assume the full one-cell collar of the
+rectangle, including its four corner cells, lies in the disk.
+If
+\[
+                a=2\quad\text{or}\quad b\mid r
+                    \quad\text{or}\quad b\mid s ,
+\]
+there is a deterministic polynomial-time algorithm to decide
+whether the resulting region can be tiled and to construct a
+tiling on success. With \(N\) tiles, at most \(O(N^2)\)
+labeled completion tests suffice.
+\end{theorem}
+
+The outer boundary may have arbitrarily many turns. For
+\(a=2\) all interior rectangular holes are covered, including
+a single missing cell. Theorem~\ref{annulus} requires no
+boundary labels as input. The algorithm constructs lists
+of possible labels on the two contours, using different
+methods in Sections~\ref{puncture} and~\ref{compression}.
+The completion algorithm in Theorem~\ref{labeled} handles
+arbitrary holes when all boundary labels are given and their
+changes around holes have a specified form.
+
+For a vertical unit column, mark a tile by the residue of its left
+coordinate modulo its width. We call this residue its \emph{phase}.
+Read in increasing height, keeping one list per type. A \emph{raw} list includes every occurrence.
+A \emph{shuffle} interleaves the two lists without changing their
+internal orders. Shuffles are ordered by comparing, component by
+component, the numbers of \(\TB\)'s preceding successive \(\TA\)'s.
+
+\begin{theorem}\label{threshold}
+On a rectangle of height \(H<2ab\), every attainable pair of raw
+lists on one full column admits every shuffle. Attainability is
+decidable by arithmetic on the two lists. At \(H=2ab\), for
+every \(a,b\) as above, a pair exists admitting exactly the two
+extreme shuffles. Its attainable set is not an interval.
+\end{theorem}
+
+In a general region, Theorem~\ref{pins} uses the labeled completion
+algorithm to check prescribed phases on several rows or columns.
+Instead of their shuffles it is enough to give the ranks of certain
+selected entries among those of the other type. When the lists
+are reduced there are no ranks to supply.
+
+\subsection{Previous work}
+The group approach to tiling goes back to Conway and
+Lagarias~\cite{CL}. Kenyon and Kenyon~\cite[Section 3]{KK} and
+R\'emila~\cite{R} studied algorithms for polygons using two
+rectangles. Our starting point is the proof for transposed
+rectangles in \cite{Stairs}. We use its minimum argument, comparison
+of turns and search by a layered graph. The work here is to preserve
+prescribed labels, account for their possible change around holes
+and solve a residual problem where boundary heights no longer
+distinguish a direction.
+
+For domino tilings with holes Desreux, Matamala, Rapaport
+and R\'emila~\cite[Section 2.3]{DMRR} use an integer correction
+on grid edges to compensate for hole contours. In our setting
+such an integer acts by left multiplication by powers of a
+group element. Right multiplication records motion along tile sides.
+
+Two projections of a marked column appear in
+\cite{Phase,Lines}. Our interpretation as group elements makes
+it possible to prescribe a tile's entire perimeter by specifying
+one rank. This differs also from the approach to prescribed holes
+in \cite{Holes}, where the number of coordinate lines supporting
+the boundary is a parameter and the coordinates are binary.
+The present results do not give a bound polynomial in the logarithm
+of the area.
+
+\section{The labeled problem}\label{setup}
+
+\subsection{Words and transport}
+For \(d=a,b\) let \(G_d=C_d*C_d\), writing \(\HH(t)\) and
+\(\VV(t)\) for the horizontal and vertical factors, with arguments
+modulo \(d\). Use the usual reduced words with alternating nonzero
+letters. Multiplication at a join combines consecutive letters of
+the same factor, deleting a zero each time it is formed.
+
+The skeleton of a tiling consists of all the unit edges and vertices
+of tile sides. Let \(e_d(p,q)\) be the letter of an oriented unit
+edge, using its signed length in its factor. Fix \(Q_d\in G_d\)
+and an antisymmetric integer \(c_d(p,q)\) on the oriented edges
+of the cells of \(F\). The sum of \(c_d\) around each occupied
+unit cell must be zero. For a path \(P\) write \(c_d(P)\) for the
+sum along it and \(E_d(P)\) for the word of its steps.
+
+\begin{definition}\label{rule}
+The data prescribe \(f_d\) on all boundary vertices of \(F\),
+one value per vertex even at a point contact. A solution consists
+of a tiling and extensions of the two functions to its skeleton
+satisfying
+\begin{equation}\label{prop}
+          f_d(q)=Q_d^{c_d(p,q)} f_d(p)e_d(p,q)
+\end{equation}
+on every skeleton edge in each group. We call \(c_d\) the
+\emph{transport}. Ordinary labels use \(c_d=0\).
+\end{definition}
+
+Thus a path from \(p\) to \(q\) on the skeleton gives
+\begin{equation}\label{rel}
+           E_d(P)=f_d(p)^{-1}Q_d^{-c_d(P)}f_d(q).
+\end{equation}
+On a tile perimeter the transport sums to zero and the word is
+trivial because one side has length \(d\). Within a tiled disk
+the labels therefore propagate consistently from one prescribed
+value. Indeed the tile contours generate all closed walks up to
+conjugation. Equivalently, filling those contours with their faces
+gives a disk. The same argument applies to transport on the full
+grid of any disk. In a region with holes the word around a hole
+may be nontrivial. Formula~\eqref{rel} prescribes the possible
+words of closed walks, also called the monodromy.
+
+Write
+\[
+        D_d(u,v)=\HH(u)\VV(v)\HH(-u)\VV(-v).
+\]
+All references to words below specify the modulus. In particular
+\(D_2(1,1)\) is a word of length four in \(C_2*C_2\).
+
+\begin{theorem}\label{labeled}
+The problem in Definition~\ref{rule} admits a deterministic
+polynomial-time decision and construction in either of the following
+cases.
+\begin{enumerate}
+\item The larger group \(G_b\) uses ordinary labels. The smaller
+group \(G_a\) may use any word \(Q_a\).
+\item We have \(a=2\), and
+\[
+   Q_2=D_2(1,1),\qquad Q_b=D_b(u,v),\qquad
+       1\le u,v<b,\qquad u,v\text{ odd}.
+\]
+\end{enumerate}
+The two transports in the second case may be different.
+\end{theorem}
+
+\subsection{Joining solutions}
+Check first that the prescribed values obey \eqref{prop} on every
+boundary edge. Reject any inconsistency. A connected patch of tiles
+to be removed must agree with every prescribed label it meets,
+even at isolated vertices. Propagate on its sides and keep these
+values on the newly exposed boundary.
+
+\begin{lemma}\label{join}
+If all the values on the skeleton of the removed tiles have
+been fixed consistently, checking extension to the remaining
+cells with their inherited boundary labels is exact.
+\end{lemma}
+\begin{proof}
+Every new boundary edge was exposed originally or abuts a removed
+tile. Every vertex shared by both skeletons has at least one
+incident cell of each part. Hence it is a boundary vertex of both.
+The labels agree on the entire intersection, so they combine.
+The converse follows by restriction.
+\end{proof}
+
+A replacement of a tiled rectangle by any other tiling of that
+rectangle preserves a solution. The perimeter values stay fixed,
+and the disk argument gives the labels of all the new tile sides.
+There is no prescribed boundary point strictly inside the rectangle.
+
+\begin{example}\label{pinex}
+An interior tile's coordinates alone do not specify these values.
+On an \(8\times9\) board use \(2\times3\) tiles. In the lower
+six rows put two \(3\times6\) grids at the sides and a
+\(2\times6\) grid between them. In the upper three rows put four
+tiles of width two. Reflect in the horizontal midline. Both tilings
+contain the tile \([3,5]\times[3,6]\). With the identity at
+\((0,0)\), the label of \((3,3)\) in \(G_2\) is
+\(\HH(1)\VV(1)\) in the first and \(\VV(1)\HH(1)\) in the
+second, as one sees by going first right or first up.
+\end{example}
+\section{Removing tiles at a boundary maximum}\label{peeling}
+
+We first reduce either labeled problem to an empty region or a
+region with all boundary heights zero in case~2. This section
+gives the reduction in detail. The local argument of
+\cite[Sections 3--6]{Stairs} uses paths, some on a proposed tiling
+and others on the actual tiling. We describe which labels can be
+compared when such paths need not be globally interchangeable.
+
+\subsection{Two choices of level}
+For \(G_d\) form a graph with vertices the two kinds of cosets
+\(g\HH,g\VV\) of the factors and an edge \(g\) joining them for
+each group element. It is a tree. Words give connectivity, and a
+nonbacktracking cycle would give a nonempty reduced word equal to
+the identity. A letter moves between edges at one vertex. In
+particular the prefix labels of a reduced word traverse the unique
+geodesic between the initial and final edges.
+
+In \(G_b\) we assign integer levels to the cosets. The height of
+an edge is the smaller level at its ends.
+\begin{enumerate}
+\item For ordinary labels choose an end of the tree. Assign level
+zero to the identity's horizontal coset. At each coset the unique
+step toward the end decreases level by one and the other steps
+increase it by one. For example follow the ray starting with edge
+\(\HH(1)\) and then adding alternating letters of residue one.
+If the root path to a vertex has length \(n\) and agrees with
+the ray for the first \(k\) steps only, its level is \(n-2k\).
+\item For the commutator \(D_b(u,v)\) follow the periodic
+sequence of letters
+\begin{equation}\label{axis}
+                   \HH(u),\ \VV(v),\ \HH(-u),\ \VV(-v)
+\end{equation}
+in both directions, starting at the identity edge. This gives a
+line \(\Ax\) of the tree, called the axis. Left multiplication by
+\(D_b(u,v)\) translates this line by four steps. Assign level
+equal to distance from \(\Ax\), unchanged by any transport.
+\end{enumerate}
+The computations use reduced words. In case~2 follow the matching
+initial part of either ray from the identity edge, then count the
+remaining steps away from the line.
+
+Every coset in case~1 and every positive-level coset in case~2
+has one \emph{low} element of height one less than its level.
+Its other elements have height equal to its level. A coset on
+the axis instead has all elements of height zero.
+
+In a disk choose a reference vertex and multiply each \(f_d(p)\)
+on the left by \(Q_d^{-n}\), where \(n\) is the transport from
+the reference to \(p\) in that disk. These \emph{local labels}
+obey ordinary right multiplication. For a path we can do the
+same along its prefixes, even if the path is not in a disk.
+The larger-group levels and low positions are unaffected.
+A straight segment of tile sides uses a single coset in local
+labels, and the greatest height on any of its unit edges is the
+level of this coset.
+
+\subsection{Blocks}
+Suppose a solution exists. Among solutions choose one minimizing
+\[
+      \Phi=\sum_{\text{tiles }T}
+        \operatorname{level}(\text{coset of a short side of }T)
+\]
+in \(G_b\). The two choices for each summand agree, since a
+long side has length \(b\). Each tiling has at most one extension
+of the labels, as each skeleton component meets the boundary.
+There are finitely many tilings. The algorithm does not have to
+compute \(\Phi\).
+
+Let \(C\) be the largest boundary height and \(M\) the largest
+skeleton height. In this section call a level \emph{regular} if
+it is arbitrary in case~1 or positive in case~2. At regular
+\(C\) a boundary vertex of height \(C\) has boundary edges only
+in the direction of its level-\(C\) coset. A transverse edge
+would attain height \(C+1\). Thus the vertex is strictly inside
+a straight boundary segment, never at a point contact. From
+one low endpoint to the other the low positions occur at
+intervals of \(b\). Call these length-\(b\) intervals
+\emph{slots}. Use one direction at a time, interchanging the
+axes, factors and transports as necessary to call it horizontal.
+An upper slot has cells of the region below it and a lower
+slot has cells above. In case~2 maxima of both directions may
+occur at the same level.
+
+\begin{lemma}\label{maximal}
+In every minimum \(M\le C+1\). If \(C\) is regular and a
+vertical coset on the skeleton reaches \(C+1\), there are both
+upper and lower horizontal slots. The transposed assertion also
+holds.
+\end{lemma}
+\begin{proof}
+Suppose \(M>C\) and \(M-1\) is regular. Take a seam of level
+\(M\), calling it vertical. An interior point of height \(M\)
+cannot have a horizontal skeleton edge. It is strictly inside
+two vertical tile sides. Both ends of each side are low, since
+they have horizontal edges. Thus the two intervals have length
+\(b\) and coincide. The adjacent tiles are \(\TB\).
+
+Their top and bottom use a common horizontal coset of level
+\(M-1\) in local labels. At any further tile endpoint high
+in this coset the vertical side reaches \(M\) again and forces
+the next aligned tile. Following the row in both directions
+stops at successive low endpoints in steps of \(a\). They are
+\(b\) tiles apart by coprimality. This gives a \emph{block}
+of size \(ab\times b\) consisting of \(b\) tiles of type
+\(\TB\). The corners are low, and the vertical coset there
+has level \(M-2\). Two such blocks sharing a tile coincide.
+In particular no vertical side of an \(\TA\) tile reaches \(M\).
+
+A stack of \(a\) aligned blocks is impossible. In its square,
+retiling by \(\TA\) puts all short sides in the level-\((M-2)\)
+coset through the left edge. The potential decreases, and
+Lemma~\ref{join} permits this replacement. Inspect the bottom
+of a block. If no positive length is exposed and a \(\TB\)
+touches from below, a high endpoint of that tile's top gives
+a supporting block by the same argument. The two blocks
+overlap horizontally by a positive multiple of \(b\) since
+their corners are low on the same line. Otherwise the entire
+bottom meets an \(ab\times a\) strip of \(\TA\)'s. Their
+ends are low and hence there is no overhang. Exchange strip
+and block. The strip retains its short-side level \(M-2\),
+and the block's new horizontal coset is adjacent to the
+level-\((M-2)\) coset, so its level is at most \(M-1\).
+Minimality forces equality. The moved block again has low
+corners and internal seams reaching \(M\).
+
+Following supports or exchanges strictly decreases the bottom
+coordinate until positive boundary contact. This contact attains
+\(M-1\), giving \(C=M-1\). Starting again and going upwards
+gives the other contact. Both give slots in the indicated
+direction. This proves the claims, since in the excluded
+case \(M>C\) with \(M-1\) irregular we already have \(M=1\)
+and \(C=0\).
+\end{proof}
+
+\subsection{The choice at one slot}
+Suppose \(C\) is regular and choose a direction with a slot,
+calling it horizontal. At such a slot in a minimum the occupant
+is either an \(\TA\) with that exact long side or a block as
+above. Indeed a touching \(\TB\) has a high endpoint and thus
+a vertical side reaching \(C+1\). A touching \(\TA\) instead
+has two low endpoints. The low positions give the stated
+alignment. If there is no upper slot in this direction, the
+lemma forces a single \(\TA\) above any chosen lower slot.
+
+Otherwise choose an upper slot. Break ties among minima by
+minimizing the sum of bottom ordinates of the \(\TB\)'s in
+these coordinates. If a block occupies the slot, downward
+exchanges are excluded. Following supporting blocks to the
+boundary gives a sequence from a lower slot to the chosen upper
+one. The last positive contact contains a full slot because
+an exposed interval can end inside a block side only at a
+low point with a transverse boundary edge.
+
+A \emph{candidate} is a sequence of blocks in \(F\) with these
+two contacts. Successive blocks meet on a horizontal interval
+of positive length divisible by \(b\). Group aligned successive
+blocks into sections, each of height \(Kb\) with \(1\le K<a\).
+The horizontal shift between sections is \(kb\) with
+\(0<|k|<a\). Require that labels propagated from the chosen slot
+on all proposed tile sides agree with the data wherever they
+meet boundary vertices. Require also that in local labels all
+block tops and bottoms use the same horizontal coset of level
+\(C\) with low corners. These local labels exist since the
+consecutive sections form a disk. The sequence just found in
+the preferred minimum passes every test.
+
+\begin{lemma}\label{forced}
+If a candidate exists, its top block occurs in every minimum.
+\end{lemma}
+\begin{proof}
+We detail the comparison, including the control of transport
+in the turn argument of \cite[Sections 4 and 5]{Stairs}. Suppose
+a minimum has a different occupant. Ascend one internal seam
+per section, joining them horizontally. With left endpoint
+\(l\) choose seam \(l+ja\), \(1\le j<b\). Start strictly inside
+the lower contact slot, possible since \(b>a\). Upon a shift
+right choose the first internal seam of the new section,
+upon a shift left its last. These seams start strictly within
+the overlap. End by a last horizontal move. For an actual
+\(\TA\) go to a slot endpoint strictly inside the proposed
+width. For a different actual block use the shift rule once
+more. The common top slot determines the common labels up to
+this last endpoint, even if the point is interior. It has an
+actual vertical edge below it.
+
+Each horizontal leg stays strictly inside the preceding section's
+width. Its lower side is available throughout. Both sides are
+available for a vertical leg. Each leg length \(D\) satisfies
+\begin{equation}\label{budget}
+         0<D\le Kb,\qquad D\equiv Kb\pmod a,\qquad 1\le K<a
+\end{equation}
+for some \(K\). Indeed a right shift \(kb\) gives signed
+displacement \(kb+(1-j)a\), and a low endpoint gives
+\(kb-ja\) with \(1\le k<a\). Use \(K=k\) if positive
+and \(K=a-k\) otherwise. Reflect for a left shift. If
+\(0\le D'\le D\), \(D'\equiv D\bmod a\), and \(D'\) is a
+sum of full lengths \(a,b\), then \(D'=D=Kb\), with \(K\)
+copies of \(b\). The number of copies of \(b\) is at most
+\(K\) and congruent to \(K\bmod a\). Such sums arise along
+an interval with transverse tile edges at both ends on one
+available side, by displacing it half a unit to that side.
+
+Parameterize the proposed path by length, with turn points
+and endpoints \(v_i\) at times \(t_i\). Replace each part in
+an actual tile interior by a walk along its sides as follows.
+\begin{itemize}
+\item For a straight crossing use a parallel side at transverse
+offset nonzero modulo \(a\). Such a side exists since the two
+offset magnitudes sum to \(a\) or \(b\). Give the displaced
+corners the times of entry and exit.
+\item For one turn go via the common corner of the entry and
+exit sides, using the original turn time.
+\item For two turns go via either vertical side with the two
+original times. The intervening leg is horizontal since an
+entire vertical leg cannot fit strictly inside a tile. Thus
+entry is at the bottom and exit at the top.
+\end{itemize}
+Each replacement has exactly the original transport since it
+lies in one tile. Use local labels along both paths starting
+from the same initial point. At true contacts their prefix
+transports agree. At the final point the local \(G_a\) labels
+agree. By \eqref{budget} the proposed legs form a reduced word.
+After grouping the actual walk into maximal runs on one axis,
+its sequence of labels is a walk of edges in the coset tree.
+Every intermediate edge of the proposed geodesic must occur
+in order at ends of runs. Thus each \(v_i\) has a representative
+\(w_i\) with the same local \(G_a\) label, in order of
+nondecreasing assigned times \(t'_i\). Use the true endpoints.
+In particular \(w_i\equiv v_i\bmod a\) in both coordinates,
+by abelianizing the words after removing transport.
+
+At the exact time \(t_i\) such a representative is \(v_i\)
+itself. A displaced turn is excluded by one incongruent
+coordinate, using the short dimension for either bent detour.
+A representative for an end of a leg at a time strictly inside
+that leg is likewise a true contact. Its transverse edge
+extends to both sides, from a crossing tile. The two ends of
+a leg cannot both be represented at the same endpoint time.
+The exact end then uses the true point and the other could
+only use a displaced turn of a straight crossing there,
+incongruent in the transverse coordinate. This also covers
+a crossing at the start or end of the whole path.
+
+Induct along the path. We claim \(t'_i\ge t_i\), strict
+inequality persists, and equality establishes the proposed path
+and all its previous vertical sections up to this point in the
+actual tiling. The start is exact. If \(t'_i\ge t_{i+1}\)
+the tie exclusion gives \(t'_{i+1}>t_{i+1}\). Otherwise take
+\(t_i\le t'_i<t_{i+1}\).
+\begin{itemize}
+\item An early next representative would give two true contacts
+a distance \(D'<D\) apart with the required congruence. Count
+full lengths below a horizontal leg or on the incoming side
+of a vertical leg. For an exact start the preceding leg is
+established by induction, or the initial open slot supplies
+transverse edges. This contradicts \eqref{budget}.
+\item If the first time is delayed and the second exact, count
+on the side with a terminal transverse edge. The only possible
+interruption is above a horizontal leg. In that event let
+\(z\) be the first place from the delayed contact where upper
+cells are missing, possibly the contact itself. There is an
+upward boundary edge, using the crossing tile on the incoming
+side in the latter case. Both labelings agree at \(z\) by the
+candidate test. The edge forces it to be low on the proposed
+section top. Apply \eqref{budget} with the shorter target
+from \(v_i\) to this internal low position. From \(w_i\) to
+\(z\) the full upper widths, possibly an empty sum, give the
+strictly shorter congruent distance, again impossible.
+\item With exact ends a horizontal leg is already established
+by the preceding section. For a vertical leg, its lower end
+has transverse edges on both sides, first by the slot and
+later by the strict overlap. Count on a side available at
+the upper end to get \(K\) tiles of height \(b\). Follow
+their sides, staying on the leg or using for a cut tile the
+parallel side in this chosen direction. Connect horizontally
+at common levels, with initial and final offsets zero. The
+offsets have a common weak sign and magnitude less than \(a\).
+Combine equal consecutive offsets. Every remaining vertical
+move has length \(jb\), \(1\le j\le K<a\), every nonzero
+horizontal change has magnitude less than \(a\). Each detour
+again has the same transport as the original part. A nonzero
+offset would now give a horizontal letter in a reduced word
+that has to be a single vertical letter. Thus the leg is uncut.
+Its base is high in the horizontal coset of level \(C\), since
+\(ja\) for an internal seam is nonzero modulo \(b\). The first
+vertical edge reaches \(C+1\), forcing a block starting at
+this level of the path. It cannot extend below the base by
+the transverse edges there. The low corners determine the
+seam index uniquely modulo \(b\), hence exactly. Repeat at
+each successive interval of height \(b\) to get this section.
+\end{itemize}
+The last endpoint is exact, so no delay occurs and the
+proposed top block is present, a contradiction.
+\end{proof}
+
+\subsection{Searching and removing}
+For an upper and lower slot guess each covering block's left
+coordinate. The slot offset is one of \(0,b,\ldots,(a-1)b\).
+Follow the left sides of sections downwards with horizontal
+moves between them. Let \(\alpha_d,\beta_d\) be the labels
+at the two ends of this path, determined from the contacts.
+Let \(L_d=\sum_e|c_d(e)|\), using each grid edge once.
+The path repeats no edge, so its two transport totals and all
+their prefix sums have absolute values at most \(L_d\).
+
+Guess totals \(n_a,n_b\) in these ranges. In \(G_b\) require
+\(\alpha_b=Q_b^{-n_b}\beta_b\) to be low in a horizontal
+coset of level \(C\). In \(G_a\) reduce
+\[
+                       \alpha_a^{-1}Q_a^{-n_a}\beta_a .
+\]
+It must start and end vertically. Each vertical letter fixes
+a unique downward length \(Kb\) with \(1\le K<a\). Require
+the total descent to be correct. Each horizontal letter gives
+two possible signed shifts \(kb\), \(0<|k|<a\). Use one layer
+per section with states consisting of a left coordinate and
+two partial transport sums. In local labels the larger word
+stays constant and the smaller word follows the specified
+prefix. Restore the actual labels using the partial sums,
+check containment and all boundary contacts on the section,
+and advance by a descent and either shift. Each join agrees
+along the overlap since it agrees at one endpoint and
+propagates. Require the guessed totals and prescribed position
+at the end. A path through the layers is exactly a candidate.
+
+If a candidate exists remove its top block. Otherwise the
+tie-breaking minimum would have to use the single tile, so
+remove that tile. With only lower slots use the preceding
+forced single-tile rule. Propagate both sets of labels, checking
+every contact and retaining all newly exposed values as in
+Lemma~\ref{join}. Never normalize a newly disconnected boundary
+independently. Failure of any forced check rejects.
+
+There are at most \(|F|\) removals. For nonempty inputs first
+require \(ab\mid |F|\), so each trial shift is bounded by
+\(|F|\). Coordinates in a successful search can be restricted
+to actual grid vertices. All inherited words have polynomial
+length, by paths on already removed tiles from initial boundary
+vertices. The number of vertices in the layered graph and all
+checks are polynomial, even if the region has distant components.
+This proves case~1 of Theorem~\ref{labeled} and reduces case~2
+to \(C=0\).
+\section{How much order does a marked column need?}\label{interfaces}
+
+The completed proof of Theorem~\ref{labeled} will allow either
+label convention here. The ordinary case already suffices for
+disks. On a disk, fix the identity at a boundary vertex of each
+group and propagate along the boundary. Reject an inconsistency.
+These are the normalized labels in any tiling.
+
+\subsection{Two projections}
+Take a maximal occupied interval of cells in a marked unit column,
+with left edge from \(p=(t,l)\) to \(q=(t,l+H)\).
+Its endpoints are boundary vertices. A row works by transposition.
+Let \(A\) be the raw list of phases of \(\TA\)'s and \(B\)
+the raw list of phases of \(\TB\)'s on the interval. For a
+tile of width \(w\) and phase \(r\) the offset of the line
+from the left side is \(\delta=\res{t-r}{w}\), the least
+nonnegative residue. The tile must start at \(x=t-\delta\).
+A detour goes left by \(\delta\) at the bottom, up the left
+side and back to the line at the top. It has the same transport
+as the straight part up the column. In \(G_b\) the detour
+contributes
+\[
+ \HH(-\delta)\VV(a)\HH(\delta)\quad\text{for }\TA,\qquad
+                   1\quad\text{for }\TB.
+\]
+In \(G_a\) the roles reverse, using height \(b\) for \(\TB\).
+The two lists therefore describe the words independently of
+their interleaving, as Figure~\ref{fig:detour} illustrates.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[diagram]
+ \begin{scope}[x=.61cm,y=.47cm]
+ \foreach \x/\y/\w/\h/\t/\col in {0/0/5/2/A/sand,2/2/2/5/B/sky,1/7/5/2/A/sand}{
+    \draw[draw=ink,fill=\col!78,line width=.7pt] (\x,\y) rectangle ++(\w,\h);
+    \draw[walk,-{Stealth[length=1.5mm]}] (3,\y)--(\x,\y)--(\x,\y+\h)--(3,\y+\h);
+    \node at (\x+\w-.48,\y+.5*\h){\(\mathsf{\t}\)};
+ }
+ \draw[route,-{Stealth}] (3,-.38)--(3,9.35);
+ \node[below] at (3,-.38){\(x=3\)};
+ \end{scope}
+ \begin{scope}[shift={(5.2,0)},every node/.style={anchor=west}]
+ \node at (0,3.91){Phases in order of ascent};
+ \node at (0,3.20){\(A=(0,1),\quad B=(0)\)};
+ \node at (0,2.23){Word in \(G_5\)};
+ \node at (0,1.58){\(\HH(-3)\VV(2)\HH(1)\VV(2)\HH(2)\)};
+ \node at (0,.68){Word in \(G_2\)};
+ \node at (0,.06){\(\HH(-1)\VV(5)\HH(1)\)};
+ \end{scope}
+\end{tikzpicture}
+\caption{Three tiles meeting a marked column for \(a=2,b=5\).
+The solid line is replaced by the indicated detours. In the
+larger group the middle tile disappears, joining the first
+tile's return of length three to a move left by two.}
+\label{fig:detour}
+\end{figure}
+
+\begin{lemma}\label{projection}
+In \(A\) delete \(b\) consecutive equal entries at a time, and
+in \(B\) delete \(a\) consecutive equal entries at a time,
+until no deletion is possible. The two reduced lists
+\(\bar A,\bar B\) are uniquely determined by the endpoint
+labels and the transports along the interval. In particular
+\begin{equation}\label{sigma}
+             H=a|\bar A|+b|\bar B|+\sigma ab
+             \qquad(\sigma\in\Z_{\ge0}).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Use the right side of \eqref{rel} with the straight transport
+from \(p\) to \(q\). A deletion changes neither word. For an
+irreducible \(A\) each run of \(k\) equal offsets contributes
+\(\VV(ka)\ne1\) in \(G_b\), and distinct successive offsets
+give a nonzero intervening horizontal letter. Thus one recovers
+each \(k\) in \(\{1,\dots,b-1\}\) by inversion of \(a\bmod b\)
+and the offset by negating the cumulative horizontal displacement.
+The final horizontal displacement must be zero modulo \(b\).
+The other list is recovered in the same way. Each deletion
+removes height \(ab\), proving \eqref{sigma}.
+\end{proof}
+
+In particular, if a prescribed pair is reduced, exhausts the
+height and gives the correct endpoint differences, every
+solution realizes it. Both hypotheses about the endpoints and
+the length matter. An unreduced pair can satisfy both and
+still be impossible. On the \(6\times6\) board with \(a=2,b=3\)
+at \(t=2\), request \(A=(1,1,1)\) and \(B\) empty. Both
+reduced lists are empty, as required, but the three specified
+tiles would leave a strip of width one at the left.
+
+\subsection{Specifying the ranks of selected tiles}
+Within each maximal constant run in the \emph{raw} list \(A\)
+mark the \(b\)-th, \(2b\)-th and subsequent multiples of \(b\).
+Do the same in \(B\) using \(a\). Call these marked occurrences
+pins, with counts \(p_A,p_B\). A rank of an \(A\)-pin is the
+number of \(B\)'s preceding it in the shuffle, and conversely.
+
+\begin{theorem}\label{pins}
+Given the data of either case of Theorem~\ref{labeled}, prescribe
+raw lists on any number of full marked intervals on either axis.
+One can decide and construct an extension in polynomial time
+given the ranks of their pins. For an interval with compatible
+endpoint differences and total length,
+\(p_A+p_B\le\sigma\), and the number of rank pairs to try
+is at most
+\[
+       \binom{|B|+p_A}{p_A}\binom{|A|+p_B}{p_B}.
+\]
+For several intervals use the product. In particular no
+interleaving data are needed for reduced lists.
+\end{theorem}
+\begin{proof}
+Check lengths and endpoint differences. Each marked entry ends
+a group of equal letters of deletion size, disjoint from the
+other such groups in the same projection. Delete these groups
+first to prove the bound. The two rank lists must be weakly
+increasing, giving the binomial counts. Check that the relative
+orders specified for pins of different types agree. Equivalently,
+their positions as steps in the lattice path of prefix counts
+must be compatible with a path increasing in both coordinates.
+
+For a pin with \(i\) earlier \(A\)'s and \(j\) earlier \(B\)'s,
+its bottom is \(l+ai+bj\). Its phase determines its left
+coordinate. The labels on the line at this bottom follow from
+the first \(i,j\) symbols of the lists by the detour formula
+and the actual transport along the line, independently of the
+order. Propagate around the entire pinned tile. Check containment
+and disjointness, identifying coincident tiles specified in
+different intervals, and require agreement on all shared and
+prescribed vertices. Remove the pinned tiles together and solve
+the labeled problem on the remaining cells.
+
+A true extension passes these tests. Conversely reinsert the
+pinned tiles using Lemma~\ref{join}. In each marked interval
+cut the list at its own pinned tiles. Every gap has reduced
+projections because the spacing of the pins leaves no block
+of deletion size within a constant run. Its intended lists
+exhaust the gap length and give the required endpoint labels,
+by prefix cancellation. Lemma~\ref{projection} gives these
+exact lists in the returned tiling. The endpoints here can
+be on pinned sides instead of the original boundary, which
+is all the detour proof needs. This argument applies to every
+interval, also when rows and columns cross.
+\end{proof}
+
+If two lists are supplied only in total for several successive
+intervals on a line, the split also takes little information.
+Decode \(\bar A_j,\bar B_j,\sigma_j\) at each interval by
+Lemma~\ref{projection}. Reject inconsistent data. The raw
+lengths there have the form
+\[
+        |\bar A_j|+bk_j,\qquad
+        |\bar B_j|+a(\sigma_j-k_j),\qquad 0\le k_j\le\sigma_j .
+\]
+Thus at most \(2^{\sum_j\sigma_j}\) splits suffice, after which
+one checks each pair as before.
+
+\subsection{A boundary with unknown overhang}
+Suppose a disk stops at \(x=t+1\) and its column \(t\) consists
+of one interval. Allow tiles meeting that column to extend
+freely to the right and prescribe their two raw lists. Closing
+this side by additional cells reduces the problem to the
+preceding theorem at polynomial cost.
+
+Indeed if the two counts \(m,n\) are positive, put
+\(T=t+ab(1+mn)\). Fill out the region to column \(T\), and
+for the bands in the canonical order \(\TA^m\TB^n\) finish
+each band of width period \(w\) and phase \(r\) at
+\(T-\res{T-r}{w}+w\). This extension is a disk attached along
+the given interval. Any initial order can be changed to the
+canonical one in at most \(mn\) adjacent swaps of different
+types. Continue each band by whole tiles. In each successive
+interval of \(ab\) integer cut positions beginning at \(t+1\)
+the two bands to be swapped end together somewhere, by
+coprimality. Start the swapped bands there, retaining the
+respective phases. This reaches the specified ends. Conversely
+discard tiles starting to the right of \(t\) in an extension.
+The new area is polynomial since \(a,b\le H\le |F|\).
+
+If one type is missing, reserve the forced tiles only through
+\(t+1\), checking that their portions lie in the region.
+The remaining cells still have connected complement since
+each removal reaches the outside. Tile them by the ordinary
+algorithm, component by component. No scan of a possibly very
+long overhang is necessary. Reflection gives the right-hand
+version. These reductions still use ranks for arbitrary raw
+lists. They give no polynomial bound on the number of guesses.
+
+\section{The sharp height for free interleaving}\label{thin}
+
+We prove Theorem~\ref{threshold} first from a left wall at zero,
+through column \(t\), with right overhang allowed. For a type of
+height \(h\), width \(w\), write
+\[
+            e_{h,w}(r)=h\res{r h^{-1}}{w}
+\]
+for the first nonnegative multiple of \(h\) with residue \(r\)
+modulo \(w\).
+
+\begin{proposition}\label{criterion}
+For \(H<2ab\) and \(a|A|+b|B|=H\), the left side is feasible
+precisely in the following cases.
+\begin{enumerate}
+\item All entries are zero.
+\item In one list the only nonzero entries are a single run
+of \(w\) copies of one \(r\ne0\), where \(w\) is its width.
+The other list is all zero and \(e_{h,w}(r)\le t\).
+\end{enumerate}
+In either case every shuffle is feasible.
+\end{proposition}
+\begin{proof}
+At any column between the left wall and \(t\), detours up the
+column have the same group words as going along the bottom to
+the wall, up the wall and back along the top. Indeed the region obtained
+by keeping the complete overhanging tiles is a disk, and
+both walks lie on the tiled skeleton.
+Thus the reduced lists at every column contain only zeros,
+as they do at the wall. At most one deletion in total is
+possible by the height bound. If there are any nonzeros they
+must therefore have exactly the stated form.
+
+Induct on the column \(x\) to prove the onset bound for
+every phase present there, including zero. At \(x=0\) all
+phases are zero. A nonzero phase \(r\) of type \((h,w)\)
+already present at \(x-1\) needs no further argument. Otherwise
+one of its tiles starts at \(x\), so \(x\equiv r\bmod w\).
+A tile ending there in the same row has the opposite type,
+as its phase would otherwise have been \(r\) at \(x-1\).
+Its phase is \(s=\res{x}{h}\). By induction
+\(e_{w,h}(s)\le x-1\). Thus \(x-e_{w,h}(s)\) is nonnegative,
+divisible by \(h\), and congruent to \(r\bmod w\). This proves
+\(e_{h,w}(r)\le x\).
+
+For the converse take any desired order. Zero bands can simply
+start at zero. In the second case isolate the span from the
+first to the last nonzero band, including intervening bands
+of the other type. This span has height a multiple of \(w\).
+Up to \(x=e_{h,w}(r)\) fill it by tiles of width \(h\) and
+height \(w\). At that coordinate start the requested bands.
+The nonzeros have the correct phase and the intervening bands
+still have phase zero. Continue through column \(t\).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{threshold}]
+For a rectangle of width \(W\) apply the proposition at \(t\)
+and also at \(W-1-t\) with each phase \(r\) replaced by
+\(\res{W-r}{w}\). If both tests pass, prescribe the same
+shuffle from either wall. The incident tiles coincide exactly
+since the phase and column determine the starting coordinate.
+Identify these tiles, keeping the other tiles on each side.
+This proves both sufficiency and the assertion about all orders.
+
+At equality take \(W=a+b,\ H=2ab,\ t=b+1\). Prescribe
+\(b\) copies of phase \(a\) in \(A\) and \(a\) copies of
+\(\res{b}{a}\) in \(B\). The starts are \(a,b\), respectively,
+and both types end at \(W\). The width remaining at the left
+of an \(\TA\) is \(a\), filled only by a \(\TB\).
+At a \(\TB\) the remaining width is \(b\), filled only by an
+\(\TA\) since \(a\nmid b\). No such left tile can continue
+across a change of type. Thus every run of \(\TA\)'s has
+height divisible by \(b\) and contains at least \(b\) tiles.
+Every run of \(\TB\)'s similarly contains at least \(a\).
+Exactly the two extreme orders occur and each is realized by
+two rectangular bands, as in Figure~\ref{fig:opening}.
+\end{proof}
+\section{What remains at level zero}\label{core}
+
+Return to case~2 of Theorem~\ref{labeled}, with \(a=2\),
+\(b\) odd, and \(u,v\) positive odd integers smaller than \(b\).
+Suppose every boundary label in \(G_b\) has height zero.
+The elimination in Section~\ref{peeling} no longer supplies
+slots. We first combine tiles into larger rectangles. They
+occupy fixed regions in their middles. Only the positions of
+their sides near the edges of those regions are unknown.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[diagram]
+ \foreach \k/\dx in {0/0,1/7.35}{
+  \begin{scope}[shift={(\dx cm,0cm)}]
+   \begin{scope}[x=.42cm,y=.42cm]
+    \draw[longtile] (0,0) rectangle (5,6);
+    \draw[longtile] (8,5) rectangle (13,11);
+    \draw[shorttile] (5,0) rectangle (13,5);
+    \draw[shorttile] (0,6) rectangle (8,11);
+    \ifnum\k=0
+     \foreach \i in {2,4}{\draw[fine] (0,\i)--(5,\i) (8,5+\i)--(13,5+\i);}
+     \foreach \i in {2,4,6}{\draw[fine] (\i,6)--(\i,11) (5+\i,0)--(5+\i,5);}
+     \draw[frame] (0,0) rectangle (5,6) (8,5) rectangle (13,11)
+                  (5,0) rectangle (13,5) (0,6) rectangle (8,11);
+    \else
+     \foreach \x in {0,5,10}{
+       \foreach \y in {0,5,10}{
+        \ifnum\x=5 \ifnum\y=5\else\fill[mist] (\x,\y) rectangle ++(3,1);\fi
+        \else\fill[mist] (\x,\y) rectangle ++(3,1);\fi
+       }
+     }
+     \foreach \x in {3,8}{
+      \foreach \y in {1,6}{
+       \draw[draw=ink,fill=white] (\x,\y) rectangle ++(2,4);
+       \node at (\x+1,\y+2){\(R\)};
+      }
+      \draw[cut] (\x,0)--(\x,11) (\x+2,0)--(\x+2,11);
+     }
+     \foreach \y in {1,6}{\draw[cut] (0,\y)--(13,\y) (0,\y+4)--(13,\y+4);}
+     \draw[frame] (0,0) rectangle (5,6) (8,5) rectangle (13,11)
+                  (5,0) rectangle (13,5) (0,6) rectangle (8,11);
+    \fi
+    \draw[draw=rust,line width=1.05pt] (5,5) rectangle (8,6);
+    \draw[rust] (5,5)--(8,6) (5,6)--(8,5);
+   \end{scope}
+   \ifnum\k=0
+     \node at (2.73,-.41){Four stacks of tiles};
+   \else
+     \node at (2.73,-.41){Four fixed chambers \(R\)};
+   \fi
+  \end{scope}
+ }
+\end{tikzpicture}
+\caption{A \(13\times11\) frame tiled by \(2\times5\) rectangles.
+For \(u=3,v=1\) each stack contains exactly one \(2\times4\)
+chamber. The strips between chambers have width three or
+height one. Their intersections are \(3\times1\) rectangles,
+one of them the central hole.}
+\label{fig:chambers}
+\end{figure}
+
+\subsection{Stacks of parallel tiles}
+Index the edges of the axis \(\Ax\) by \(k\in\Z\), with edge
+zero the identity and successive steps as in \eqref{axis}.
+Their abelianizations, the sums of horizontal and vertical
+residues, are respectively
+\begin{equation}\label{residues}
+      (0,0),\ (u,0),\ (u,v),\ (0,v)
+               \quad\text{for } k=0,1,2,3\bmod4 .
+\end{equation}
+A coset on the axis has index the lesser of the two incident
+axis indices. It is horizontal for an even index and vertical
+for an odd one. Use the same conventions in \(G_2\) with
+\(u=v=1\), where the axis is the whole tree. A shift by one
+transport unit increases the index in that group by four.
+
+\begin{lemma}\label{stacks}
+Every minimum at \(C=0\) partitions into stacks of parallel
+tiles of one of the sizes
+\[
+                  b\times(b\pm v),\qquad (b\pm u)\times b .
+\]
+Every stack side uses an axis coset. Every stack corner is
+an axis edge.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{maximal}, \(M\le1\). A short side has distinct
+endpoint labels in a local chart. A level-one coset for that
+side would have at least one high endpoint, giving a transverse
+coset of level two. Thus short sides use axis cosets.
+
+If a long side uses a level-one coset, both endpoints are low,
+all interior lattice vertices are high, and there is neither
+a boundary contact there nor a transverse edge. Another
+tile shares it exactly. Join tiles across all such long sides.
+This makes finite stacks bounded by axis cosets, so each
+corner is an edge between two cosets of the axis.
+
+Starting at one end of the stack and advancing by twos along
+successive short sides, the first return to an axis edge ends
+the stack. Indeed the transverse coset is then on the axis.
+For horizontal travel the other axis edge in the same coset
+is displaced by \(+u\) or \(-u\) modulo \(b\). The first
+positive even length attaining it is \(b+u\) or \(b-u\)
+respectively. Both precede the return at \(2b\) to the starting
+edge. Use \(v\) for vertical travel.
+\end{proof}
+
+\subsection{A coarse grid fixed by the input}
+Treat components connected by edges \emph{or vertices} separately.
+The abelianization of \(f_b\) minus the coordinates is constant
+modulo \(b\) in one such component since the commutator has
+zero abelianization. Translate the coordinate origin by an
+integral vector so that the residues of \((x,y)\) are the
+abelianization of \(f_b(x,y)\). Also fix \(\gamma\bmod2\)
+so that the \(G_2\) index at \((x,y)\) has parity
+\(x+y+\gamma\). These constants follow from one boundary
+vertex. Check consistency at all the others.
+
+By \eqref{residues} a corner of a stack is of the form
+\[
+                 (bi+uX,bj+vY),\qquad X,Y\in\{0,1\}.
+\]
+Call \(p=(i,j)\) its coarse vertex. The stack dimensions in
+Lemma~\ref{stacks} span one coarse square. To see the exact
+placement, along a side of length \(b\) the bit is unchanged.
+A side of length \(b+u\) goes from bit zero to bit one at the
+next coarse vertex, and \(b-u\) from one to zero. Use \(v\)
+vertically. Hence each stack contains one entire \emph{chamber}
+\[
+     [bi+u,b(i+1)]\times[bj+v,b(j+1)]
+\]
+and meets no other chamber interior. See Figure~\ref{fig:chambers}.
+
+The remaining grid pieces are the edge strips between chambers,
+of sizes \(u\times(b-v)\) and \((b-u)\times v\), and the
+central rectangles
+\[
+               P_p=[bi,bi+u]\times[bj,bj+v].
+\]
+Each chamber, strip and central rectangle must be fully occupied
+or empty, referring to its cells. Reject partial occupancy.
+Each occupied chamber \(R\) now represents one coarse square.
+If a strip is occupied between two occupied chambers, the
+facing sides coincide along a positive length, at either
+extreme of the strip. Call them \emph{glued}. If the strip
+is empty each facing side is fixed at its near edge. With only
+one occupied chamber the side is fixed at the far edge of an
+occupied strip or the near edge of an empty strip. Call these
+fixed sides \emph{exposed}. An occupied strip with no adjacent
+chamber is impossible. This leaves the choices on glued sides
+and the central rectangles to consider.
+
+\subsection{Integer variables at the corners}
+For each chamber \(R\) use a separate chart with reference
+\((bi+u,bj+v)\) in its closure. Within its future stack
+subtract the transport from the reference, as in
+Section~\ref{peeling}. The reference is used only for sums
+on occupied grid edges and need not be on a tile side.
+For each side \(e\) of the stack use the two coset indices
+\(U_e\) in \(G_2\) and \(W_e\) in \(G_b\) in that chart.
+Both are even on horizontal sides and odd on vertical sides.
+
+Across a glued pair the changes \(\Delta U,\Delta W\) from
+the first chart to the second are four times the respective
+transports from the first reference to the second. Compute
+them on a path crossing the strip between the chambers. It
+lies in the two stacks whichever one contains the strip, so
+the changes are known. On an exposed side take one end of
+the segment facing the chamber's width or height. Its two
+coordinates are each at an extreme of a central rectangle.
+Its boundary label in \(G_b\) is an axis edge. Indeed an
+edge of height zero is incident to an axis coset, and the
+two residues at this point force the edge to be one of that
+coset's two axis edges. The path to this point through the
+chamber and its fixed strip is known. Thus the two coset
+indices on an exposed side are given.
+
+For a coarse corner \(p=(i,j)\) put
+\[
+       \chi_p=(-1)^{i+j+\gamma},\qquad s=(-1)^{X+Y}.
+\]
+At that corner of a given stack the incident horizontal and
+vertical sides satisfy
+\begin{equation}\label{twoeq}
+        W_{\rm H}-W_{\rm V}=s,\qquad
+        U_{\rm H}-U_{\rm V}=\chi_p s .
+\end{equation}
+At an even axis edge the horizontal coset starts and the
+vertical coset ends, with roles reversed at an odd index.
+The parity in the second equation uses that \(b,u,v\) are
+odd. Define an integer, one per corner of each occupied
+chamber, by
+\begin{equation}\label{zdef}
+                  z_{R,p}=(\chi_p U_e-W_e)/2
+\end{equation}
+using either incident side. In one chart omit \(R\).
+Along a side \(e=pq\), \(\chi_q=-\chi_p\). Hence
+\begin{equation}\label{invert}
+             U_e=\chi_p(z_p-z_q),\qquad W_e=-z_p-z_q .
+\end{equation}
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[diagram]
+ \begin{scope}[x=.86cm,y=.86cm]
+  \fill[mist] (0,0) rectangle (4,4);
+  \draw[frame] (0,0) rectangle (4,4);
+  \foreach \x/\y/\v in {0/0/0,4/0/0,4/4/1,0/4/1}{
+   \node[draw=ink,fill=white,circle,inner sep=1.6pt] at (\x,\y){\(\v\)};
+  }
+  \node[below] at (2,-.04){\((0,0)\)};
+  \node[above] at (2,4.04){\((0,-2)\)};
+  \node[left] at (-.06,2){\((-1,-1)\)};
+  \node[right] at (4.06,2){\((1,-1)\)};
+  \node at (2,2.48){Corner value \(z\)};
+  \node at (2,1.53){Side pair \((U,W)\)};
+ \end{scope}
+ \begin{scope}[shift={(7.48cm,0cm)},x=.9cm,y=.9cm]
+  \fill[sand] (0,0) rectangle (5,4);
+  \fill[white] (0,1) rectangle (5,3);
+  \draw[frame] (0,0) rectangle (5,4);
+  \draw[fine] (0,1)--(5,1) (0,3)--(5,3);
+  \node at (2.5,.5){Bottom \(Y=0\)};
+  \node at (2.5,3.5){Top \(Y=1\)};
+  \node at (2.5,2.46){Both ends \(X=0\)};
+  \node at (2.5,1.59){Size \(b\times(b+v)\)};
+  \draw[rust,line width=1pt] (0,0)--(5,0) (0,4)--(5,4);
+ \end{scope}
+\end{tikzpicture}
+\caption{Recovering a stack from four integers. Take
+\(\chi=1\) at the lower left. The horizontal sides have
+\(W=0,-2\), so the stack reaches through both horizontal strips.
+Both vertical sides have \(W=-1\), hence the width is \(b\).}
+\label{fig:z}
+\end{figure}
+
+Impose the following constraints.
+\begin{enumerate}
+\item In each square require \(|z_q-z_r|=1\) for each pair
+of diagonally opposite corners \(q,r\). Require equal parities
+along horizontal sides and opposite parities along vertical
+sides. These conditions follow from \eqref{twoeq}--\eqref{invert}.
+\item Pin both endpoints on each exposed side by \eqref{zdef}.
+For each endpoint of a glued side between \(R\) and \(R'\) set
+\[
+            z_{R',p}-z_{R,p}=(\chi_p\Delta U-\Delta W)/2 .
+\]
+\end{enumerate}
+One more boundary condition is needed at some central rectangles.
+We give it below. First we describe what is already determined.
+
+\subsection{Reconstructing the interiors}
+For any solution of these constraints, recover \(U,W\) by
+\eqref{invert}. Consecutive \(W\)'s around a square differ by
+one in absolute value, and the two sums over opposite pairs
+are equal. Exactly one opposite pair agrees and the other
+differs by two. Indeed the four consecutive changes are two
+positive and two negative unit steps, and alternating signs
+would violate the sums. The residues determine the bits by
+\begin{equation}\label{bit}
+\begin{array}{c|cc}
+ &\text{bit }0&\text{bit }1\\ \hline
+ \text{horizontal side }(Y)&W\equiv0&W\equiv2\\
+ \text{vertical side }(X)&W\equiv3&W\equiv1
+\end{array}\qquad(\bmod 4).
+\end{equation}
+Thus an equal pair gives length \(b\) along its normal and
+the other pair gives \(b\pm u\) or \(b\pm v\), as illustrated
+in Figure~\ref{fig:z}. With parity as imposed, adjacent
+indices in each group specify two consecutive cosets and a
+unique common axis edge. These edges obey \eqref{twoeq}.
+
+The corner labels connect correctly along each side. In
+\(G_b\) its physical length changes the moving coordinate by
+the difference of the two residues in \eqref{residues}. This
+selects a unique edge within that coset. In \(G_2\) length
+parity does the same by \eqref{twoeq}. Subdivide the rectangle
+into its parallel tiles. Propagation in the stack from one
+corner extends both sets of labels. The chart shifts ensure
+coincident physical positions and matching coset indices on
+glued sides. At each point along the overlap the coordinate
+residue selects a unique edge in the given coset, so the
+labels agree there. This also gives the assigned labels on
+the fixed segments of exposed sides.
+
+\begin{lemma}\label{coverage}
+The total number of stacks covering any central rectangle
+\(P_p\) is independent of the chosen solution.
+\end{lemma}
+\begin{proof}
+Each present quadrant around \(p\) has two reach signs
+\(\alpha,\beta\in\{1,-1\}\). Use \(+1\) if the respective side
+reaches through the corresponding strip, \(-1\) otherwise.
+Four times the contribution to coverage is
+\[
+                      1+\alpha+\beta+\alpha\beta .
+\]
+The linear signs cancel across glued sides and are fixed on
+exposed ones. In the northeast and southwest quadrants the
+product is \(s\) of \eqref{twoeq}. In the other two it is
+\(-s\). Thus these products are signed differences of the
+incident \(W\)'s. Around the vertex every glued side occurs
+twice with opposite signs and known chart difference. Exposed
+terms are fixed, proving the claim.
+\end{proof}
+
+Check the actual central occupancies after solving. By
+Lemma~\ref{coverage}, if one solution corresponds to a tiling,
+every solution gives the correct occupancies. The chambers
+and strips were already fixed. What remains is to ensure
+the prescribed boundary labels, including contacts at points.
+
+\subsection{An extra pin at an indentation}
+At a corner \(z^*\) of \(P_p\), the four adjacent pieces
+are the central rectangle, one chamber \(R\) and two arms
+(the incident strips). If \(R\) and both arms are occupied
+but \(P_p\) is absent, impose one additional test. In the
+chart of \(R\), let \(U^*,K^*\) be the axis indices of the
+two prescribed edge labels at \(z^*\). They exist by the
+same extreme-residue argument as on an exposed side. For the
+corner \(p\) of \(R\) impose
+\begin{align}
+          2z_p&=\chi_p U^*-K^*+(1-\chi_p)/2,\label{extra}\\
+      K^*-2&\le W_e\le K^*+1\qquad
+                    \text{on its two incident sides}.\label{range}
+\end{align}
+These are one fixed value and bounds on its two neighbors
+via \eqref{invert}.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[diagram]
+ \foreach \k/\dx in {0/0,1/4.58,2/9.16}{
+  \begin{scope}[shift={(\dx cm,0cm)},x=.63cm,y=.54cm]
+   \ifnum\k<2
+    \fill[mist] (0,0) rectangle (6,6);
+    \fill[white] (2,2) rectangle (4,4);
+    \draw[gridline] (0,2)--(6,2) (0,4)--(6,4) (2,0)--(2,6) (4,0)--(4,6);
+    \draw[frame] (2,2) rectangle (4,4);
+    \node at (3,3){\(P_p\)};
+    \node at (5.13,5.17){\(R\)};
+    \node at (3,5){arm};
+    \node at (5,3){arm};
+    \ifnum\k=0
+      \draw[route] (4,6)--(4,4)--(6,4);
+      \node[below] at (3,-.15){No displacement};
+    \else
+      \draw[route] (2,6)--(2,4)--(6,4);
+      \fill[rust] (2,4) circle[radius=2pt];
+      \node[below left] at (2,4){\(q\)};
+      \node[below] at (3,-.15){One axis step};
+    \fi
+   \else
+    \fill[sand] (0,0) rectangle (4,4);
+    \fill[sky!62] (4,4) rectangle (6,6);
+    \draw[frame] (0,0) rectangle (4,4) (4,4) rectangle (6,6);
+    \draw[gridline] (0,2)--(4,2) (2,0)--(2,4);
+    \draw[route,-{Stealth[length=1.6mm]}] (0,4)--(4,4);
+    \node at (3,3){\(P_p\)};
+    \node at (5.13,5.17){\(R\)};
+    \node at (1,1){owner};
+    \node[below] at (3,-.15){A point contact};
+   \fi
+   \fill[ink] (4,4) circle[radius=2.2pt];
+   \node[above right,inner sep=.8pt] at (4.15,4.16){\(z^*\)};
+  \end{scope}
+ }
+\end{tikzpicture}
+\caption{At the northeast corner of a central rectangle.
+In the first two diagrams the center is missing. The actual
+corner of \(R\)'s stack either equals \(z^*\) or is displaced
+by one full side of the center. In the last diagram a separate
+sector reaches \(z^*\) from the southwest.}
+\label{fig:pin}
+\end{figure}
+
+To justify these conditions, let \(q\) be the actual corner of
+the stack for \(R\) at \(p\), with indices \(U(q),K(q)\).
+It equals \(z^*\) or differs from it in just one bit since
+the center is missing. At \(q\), \eqref{extra} with those
+indices follows from \eqref{zdef}, using that the larger of
+the two adjacent side indices is the edge index. In the
+displaced case the distance to \(z^*\) along the side is
+\(u\) or \(v\) in physical units, \emph{one} step on the
+larger axis. It is also one step on the smaller axis by
+oddness. In this move the change in \(U\) is \(\chi_p\)
+times the change in \(K\), by the two parities at \(q\)
+and the direction of the common coset. This proves necessity
+of \eqref{extra} and \eqref{range}.
+
+Conversely \eqref{range} puts \(K(q)\), the larger adjacent
+index, between \(K^*-1\) and \(K^*+1\). There the actual
+residues of \(q\) determine its index uniquely, by
+\eqref{residues}. Propagation to \(z^*\) therefore gives
+\(K^*\), and \eqref{extra} gives \(U^*\) as well.
+
+\subsection{Every boundary sector}
+At a boundary vertex consider sectors of occupied cells joined
+there by edges. Within a sector the labels agree by the glued
+sides. It remains to check each sector against the prescribed
+value. Away from the central rectangles this follows from
+exposed sides. At a corner \(z^*\) use the following cases,
+illustrated in Figure~\ref{fig:pin}.
+\begin{itemize}
+\item If \(R\) is occupied and an arm absent, the side facing
+the missing arm is exposed through \(z^*\). If both arms are
+present, the vertex is interior or the extra pin applies.
+\item If \(R\) is absent and an arm present, the chamber across
+that arm supplies it. Its side facing \(R\) is exposed through
+\(z^*\). A present center joins that sector.
+\item For a sector consisting only of the center suppose by
+reflection that \(z^*\) is its northeast corner. Both east
+and north arms are missing. Only the southwest chamber can
+cover the center, and west and south arms are present. The
+owning stack's top side continues over the center. If the
+northwest chamber is absent this top side is exposed along
+the west arm. Otherwise the northwest chamber stops at the
+missing north arm, so its prescribed label at the northwest
+corner agrees with that on the owner's top by gluing over
+the west arm. In either case propagate that value over the
+center's top to \(z^*\). This argument works even when the
+northeast chamber forms a separate sector there.
+\end{itemize}
+On an open edge of a central rectangle any exposed stretch
+extends all the way to a corner, since adjacent pieces are full
+or empty. The labels at the intermediate lattice points follow
+by propagation from that corner along the edge. This also
+covers \(u>1\) and \(v>1\).
+
+\subsection{The algorithm}
+Propagate parities on all square sides and glued pairs, using
+the fixed values as sources. Each connected family of glued
+squares has an exposed side, for instance at its leftmost
+square. Reject any contradiction. Write each variable as
+\(z=2t+\epsilon\) with its known bit. The diagonal equations
+now just impose upper and lower bounds of one on the differences
+of the \(z\)'s since the two parities differ. All remaining
+constraints, including \eqref{extra}--\eqref{range}, are
+difference bounds with one distinguished zero variable.
+Substitute and round upper bounds on \(t_j-t_i\) down to
+integers. A bound \(t_j-t_i\le c\) is a directed edge from
+\(i\) to \(j\) of length \(c\). Reject a negative cycle.
+Otherwise shortest distances from an extra source with zero
+edges to all vertices, shifted by the distance to the
+distinguished vertex, give an integral solution. These distances
+and the cycle test use at most one relaxation pass per vertex.
+
+Reconstruct the stacks and check coverage and label propagation.
+A true solution gave a minimum and hence a solution of the
+constraints. In that event the preceding arguments prove
+that any solution of the constraints passes the final checks.
+The reverse implication follows from those checks themselves.
+Only pieces incident to actual cells need be considered. There
+are polynomially many variables and all integers and words have
+polynomial size. This completes Theorem~\ref{labeled}.
+\section{Removing the boundary data for a rectangular hole}\label{puncture}
+
+We first prove Theorem~\ref{annulus} for \(a=2\) when
+\(b\) divides neither hole dimension. Write the hole as
+\([x,x+r]\times[y,y+s]\). Write \(r_0=\res{r}{b}\) and
+\(s_0=\res{s}{b}\). Choose
+\[
+ (\epsilon_x,u)=
+ \begin{cases}
+  (1,r_0)&r_0\text{ odd},\\
+  (-1,b-r_0)&r_0\text{ even},
+ \end{cases}
+\qquad
+ (\epsilon_y,v)=
+ \begin{cases}
+  (1,s_0)&s_0\text{ odd},\\
+  (-1,b-s_0)&s_0\text{ even}.
+ \end{cases}
+\]
+Both \(u,v\) are odd and strictly between zero and \(b\).
+Choose a hole corner \(o\) on the left for \(\epsilon_x=1\)
+and on the right otherwise, on the bottom for
+\(\epsilon_y=1\) and on the top otherwise. Put
+\[
+   e_b=\epsilon_x\epsilon_y,\qquad
+   e_2=e_b\res{r}{2}\res{s}{2},\qquad
+   Q_b=D_b(u,v),\quad Q_2=D_2(1,1).
+\]
+Going counterclockwise around the hole from \(o\) gives word
+\(Q_d^{e_d}\) in each group. Indeed for equal signs we start
+with a horizontal step and for opposite signs with a vertical
+one. In \(G_2\) an even side makes the word trivial.
+
+\subsection{Transport from the hole}
+Set \(c=-1\) on eastward unit edges from \((x,j)\) to
+\((x+1,j)\) with \(j\le y\), wherever present. Use the
+opposite sign on reversals and zero elsewhere. This counts
+signed crossings of a downward ray from the hole. The sum is
+zero around each occupied cell and \(-1\) around either
+counterclockwise boundary contour. Take \(c_d=e_dc\).
+
+Any tiling admits both labelings with the identity assigned
+at \(o\). To see this, propagate around walks on its skeleton.
+Attaching the tiled faces gives the punctured disk, whose
+closed walks based at \(o\) are generated up to homotopy by
+the hole contour. Equivalently one may insert and delete
+backtracks and tile contours and then use powers of the
+hole contour. Backtracks and tile contours have zero
+transport and trivial word. A walk winding \(n\) times
+therefore has word \(Q_d^{ne_d}\) and transport \(-ne_d\).
+It preserves the chosen identity label by \eqref{prop}.
+This proves consistency and determines the inner boundary.
+
+\subsection{A short list of outer labels}
+Choose an outer vertex \(q\) and let \(W_d\) be the word
+of the counterclockwise outer contour based there. Its label
+\(f\) must satisfy
+\begin{equation}\label{conj}
+                         fW_df^{-1}=Q_d^{e_d}.
+\end{equation}
+A polynomial length bound \(L\) on \(f\) follows by a simple
+skeleton path from \(o\), traversing at most \(4|F|\) unit
+edges with at most four additional letters of transport per
+edge. The point is to enumerate only polynomially many
+candidates within the bound.
+
+\begin{lemma}\label{conjlemma}
+All solutions of \eqref{conj} of length at most \(L\) can
+be listed in polynomial time in \(L+|W_d|\) and the input
+bit length. Their number is \(O(1+L+|W_d|)\).
+\end{lemma}
+\begin{proof}
+If the right side is the identity then \(d=2\), and we
+require \(W_d=1\). In \(G_2\) there are only two reduced
+words of each positive length.
+
+Otherwise write \(W_d=PCP^{-1}\) with \(C\) cyclically
+reduced. Move the first letter to the end and combine as
+long as there are at least two letters and the end factors
+agree, appending the moved letter to \(P\). This strictly
+decreases length each time. A word of length at most one
+has finite order and cannot be conjugate to \(Q_d^{e_d}\).
+For longer \(C\), repeating its letters in both directions
+gives a line through the identity edge translated by \(C\)
+through \(|C|\) steps. Such a translation has a unique
+axis. Indeed the displacement of a point off the line is the
+translation length plus twice its distance to the line, by
+following the unique tree path to its nearest point.
+
+Consequently a solution must have \(|C|=4\), with left
+multiplication by \(fP\) carrying this line to the axis of
+\(Q_d\). In particular \(fP\) is an edge of that axis at
+distance at most \(L+|P|\) from the identity edge, measuring
+between edge midpoints. Try every such edge \(g\), form
+\(gP^{-1}\), and check the equation and length.
+\end{proof}
+
+One can also enumerate by periods. The four possible starting
+positions for the letters of \(Q_d^{e_d}\) give the possible
+cyclic rotations equal to \(C\). All solutions from one
+match differ by left powers of the shortest translation
+preserving the letters. The period is four in \(G_b\), since
+\(u\not\equiv-u\bmod b\), and two in \(G_2\). A left action
+on edges is free, so these powers exhaust the choices. If
+\(g\) is this translation and \(f\) one solution, the lengths
+\[
+     |g^n f|=\operatorname{dist}(1,g^n f)
+             =\operatorname{dist}(g^{-n},f)
+\]
+are convex as a function of \(n\) since the inverse powers
+lie on the axis. Thus a shortest solution in the orbit
+can also be found by descent before bounding the powers.
+
+\begin{proof}[Proof for a nontrivial larger-group hole word]
+Propagate the two inner boundary labelings from \(o\).
+For each pair of choices in Lemma~\ref{conjlemma} propagate
+around the outer boundary from \(q\). Test both boundary
+assignments by Theorem~\ref{labeled}, case~2, and keep the
+first tiling returned. The normalized labels of any true
+tiling occur among the choices, and each accepted tiling
+covers the given cells. This is a polynomial number of
+polynomial-time tests.
+\end{proof}
+
+For a smaller search, use a shortest full row or column
+interval joining a hole point \(p\) to an exterior point
+\(q\). At least one exists by following a row from a hole
+side to its first missing cell, using the collar. Its length
+\(J\) gives the bound
+\[
+      |f_d(q)|\le |f_d(p)|+
+          3\fl{J/h_d}+4|c_d(p,q)|,\qquad h_b=2,\quad h_2=b ,
+\]
+where \(c_d(p,q)\) here denotes the straight interval sum.
+In fact each tile visible in the relevant projection gives at
+most three letters, also for a reversed interval. One may
+then check \eqref{sigma} at every full interval before calling
+the labeled solver.
+
+\section{A hole with a trivial perimeter word}\label{compression}
+
+We now let \(2\le a<b\) be any coprime pair. The preceding
+axis argument used a nontrivial larger-group perimeter word.
+When \(b\) divides a side of the hole, that word is trivial.
+The outer word must then be trivial as well. The conjugacy
+equation alone places no restriction on the relative label
+of the two contours in \(G_b\). There are exponentially
+many words of bounded length in this group. To get a short
+list we change the tiling in a controlled way.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[diagram]
+ \foreach \k/\dx in {0/0,1/7.28}{
+  \begin{scope}[shift={(\dx cm,0cm)}]
+  \begin{scope}[x=.52cm,y=.52cm]
+   \ifnum\k=0
+    \foreach \x in {0,5,7}{
+     \foreach \y in {0,3,6}{\draw[shorttile] (\x,\y) rectangle ++(2,3);}
+    }
+    \foreach \y in {0,5,7}{\draw[longtile] (2,\y) rectangle ++(3,2);}
+   \else
+    \foreach \y in {0,5,7}{
+     \foreach \x in {0,3,6}{\draw[longtile] (\x,\y) rectangle ++(3,2);}
+    }
+    \foreach \x in {0,5,7}{\draw[shorttile] (\x,2) rectangle ++(2,3);}
+   \fi
+   \draw[frame] (0,0) rectangle (9,9) (2,2) rectangle (5,5);
+   \node at (3.5,3.5){\(R\)};
+   \ifnum\k=0
+    \draw[route,-{Stealth}] (0,0)--(2,0)--(2,2);
+   \else
+    \draw[route,-{Stealth}] (0,0)--(0,2)--(2,2);
+   \fi
+   \fill[rust] (0,0) circle[radius=2.2pt];
+  \end{scope}
+  \ifnum\k=0
+    \node at (2.34,-.42){\(\HH(2)\VV(2)\)};
+  \else
+    \node at (2.34,-.42){\(\VV(2)\HH(2)\)};
+  \fi
+  \end{scope}
+ }
+\end{tikzpicture}
+\caption{Two orders of adding strips between
+\(R=[2,5]\times[2,5]\) and the \(9\times9\) board.
+The paths run back inwards between the southwest corners.
+They give different labels in \(G_3\) from the same outer
+root. In \(G_2\) all four steps have trivial right letters
+and the transport is the same for both paths.}
+\label{fig:enlarge}
+\end{figure}
+
+\begin{samepage}
+\begin{lemma}\label{compress}
+Let \(d\) be either \(a\) or \(b\), and \(h\) the other side.
+Suppose \(d\) divides a side of the rectangular hole \(R\).
+Use ordinary labels in \(G_d\) with the identity at a fixed
+outer root. In polynomial time one can list labels \(L_d\)
+for the southwest corner of \(R\) with the following property.
+Given any tiling with a labeling \eqref{prop} in \(G_h\),
+there exists a tiling with the same prescribed \(G_h\) values
+on both contours whose southwest label in \(G_d\) is in \(L_d\).
+For \(N=|F|/(ab)\) tiles at most \(8N\) distinct words suffice.
+\end{lemma}
+\end{samepage}
+\begin{proof}
+Every tiling admits the ordinary \(G_d\) labels, by the
+hole-contour argument of Section~\ref{puncture} with trivial
+word and zero transport. Thus the outer labels are known.
+Reject inconsistency. Let \(T\) be the subtree whose vertices are the cosets
+used by straight runs of outer unit edges, and whose edges
+are the labels at the turns of that contour. This is connected
+since each turn joins the cosets of the two successive runs.
+Use distance to \(T\) as level. All outer labels have height
+zero since each is incident to one of these cosets. Every
+positive-level coset again has one low element.
+
+Start with the given tiling, preserving both sets of
+boundary labels. If the greatest boundary height \(C\)
+is positive, all maximal slots are on the rectangular hole.
+Make one such direction horizontal. Its entire hole side
+lies in a level-\(C\) coset. Both endpoints are low by the
+transverse boundary edges, so that side is divided into
+slots of length \(d\).
+
+We claim that some tiling with the given labels contains
+a whole strip of height \(h\) along one such side,
+tiled by rectangles of width \(d\). Here \(h\) may exceed
+\(d\). The part of Section~\ref{peeling} needed for this
+claim uses just coprimality. In detail, minimize the sum of
+the levels of the cosets of the sides of length \(h\). In the
+proof of Lemma~\ref{maximal} a side between two low ends
+at a maximum \(M>C\) has length divisible by \(d\), hence
+length \(d\). The row in steps of \(h\) between successive
+low corners has \(d\) tiles. The block is \(hd\times d\).
+A stack of \(h\) aligned blocks gives the same strictly
+improving square exchange. A touching tile of width \(h\)
+below a block uses the same horizontal coset all along
+its top, even if it overhangs the contact. Its high endpoint
+forces a supporting block. In the remaining interior case
+\(h\) tiles of width \(d\) give the exchangeable strip.
+The moved strip's transverse level stays \(M-2\), and the
+block's level is at most \(M-1\). The only cosets requiring
+a unique low element in this argument have positive levels
+\(M,M-1\). Thus \(M\le C+1\) and an excess in the vertical
+direction gives both upper and lower slots.
+
+A width-\(h\) tile touching any chosen slot likewise has
+a high endpoint somewhere along its side, forcing a block
+at that slot. A width-\(d\) occupant fills the slot itself.
+Among minima minimize also the sum of bottom ordinates of
+the width-\(h\) tiles. A block along an upper slot must
+then descend through supports to a lower slot. But every
+upper slot is on the \emph{bottom} of the hole and every
+lower one on its \emph{top}. Descent is impossible. If there
+are only lower slots the excess-height argument already
+excludes blocks there. We obtain the claimed full strip,
+without using any comparison of turns on a proposed stair.
+
+Remove this strip, enlarging the hole by \(h\) along the
+whole side. Keep both labelings on the perimeter of the new
+rectangle and the outer contour, even on portions where the two
+coincide. Continue until the entire rectangle perimeter has
+height zero. Here is why the argument continues through a
+contact. A point of that perimeter of positive height cannot
+lie on the outer boundary. Every unit edge on a positive-level
+side has at least one such endpoint. It therefore abuts
+residual cells along its full length, since a missing exterior
+neighbor would put the whole edge on the outer boundary.
+The boundary of the residual cells is contained in the two
+contours. Consequently a positive maximum still comes from
+whole sides of the rectangle, with no new maximal slots
+elsewhere. The minimum argument works on these cells with
+the inherited labels, including all shared vertices. Restoring
+previous strips preserves the labels on the two original
+contours. Since area strictly increases the process terminates.
+Denote the resulting rectangle by \(S\). Its full perimeter
+is on the skeleton with the removed strips restored.
+
+\smallskip
+\noindent\emph{The list.}
+Write \(R=[x,x+r]\times[y,y+s]\). At each turn
+\(q=(x_q,y_q)\) of the outer contour put
+\(\Delta x=x-x_q,\ \Delta y=y-y_q\). List just two words
+\begin{equation}\label{twoorders}
+  f_d(q)\HH(\Delta x)\VV(\Delta y),\qquad
+  f_d(q)\VV(\Delta y)\HH(\Delta x).
+\end{equation}
+In a tiling every outer turn is a tile corner. At a reentrant
+corner the three occupied incident cells split among the tiles
+with at least one tile using just one of the three. Thus more
+than \(4N\) turns allows immediate rejection. The list has
+at most \(8N\) words.
+
+We will verify that the list works without having to find
+\(S\). First, the sequence of added strips can be reordered
+in any way that reaches \(S\) and respects the required
+divisibilities at each step. Replace the tiling between \(R\)
+and \(S\) by the new strips, retaining the outside tiling and
+all labels on the perimeter of \(S\). Work from the outside
+in, propagating through each strip from its three outer sides.
+Any point of a strip lying on the outer boundary of the original
+disk belongs to the perimeter of \(S\), by containment. In \(G_h\) each southwest corner move is trivial
+on the right, since it is stationary or has length \(h\).
+The total transport also agrees. Both southwest corner paths
+are monotone within the rectangle spanned by their endpoints,
+contained in \(S\) and disjoint from the interior of \(R\).
+Transport is flat there. If this rectangle degenerates the paths
+coincide. Hence the original \(G_h\) southwest label is
+preserved, and so are all values on the perimeter of \(R\).
+See Figure~\ref{fig:enlarge}.
+
+\smallskip
+\noindent\emph{An outer turn of reference.}
+Write \(S=[X,X+w]\times[Y,Y+t]\). Both incident cosets at
+its northeast corner belong to \(T\), since the height
+maximum on each incident side is the level of its coset.
+This holds also on portions in contact with the outer
+boundary. As \(T\) is connected, the edge between those
+two cosets belongs to \(T\). By construction the corner
+label is therefore \(f_d(q)\) for an outer turn \(q\).
+Abelianizing the ordinary labels gives
+\[
+                (x_q,y_q)\equiv(X+w,Y+t)\pmod d .
+\]
+At least one dimension of \(S\) is divisible by \(d\).
+By transposition assume \(d\mid w\).
+
+\smallskip
+\noindent\emph{Three groups of strips.}
+Call an addition increasing width an \(X\)-move, and one
+increasing height a \(Y\)-move. Each increases its dimension
+by \(h\). Let the totals be \(m,n\) respectively, and let
+\(i\) be the number added at the left and \(l\) the number
+added at the bottom. Thus \(x-X=ih,\ y-Y=lh\).
+Reorder the additions as \(j\) initial \(Y\)-moves,
+all \(X\)-moves, then the remaining \(Y\)-moves.
+If \(m=0\) take \(j=0\). Otherwise take the least \(j\ge0\)
+with \(d\mid s+jh\). The first \(X\)-move of the original
+sequence shows \(j\le n\). If \(j>0\) the original width
+was divisible by \(d\), permitting this first group. The
+last group is possible since \(d\mid w\). For the first
+\(j\) moves use as many of the top additions as possible.
+Their total available number is \(n-l\), so the expansion at
+the bottom in the first group is
+\[
+                         c=h\max(0,j-(n-l)).
+\]
+
+Go from the northeast corner of \(S\) to its northwest
+corner, then to the southwest corner. Follow the southwest
+corners inward in the new strip filling. The first step
+of length \(w\) is trivial. The remaining word is
+\[
+   \VV(-t)\VV(lh-c)\HH(ih)\VV(c)
+              =\VV(\Delta y-c)\HH(\Delta x)\VV(c).
+\]
+If \(c=0\) this gives the second choice in \eqref{twoorders}.
+If \(c>0\), then \(j>0\) and
+\[
+              c\equiv -s-h(n-l)\equiv\Delta y\pmod d .
+\]
+The first vertical letter of the combined word vanishes,
+giving the other choice. Transposition merely exchanges
+the two orders. This proves the list property.
+\end{proof}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{annulus}]
+Suppose \(b\) divides a side of \(R\). Construct \(L_b\).
+If \(a\) also divides a side, construct \(L_a\) independently.
+Use ordinary labels in both groups. Given any tiling, apply
+Lemma~\ref{compress} first for \(b\), then for \(a\) on the
+original region, preserving the newly obtained boundary
+labels in \(G_b\). Thus some tiling uses a pair of listed
+labels. Try every pair, propagate on both contours and use
+case~1 of Theorem~\ref{labeled}.
+
+If \(a\) divides neither side, use the southwest corner of
+\(R\) as identity in \(G_a\). The counterclockwise hole word
+there is \(D_a(r,s)\), cyclically reduced of length four.
+Use this word for \(Q_a\) with the downward cut transport \(c\)
+of Section~\ref{puncture}. The same winding argument and
+Lemma~\ref{conjlemma} enumerate the outer root labels in
+polynomial time. The axis enumeration uses only cyclic
+reduction and length four, including when the letters have
+period two. Lemma~\ref{compress} for \(b\) preserves those
+\(G_a\) data. For each pair of choices again use case~1 of
+Theorem~\ref{labeled} on the original region. In both cases
+the actual tiling returned certifies the converse.
+\end{proof}
+
+\subsection{Number of completion tests}
+Reject first unless \(N=|F|/(ab)\) is an integer. Two trivial
+hole words give at most \(64N^2\) pairs by Lemma~\ref{compress}.
+A nontrivial word also needs only \(O(N)\) trials in its
+group. Indeed the shortest full interval in
+Section~\ref{puncture} sees at most \(N\) tiles and has cut
+transport of magnitude at most one. An inner boundary arc
+uses at most five letters and has bounded transport. Thus
+\(L=O(N)\) suffices. The outer word must have length at
+most \(2L+4\) by \eqref{conj}, so Lemma~\ref{conjlemma}
+gives the bound. This same argument covers the identity
+word in \(G_2\) in that section. In total at most
+\(O(N^2)\) calls to the labeled solver suffice. This
+counts calls, without the cost of each call.
+\section{Scope and checks}
+
+The interleaving criterion uses a straight wall and the bound
+\(H<2ab\). At greater heights the rank certificate remains
+available, but enumerating it can take exponential time.
+The hole algorithm uses one rectangular puncture. When \(a>2\)
+and \(b\) divides neither side of that puncture, the argument
+does not supply a general decision algorithm. Regions with
+several holes are covered only with the additional label data
+of Theorem~\ref{labeled}. The running times for explicit cells
+give no polynomial bound in the binary dimensions of a large
+rectangle.
+
+The accompanying implementations return tiles and recheck
+their sides. Checks against enumeration included the \(5\times12\)
+obstruction, simultaneous row and column requests, and small
+rectangular holes. Further tests used prescribed transports
+on multiple holes, point contacts, and extensions from one
+open side. The arguments above do not depend on these finite
+checks.
+
+\medskip
+\noindent\textbf{Contributions.}
+Nazeeh Abdul-Hadi selected the problem and directed the
+investigation, verification and preparation of the manuscript.
+OpenAI Codex developed the arguments, wrote the text and
+programs, and prepared the figures.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{Phase}
+N.~Abdul-Hadi, \emph{Period reduction by full-column phases},
+research note (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/869758de7dda0ad4ab777067025ae8e913f2ccb4/problems/14-pallet-loading/phase-peeling.md}{revision \texttt{869758d}}.
+
+\bibitem{Holes}
+N.~Abdul-Hadi, \emph{Short grid descriptions for tilings with
+prescribed holes}, preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/7e4d9dbef56490e56260b198f5fe79e4e36976a1/problems/14-pallet-loading/prescribed-holes.tex}{revision \texttt{7e4d9dbe}}.
+
+\bibitem{Stairs}
+N.~Abdul-Hadi, \emph{A uniform algorithm for tiling grid regions
+with a rectangle in two orientations}, companion manuscript.
+Source \texttt{uniform-stairs.tex}, SHA-256 prefix
+\texttt{126c72fe5d4666b9}.
+
+\bibitem{Lines}
+N.~Abdul-Hadi, \emph{Marked lines and quadratic certificates
+for pallet loading}, companion manuscript.
+Source \texttt{marked-lines.tex}, SHA-256 prefix
+\texttt{ec339b36eafa1069}.
+
+\bibitem{CL}
+J.~H. Conway and J.~C. Lagarias, \emph{Tiling with polyominoes
+and combinatorial group theory},
+J. Combin. Theory Ser. A \textbf{53} (1990), 183--208.
+\href{https://doi.org/10.1016/0097-3165(90)90057-4}{doi:10.1016/0097-3165(90)90057-4}.
+
+\bibitem{DMRR}
+S.~Desreux, M.~Matamala, I.~Rapaport and E.~R\'emila,
+\emph{Domino tilings and related models: space of configurations
+of domains with holes}, preprint (2003),
+\href{https://arxiv.org/abs/math/0302344}{arXiv:math/0302344}.
+
+\bibitem{KK}
+C.~Kenyon and R.~Kenyon, \emph{Tiling a polygon with rectangles},
+Proceedings of the 33rd Annual Symposium on Foundations of
+Computer Science (1992), 610--619.
+\href{https://doi.org/10.1109/SFCS.1992.267790}{doi:10.1109/SFCS.1992.267790}.
+
+\bibitem{R}
+E.~R\'emila, \emph{Tiling a polygon with two kinds of rectangles},
+Discrete Comput. Geom. \textbf{34} (2005), 313--330.
+\href{https://doi.org/10.1007/s00454-005-1173-3}{doi:10.1007/s00454-005-1173-3}.
+\end{thebibliography}
+\end{document}

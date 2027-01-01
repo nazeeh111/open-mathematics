@@ -6,6 +6,8 @@ The later standalone [Windows.lean](../Windows.lean) uses Lean 4.33.1 and Std. I
 
 The standalone [Loads.lean](../Loads.lean) checks the two 43-player row arrays, scores and triangle counts, the arithmetic of the length data, and gap and coefficient identities. Its [13 reports](../../loads-axioms.txt) use only standard Lean axioms. The [replay](../../loads.md#verification) verifies the ten explicit data declarations against the enumeration. The path enumeration and asymptotic proofs remain outside this file.
 
+The standalone [Joins.lean](../Joins.lean) uses Lean 4.33.1 and Std. It checks the square algebra, auxiliary inequalities, 195 scalar instances, the endpoint comparison on lists, the 16-player example’s module after two deletions and arithmetic on explicit counts. The [replay](../../joins.md#verification) compares four Lean lists with the regenerated data and all [twelve axiom reports](../../joins-axioms.txt). The enumerations from the rows and the general combinatorial arguments are outside this Lean development.
+
 ## What is proved
 
 * [Backwards.lean](Backwards.lean) proves strict cycle descent for a shortcut-free arc with a return triangle. It proves existence of a decreasing arc in **every nontransitive tournament having an order with triangle-free backward graph**. Two versions take respectively failure of transitivity and positive cycle count. The argument minimizes the number of backward pairs among admissible orders. If a longest backward arc has no return triangle, exchanging its endpoints in the order removes exactly one backward pair. The original tournament is unchanged. The file also proves descent on the specified cut when its backward arcs are a matching of size at least two.

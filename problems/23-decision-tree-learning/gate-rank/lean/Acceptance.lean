@@ -1534,6 +1534,217 @@ theorem priceTotal (s W T q k Z F M : ℚ) (large : 8*T ≤ s) (pos : 1 ≤ T)
   PriceScan.enough large pos room probes shared game before
 end
 
+section
+open CubeTree.MarkRounding
+
+theorem roundObjective [DecidableEq I] (F : (I → ℚ) → ℚ)
+    (a : ∀ i, affineAt F i) (P : Finset I) (x : I → ℚ)
+    (ok : ∀ i ∈ P, 0 ≤ x i ∧ x i ≤ 1) :
+    ∃ y : I → ℚ, F x ≤ F y ∧ (∀ i ∈ P, y i = 0 ∨ y i = 1) ∧
+      ∀ i ∉ P, y i = x i :=
+  roundAll F a P x ok
+
+theorem cheapEndpoint [DecidableEq I] (F : (I → ℚ) → ℚ) (i : I)
+    (a : affineAt F i) (x : I → ℚ) (lo : 0 ≤ x i) (hi : x i ≤ 1) :
+    F x ≤ F (Function.update x i 0) ∨ F x ≤ F (Function.update x i 1) :=
+  endpoint F i a x lo hi
+end
+
+section
+open CubeTree.RowSelection
+variable [DecidableEq I] [DecidableEq J]
+
+theorem keptSupport (R : J → Finset I) (A M : Finset J) (z : J → I)
+    (hz : ∀ v ∈ A, z v ∈ R v) (v : J) (hv : v ∈ A) :
+    R v ⊆ (kept R A M z).biUnion R ↔ v ∈ kept R A M z :=
+  surviving R A M z hz v hv
+
+theorem lostWitness (R : J → Finset I) (A M : Finset J) (z : J → I)
+    (b : J → J → I) (w : ∀ v ∈ A, ∀ p ∈ M, p ≠ v → b v p ∈ R v ∧ b v p ∉ R p)
+    (p : J) (hp : p ∈ M) (bad : p ∉ kept R A M z) :
+    ∃ v ∈ A, p ≠ v ∧ z v ∈ R p ∧ ∃ q ∈ M, q ≠ v ∧ q ≠ p ∧ b v p ∈ R q :=
+  collision R A M z b w p hp bad
+end
+
+section
+open CubeTree.ScanPrices
+
+theorem firstCharge (R : J → Finset I) (W u : J → ℚ) (B T : ℚ)
+    (alive : ℕ → J → Prop) (P : Finset J) (time : J → ℕ)
+    (v : J) (pos : 0 ≤ B) (small : ∀ j ∈ P, u j < T)
+    (heavy : ∀ j ∈ P, B*u j < W j)
+    (still : ∀ j ∈ P, ∀ t, t ≤ time j → alive t j)
+    (covered : ∀ t, (∀ i ∈ R v, ∃ m, alive t m ∧ i ∈ R m) → alive t v)
+    (least : ∀ j ∈ P, qualifies R W B T (alive (time j)) v → u j ≤ W v)
+    (nonempty : (R v).Nonempty) :
+    ∃ i ∈ R v, ∀ j ∈ P, i ∈ R j → u j ≤ W v :=
+  earliest R W u B T alive P time v pos small heavy still covered least nonempty
+
+theorem residualMinimum (R : J → Finset I) (W : J → ℚ) (B T : ℚ)
+    (alive : J → Prop) (v : J) (pos : 0 < B)
+    (covered : (∀ i ∈ R v, ∃ m, alive m ∧ i ∈ R m) → alive v)
+    (none : ¬qualifies R W B T alive v) (nonempty : (R v).Nonempty) :
+    ∃ i ∈ R v, ∀ m, alive m → i ∈ R m → min T (W m/B) ≤ W v :=
+  stopped R W B T alive v pos covered none nonempty
+
+theorem termDeletion (D S R : ℚ) (pos : 1 ≤ D)
+    (select : (1/(2*D^3))*S ≤ D*R + (1/(2*D^3))^2*(D^3*S)) :
+    S ≤ 4*D^4*R :=
+  ScanPrices.deletion pos select
+
+theorem priceDual (D S R U : ℚ) (pos : 1 ≤ D)
+    (del : S ≤ 4*D^4*R) (paid : U ≤ D*S) : U ≤ 4*D^5*R :=
+  ScanPrices.dual pos del paid
+
+theorem failedCost (d D U C R : ℚ) (pos : 1 ≤ d)
+    (select : (1/d)*(d^2*U) ≤ D*R + (1/d)^2*(D^2*d^2*C*R)) :
+    U ≤ (D + D^2*C)*R/d :=
+  ScanPrices.failed pos select
+
+theorem finalAttempt (d D U C R X : ℚ) (pos : 1 ≤ d) (ok : 0 ≤ R)
+    (full : U ≤ (D + D^2*C)*R/d) (last : X ≤ R/d^2) :
+    U+X ≤ (1+D+D^2*C)*R/d :=
+  ScanPrices.scan pos ok full last
+
+theorem survivingRows (C R B T H L : ℚ) (pos : 0 < B) (cap : 0 < T)
+    (cheap : 0 ≤ L) (big : 0 ≤ H)
+    (budget : L/B + H*T ≤ C*R) : L ≤ B*C*R ∧ H ≤ C*R/T :=
+  ScanPrices.residual pos cap cheap big budget
+end
+
+section
+open CubeTree.GroupGame
+variable [DecidableEq I]
+
+theorem fillBlock (G : Finset I) (j : I) (m : j ∈ G) (x : Option I → Bool) :
+    (∀ i ∈ G, fill G j x i = true) ↔ x none = true :=
+  GroupGame.conjunction G j m x
+
+theorem restoreBlock (G : Finset I) (x : Option I → Bool) (t : CubeTree.Tree I)
+    (fresh : t.fresh) (nonempty : G.Nonempty) :
+    ∃ j ∈ G, (GroupGame.merge G t).eval x = t.eval (fill G j x) ∧
+    ∀ w, bill (GroupGame.price G w) x (GroupGame.merge G t) ≤ bill w (fill G j x) t :=
+  GroupGame.contract G x t fresh nonempty
+end
+
+section
+open CubeTree.StageBudget
+
+theorem scaleSum (s : List ℕ) (Q : ℕ) (space : spaced s)
+    (cap : ∀ q ∈ s, q ≤ Q) : s.sum ≤ 2*Q :=
+  StageBudget.geometric s Q space cap
+
+theorem scaleCost (s : List ℕ) (Q A : ℕ) (cost : ℕ → ℕ) (space : spaced s)
+    (cap : ∀ q ∈ s, q ≤ Q) (paid : ∀ q ∈ s, cost q ≤ A*q) :
+    (s.map cost).sum ≤ 2*A*Q :=
+  StageBudget.spending s Q A cost space cap paid
+
+theorem cappedPrice (K w c T : ℕ) (scale : 0 < c)
+    (prior : w < T → K ≤ c*w) : min T ((K+c-1)/c) ≤ w :=
+  StageBudget.certificate K w c T scale prior
+
+theorem cheapPrice (K c T : ℕ) (scale : 0 < c) (cheap : K < c*T) :
+    K ≤ c*min T ((K+c-1)/c) :=
+  StageBudget.covers K c T scale cheap
+
+theorem expensivePrice (K c T : ℕ) (scale : 0 < c) (dear : c*T ≤ K) :
+    min T ((K+c-1)/c) = T :=
+  StageBudget.costly K c T scale dear
+
+theorem inflatedFee (K A c w a s : ℚ) (nonneg : 0 ≤ c) (size : 1 ≤ w)
+    (price : a ≤ w) (large : 0 ≤ A)
+    (bump : (1+2*A)*c ≤ 12*s) (fee : K ≤ c*a) :
+    K + 2*A*c*a ≤ 16*s*w-4*s :=
+  StageBudget.slack nonneg size price large bump fee
+
+theorem entropySum (m : ℕ) :
+    (∑ j ∈ range (m+1), 2^j*(1+(m-j))) + m + 3 = 4*2^m :=
+  StageBudget.exponent m
+end
+
+section
+open CubeTree.Forgotten
+
+theorem frozenLabels (R : J → Finset I) (A : Finset J)
+    (Z Y : Finset I) (x : I → Bool)
+    (zero : ∀ i ∈ Z, x i = false) (one : ∀ i ∈ Y, x i = true) :
+    wins R A Z Y x ↔ ∃ j ∈ A, ∀ i ∈ R j, x i = true :=
+  Forgotten.actual R A Z Y x zero one
+
+variable [DecidableEq I]
+
+theorem triggerZero (R : J → Finset I) (A : Finset J) (i : I)
+    (Z Y : Finset I) (x : I → Bool)
+    (hit : ∀ j ∈ A, i ∈ R j → ∃ k ∈ R j, k ∈ Z) :
+    wins R A Z (insert i Y) x ↔ wins R A (insert i Z) Y x :=
+  Forgotten.killed R A i Z Y x hit
+
+theorem stillPinned (P : J → Finset I) (confirmed dead : Finset J)
+    (j : J) (i : I) (y : j ∈ confirmed) (z : j ∈ dead) (inside : i ∈ P j) :
+    i ∈ confirmed.biUnion P :=
+  Forgotten.survivesDeath P confirmed dead j i y z inside
+
+theorem physicalBudget (moves : Finset J) (tested : Finset I) (first : J → I)
+    (seen : ∀ a ∈ moves, first a ∈ tested) (inj : Set.InjOn first moves) :
+    moves.card ≤ tested.card :=
+  Forgotten.witnesses moves tested first seen inj
+
+theorem allPaid (A : Finset J) (P : J → Finset I) (U : Finset I) (D M : ℕ)
+    (inside : ∀ v ∈ A, P v ⊆ U) (large : ∀ v ∈ A, M ≤ (P v).card)
+    (cap : ∀ i ∈ U, (A.filter fun v => i ∈ P v).card ≤ D) :
+    A.card*M ≤ U.card*D :=
+  Forgotten.many A P U D M inside large cap
+end
+
+theorem rawFees (D B Jc U flags errors : ℕ) (pos : 1 ≤ D)
+    (paid : B*(32*(D+1)^2) ≤ U*D) (fresh : Jc ≤ U)
+    (count : errors ≤ (D+1)*flags + D*B) :
+    8*errors + Jc ≤ 2*U + 8*(D+1)*flags :=
+  Forgotten.credit D B Jc U flags errors pos paid fresh count
+
+theorem accumulated (m : ℕ) (r pay : ℕ → ℕ)
+    (step : ∀ i < m, pay i + r (i+1) ≤ r i) :
+    (∑ j ∈ range m, pay j) + r m ≤ r 0 :=
+  TriggerFee.telescope m r pay step
+
+theorem lastRequest (R W flags remaining w : ℕ)
+    (prefixPaid : W+flags+remaining ≤ R) (last : w+1 ≤ remaining) :
+    W+w+1 ≤ R :=
+  TriggerFee.lastCost R W flags remaining w prefixPaid last
+
+theorem chargeScans (Z A Q S J U M gap F : ℚ)
+    (ordinary : Z ≤ A + F*M - J/2)
+    (scans : S ≤ Q/2) (amount : Q = U+J)
+    (nonneg : 0 ≤ F) (drops : M ≤ gap) :
+    Z+S ≤ A + F*gap + U/2 :=
+  TriggerFee.folded ordinary scans amount nonneg drops
+
+theorem spareScale (c K a w s : ℚ) (price : a ≤ w)
+    (paid : K ≤ c*a) (coarse : 0 ≤ c) (strong : c+1 ≤ s)
+    (pos : 0 ≤ a) : K + a/2 ≤ s*w :=
+  TriggerFee.lowFee price paid coarse strong pos
+
+theorem manyMoves (R W q k K F s : ℚ) (f : 0 ≤ F) (large : 2*F+4 ≤ s)
+    (balance : R = W+q) (gap : 1 ≤ q) (count : 0 ≤ k)
+    (extra : 2 ≤ q ∨ 2 ≤ k)
+    (cost : K ≤ 16*s*W-4*s*k) :
+    K + F*q + F + 4 ≤ GuardFee.target s R 0 :=
+  TriggerFee.joined f large balance gap count extra cost
+
+theorem loneLow (w F s K : ℚ) (f : 0 ≤ F) (large : 2*F+4 ≤ s)
+    (pos : 1 ≤ w) (cheap : K ≤ s*w) :
+    K + F + F + 4 ≤ GuardFee.target s (w+1) 0 :=
+  TriggerFee.loneCheap f large pos cheap
+
+theorem loneRise (R a b F s K : ℚ) (f : 0 ≤ F) (large : 2*F+4 ≤ s)
+    (rise : a+1 ≤ b) (child : K ≤ GuardFee.target s R a) :
+    K + F + F + 4 ≤ GuardFee.target s R b :=
+  TriggerFee.loneTagged f large rise child
+
+theorem addUnit (B D R m W t n : ℚ) (unit : t ≤ W+n)
+    (occ : W ≤ D*R) (many : n ≤ m) (cap : D*R+m ≤ B) : t ≤ B :=
+  TriggerFee.extraUnit unit occ many cap
+
 end Acceptance
 
 #print axioms CubeTree.Grid.missing
@@ -1861,3 +2072,51 @@ end Acceptance
 #print axioms CubeTree.PriceScan.charge
 #print axioms CubeTree.PriceScan.saving
 #print axioms CubeTree.PriceScan.enough
+
+#print axioms CubeTree.MarkRounding.linear
+#print axioms CubeTree.MarkRounding.cross
+#print axioms CubeTree.MarkRounding.addFamily
+#print axioms CubeTree.MarkRounding.endpoint
+#print axioms CubeTree.MarkRounding.roundAll
+#print axioms CubeTree.MarkRounding.separate
+#print axioms CubeTree.MarkRounding.price
+#print axioms CubeTree.RowSelection.subset
+#print axioms CubeTree.RowSelection.outside
+#print axioms CubeTree.RowSelection.surviving
+#print axioms CubeTree.RowSelection.collision
+#print axioms CubeTree.RowSelection.afterCancellation
+#print axioms CubeTree.RowSelection.selection
+#print axioms CubeTree.ScanPrices.earliest
+#print axioms CubeTree.ScanPrices.stopped
+#print axioms CubeTree.ScanPrices.deletion
+#print axioms CubeTree.ScanPrices.dual
+#print axioms CubeTree.ScanPrices.failed
+#print axioms CubeTree.ScanPrices.scan
+#print axioms CubeTree.ScanPrices.residual
+#print axioms CubeTree.GroupGame.conjunction
+#print axioms CubeTree.GroupGame.passed
+#print axioms CubeTree.GroupGame.lift
+#print axioms CubeTree.GroupGame.contract
+#print axioms CubeTree.StageBudget.geometric
+#print axioms CubeTree.StageBudget.spending
+#print axioms CubeTree.StageBudget.inflated
+#print axioms CubeTree.StageBudget.certificate
+#print axioms CubeTree.StageBudget.covers
+#print axioms CubeTree.StageBudget.costly
+#print axioms CubeTree.StageBudget.slack
+#print axioms CubeTree.StageBudget.exponent
+
+#print axioms CubeTree.Forgotten.actual
+#print axioms CubeTree.Forgotten.killed
+#print axioms CubeTree.Forgotten.survivesDeath
+#print axioms CubeTree.Forgotten.witnesses
+#print axioms CubeTree.Forgotten.many
+#print axioms CubeTree.Forgotten.credit
+#print axioms CubeTree.TriggerFee.telescope
+#print axioms CubeTree.TriggerFee.lastCost
+#print axioms CubeTree.TriggerFee.folded
+#print axioms CubeTree.TriggerFee.lowFee
+#print axioms CubeTree.TriggerFee.joined
+#print axioms CubeTree.TriggerFee.loneCheap
+#print axioms CubeTree.TriggerFee.loneTagged
+#print axioms CubeTree.TriggerFee.extraUnit

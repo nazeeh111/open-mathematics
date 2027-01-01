@@ -10,6 +10,10 @@ C++17 compiler. No third-party Python modules or network access are used.
   python3 -B join.py 105 > joined.json
   python3 -B walk.py joined.json
   python3 -B rows.py 3 5
+  python3 -B spine_check.py
+  python3 -B row_obstruction.py
+  python3 -B walk.py certificates/diagonal-105-seeds.json --pieces 15 --minimum 7
+  python3 -B offsets.py --through 420 --minimum 7
   python3 -B staircase.py 3 5 --separate-directions > family.json
   python3 -B sheet.py family.json --size
   python3 -B two.py --k 8 > eight.json
@@ -24,6 +28,10 @@ maps and enumerates all integer grid targets for the 6,802-square disk.
 The staircase code checks 81 parameter pairs without expanding their cells.
 The --k options of two.py and snakes.py give disjoint congruent pieces. The upper
 bound rules out an unbounded family on a single disk. Seven is not claimed.
+The row example checks seven arithmetic matchings and a failed width test.
+For seven targets with 418 cells the digital construction uses 418 separate
+pieces. The diagonal construction uses a 404-cell disk and 14 separate squares.
+For any pair of these boxes spine.py completes the same 314-cell strip to a disk.
 
 Each piece lists the lower-left vertices of its unit squares. A chart
 [A,B,u,v] maps to a box with dimensions 1, A-1 and B-1, after subtracting
@@ -48,13 +56,15 @@ at sufficiently large scale to those profiles is a geometric proof.
 import argparse
 from copy import deepcopy
 import json
-from math import gcd
+from math import gcd, prod
+from itertools import combinations
 import os
 from pathlib import Path
 import re
 import subprocess
 from tempfile import TemporaryDirectory
 
+import diagonal
 import edges
 import join
 import illustrate
@@ -62,10 +72,14 @@ import path_check
 import snakes
 import lean_input
 import physical
+import offsets
 import probe
 import rows
+import row_obstruction
 import sheet
 import staircase
+import spine
+import spine_check
 import tours
 import two
 import verify
@@ -158,6 +172,7 @@ def one(temp,cpp,extended):
     announce('Regenerated all six Lean inputs from the boundary word.')
     doc = normalized(dict(pieces=[list(sheet.cells(path))],charts=charts))
     sizes,seeds = check_maps(doc,1,6,temp/'six.json')
+    expect(offsets.decode(doc['pieces'])==((1,0),(2,1)), 'six-box axes')
     expect(sizes==SIX and seeds==read(CERT/'six-6802-seeds.json'),'seed mismatch')
     expect(illustrate.figure()==(ROOT/'six-boxes.svg').read_text(encoding='utf-8'),
            'illustration differs from the spatial assignments')
@@ -394,6 +409,103 @@ def sharp(temp):
     announce('The sharp example has two negative and twenty-two positive classes.')
 
 
+def check_offsets(temp):
+    """Compare dyadic decoding, two different offsets, and digit reversal."""
+    example = read(CERT/'offsets-34.json')
+    sizes, _ = check_maps(example,1,2,temp/'offsets-seeds.json')
+    expect(sizes==[(1,1,8),(1,2,5)], 'offset example')
+    expect(len({(x%3,y%2) for a,b,x,y in example['charts']})==2, 'two distinct offsets')
+    for data in (example, two.generate(105), snakes.generate(105)):
+        for dx,dy in ((0,0),(-71,83),(16,-1)):
+            translated = [[[x+dx,y+dy] for x,y in s] for s in data['pieces']]
+            axes = offsets.decode(translated)
+            for a,b,x,y in data['charts']:
+                p,q = a & -a, b & -b
+                expect(((p,(x+dx)%p),(q,(y+dy)%q))==axes, 'axis recovery')
+    reject(lambda: offsets.decode([[[0,0],[0,1],[0,2],[0,3]]]), 'column imbalance')
+    expect(offsets.digit_permutation(9)==[0,3,7,1,4,5,8,2,6], 'centered ternary digits')
+    count = 0
+    table = []
+    for n in range(1,421):
+        v = 0
+        while n % (2 << v) == 0:
+            v += 1
+        for alpha in range(v+1):
+            expected = {(a,n//a) for a in range(2,n//2+1) if n%a == 0 and
+                        a & -a == 1 << alpha and (2*alpha != v or a <= n//a)}
+            expect(offsets.options(n,alpha)==sorted(expected), 'divisor allocation')
+            if len(expected)>=7 and 2*alpha <= v:
+                table.append((n,alpha,v-alpha,sorted(expected)))
+            if not expected or n>45 and n not in (72,108,162,210,315,420):
+                continue
+            sample = offsets.separated(n,alpha)
+            cells, joins, targets = verify.verify(sample,2*n-2,len(expected))
+            expect((cells,joins,len(targets))==(2*n-2,0,len(expected)), 'separated squares')
+            expect(offsets.decode(sample['pieces'])==((1<<alpha,0),(1<<(v-alpha),0)),
+                   'power allocation')
+            count += 1
+    expect(table==list(offsets.table(420)), 'area table')
+    expect([row[0] for row in table]==[210,270,330,378,390,420], 'first products')
+    expect(all(len(row[-1])==7 for row in table), 'first seven-target allocations')
+    cells = offsets.separated(210,0)
+    check_maps(cells,418,7,temp/'offsets-disjoint.json')
+    reject(lambda: verify.verify({'pieces':[sum(cells['pieces'],[])],
+                                  'charts':cells['charts']},1,7), 'disconnected squares')
+    announce(f'Checked {count} digital constructions. Seven targets at area 418 use 418 separate squares.')
+
+
+
+def check_diagonal(temp):
+    for invalid in ((), (3,), (1,3), (3,6), (5,15), (3,3,5), (3.0,5)):
+        reject(lambda: diagonal.construction(invalid), 'factor list')
+    for factors in ((3,5), (5,9), (3,5,7), (11,3,5), (5,7,9), (3,5,7,11)):
+        doc = diagonal.construction(factors)
+        count = 2**len(factors)-1
+        m = prod(factors)
+        parts = m//max(factors)
+        sizes = [len(p) for p in doc['pieces']]
+        expect(sizes==[4*m-1-parts]+[1]*(parts-1), 'diagonal component sizes')
+        triples, seeds = check_maps(doc,parts,count,temp/f'diagonal-{m}.json')
+        expected = {tuple(sorted((1,d-1,2*(m//d)-1))) for d in range(2,m+1)
+                    if m%d==0 and all(d%n==0 or gcd(d,n)==1 for n in factors)}
+        expect(set(triples)==expected, 'diagonal boxes')
+        if m==105:
+            expect(seeds==read(CERT/'diagonal-105-seeds.json'), 'diagonal seed file')
+            merged = {'pieces':[sum(doc['pieces'],[])], 'charts':doc['charts']}
+            reject(lambda: verify.verify(merged,1,7), 'loose squares merged with disk')
+            drop = deepcopy(seeds)
+            drop['pieces'].pop()
+            reject(lambda: walk.check(drop,parts,7), 'missing loose square')
+    announce('At area 418 the diagonal disk uses 404 squares. Fourteen others stay separate.')
+
+def check_spine(temp):
+    for case in [(10,2,5),(9,3,9),(15,3,3),(15,1,5),(15,7,3),(15,3,5,1)]:
+        reject(lambda: spine.disk(*case), 'invalid disk parameters')
+    total = 0
+    for m in (15,45,105):
+        legal = [d for d in range(2,m+1) if m%d==0 and gcd(d,m//d)==1]
+        for a,b in combinations(legal,2):
+            g = gcd(spine.center(m,a)-spine.center(m,b),m)
+            count = 1 << (g-1)
+            reject(lambda: spine.disk(m,a,b,count), 'index too large')
+            samples = sorted({0,count//2,count-1})
+            seen = set()
+            for i in samples:
+                doc = spine.disk(m,a,b,i)
+                key = frozenset(map(tuple,doc['pieces'][0]))
+                expect(key not in seen and len(key)==4*m-2, 'distinct indexed disks')
+                seen.add(key)
+                n,joins,sizes = verify.verify(doc,1,2)
+                dest = temp / f'pair-{m}-{a}-{b}-{i}.json'
+                expect(physical.replay(doc,1,2,dest)==(n,2),'completion vertices')
+                expect(walk.check(read(dest),1,2)==(n,joins,sizes),'completion edges')
+                if m==105:
+                    expect(set(spine_check.CORE)<=key,'missing strip cell')
+                total += 1
+    announce(f'Checked {total} indexed disk completions, including all 21 pairs at area 418.')
+    spine_check.main()
+
+
 def family():
     total = 0
     versions = 0
@@ -431,7 +543,7 @@ def family():
 
 if __name__=='__main__':
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('--python-only',action='store_true',help='skip the C++ programs and exhaustive censuses')
+    p.add_argument('--python-only',action='store_true',help='skip the C++ programs and their censuses')
     p.add_argument('--extended',action='store_true',help='also expand three larger six-box outlines and check every path census row independently')
     args = p.parse_args()
     if args.extended and args.python_only:
@@ -442,6 +554,10 @@ if __name__=='__main__':
         multiple(temp)
         sharp(temp)
         family()
+        row_obstruction.main()
+        check_offsets(temp)
+        check_diagonal(temp)
+        check_spine(temp)
         m = tours.numerical_bound()
         announce('The independent integer bound starts with '+str(m)[:15]+f' and has {len(str(m))} digits.')
         q,h,e = probe.estimate()

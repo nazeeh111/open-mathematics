@@ -47,6 +47,15 @@ def bundle():
     }
     bench["masks"] = read("benchmarks/masks.json")
     bench["twins"] = read("benchmarks/twins.json")
+    data = read("benchmarks/feedback.json")
+    short = {}
+    for sample, label in (("A", "pair"), ("B", "single")):
+        for policy in ("feedback", "fixed"):
+            steps = data["traces"][label + "-" + policy]["steps"]
+            short[sample + "-" + policy] = [
+                {k: s[k] for k in ("drive", "phase", "coefficients", "raw_reply")} for s in steps
+            ]
+    bench["feedback"] = {"plan": data["plan"], "traces": short}
     bench["rod"] = read("benchmarks/thermal.json")
     bench["crossed"] = read("benchmarks/crossed.json")
     bench["fronts"] = read("work/buffered-views.json")

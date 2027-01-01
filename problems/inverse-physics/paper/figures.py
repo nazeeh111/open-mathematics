@@ -830,6 +830,103 @@ def maps_holdout():
     writer.save()
 
 
+def pole_resolution():
+    """Wall distance and measured response versus feature width."""
+    start("pole-resolution", 193)
+    data = json.loads((ROOT / "benchmarks/poles.json").read_text())
+    text(6, 178, "How rapidly does the signal disappear?", 11, ink, bold=True)
+    for i, color, heading in ((0, green, "Wall distance"), (1, copper, "Measured gap")):
+        x0 = (244, 343)[i]
+        stroke([(x0, 181), (x0 + 13, 181)], color, 1.65)
+        text(x0 + 17, 178, heading, 8.6, color, bold=True)
+    for panel, m in enumerate((1, 2)):
+        start_x = 45 + 220 * panel
+        rows = data["cases"][7 * panel : 7 * (panel + 1)]
+        text(
+            start_x,
+            152,
+            ["One pole on each wall", "Two poles on each wall"][panel],
+            9,
+            ink,
+            bold=True,
+        )
+
+        def point(j, y, start_x=start_x):
+            return start_x + 26.5 * j, 132 + 23 * log10(y)
+
+        for exponent in range(6):
+            x, y = point(0, 10.0**-exponent)
+            stroke([(x, y), (x + 159, y)], line, 0.55)
+            text(
+                x - 5,
+                y - 3,
+                ["1", "0.1", "0.01", "0.001", "0.0001", "0.00001"][exponent],
+                7.4,
+                gray,
+                "right",
+            )
+        for key, color in (("wall_distance", green), ("grid_peak", copper)):
+            pts = [point(j, row[key] / rows[0][key]) for j, row in enumerate(rows)]
+            stroke(pts, color, 1.5)
+            for x, y in pts:
+                dot(x, y, 2.15, "#ffffff", color, 1.18)
+        for j in (0, 2, 4, 6):
+            text(point(j, 1)[0], 3, format(rows[j]["width"], ".3f"), 7.7, gray, "mid")
+        text(start_x + 159, 152, "s = " + str(rows[0]["smoothness"]), 7.7, gray, "right")
+    writer.save()
+
+
+def feedback():
+    """The minimax bounds and the arcs used to attain them."""
+    from math import cos, pi, sin
+
+    start("feedback", 196)
+    data = json.loads((ROOT / "proofs/feedback.json").read_text())["bounds"]
+    text(5, 181, "How many power readings guarantee a decision?", 11, ink, bold=True)
+    text(5, 166, "The two intervals enclose the optimal worst-case budgets.", 9, gray)
+    stroke([(250, 4), (250, 154)], line, 0.65)
+    for j, (label, key, color) in enumerate(
+        [("Feedback", "adaptive", green), ("Fixed", "fixed", copper)]
+    ):
+        y = 129 - 45 * j
+        left, right = data[key]
+        text(4, y - 3, label, 9.1, color, bold=True)
+        stroke([(60, y), (231, y)], line, 0.7)
+        stroke([(60 + 2.85 * left, y), (60 + 2.85 * right, y)], color, 3)
+        for n in [left, right]:
+            x = 60 + 2.85 * n
+            dot(x, y, 3.2, "#ffffff", color, 1.4)
+            text(x, y + 9, str(n), 9.4, color, "mid", True)
+    for i in range(0, 61, 10):
+        x = 60 + i * 2.85
+        stroke([(x, 62), (x, 66)], gray, 0.5)
+        text(x, 50, str(i), 8, gray, "mid")
+    text(5, 27, "A feedback protocol needs at most 28.", 9, ink, bold=True)
+    text(5, 12, "Every fixed list needs at least 48.", 9, ink, bold=True)
+    # The first controls localize a doubled angle. Draw the worst
+    # remaining interval, with centers of the 12 prescribed cells.
+    cx, cy, r = 347, 97, 49
+
+    def polar(t, scale=1):
+        return cx + r * scale * cos(t), cy + r * scale * sin(t)
+
+    dot(cx, cy, r, "#ffffff", line, 0.8)
+    for t in [-pi / 6, pi / 6]:
+        stroke([(cx, cy), polar(t)], green, 0.75)
+    stroke([polar((j / 36 - 0.5) * pi / 3) for j in range(37)], green, 3.4)
+    for j in range(12):
+        t = ((j + 0.5) / 12 - 0.5) * pi / 3
+        dot(*polar(t, 1.12), 1.65, green)
+    stroke([(cx, cy), polar(pi)], copper, 1.2, [3, 2])
+    dot(cx, cy, 2.3, ink)
+    dot(*polar(pi), 3.1, copper)
+    text(cx + 32, cy + 1, "60°", 8, green, "mid", True)
+    text(cx - 31, cy + 9, "retry", 8, copper, "mid", True)
+    text(347, 27, "12 cells cover the remaining arc.", 8.6, ink, "mid", True)
+    text(347, 12, "A single switch resolves a sign conflict.", 8.3, gray, "mid")
+    writer.save()
+
+
 if __name__ == "__main__":
     for fun in (
         rates,
@@ -849,5 +946,7 @@ if __name__ == "__main__":
         twin_directions,
         mapped_walls,
         maps_holdout,
+        pole_resolution,
+        feedback,
     ):
         fun()

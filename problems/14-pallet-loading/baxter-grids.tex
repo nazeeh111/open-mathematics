@@ -1,0 +1,1372 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.13in,includehead]{geometry}
+\usepackage{lmodern,mathtools,amssymb,booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Minimum grid counts and Baxter permutations in pallet loading},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\fl}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\res}[2]{[\,#1\,]_{#2}}
+\newcommand{\ind}[1]{[\,#1\,]}
+\newcommand{\Cat}{\operatorname{Cat}}
+\newcommand{\Bax}{\operatorname{Bax}}
+\newcommand{\A}{\mathsf A}
+\newcommand{\B}{\mathsf B}
+\newcommand{\NN}{\mathbb Z_{\ge0}}
+\newcommand{\doc}[2]{\href{https://github.com/nazeeh111/open-mathematics/blob/304b98e705c8c7f6c9a63beee734c52cd9af0030/problems/14-pallet-loading/#1}{#2}}
+\definecolor{ink}{HTML}{19394B}
+\definecolor{sea}{HTML}{096765}
+\definecolor{mist}{HTML}{EDF3F4}
+\definecolor{blue}{HTML}{90C9D3}
+\definecolor{buff}{HTML}{F9E9C2}
+\definecolor{rust}{HTML}{96391B}
+\tikzset{diagram/.style={font=\small,text=ink,line join=round,line cap=round},
+ frame/.style={draw=ink,line width=.75pt}, edge/.style={draw=ink,line width=.5pt},
+ fine/.style={draw=ink!64,line width=.25pt},
+ lead/.style={draw=rust,line width=.92pt,-{Stealth[length=1.7mm]}}}
+\raggedbottom
+\setlength{\emergencystretch}{1.25em}
+\setlength{\textfloatsep}{14pt plus 2pt minus 2pt}
+\setlength{\intextsep}{12pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{.86}
+\renewcommand{\bottomfraction}{.82}
+\renewcommand{\textfraction}{.12}
+\allowdisplaybreaks[2]
+\title[Minimum grid counts in pallet loading]{Minimum grid counts and Baxter permutations\\
+ in pallet loading}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{Primary 52C15, 05B45. Secondary 05A05, 68U05}
+\keywords{Pallet loading, rectangle packing, rectangular partition,
+  Baxter permutation, staircase tiling}
+\begin{document}
+\begin{abstract}
+A grid is a rectangular array of abutting congruent tiles in one
+orientation. For a family of pallet instances we determine the
+minimum number of grids in an optimal packing. With waste
+\(Kst\), the answer is \(3K+1\). Translations may be real.
+The lower bound holds even for partitions of the occupied set
+into arbitrary axis-parallel rectangles. The proof selects rows
+and columns by their residues to obtain a region with separated
+unit holes. Equality forces the actual gaps to be \(K\) rectangles
+of size \(s\times t\). As whole periods are added to the two walls,
+the numbers of minimum-grid layouts and of their minimum partitions
+are bivariate polynomials of degree \(K\) in each variable.
+When the gap coordinates occur in a specified order, Baxter
+permutations describe the layouts and a product of Catalan
+numbers counts their minimum grid partitions. An indexed construction gives access to
+a specified tile even when the grid count is exponential in the
+binary input length.
+\end{abstract}
+\maketitle
+
+\section{Ten arrays for thirty-two tiles}
+
+How many rectangular arrays are needed to describe an optimal
+pallet? Figure~\ref{fig:first} shows a \(66\times70\) board.
+A \(9\times16\) tile can be turned by a right angle. The
+area permits at most 32 tiles. Ten arrays suffice to attain
+this number. We will see why nine cannot suffice, even if
+we choose a different packing and let the pieces of its
+description cut across the tiles.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[diagram]
+\foreach \k/\dx in {0/0,1/6.94}{
+ \begin{scope}[shift={(\dx cm,0)}]
+ \begin{scope}[x=.064cm,y=.064cm]
+  \foreach \i in {0,1,2,3}{
+   \draw[edge,fill=blue] (16*\i,18*\i) rectangle ++(18,16);
+   \ifnum\i>0
+    \draw[edge,fill=buff] (0,18*\i-2) rectangle ++(16*\i,18);
+    \fill[ink] (16*\i,18*\i-2) rectangle ++(2,2);
+   \fi
+   \ifnum\i<3
+    \draw[edge,fill=buff] (16*\i+18,18*\i) rectangle (66,18*\i+18);
+   \fi
+   \ifnum\k=0
+    \draw[fine] (16*\i+9,18*\i)--++(0,16);
+    \foreach \j in {0,1,2,3}{
+     \ifnum\j=\i\else
+      \pgfmathtruncatemacro{\xx}{16*\j+2*(\j>\i)}
+      \pgfmathtruncatemacro{\yy}{18*\i-2*(\i>\j)}
+      \draw[fine] (\xx,\yy) rectangle ++(16,18);
+      \draw[fine] (\xx,\yy+9)--++(16,0);
+     \fi
+    }
+   \else
+    \node at (16*\i+9,18*\i+8){2};
+    \ifnum\i>0 \pgfmathtruncatemacro{\nleft}{2*\i}\node at (8*\i,18*\i+7){\nleft};\fi
+   \fi
+  }
+  \ifnum\k=1
+   \foreach \i in {0,1,2}{
+    \pgfmathtruncatemacro{\nright}{2*(3-\i)}
+    \node at (42+8*\i,18*\i+9){\nright};
+   }
+  \fi
+  \draw[frame] (0,0) rectangle (66,70);
+  \node[below=3pt] at (33,0){\ifnum\k=0 32 tiles\else 10 grids\fi};
+ \end{scope}
+ \end{scope}
+}
+\draw[lead] (4.82,2.24)--(6.33,2.24);
+\end{tikzpicture}
+\caption{The three dark squares have side two. On the right
+the numbers give the tile counts in the arrays. Both views
+show the same packing.}
+\label{fig:first}
+\end{figure}
+
+\subsection{The family}
+Take coprime integers \(3\le a<b\). A vertical tile
+\(\A\) has width \(a\) and height \(b\). A horizontal
+tile \(\B\) has width \(b\) and height \(a\). All sides are parallel to the
+board, and interiors are disjoint. We allow real translations
+and ignore names of individual tiles. A \emph{layout} specifies
+all the physical tiles. A \emph{grid} is an array of abutting
+tiles of a single orientation filling its bounding rectangle.
+In a grid partition of a layout, each tile belongs to just one
+grid. In particular we do not count different orders of listing
+the same grids.
+
+Choose positive integers \(K,s,t\) satisfying
+\begin{equation}\label{eq:small}
+                   Ks+t<a,\qquad s+Kt<b .
+\end{equation}
+Here \(s,t\) give the width and height of each gap in our
+construction. Put \(m=K+1\), \(P=ab\). The Chinese remainder
+theorem gives unique \(C,D\) in \((0,P)\) with
+\begin{equation}\label{eq:base}
+      b\mid C,\quad a\mid C+s,\qquad
+      a\mid D,\quad b\mid D-t.
+\end{equation}
+In particular \(C\ge b>s,\ D\ge a>t\). For arbitrary
+\(J,L\in\NN\) let
+\begin{equation}\label{eq:board}
+             W=mC+s+JP,\qquad H=mD-t+LP .
+\end{equation}
+As \(CD\) and \((C+s)(D-t)\) are divisible by \(P\), we have
+\(WH\equiv Kst\bmod P\). Also \(0<Kst<P\).
+An optimal layout maximizes the number of tiles.
+Its occupied region is the union of its tiles. We disregard
+shared edges in all partitions.
+
+\begin{theorem}\label{th:main}
+The optimum on \eqref{eq:board} is \(n=(WH-Kst)/P\). Every
+optimal layout is integral. Every partition of the occupied
+region of any optimum into axis-parallel rectangles requires
+at least \(3K+1\) pieces. There is an optimal layout using
+exactly \(3K+1\) grids. Whenever the rectangle bound is attained,
+the uncovered region consists of \(K\) interior rectangles of
+size \(s\times t\) whose closed projections are pairwise disjoint
+on each axis.
+\end{theorem}
+
+Figure~\ref{fig:first} uses \(K=3,\ s=t=2,\ C=16,\ D=18\)
+and \(J=L=0\). The unused area is twelve, larger than the
+shorter tile side. With \(s=t=1\) we have \(D=C+1\).
+For \(k\ge2\) take \(a=3k+1,\ b=4k+1,\ K=k-1\), so
+\(C=3b,\ D=4a\). Both \(J=L=0\) and \(J=L=k\) give examples of
+binary length \(O(\log k)\). For \(k=2^j\) the minimum grid
+count is exponential in that length.
+
+Call an optimal layout \emph{grid-minimal} if it admits the
+\(3K+1\) grids of the theorem. We count these layouts and their minimum
+partitions for all \(J,L\). A condition on just one wall gives
+a more explicit description. Section~\ref{sec:price} also identifies
+when a row and column relaxation proves the same optimum.
+
+\subsection{Relation to earlier results}
+In the binary pallet problem \cite{TOPP} it suffices to
+verify the existence of a packing of a requested size.
+Exponential lower bounds for explicit lists of grids and
+vacancies are already known \cite{Separated,Width}.
+The family with \(k\) above and \(J=L=0\) occurs in
+\cite[Proposition~8.1]{Strands}. The diagonal construction
+is related to the arrays in \cite{Packets}. The dividing-line
+condition on permutations used below is the one in
+Canary~\cite{Canary} and its application to a model of
+pallet layouts in \cite{Cross}. A companion study of
+equality in the partition relaxation \cite{Prices} also
+obtains Baxter permutations, there from the assumption of
+equality with the relaxation.
+
+For a \emph{given} orthogonal polygon the minimum rectangular
+partition is classical \cite{Lipski,Ohtsuki,Ferrari,Soltan}. In the usual
+case of a connected polygon with \(v\) vertices and \(h\)
+holes, the formula is \(v/2+h-1-g\), where \(g\) is the
+largest number of disjoint interior diagonals parallel to
+the coordinate axes joining reflex vertices
+\cite[Section~3]{Eppstein}. For \(K\) separated rectangular
+holes in a rectangle, with no such diagonals, this already
+gives \(3K+1\). The occupied region in our lower bound is
+unknown. We establish a lower bound uniform over all layouts
+by selecting rows and columns. We include the planar count
+since the equality conditions will also be needed.
+
+\subsection{One layout}
+First take \(J=L=0\). For \(0\le i\le K\) use the following
+grids, omitting those of zero width.
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Grid & Lower left corner & Size & Tile\\
+\midrule
+Left   & \((0,iD-t)\)       & \(iC\times D\) & \(\B\)\\
+Middle & \((iC,iD)\)       & \((C+s)\times(D-t)\) & \(\A\)\\
+Right  & \(((i+1)C+s,iD)\) & \((K-i)C\times D\) & \(\B\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+In the band \(iD\le y<(i+1)D-t\) the grids in row \(i\)
+partition the full width. In the strip \(iD-t\le y<iD\)
+for \(1\le i\le K\), the left grid of row \(i\) and the
+right grid of row \(i-1\) leave exactly
+\[
+                    [iC,iC+s)\times[iD-t,iD).
+\]
+All divisibilities hold by \eqref{eq:base}. To insert \(JP\)
+extra units of width, widen each grid starting at zero by
+that amount and translate the others to the right by the
+same amount. This extends the pattern of the first occupied
+column by whole tile columns. Do the same with \(LP\) at
+the bottom. Every gap translates by \((JP,LP)\). We have
+used \(m+2K=3K+1\) grids and left area \(Kst\), proving the
+attainment assertions of Theorem~\ref{th:main}.
+\section{Selecting rows and columns}\label{sec:sample}
+
+\subsection{The two vacancy tables}
+Write \(\res{x}d\) for the least nonnegative residue of \(x\)
+modulo \(d\). Use the lower left corner to index a unit cell.
+Brackets around a condition mean one if it is true and zero
+otherwise. Begin with an integral optimum.
+
+\begin{lemma}\label{le:table}
+At either modulus in the following table there is exactly one
+vacant cell of each indicated residue pair and none elsewhere.
+Intervals specify integer residues.
+\begin{center}
+\begin{tabular}{ccc}
+\toprule
+Modulus& Horizontal residues& Vertical residues\\
+\midrule
+\(b\)& \([0,s)\)& \([0,Kt)\)\\
+\(a\)& \([a-Ks,a)\)& \([a-t,a)\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{lemma}
+\begin{proof}
+For \(d=a,b\), the \(d\times d\) table of vacancy counts
+has the form
+\[
+            M_{ij}=\ind{i<\res Wd}\ind{j<\res Hd}
+                        +u_i+v_j .
+\]
+Indeed the board's contribution is the product of its column
+and row residue counts. Each tile has a side of length \(d\)
+and contributes a function of just one residue. Replacing both
+initial sets by their complements changes only \(u_i,v_j\).
+This is the residue-table argument in \cite{Kernel,Separated}.
+
+Use the initial product for \(b\) and the complementary
+product for \(a\), giving the displayed sets by
+\eqref{eq:board}. If any entry inside the chosen product
+is zero, every entry outside both sets is at least one.
+In fact, for \(i,j\) inside and \(i',j'\) outside, the
+mixed difference is
+\[
+               M_{ij}+M_{i'j'}-M_{ij'}-M_{i'j}=1 .
+\]
+But the opposite products have sizes \((b-s)(b-Kt)\) and
+\((a-Ks)(a-t)\), both greater than \(Kst\) by
+\eqref{eq:small}. Thus the \(Kst\) entries of the chosen
+product use exactly the available vacancies.
+\end{proof}
+
+\begin{corollary}\label{co:real}
+Every optimal packing has integral tile coordinates. Its first
+and last \(a\) rows and columns are full.
+\end{corollary}
+\begin{proof}
+In an arbitrary optimum floor just the vertical coordinates
+of the tile origins. All separating inequalities survive, since
+the lengths are integral. On each unit row the unused length
+is unchanged by subsequently flooring the horizontal coordinates.
+By Lemma~\ref{le:table} for the resulting integral optimum,
+the rows of positive slack occur only in the last \(t\)
+residues modulo \(a\). Thus the first rounding alone gives
+every tile at least one full row, since its height is at
+least \(a>t\). All horizontal endpoints on a full row are
+integral by abutment from the left wall. The original horizontal
+coordinates are therefore integral. Interchanging the two
+roundings uses the first \(s\) column residues modulo \(b\)
+and \(s<a\), proving integrality in the other direction.
+
+The extreme columns and rows have no vacancies by the table
+modulo \(a\). For example the last column has residue
+\(a-Ks-1\). All tiles touching any wall extend at least
+\(a\) units inward, giving the second assertion.
+\end{proof}
+
+\subsection{A planar count}
+Consider a rectangle with \(h\) disjoint smaller closed rectangular
+holes strictly inside, deleting just their interiors. Use any
+partition of the remaining region into rectangles. A \emph{separator}
+is a maximal straight segment of partition edges internal to the
+region except at possible endpoints. Continue both lines at a
+crossing and just the through line at a T junction.
+
+\begin{lemma}\label{le:euler}
+Let \(p\) count separators joining two reflex corners of the
+region, and let \(e\) count reflex corners at which two separators
+end. The number of partition rectangles is at least
+\begin{equation}\label{eq:euler}
+                           3h+1+e-p .
+\end{equation}
+If \(p=0\) and there are \(3h+1\) rectangles, every separator
+has an endpoint at a reflex corner.
+\end{lemma}
+\begin{proof}
+At each of the \(4h\) reflex corners at least one separator
+ends, since one rectangle cannot occupy three quadrants.
+If \(l\) is the number of separators and \(q\) the number
+with no reflex endpoint, then \(l=4h+e-p+q\).
+
+Form the plane graph of the partition and boundary contours.
+Suppress straight vertices of degree two. With \(v\) boundary
+vertices, \(w\) internal T junctions and \(z\) crossings, it
+has \(v+w+z\) vertices and \(v+l+w+2z\) edges. Each T junction
+subdivides one through separator and each crossing subdivides
+two. For \(c\ge1\) components Euler's formula gives
+\(1+l+z+c\) faces. Of these, \(h+1\) are exterior to the
+region. The result follows, with equality requiring \(q=0\).
+\end{proof}
+
+\subsection{A choice of offsets}
+The candidate columns in Lemma~\ref{le:table} lie in strips
+\[
+           [jb,jb+s),\qquad j\in\mathbb Z,
+\]
+and the candidate rows lie in strips
+\([ia-t,ia)\), \(i\in\mathbb Z\). Call a strip \emph{used}
+if it contains a vacancy. Every used strip is strictly inside
+the two corresponding walls by Corollary~\ref{co:real}.
+
+Choose \(u\in[0,s)\) and \(v\in[a-t,a)\) integral. Among the
+columns of the indicated strips retain just residue \(u\)
+modulo \(b\), and among their rows retain just residue \(v\)
+modulo \(a\). Keep all columns and rows outside the strips.
+Close up the resulting array in order. A rectangle projects
+to a rectangle or disappears. This also applies to an arbitrary
+real rectangle partition of the occupied region. Take one
+generic abscissa per retained column and one generic ordinate
+per retained row, avoiding all partition edges in the respective
+directions. Replace each rectangle by its rectangular set of
+sample points, viewed as cells.
+
+Let \(N_{uv}\) be the number of vacancies left. There is
+at most one per column by the table modulo \(a\), since
+all retained vacancies have the same vertical residue there.
+Likewise there is at most one per row by the table modulo
+\(b\). At least one retained full column separates successive
+column strips, and similarly for the rows. The resulting holes
+are interior unit squares with disjoint closed projections on
+both axes. No separator can join two reflex corners. Two aligned
+corners of a single hole are joined along its boundary.
+
+By Lemma~\ref{le:euler} the original partition has at least
+\(3N_{uv}+1\) rectangles. But
+\[
+                           \sum_{u,v}N_{uv}=Kst .
+\]
+Thus some pair gives \(N_{uv}\ge K\). This proves the lower
+bound of Theorem~\ref{th:main}.
+
+\begin{remark}\label{rem:turns}
+Any partition of the same occupied region into orthogonal polygons
+requires a total of at least \(4K+4\) boundary turns, counting
+all contours. For the selected array with \(N_{uv}\ge K\),
+pad its occupancy indicator by exterior zeros. Its mixed
+first difference is nonzero at all \(4N_{uv}+4\) corners.
+These differences add over pieces. A nonzero difference for
+one piece requires a turn in the open rectangle between the
+two successive sample coordinates in each direction. Indeed
+without a turn, any boundary segments inside that rectangle
+run all the way across and are parallel. Take the padding
+samples outside the board. The open test rectangles have
+disjoint interiors, proving the assertion.
+\end{remark}
+\section{What equality forces}\label{sec:equality}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{th:main}]
+Suppose a rectangle partition has size \(3K+1\). We may take
+its endpoints integral. Indeed subdivide by all endpoints of
+the rectangles and all integer lines. Floor every coordinate.
+The surviving pieces still partition each occupied unit cell,
+and each original rectangle gives a rectangle or disappears.
+The lower bound excludes disappearance.
+
+For every pair \(u,v\), the selected array has exactly \(K\)
+holes, by the average and the lower bound. All partition
+rectangles survive. Each internal side lies on a line
+through a hole corner by Lemma~\ref{le:euler}. In particular
+the coordinate of any vertical rectangle side in the selected
+array is a wall or an endpoint of a hole column.
+
+\smallskip
+\noindent\emph{Which strips survive?}
+In the original region take any used column strip. In a row
+meeting its vacancies a maximal vacant interval there ends
+at the vertical side of some rectangle. That side has abscissa
+in the closed strip. After any choice of offsets its image
+bounds the one retained column of the strip. It is still a
+side, since the rectangle survives. Neither of the two possible
+abscissas is a wall, and neither can bound a vacancy column
+of another strip, by the separating full columns. So every
+choice exhibits a vacancy in this strip. There is at most
+one. Hence there are exactly \(K\) used column strips. The
+same holds for the row strips.
+
+\smallskip
+\noindent\emph{Keep all the rows.}
+Now fix \(u\) and delete the other candidate columns but
+keep every row. The preceding conclusion applied to each \(v\)
+says that each used row strip contains a single missing cell
+in each of its \(t\) rows. Each of the \(K\) used column
+representatives contains \(t\) missing cells altogether.
+
+The holes at this stage are the maximal vertical runs of
+missing cells. Let their number be \(h\). Runs in different
+columns have a full separating column. Those in the same
+column are vertically separated. They are therefore disjoint
+closed rectangles. There are at most \(h-K\) horizontal
+separators with two reflex endpoints, since such a separator
+requires a change of missing column between consecutive rows
+within one strip. At a change only the two facing corners
+can be joined. There are at most \(2(h-K)\) vertical ones,
+since in each used column only consecutive runs can be
+joined, on either side. Thus \(p\le3(h-K)\) in
+Lemma~\ref{le:euler}. With at most \(3K+1\) rectangles we
+must have equality throughout and \(e=0\). Every possible
+join just counted must occur.
+
+Suppose there is a change of missing column and take the first
+one from the bottom. The departing column has supplied fewer
+than \(t\) cells in this strip and none earlier. Any earlier
+strip using it would have used up all \(t\). Thus another
+run in this column occurs higher up. Both upper corners of the
+departing run require vertical joins. One also requires the
+horizontal join at this change, contradicting \(e=0\).
+See Figure~\ref{fig:change}. Hence the missing column is
+constant throughout each strip.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[diagram,x=.72cm,y=.55cm]
+  \fill[mist] (0,1) rectangle (8,5);
+  \fill[mist] (0,6) rectangle (8,10);
+  \foreach \x in {0,...,8} \draw[fine] (\x,0)--(\x,11);
+  \foreach \y in {0,...,11} \draw[fine] (0,\y)--(8,\y);
+  \foreach \x/\y/\h in {1/1/2,6/3/2,1/8/2,6/6/2}
+       \draw[edge,fill=ink] (\x,\y) rectangle ++(1,\h);
+  \draw[frame] (0,0) rectangle (8,11);
+  \draw[draw=rust,line width=1.25pt] (1,3)--(1,8) (2,8)--(2,3)--(6,3);
+  \draw[fill=white,draw=rust,line width=1pt] (2,3) circle[radius=3pt];
+  \draw[draw=ink,line width=.47pt] (2.14,2.86)--(3.0,1.94)--(8.7,1.94);
+  \node[anchor=west] at (8.85,1.94){Two required ends};
+  \node[anchor=west] at (8.85,1.19){at one reflex corner};
+  \draw[draw=ink,line width=.47pt] (2.1,5.6)--(8.7,5.6);
+  \node[anchor=west] at (8.85,5.6){Both vertical joins};
+  \draw[draw=ink,line width=.47pt] (2,9)--(8.7,9);
+  \node[anchor=west] at (8.85,9){A later run};
+\end{tikzpicture}
+\caption{A local picture of the forbidden first change, keeping
+all rows. The dark cells are missing. The highlighted segments
+would all have to occur at equality. The open circle marks the
+contradiction. Distances between strips are schematic.}
+\label{fig:change}
+\end{figure}
+
+Transpose the same argument, now retaining every column and
+one row per candidate strip. For each \(v\), the missing row
+is constant throughout each used column strip. The first
+argument made the pairing of strips independent of \(v\)
+for fixed \(u\), and the second makes it independent of
+\(u\) for fixed \(v\). There is therefore one common pairing.
+Its \(K\) products of whole strips give exactly the required
+\(s\times t\) holes.
+\end{proof}
+
+\begin{corollary}\label{co:levels}
+In any optimal layout attaining the rectangle bound, index
+the hole strips so that the column strips start at
+\(X_1,\ldots,X_K\), and the row strips end at
+\(Y_1,\ldots,Y_K\), with
+\begin{equation}\label{eq:levels}
+                       X_i\equiv iC,\quad Y_i\equiv iD\pmod P .
+\end{equation}
+This indexing exists uniquely. A hole may pair two strips
+with different indices. Put
+\[
+        X_0=Y_0=0,\qquad X_m=W-s,\qquad Y_m=H+t .
+\]
+In a minimum partition, every vertical side lies on a wall
+or at \(X_i,X_i+s\) for \(1\le i\le K\). The horizontal
+analogue uses \(Y_i-t,Y_i\).
+\end{corollary}
+\begin{proof}
+By Lemma~\ref{le:table} the residue intervals of the occupied
+hole columns modulo \(a\) tile \([a-Ks,a)\). Indeed each such
+residue occurs in exactly \(t\) vacant cells and each hole
+column contributes \(t\). Thus the left residues are precisely
+\(-is\bmod a\). They are zero modulo \(b\). Similarly the
+upper residues are \(it\bmod b\) and zero modulo \(a\).
+This gives \eqref{eq:levels}. For the original holes the
+projections are disjoint, so the side assertion follows
+directly from Lemma~\ref{le:euler}.
+\end{proof}
+\section{Counting by the orders of the holes}\label{sec:orders}
+
+There are two different counts. Write \(F(J,L)\) for the
+number of grid-minimal layouts on \eqref{eq:board}, and
+\(G(J,L)\) for the number of their partitions into \(3K+1\)
+grids. Thus a layout admitting five different minimum partitions
+contributes one to \(F\) and five to \(G\). The axes and origin
+are fixed.
+
+\begin{theorem}\label{th:poly}
+For fixed \(a,b,K,s,t\) satisfying \eqref{eq:small}, both
+\(F\) and \(G\) are polynomials on all nonnegative \(J,L\),
+of degree \(K\) in each variable. They can be computed using
+\(2^{O(K\log(K+1))}\) operations on integers of bit length
+polynomial in \(K\) and the binary input length.
+\end{theorem}
+
+\subsection{Orders and lengths}
+Let \(\alpha=(\alpha_1,\ldots,\alpha_K)\) be the permutation
+listing the subscripts of the \(X_i\) in physical order from
+left to right. Let \(\beta\) do the same for \(Y_i\) from
+bottom to top. Append endpoints \(0,m\) to both permutations.
+For \(Z=C,D\) put
+\begin{equation}\label{eq:omega}
+       \omega_Z(\alpha)=
+       \sum_{j=0}^{K}
+           \fl{\frac{(\alpha_{j+1}-\alpha_j)Z}{P}} .
+\end{equation}
+The order of \(C\) modulo \(P\) is \(a/\gcd(a,s)>K\),
+and that of \(D\) is \(b/\gcd(b,t)>K\). The consecutive
+differences of subscripts here have absolute values from
+one through \(K\). Therefore no summand before flooring is an
+integer. Also \(-K\le\omega_Z(\alpha)\le K\), by comparing
+the sum with \(mZ/P\in(0,m)\).
+
+The distances between successive column-strip starts, including
+the two prescribed end coordinates \(X_0,X_m\), are exactly
+\begin{equation}\label{eq:gaps}
+       X_{\alpha_{j+1}}-X_{\alpha_j}
+        =\res{(\alpha_{j+1}-\alpha_j)C}P + p_jP,
+             \quad p_j\in\NN .
+\end{equation}
+Each distance is a positive multiple of \(b\), hence exceeds
+\(s\). Their sum has the required value \(mC+JP\) if and
+only if \(\sum_j p_j=J+\omega_C(\alpha)\). The corresponding
+vertical distances are positive multiples of \(a\), exceeding
+\(t\). Thus the numbers of choices for the two sets of levels
+are
+\begin{equation}\label{eq:binom}
+                 \binom{J+K+\omega_C(\alpha)}K,\qquad
+                 \binom{L+K+\omega_D(\beta)}K .
+\end{equation}
+When a required sum is negative the corresponding binomial
+coefficient vanishes, even with the ordinary polynomial
+interpretation, because its upper argument lies between zero
+and \(K-1\).
+
+\subsection{A finite array}
+The hole boundaries split each axis into \(2K+1\) intervals.
+Number these intervals starting at zero, so the odd ones are
+the hole strips. Give each interval unit length temporarily.
+The holes become a permutation matrix on the odd rows and
+columns. Denote this pairing by \(\gamma\).
+
+For fixed \(\alpha,\beta,\gamma\) list all partitions of the
+nonempty cells into \(3K+1\) rectangles of cells. Test which
+rectangles are grids as follows. The vertical lines, in order,
+stand for
+\[
+  0,\ X_{\alpha_1},X_{\alpha_1}+s,\ \ldots,\
+       X_{\alpha_K},X_{\alpha_K}+s,\ W ,
+\]
+and the horizontal lines for
+\[
+  0,\ Y_{\beta_1}-t,Y_{\beta_1},\ \ldots,\
+       Y_{\beta_K}-t,Y_{\beta_K},\ H .
+\]
+The two kinds of grid have the following tests.
+\begin{enumerate}
+\item A vertical grid has horizontal endpoints
+\(\{X_j,X_{j+1}+s\}\) for some \(0\le j\le K\), in
+either order. Its vertical endpoints are
+\(\{Y_i,Y_{i+1}-t\}\) for some \(0\le i\le K\).
+Indeed these are exactly the pairs of equal residues modulo
+\(a\) horizontally and modulo \(b\) vertically. Their residues
+are \(-js\bmod a\) and \(it\bmod b\), respectively, with
+no repetitions within either sequence of \(K+1\) classes
+since \(Ks<a,\ Kt<b\).
+\item A horizontal grid requires equal residues from the two
+choices \(0,s\) modulo \(b\) on the horizontal axis, and the
+two choices \(0,-t\) modulo \(a\) on the vertical axis.
+\end{enumerate}
+The tests depend only on the three permutations. The two
+orientations cannot both pass, since the horizontal endpoints
+of a vertical grid have different residues modulo \(b\). Each successful record lifts to
+an actual partition for \emph{every} choice of levels in
+\eqref{eq:gaps} and its vertical analogue. The arrays tile the
+prescribed region, since the divisibilities hold and the order
+of the lines has been kept. Conversely, Corollary~\ref{co:levels}
+places every minimum grid partition in this list.
+
+\begin{proof}[Proof of Theorem~\ref{th:poly}]
+Let \(g_{\alpha\beta\gamma}\) be the number of successful
+records. To count each layout once, mark every occupied cell
+of the finite array with its grid orientation and the two
+residues of its grid origin modulo its tile width and height.
+Let \(f_{\alpha\beta\gamma}\) count distinct marked arrays.
+The labels are independent of the choices of distances.
+In physical coordinates the mark at a generic point determines
+the unique tile containing that point. Conversely, identical
+layouts have the same marks, as is seen by choosing a point
+missing all tile edges in each cell. Thus the marks identify
+precisely the partitions of a given layout.
+
+A physical layout determines the hole positions and hence
+all three permutations and both sets of distances. There is
+no duplication between choices. We obtain
+\begin{equation}\label{eq:count}
+ F(J,L)=\sum_{\alpha,\beta,\gamma} f_{\alpha\beta\gamma}
+       \binom{J+K+\omega_C(\alpha)}K
+       \binom{L+K+\omega_D(\beta)}K ,
+\end{equation}
+and the same formula for \(G\) using \(g\). All coefficients
+in this binomial sum are nonnegative. The increasing construction
+gives a nonzero term, proving the degree assertion.
+
+For each triple of permutations there are \(O((K+1)^4)\)
+candidate oriented rectangles. Enumerate subsets of size
+\(3K+1\) and check the array exactly. Marked arrays can be
+sorted to discard duplicates. This and the \((K!)^3\) choices
+of permutations give the stated operation bound. The counts
+of successful records use \(O(K\log(K+1))\) bits each.
+The binomial coefficients and evaluations use polynomially
+many bits in \(K\) and the input length.
+\end{proof}
+
+\begin{example}\label{ex:negative}
+Reversed pairs in the first test really occur. Let
+\((a,b,K,s,t)=(6,7,4,1,1)\) and \(J=L=0\).
+Here \(C=35,\ D=36\), and \(W=176,\ H=179\).
+With both orders \((1,3,2,4)\), the ordered \(X\) levels
+are \(35,63,70,140\) and the ordered \(Y\) levels are
+\(36,66,72,144\). Figure~\ref{fig:reverse} gives an optimum
+of \(750\) tiles in 13 grids. The small central vertical
+grid goes from \(X_3+1\) to \(X_2\) and from \(Y_3-1\)
+to \(Y_2\).
+\end{example}
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[diagram]
+\foreach \k/\dx in {0/0,1/7.17}{
+ \begin{scope}[shift={(\dx cm,0)}]
+ \ifnum\k=0
+   \def\Xs{{0,1,2,3,4,5,6,7,8,9}}
+   \def\Ys{{0,1,2,3,4,5,6,7,8,9}}
+   \def\scaleunit{.55cm}
+ \else
+   \def\Xs{{0,35,36,63,64,70,71,140,141,176}}
+   \def\Ys{{0,35,36,65,66,71,72,143,144,179}}
+   \def\scaleunit{.028cm}
+ \fi
+ \begin{scope}[x=\scaleunit,y=\scaleunit]
+ \foreach \x/\y/\r/\z/\c in {
+ 0/0/1/2/buff,1/0/6/1/blue,6/0/9/4/buff,2/1/4/5/buff,
+ 4/1/6/3/buff,0/2/2/5/blue,4/3/5/6/blue,5/4/7/6/buff,
+ 7/4/9/7/blue,0/5/3/9/buff,3/6/7/8/buff,8/7/9/9/buff,
+ 3/8/8/9/blue,1/1/2/2/ink,5/3/6/4/ink,3/5/4/6/ink,7/7/8/8/ink}{
+   \draw[edge,fill=\c] ({\Xs[\x]},{\Ys[\y]}) rectangle
+              ({\Xs[\r]},{\Ys[\z]});
+ }
+ \ifnum\k=0
+   \foreach \x in {1,...,8}{
+     \draw[ink!57,line width=.19pt,densely dashed] (\x,0)--(\x,9) (0,\x)--(9,\x);
+   }
+   \draw[frame] (0,0) rectangle (9,9);
+   \node[below=3pt] at (4.5,0){The finite array};
+ \else
+   \draw[frame] (0,0) rectangle (176,179);
+   \foreach \x/\y in {35/35,70/65,63/71,140/143}
+        \fill[rust] (\x+.5,\y+.5) circle[radius=1.5pt];
+   \node[below=3pt] at (88,0){Physical coordinates};
+ \fi
+ \end{scope}
+ \end{scope}
+}
+\draw[lead] (5.36,2.48)--(6.69,2.48);
+\end{tikzpicture}
+\caption{A minimum partition with a descent in both orders
+at the middle pair. The darker grids use vertical tiles.
+The four vacant cells are enlarged on the right.}
+\label{fig:reverse}
+\end{figure}
+\section{When the subscripts are in increasing order}\label{sec:baxter}
+
+A permutation \(\pi=(\pi_0,\ldots,\pi_K)\) of \(0,\ldots,K\)
+is \emph{Baxter} if it satisfies the following dividing-line
+rule \cite{Canary}. For \(u=\pi_i,\ v=\pi_{i+1}\), mark
+each integer between \(u\) and \(v\), inclusive, as early
+if it occurs by position \(i\), and late otherwise.
+Read from \(u\) toward \(v\). The early values must all
+come before the late ones. Write \(B_m\) for the number of
+these permutations. The classical enumeration \cite{Chung} is
+\[
+ B_m=\frac{\displaystyle\sum_{r=0}^{m-1}
+       \binom{m+1}r\binom{m+1}{r+1}\binom{m+1}{r+2}}
+       {\displaystyle\binom{m+1}1\binom{m+1}2}.
+\]
+
+\begin{theorem}\label{th:baxter}
+If either \(\alpha\) or \(\beta\) is increasing in a
+grid-minimal layout, so is the other. The number of such
+layouts is precisely
+\begin{equation}\label{eq:increasing}
+               B_m \binom{J+K}K \binom{L+K}K .
+\end{equation}
+This equals \(F(J,L)\) under either of the hypotheses
+\[
+            J=0,\quad KC<P
+            \qquad\text{or}\qquad
+            L=0,\quad KD<P .
+\]
+\end{theorem}
+
+\subsection{One order forces the other}
+Suppose that \(X_0,\ldots,X_m\) are increasing. On a generic
+horizontal line, the residue modulo \(b\) is unchanged across
+a horizontal grid and increases from \(0\) to \(s\) across
+a vertical grid, by the endpoint tests of Section~\ref{sec:orders}.
+A hole also changes \(0\) to \(s\). The full line therefore
+meets exactly one vertical grid or one hole. At a height
+in a row strip there is a hole, so no vertical grid. In
+each intervening band, there are no internal horizontal
+side levels. Hence one vertical grid spans the entire height
+of the band. Starting at the bottom wall, its upper side must
+be \(Y_1-t\) by the endpoint test. The next starts at \(Y_1\)
+and ends at \(Y_2-t\), and so on. Thus the \(Y_i\) increase.
+
+Conversely suppose the \(Y_i\) increase. Up a generic column,
+a vertical grid changes the residue modulo \(a\) from \(0\)
+to \(-t\), a hole from \(-t\) to \(0\), and a horizontal
+grid leaves the residue unchanged. The number of vertical
+grids in the column is therefore one outside the column
+strips and two inside. This number increases at every \(X_i\),
+\(1\le i\le K\). Some vertical grid starts there. Its opposite
+side must be \(X_{i+1}+s\), and the grid has width at least
+\(a>s\). Hence \(X_{i+1}>X_i\), proving the claim.
+
+\subsection{Slots}
+Now assume both orders increase. Abbreviate
+\[
+       C_j=X_{j+1}-X_j=C+p_jP,\qquad
+       D_i=Y_{i+1}-Y_i=D+q_iP .
+\]
+The two nonnegative lists have sums \(J\) and \(L\) in the
+variables \(p_j\) and \(q_i\), respectively. We describe an
+array indexed by row \(i\) from the bottom and column \(j\)
+from the left, both starting at zero. For a permutation
+\(\pi\), put \(r_j=\pi^{-1}(j)\). Each \emph{slot} gives
+one grid by the rule
+\begin{align}
+ j=\pi_i:\quad&
+    (X_j,Y_i),\quad (C_j+s)\times(D_i-t),\quad \A,
+       \label{eq:target}\\
+ j\ne\pi_i:\quad&
+    (X_j+s\ind{j>\pi_i},\,Y_i-t\ind{i>r_j}),\quad
+                    C_j\times D_i,\quad \B .\label{eq:other}
+\end{align}
+The first pair gives the lower left corner, followed by the
+dimensions and the tile type. We call
+\eqref{eq:target} a target and the other slots background.
+The slot list will be merged into fewer grids.
+
+\begin{lemma}\label{le:forced}
+Every grid-minimal layout with increasing orders has the
+form \eqref{eq:target}--\eqref{eq:other}.
+\end{lemma}
+\begin{proof}
+We have one vertical grid in each regular band
+\([Y_i,Y_{i+1}-t)\). On each regular column interval,
+meaning the intervals between the successive column strips
+or walls, there is also one vertical grid by the preceding
+column argument. Each vertical grid spans just one such
+interval and its indicated extensions by the endpoint tests.
+They therefore give the targets of a permutation.
+
+In a regular band the horizontal tiles fill from the left
+wall to the target and from the target to the right wall.
+Their width-\(b\) intervals are forced and split into the
+indicated background slots. In any such interval in slot
+\(j\), choose an abscissa strictly between the strips of
+that column, possible since \(b>s\) and the interval meets
+at most one of the strips. In this column the only vertical
+grid is in band \(r_j\). The horizontal tiles below it
+start at multiples of \(a\), and those above start at
+\(-t\bmod a\), by abutment. Thus on band \(i\) these tiles
+fill the length \(D_i\) starting at \(Y_i-t\ind{i>r_j}\).
+In detail the band has height \(D_i-t\), and a run of tiles
+aligned at its bottom or top must extend the remaining \(t\)
+units at the other end. Every horizontal tile meets a
+regular band, since \(a>t\). This forces all the slots.
+\end{proof}
+
+\begin{lemma}\label{le:seam}
+The slots of \eqref{eq:target}--\eqref{eq:other} give a
+packing exactly for Baxter permutations.
+\end{lemma}
+\begin{proof}
+Regular bands are filled without overlaps. In the seam
+\([Y_{i+1}-t,Y_{i+1})\) the background slot of column \(j\)
+comes from row \(i+1\) if \(r_j\le i\), and from row \(i\)
+otherwise. With \(u=\pi_i,\ v=\pi_{i+1}\) its horizontal shift
+from \(X_j\), in units of \(s\), is
+\[
+          \ind{j>v}\quad\text{for an early value},\qquad
+          \ind{j>u}\quad\text{for a late value}.
+\]
+The slot widths are \(C_j\). Thus a decrease from one shift
+to zero gives an overlap, while an increase gives a gap of
+width \(s\). If \(u<v\), the shifts are zero through \(u\)
+and one from \(v\). In between they are zero for early and
+one for late. If \(u>v\), the test on the interval is reversed.
+In both cases nondecrease is precisely the dividing-line
+condition. This is the permutation test of \cite{Cross}
+with the physical slot dimensions included.
+\end{proof}
+
+In each seam there is one gap. The analogous column calculation
+gives one gap per column strip. To justify the latter without
+another permutation convention, fix \(j\) with \(1\le j\le K\).
+On the strip \([X_j,X_j+s)\) the two incident target bands
+are \(r_{j-1},r_j\). In every other band exactly one background
+slot covers the strip. The total covered height is
+\(\sum_i D_i-2t=H-t\). Thus this strip too has one gap.
+In particular the physical layout recovers the two sets of
+levels and their compositions. Its vertical tiles then
+recover \(\pi\).
+\section{Minimum partitions of a Baxter layout}\label{sec:stairs}
+
+Color a background slot by the pair of bits in
+\eqref{eq:other}. A rectangle of slots of one color forms
+a single grid of horizontal tiles, even with unequal \(C_j,D_i\).
+Different colors cannot occur in one grid. Their tile origins
+have different residue pairs modulo \(b\) horizontally and
+\(a\) vertically.
+
+The columns of color \((0,0)\) in row \(i\) form the set
+\begin{equation}\label{eq:set}
+                  S_i=\{j:j<\pi_i,\ r_j>i\}.
+\end{equation}
+Use side adjacency of slots to define components. A staircase of
+\(d\) steps is a left-aligned array of strips of strictly
+decreasing positive widths, each of positive height. The
+orientation may be reflected. Write
+\(\Cat(d)=\binom{2d}d/(d+1)\).
+
+\begin{lemma}\label{le:stairs}
+The \((0,0)\) components are staircases. Their step counts
+sum to the number of descents of \(\pi\). Reflecting both
+axes gives the same assertion for \((1,1)\). For each of
+the other two colors the sum is the number of ascents.
+\end{lemma}
+\begin{proof}
+Follow \(S_i\) from the bottom to the empty last row.
+An ascent from \(u=\pi_i\) to \(v=\pi_{i+1}\) keeps
+all the old columns. Newly present columns are the late
+values strictly between \(u\) and \(v\). They form one
+interval, possibly empty, by the Baxter rule. The missing
+column \(u\) separates any new interval from the previous
+set and never returns.
+
+A descent from \(u\) to \(v\) removes exactly the late values
+in \([v,u)\). These form one nonempty interval beginning at
+\(v\), again by the Baxter rule, with no active columns
+farther right. It therefore removes a final portion of the
+rightmost component, possibly the entire component. The
+initial interval in row zero and each newly present interval
+can only shrink from the right. The removed columns of any
+step were present continuously since the start of that
+component. They make a rectangle running back to that start.
+
+Every descent accounts for one step. Conversely all steps
+are accounted for, since \(S_K\) is empty. Reflecting the
+permutation array in either axis preserves the dividing-line
+condition and reverses ascents and descents. The corresponding
+change of one bit gives the remaining assertions.
+\end{proof}
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[diagram]
+ \begin{scope}[x=.57cm,y=.57cm]
+ \foreach \u [count=\i from 0] in {4,3,6,5,2,1,0}{
+    \foreach \j in {0,...,6}{
+      \draw[fine] (\j,\i) rectangle ++(1,1);
+    }
+    \draw[edge,fill=blue] (\u,\i) rectangle ++(1,1);
+ }
+ \foreach \x/\y/\r/\h in {0/0/1/6,1/0/1/5,2/0/1/4,3/0/1/1,5/2/1/1}{
+     \draw[edge,fill=buff] (\x,\y) rectangle ++(\r,\h);
+ }
+ \foreach \x/\y in {0/3,1/2.5,2/2,3/.5,5/2.5}{
+   \fill[ink] (\x+.5,\y) circle[radius=1.2pt];
+ }
+ \draw[frame] (0,0) rectangle (7,7);
+ \node[below=3pt] at (3.5,0){Five descents};
+ \end{scope}
+ \begin{scope}[shift={(5.13cm,0)},x=.57cm,y=.57cm]
+ \draw[edge,fill=buff] (0,0) rectangle (3,4);
+ \draw[edge,fill=mist] (0,4) rectangle (1,6);
+ \draw[edge,fill=mist] (1,4) rectangle (2,5);
+ \draw[edge,fill=mist] (3,0) rectangle (4,1);
+ \draw[frame] (0,0)--(4,0)--(4,1)--(3,1)--(3,4)--
+              (2,4)--(2,5)--(1,5)--(1,6)--(0,6)--cycle;
+ \fill[ink] (0,0) circle[radius=1.7pt];
+ \draw[lead] (.21,.28)--(2.80,3.73);
+ \node[below=3pt] at (2,0){Four steps};
+ \end{scope}
+ \begin{scope}[shift={(8.85cm,.1cm)}]
+ \node[anchor=west] at (0,3.34){\textbf{Corner choice}};
+ \node[anchor=west] at (0,2.67){Two steps above};
+ \node[anchor=west] at (0,2.12){One step at right};
+ \node[anchor=west] at (0,1.22){\(\Cat(2)\,\Cat(1)=2\)};
+ \node[anchor=west] at (0,.68){partitions for this};
+ \node[anchor=west] at (0,.17){choice of corner};
+ \end{scope}
+\end{tikzpicture}
+\caption{The permutation \(4365210\), with indices starting
+at zero. On the left, the dotted rectangles are the five
+departure rectangles of color \((0,0)\). Four belong to a
+single staircase, shown again in the middle with a different
+partition.}
+\label{fig:stair}
+\end{figure}
+
+\begin{theorem}\label{th:cat}
+Every layout of Lemma~\ref{le:seam} has minimum grid count
+\(3K+1\). If the staircase step counts over the four colors
+are \(d_1,\ldots,d_r\), the number of its minimum grid
+partitions is
+\begin{equation}\label{eq:cat}
+                    \prod_{i=1}^r\Cat(d_i)
+                      \ \le\ \Cat(K)^2 .
+\end{equation}
+Equality on the right holds precisely for the increasing
+and decreasing permutations.
+\end{theorem}
+\begin{proof}
+Each target in \eqref{eq:target} is a separate connected
+component of vertical tiles, since different target bands
+are separated by a positive gap in height. For a given
+background color all slots are translated by the same vector
+from their positions in a Cartesian array. Different side
+components cannot share a grid, which is connected by side
+adjacency of its tiles.
+
+A staircase of \(d\) steps needs at least \(d\) rectangles.
+Choose one point just inside each outer step corner. No
+rectangle in the staircase contains two of these points.
+Taking a strip per step gives equality. In a minimum
+partition, the rectangle containing a neighborhood of the
+opposite corner must also reach one of the \(d\) step corners.
+Indeed each step corner needs a rectangle incident from inside,
+and no rectangle can serve two. The choice of step determines
+the opposite-corner rectangle exactly. The rest consists of
+two smaller staircases of \(i\) and \(d-1-i\) steps, with
+\(i\) ranging from zero to \(d-1\). This is the classical
+staircase recurrence \cite{Forcey}. Starting with one empty
+partition, it gives \(\Cat(d)\) choices. The argument uses
+only the order of the step coordinates. All partition lines
+it creates are at step coordinates, so every resulting
+rectangle is a grid for the tiles of this component.
+
+By Lemma~\ref{le:stairs} the numbers of steps sum to \(2K\).
+Adding the \(m\) targets gives \(3K+1\). The choices are
+independent, proving the product formula. For \(i,j>0\),
+\(\Cat(i+j)>\Cat(i)\Cat(j)\), for example by concatenating
+balanced parenthesis strings and observing that strings
+first returning to balance at the end are missed. If there
+are \(d\) descents the product is at most
+\(\Cat(d)^2\Cat(K-d)^2\). This is strictly below
+\(\Cat(K)^2\) when \(0<d<K\). Each monotone permutation has
+just two nonempty staircases of \(K\) steps.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:baxter}]
+The endpoint argument and Lemma~\ref{le:forced} give necessity.
+Lemma~\ref{le:seam} and Theorem~\ref{th:cat} give sufficiency
+for every permutation and pair of compositions counted in
+\eqref{eq:increasing}. The recovery of this data from the
+layout was proved after Lemma~\ref{le:seam}.
+
+Finally if \(J=0,\ KC<P\), the only possible \(X_i\) with
+\(1\le i\le K\) is \(iC\). Indeed \(0<iC<P\) and
+\(iC+P>mC=X_m\). The vertical analogue is identical.
+Thus either short side condition suffices.
+\end{proof}
+\section{What the row and column bound detects}\label{sec:price}
+
+The preceding proofs use ordinary packings. We now compare
+the exact grid count with the unrounded partition relaxation
+of Isermann \cite{Isermann}, using the formulation of
+Letchford and Amaral \cite{LA}. For real nonnegative counts
+\(x,y\) of \(\A,\B\) let \(R\) maximize \(x+y\) subject to
+\begin{align*}
+ (bx/H,ay/H)&\in\operatorname{conv}
+       \{(i,j)\in\NN^2:ai+bj\le W\},\\
+ (ax/W,by/W)&\in\operatorname{conv}
+       \{(i,j)\in\NN^2:bi+aj\le H\}.
+\end{align*}
+Each pair is the average of the corresponding counts on
+generic rows or columns of a physical packing. Thus \(R\ge n\).
+The companion paper \cite{Prices} treats general equality
+and describes the resulting arrays. We give a direct test
+here for our parameters.
+
+Let \(k=\res{a^{-1}}b\). Write \(T(u,M)\) for the assertion
+\begin{equation}\label{eq:farey}
+      \frac{\fl{k\delta/b}}{\delta}\le
+      \frac{\fl{ku/b}}u
+            \qquad(1\le\delta\le Mu,\ \delta\text{ integral}) .
+\end{equation}
+\begin{theorem}\label{th:price}
+On \eqref{eq:board}, \(R=n\) if and only if
+\[
+                     J=L=0,\qquad T(s,1),\qquad T(t,K).
+\]
+These tests use polynomial time in the binary input length.
+For \(s=t=1\) they reduce to \(J=L=0,\ KC<P\).
+\end{theorem}
+\begin{proof}
+Put
+\[
+       c=C/b,\qquad e=(C+s)/a,\qquad
+       f=(D-t)/b,\qquad d=D/a.
+\]
+If \(R=n\), the average counts of the increasing construction
+are on the boundary of both hulls. Indeed the maximum total
+under either hull alone is \(WH/P\), since either wall has
+an exact filling. If one hull were slack, a small movement
+towards a maximizing point for the other would be feasible
+and improve the total. A supporting functional on each hull
+must be constant on every line pattern used with positive
+frequency.
+
+A regular band of positive index has row counts
+\((e,Kc+Ja)\). A seam has \((0,mc+Ja)\).
+A supporting price vector is therefore proportional to
+\((c,e)\), taking the positive sign since the origin is
+feasible. Band zero has \((e+Jb,Kc)\), differing in price
+by \(-Js\), so \(J=0\). A column through the first target
+and outside the strips gives \((f+La,Kd)\), while the first
+hole strip gives \((2f+La,(K-1)d)\). Thus the column price
+vector is proportional to \((d,f)\). A later regular
+column gives \((f,Kd+Lb)\), differing from the first
+regular price by \(-Lt\). Hence \(L=0\).
+
+With \(J=L=0\) the required capacities are \(mce\) and
+\(mdf\), and either supporting inequality is tight on all
+lines used. Conversely, if these capacities hold, the two
+bounds on the totals have respective coefficient pairs
+\((bc,ae)\) and \((ad,bf)\). Their second-minus-first
+differences are \(s\) and \(-t\). A positive combination
+therefore bounds the total by its value \(n\) on the
+construction.
+
+For either capacity test use the following notation.
+\[
+ \begin{array}{c|cccc}
+                   & u&M&z&w\\\hline
+    \text{rows}    & s&1&c&e\\
+    \text{columns} & t&K&f&d
+ \end{array}
+\]
+The line length is \(mzb+Mu\), with \(aw=bz+u\).
+For \(i\) intervals of length \(a\) and \(j\) of length
+\(b\), the price is
+\[
+                zi+wj=\bigl(w(ai+bj)-ui\bigr)/b .
+\]
+It can exceed \(mzw\) only at a length \(mzb+\delta\),
+\(1\le\delta\le Mu\). The least possible nonnegative
+\(i\) modulo \(b\) is \(i_\delta=\res{k\delta}b\).
+If \(u i_\delta<w\delta\), this residue is feasible, since
+\(ai_\delta-\delta\) is divisible by \(b\) and
+\[
+     0\le ai_\delta-\delta
+        < (\delta/u)zb \le Mzb<mzb .
+\]
+The first inequality uses \(\delta<b\). Hence the capacity
+holds precisely when \(i_\delta/\delta\ge i_u/u\) throughout,
+since \(w=i_u<b\). Expanding the residues gives
+\eqref{eq:farey}.
+
+For a short test reduce the right side of \eqref{eq:farey}
+to \(h/r\). Let \(q\) be the greatest positive integer at most
+\(Mu\) with \(hq\equiv-1\bmod r\), taking \(q=Mu\) when
+\(r=1\), and set \(p=(hq+1)/r\). The fraction \(p/q\)
+is next after \(h/r\) among fractions of denominator at most
+\(Mu\). Indeed \(pr-hq=1\), and any strictly intermediate
+fraction \(z/l\) has
+\(l=q(zr-hl)+r(pl-zq)\ge q+r>Mu\).
+Thus the test is \(pb>kq\), using just a greatest common
+divisor, an inverse and integer arithmetic.
+For unit gaps the row test is automatic, and the column
+test is \(Kk<b\), or \(KD<P\). Here \(D=C+1\),
+\(K<b\), and \(KC\) is a multiple of \(b\), giving the
+last equivalence.
+\end{proof}
+
+At equality \(T(t,K)\) implies \(Kd<b\). Indeed
+\(\res{kKt}b=\res{Kd}b\) must be at least \(Kd\).
+Hence \(KD<P\), so Theorem~\ref{th:baxter} gives all
+grid-minimal layouts. When both \((c,e)\) and \((d,f)\)
+are primitive, the classification of \cite[Sections~4--5]{Prices}
+also gives \emph{all} optimal layouts. To check its hypotheses,
+the walls have exact fillings, the split is mixed, and the two
+positive price vectors give opposite strict preferences. The
+capacities divided by \(ce,df\) give an \(m\times m\) price
+array. Its target counts per row and column are \(e/e=f/f=1\)
+by the regular line patterns. Primitivity is automatic for
+\(s=t=1\). Theorem~\ref{th:main} applies also when \(R>n\).
+\section{Indexed access and finite checks}\label{sec:read}
+
+\begin{proposition}\label{pr:access}
+Recognition of \eqref{eq:board} from \(W,H,a,b\), and access
+to any specified grid, tile or vacant rectangle of the
+increasing construction of Section~1, take polynomial time
+in the binary input and index lengths.
+\end{proposition}
+\begin{proof}
+In the stated axis conventions,
+\[
+       s=\res Wb,\qquad t=\res{-H}a,\qquad
+       K=\frac{\res{WH}P}{st}.
+\]
+Require positive integral values and \eqref{eq:small}. Compute
+\(C,D\) by \eqref{eq:base} and test that \eqref{eq:board}
+gives nonnegative integral \(J,L\). A failed test only
+excludes this specific formula.
+
+Grid \(z\), numbered from \(0\) through \(3K\), belongs to
+row \(i=\fl{(z+1)/3}\). The value \(z-3i\) is \(-1,0,1\)
+for left, middle and right, respectively. The table in
+Section~1 and the added periods give its rectangle.
+With
+\[
+               N=\frac{(C+s)(D-t)+KCD}{P},
+\]
+the first row contains \(N+J(D-t)+LW\) tiles and every
+other row contains \(N+JD\). Indeed the first expansion
+adds columns across the first grid of each row, and the
+second adds rows along the new full width at the bottom.
+Index the tiles by these rows, then by grid and in row
+order within each grid. Subtraction and division identify
+the required row. Inspect at most three grids, then use one
+quotient and remainder inside the chosen grid. The vacancy
+at index \(i-1\), \(1\le i\le K\), starts at
+\((iC+JP,iD-t+LP)\). All these operations use integers of
+polynomial bit length.
+\end{proof}
+
+For a supplied permutation of length \(m\) there is also a
+linear number of integer operations to check it and list a
+minimum partition. Check descents in the original and the
+reflected arrays. For a descent \(u\) to \(v\) in row \(i\)
+let \(e\) be the first column strictly to the right of \(v\)
+whose target row is smaller than \(r_v=i+1\). Let \(l\)
+be the last column strictly to the left of \(u\) whose target
+row exceeds \(r_u=i\). Both exist. The Baxter test is
+\(e=l+1\). The departing interval is then \([v,e)\).
+Let \(j\) be the last row before \(i+1\) with value smaller
+than \(v\), or \(-1\) if absent. The departure rectangle
+occupies rows \(j+1,\ldots,i\), since no value in \([v,e)\)
+occurs by row \(i\). All nearest smaller or larger entries
+are found by a stack scan in the appropriate direction,
+discarding a candidate as soon as a closer, better one
+appears. Each index is inserted and removed at most once.
+Reflecting just the values tests ascents as well.
+
+\subsection*{Computational checks}
+The indexed construction was checked on 2,824 boards, with
+123,705 indexed tile probes. For 700 of these boards an
+independent convex hull computation gave 233 equalities
+and 467 strict inequalities in Theorem~\ref{th:price}.
+A separate search enumerated the tile placements on ten
+small boards and compared their full sets of optima with
+the permutation construction. Seven boards used unrestricted
+positions for the vacant cells, giving 46 optima. The three
+larger boards used the necessary residue restrictions and
+gave another 536. In the permutation test, all 5,912
+permutations of orders two through seven were checked.
+Exactly 2,618 were admitted. A separate dynamic program
+minimized the number of rectangular pieces for 365 small
+vacancy patterns, attaining \(3K+1\) in 49 of them.
+
+We ran the search of Section~\ref{sec:orders} for \(1\le K\le4\).
+Only \(K=4\) in this range gave a second pair of orders,
+\(1324\) on both axes with the labels of \eqref{eq:levels}.
+\begin{center}
+\begin{tabular}{@{}ccrr@{}}
+\toprule
+\(K\)& Order on both axes & \(\sum_\gamma f_{\alpha\beta\gamma}\)
+                         & \(\sum_\gamma g_{\alpha\beta\gamma}\)\\
+\midrule
+1 & 1    &  2 & 2\\
+2 & 12   &  6 & 12\\
+3 & 123  & 22 & 108\\
+4 & 1234 & 92 & 1,206\\
+4 & 1324 &  4 & 10\\
+\bottomrule
+\end{tabular}
+\end{center}
+For Example~\ref{ex:negative} both shifts \(\omega\) for the
+second pair are one. This gives \(92+4\cdot25=192\) layouts
+and \(1,206+10\cdot25=1,456\) partitions. The proofs are independent of the finite checks.
+
+Proposition~\ref{pr:access} gives one optimum without this
+enumeration. Whether every feasible binary pallet instance
+has a polynomial-size certificate remains open.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi chose the underlying problem and directed
+the investigation and checks. OpenAI Codex developed the
+proofs, algorithms, implementations, illustrations and
+manuscript and performed the computational and proof reviews.
+\begin{thebibliography}{99}
+\bibitem{Kernel}
+N.~Abdul-Hadi,
+\emph{A logarithmic kernel for pallet loading by allowed waste},
+preprint, \doc{waste-kernel.tex}{rev.~\texttt{304b98e7}}.
+
+\bibitem{Width}
+N.~Abdul-Hadi,
+\emph{A sharp width threshold for pallet loading with many bands},
+preprint, \doc{width-threshold.tex}{rev.~\texttt{304b98e7}}.
+
+\bibitem{Packets}
+N.~Abdul-Hadi,
+\emph{Diagonal packets for pallet loading},
+preprint, \doc{diagonal-packets.tex}{rev.~\texttt{304b98e7}}.
+
+\bibitem{Prices}
+N.~Abdul-Hadi,
+\emph{Equality in the partition relaxation for pallet loading},
+companion preprint (2027).
+
+\bibitem{Cross}
+N.~Abdul-Hadi,
+\emph{Forced crossings and short certificates for pallet loading},
+preprint, \doc{forced-crossings.tex}{rev.~\texttt{304b98e7}}.
+
+\bibitem{Separated}
+N.~Abdul-Hadi,
+\emph{How many rectangles must a pallet certificate describe?},
+research note,
+\doc{separated-vacancies.md}{rev.~\texttt{304b98e7}}.
+
+\bibitem{Strands}
+N.~Abdul-Hadi,
+\emph{What a vertical cut tells us about pallet loading},
+preprint, \doc{phase-strands.tex}{rev.~\texttt{304b98e7}}.
+
+\bibitem{Canary}
+H.~Canary, \emph{Aztec diamonds and Baxter permutations},
+Electron. J. Combin. \textbf{17} (2010), no.~1, \#R105.
+\href{https://doi.org/10.37236/377}{doi:10.37236/377}.
+
+\bibitem{Chung}
+F.~R.~K. Chung, R.~L. Graham, V.~E. Hoggatt, Jr., and
+M.~Kleiman, \emph{The number of Baxter permutations},
+J. Combin. Theory Ser. A \textbf{24} (1978), 382--394.
+\href{https://doi.org/10.1016/0097-3165(78)90068-7}{doi:10.1016/0097-3165(78)90068-7}.
+
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J.~O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem~55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 1 January 2027.
+
+\bibitem{Eppstein}
+D.~Eppstein, \emph{Graph-theoretic solutions to computational
+geometry problems}, in Graph-Theoretic Concepts in Computer
+Science, WG 2009, Lecture Notes in Comput. Sci. \textbf{5911},
+Springer, 2009, 1--16.
+\href{https://arxiv.org/abs/0908.3916}{arXiv:0908.3916}.
+
+\bibitem{Ferrari}
+L.~Ferrari, P.~V. Sankar and J.~Sklansky,
+\emph{Minimal rectangular partitions of digitized blobs},
+Comput. Vision Graphics Image Process. \textbf{28} (1984),
+58--71.
+\href{https://doi.org/10.1016/0734-189X(84)90139-7}{doi:10.1016/0734-189X(84)90139-7}.
+
+\bibitem{Forcey}
+S.~Forcey, M.~Kafashan, M.~Maleki and M.~Strayer,
+\emph{Recursive bijections for Catalan objects},
+J. Integer Seq. \textbf{16} (2013),
+\href{https://cs.uwaterloo.ca/journals/JIS/VOL16/Forcey/forcey2.pdf}{Article 13.5.3}.
+
+\bibitem{Isermann}
+H.~Isermann, \emph{Ein Planungssystem zur Optimierung der
+Palettenbeladung mit kongruenten rechteckigen Versandgebinden},
+OR Spektrum \textbf{9} (1987), 235--249.
+\href{https://doi.org/10.1007/BF01719835}{doi:10.1007/BF01719835}.
+
+\bibitem{LA}
+A.~N. Letchford and A.~Amaral, \emph{Analysis of upper bounds
+for the pallet loading problem}, European J. Oper. Res.
+\textbf{132} (2001), 582--593.
+\href{https://doi.org/10.1016/S0377-2217(00)00163-6}{doi:10.1016/S0377-2217(00)00163-6}.
+
+\bibitem{Lipski}
+W.~Lipski, Jr., E.~Lodi, F.~Luccio, C.~Mugnai and L.~Pagli,
+\emph{On two-dimensional data organization II},
+Fund. Inform. \textbf{2} (1979), 245--260.
+\href{https://doi.org/10.3233/FI-1978-2116}{doi:10.3233/FI-1978-2116}.
+
+\bibitem{Ohtsuki}
+T.~Ohtsuki, \emph{Minimum dissection of rectilinear regions},
+Proc. IEEE Int. Symp. Circuits and Systems, 1982, 1210--1213.
+
+\bibitem{Soltan}
+V.~Soltan and A.~Gorpinevich,
+\emph{Minimum dissection of a rectilinear polygon with arbitrary
+holes into rectangles}, Discrete Comput. Geom. \textbf{9}
+(1993), 57--79.
+\href{https://doi.org/10.1007/BF02189307}{doi:10.1007/BF02189307}.
+\end{thebibliography}
+\end{document}

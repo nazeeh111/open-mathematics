@@ -1,0 +1,1382 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,hmargin=1.13in,vmargin=1.03in,includehead]{geometry}
+\usepackage{lmodern,mathtools,amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Interleaving four sides in a rectangle tiling},pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\res}[2]{[\,#1\,]_{#2}}
+\newcommand{\fl}[1]{\lfloor #1\rfloor}
+\newcommand{\ce}[1]{\lceil #1\rceil}
+\newcommand{\A}{\mathsf A}
+\newcommand{\B}{\mathsf B}
+\newcommand{\ind}{\boldsymbol{1}}
+\definecolor{ink}{HTML}{193344}
+\definecolor{mist}{HTML}{E5F0EF}
+\definecolor{sea}{HTML}{4A8787}
+\definecolor{sand}{HTML}{EFD291}
+\definecolor{rust}{HTML}{983F18}
+\tikzset{diagram/.style={text=ink,font=\small,line join=round,line cap=round},
+ panel/.style={font=\small\sffamily\bfseries,text=ink},
+ line/.style={draw=ink,line width=.52pt},
+ frame/.style={draw=ink,line width=.86pt},
+ cut/.style={draw=rust,line width=1pt,dash pattern=on 3pt off 1.4pt}}
+\raggedbottom
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[2]
+\renewcommand{\topfraction}{.92}
+\renewcommand{\textfraction}{.06}
+\title[Interleaving four sides]{Interleaving four sides in a rectangle tiling}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{Primary 05B45, 68Q25. Secondary 52C15, 68Q27}
+\keywords{Pallet loading, tiling, mixed residues, Boolean satisfiability,
+short certificates}
+\begin{document}
+\begin{abstract}
+Fix the tiles at the corners of a rectangular window.
+Specify the remaining contacts on each side by two ordered
+lists, one per orientation. Which
+interleavings of the four pairs of lists allow a completion?
+For coprime sides \(a<b\) and a window with both lengths
+strictly below \(ab\), we give a formula on the order
+comparisons with at most two literals per clause. Each satisfying interleaving has a unique interior
+tiling. The formula uses two tables of tile origins and a
+family of horizontal and vertical interval partitions.
+As an application to binary pallet loading, we give
+certificates of \(O((K(1+q)+pq)\log(W+1))\) bits for a
+reduced \(W\times H\) board with \(W\ge H\ge ab\).
+Here \(p,q\) count full periods \(ab\) along the two
+walls, and \(K\) is the positive normalized waste. This gives
+\(O(K^{3/2}\log(K+2))\) bits on the bounded-area branch,
+including boards with both lengths at least \(10^{10}ab\).
+\end{abstract}
+\maketitle
+
+\section{A boundary specified by four pairs of lists}
+
+Consider a \(28\times27\) window in a tiling by \(9\times10\)
+rectangles. At each corner a known tile covers part of the
+window. On each side there are two further tiles. We know how
+far each extends inside, but their order can change.
+Figure~\ref{fig:opening} shows two of the sixteen possibilities.
+The areas agree in all sixteen, and no two of the given
+rectangles overlap. Exactly twelve orders admit a tiling.
+
+We give a criterion for any number of contacts of each type
+on each side of a short window. Only the order of contacts
+\emph{within} each type is fixed. The two lists on one side
+can be interleaved. The output is a system of constraints on
+pairs of comparisons. In particular one can join several
+windows by using the same variables for the same contacts.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[diagram]
+\foreach \off/\bad in {0/0,6.65/1}{
+ \begin{scope}[xshift=\off cm,x=.195cm,y=.195cm]
+ \foreach \x/\y/\w/\h in {0/0/1/1,20/0/8/1,0/20/1/7,20/20/8/7}
+    \fill[ink] (\x,\y) rectangle ++(\w,\h);
+ \foreach \x/\y/\w/\h in {0/1/1/10,0/11/1/9,1/0/10/1,11/0/9/1,1/20/10/7,11/21/9/6}
+    \draw[line,fill=sea!70] (\x,\y) rectangle ++(\w,\h);
+ \ifnum\bad=0
+   \node[panel] at (14,30) {A completion};
+   \draw[line,fill=sea!70] (20,11) rectangle (28,20);
+   \foreach \x/\y in {1/1,10/1,19/1,11/11}{
+     \draw[line,fill=mist] (\x,\y) rectangle ++(9,10);
+     \node at (\x+4.5,\y+5) {\(\B\)};}
+   \draw[line,fill=sand] (1,11) rectangle ++(10,9);
+   \node at (6,15.5) {\(\A\)};
+   \node at (14,-2.55) {Right \(\B\A\), top \(\A\B\)};
+ \else
+   \node[panel] at (14,30) {An impossible pair};
+   \draw[line,fill=sea!70] (20,1) rectangle (28,10);
+   \node at (10.5,11) {Area \(450\)};
+   \node at (14,-2.55) {Right \(\A\B\), top \(\A\B\)};
+ \fi
+ \draw[frame] (0,0) rectangle (28,27);
+ \end{scope}}
+\end{tikzpicture}
+\caption{The dark corners are fixed. On the right side the
+\(\B\) contact has depth zero. Switching the right-side
+order moves an \(8\times9\) intrusion from the upper to the
+lower position. The unfilled white region in the second
+panel has the area of five tiles.}
+\label{fig:opening}
+\end{figure}
+
+\subsection{The local problem}
+Let \(2\le a<b\) be coprime, \(P=ab\), and use the two
+orientations
+\[
+                    \A=b\times a,\qquad \B=a\times b .
+\]
+Widths are written first. Use integral coordinates, and
+half-open rectangles for indexing cells. The window has
+lower left corner \((0,0)\) and dimensions \(W,H\) with
+\begin{equation}\label{eq:small}
+                  0<W<P,\qquad 0<H<P .
+\end{equation}
+In particular all dimensions, contact depths and corner data
+are integers. The following boundary data are given.
+
+At each corner a fixed rectangle extends inward from that
+corner. Both of its dimensions lie in \([0,b)\). A zero
+dimension is permitted. Even then the other dimension
+counts toward the length used on the corresponding side.
+For example a southwest corner of width \(s\) and height
+\(t\) accounts for the first \(s\) positions on the bottom
+and the first \(t\) positions on the left.
+
+\begin{samepage}
+After these end portions, a vertical side is specified by
+two ordered lists. The first contains contacts of length
+\(a\), with depth in \([0,b)\), and the second contacts of
+length \(b\), with depth in \([0,a)\). Their lengths sum
+to the remaining side length. Interleave the lists in any
+order preserving the two given orders, laying the intervals
+end to end from bottom to top. Each occupies its given depth
+inside the window, measured perpendicular to the side.
+Horizontal sides have the transposed convention and run
+from left to right. A side can instead be a wall, without
+any contacts. Then both its corners have both dimensions zero.
+\par\end{samepage}
+
+All prescribed pieces must fit in the window. They are
+separate objects, even in a window so narrow that a tile in
+an ambient tiling could meet both opposite sides.
+A completion requires all the inward pieces to have disjoint
+interiors, with the rest tiled by whole \(\A,\B\) rectangles.
+We call the latter the interior tiles. The comparison variables
+on each side specify, for each unlike pair of contacts, which
+comes first. A literal is a variable or its negation.
+
+\begin{theorem}[Four sides]\label{th:local}
+The interleavings admitting a completion are described exactly
+by a conjunction of clauses of at most two literals in the
+comparison variables. For a given admissible interleaving the
+interior tiles are unique. The formula, the decision and a
+completion can all be obtained in time polynomial in the
+number of cells plus the input bit length.
+\end{theorem}
+
+A forbidden pair of values gives one clause. We can therefore
+add equalities of comparisons as well as individual prescribed
+values, called pins. An empty clause represents failure.
+For the other clauses use the implication graph
+\cite{APT}. A clause \(\alpha\lor\beta\) gives arcs
+\(\neg\alpha\to\beta,\neg\beta\to\alpha\), repeating
+a literal for a unit clause. Opposite literals in the same
+strongly connected component are impossible. Otherwise
+topologically order the components and make a literal true
+when it comes later than its negation. The two arcs prevent
+both literals of a clause from being false. This gives a
+polynomial algorithm.
+
+The strict upper bounds in \eqref{eq:small} are sharp for
+uniqueness. Set \(W=ab\), \(H=a+b<ab\) and use four walls.
+A strip of height \(a\) filled by \(\A\) and one of height
+\(b\) filled by \(\B\) can be stacked in either order.
+Transpose for the other bound.
+
+\subsection{A consequence for binary pallet loading}
+In the ordinary problem \cite{TOPP}, \(n\) rectangles of
+the same two sides must fit on a rectangular pallet. Tiles
+may translate and turn through right angles independently. The five positive
+inputs, including the two pallet dimensions, are given in
+binary. Divide all lengths by the greatest common divisor of
+the two tile sides and round down the scaled walls. This
+preserves feasibility since the lower coordinates can also
+be rounded down without losing an inequality of separation
+or containment. Let \(K\) be the resulting pallet area less
+\(n\) times the resulting tile area. Negative \(K\) rules
+out a packing.
+
+The allowed-waste kernel \cite{Kernel} either decides the
+input or gives an equivalent rectangular board with exactly
+the same \(K>0\), with coprime sides \(2\le a<b\le6K\)
+and numerical dimensions polynomial in \(K\). Write \(W,H,N\)
+for the new walls and request, sorting the walls so that
+\(W\ge H\). These letters will be used locally for a single
+window until Section~\ref{sec:app}.
+
+\begin{theorem}[Certificate bound]\label{th:global}
+Let \(W\ge H\ge P=ab\) and \(2\le a<b\le 6K\) with
+\(a,b\) coprime and \(K=WH-NP>0\). Put
+\[
+          p=\fl{W/P},\qquad q=\fl{H/P}.
+\]
+Packing \(N\) tiles has certificates of
+\begin{equation}\label{eq:cost}
+          O\big((K(1+q)+pq)\log(W+1)\big)
+\end{equation}
+bits with deterministic verification polynomial in the
+combined input and proposed word lengths.
+\end{theorem}
+
+\begin{corollary}\label{cor:global}
+Fix \(C\ge1\). On a board left by the allowed-waste kernel,
+a bound of \(O((K+1)^{3/2}\log(K+2))\) bits holds in
+each of the following cases.
+\begin{enumerate}
+\item \(WH\le5a(CP)^2\).
+\item \(H<P\) or \(H\ge10^{10}P\).
+\item \(q\le C\sqrt{K+1}\) and \(pq\le C(K+1)^{3/2}\).
+\end{enumerate}
+\end{corollary}
+
+For example, when \(1\le q<10^{10}\) is bounded the third
+case permits \(W/P\) of order \((K+1)^{3/2}\). These bounds
+still depend on the numerical waste and do not settle membership
+in \(\mathsf{NP}\) of the unrestricted binary problem.
+
+\subsection{Relation to other methods}
+For \(a>2\), uniqueness at a \emph{fixed} boundary order
+also follows from the flip connectivity theorem as stated
+by R\'emila \cite[Section~4.1 and Theorem~1]{Remila}.
+Indeed every nonempty prescribed piece meets the exterior
+by an edge. The remaining closed grid cells have connected
+complement, as does each connected component taken separately.
+For this pair of tiles the allowed flips require a rectangle
+of size \(P\times(a+b)\), its transpose, or \(P\times P\).
+None fits in \eqref{eq:small}. We give a direct argument,
+including \(a=2\), which also constructs constraints on
+all four interleavings at once.
+
+The two lists and order comparisons in \cite{Strands}
+propagate a vertical order through a sequence of columns.
+The marked-line certificate \cite{Lines} describes the tiles
+meeting selected rows and columns, spending a bit for each
+encounter, for a general \(O((K+1)^2)\) bound. Here the
+interleavings of the four sides of a window can be chosen
+simultaneously. This will allow most of the order bits to
+be omitted altogether. The proof uses a property of short
+intervals in both directions. Single-axis comparisons alone
+do not give the local formula.
+
+\section{Two tables and two kinds of interval partitions}
+
+\subsection{Comparisons}
+For each contact of length \(a\) the preceding length-\(b\)
+contacts form a prefix. These prefixes are nested as one
+traverses the length-\(a\) list. Both conditions are
+implications on the comparison variables. They suffice,
+since one can insert the short contacts after their assigned
+prefixes, keeping their given order. In particular each lower
+bound on the number of opposite predecessors of a given
+contact is a literal or a constant.
+
+\subsection{Slots for the interior tiles}
+Call the residue pair of a lower left corner \((x,y)\)
+the tile's \emph{slot}, using
+\[
+       (x\bmod a,y\bmod b)\ \text{for }\A,\qquad
+       (x\bmod b,y\bmod a)\ \text{for }\B.
+\]
+The slot includes the type. We first determine how many
+interior tiles have each slot.
+
+\begin{lemma}\label{lem:table}
+Both tables of slot counts are determined by the boundary
+data without their interleavings. The assertion still holds
+if prescribed cells in the interior must remain vacant.
+\end{lemma}
+\begin{proof}
+Count unit cells by their two residues modulo \(a,b\),
+respectively. Subtract each corner and each inward piece
+of the boundary from the full table, and any prescribed
+vacancies. This formal subtraction can use arbitrary orders.
+Indeed an \(\A\) contact on a vertical side changes its
+position along the side by multiples of \(b\) only. A
+\(\B\) contact there covers a full cycle of vertical residues.
+On a horizontal side an \(\A\) contact can shift only by
+multiples of \(a\), and a \(\B\) contact covers every
+horizontal residue.
+
+Each whole \(\B\) contributes one to every entry. The
+\(\A\) tiles contribute their slot table convolved with
+the indicator of an interval of length \(b\) modulo \(a\)
+and one of length \(a\) modulo \(b\), counting repeated
+residues. Each cyclic convolution is invertible over the
+rationals. Indeed if all consecutive sums of length \(b\)
+on a cycle of size \(a\) vanish, their differences give
+equal entries at distance \(b\). Coprimality forces a constant,
+which is zero. The inverse sends constants to constants.
+The unknown number of \(\B\) tiles therefore introduces only
+an additive constant in the \(\A\) table. Since the entire
+window has area less than \(P^2\), it has fewer than \(P\)
+tiles of area \(P\). The table on \(P\) slots has minimum
+zero. Subtract the least entry after inversion to recover
+it. Use the reversed moduli for the other table.
+\end{proof}
+
+With a fixed hole, the counts need not determine the tiling
+even for four walls. In \([0,a+b)^2\) leave \([a,b)^2\)
+vacant. Put \(\A\) tiles at \((0,0),(a,b)\) and
+\(\B\) tiles at \((b,0),(0,a)\). Horizontal reflection
+gives a second tiling of the same region. From now on
+there are no prescribed interior vacancies in the local
+problem. Write \(\mathbb N=\{0,1,\ldots\}\) and
+\[
+             R(n)=\#\{(i,j)\in\mathbb N^2:n=ia+jb\}.
+\]
+This function vanishes for \(n<0\), and is at most one for
+\(n<P\), since two representations would differ by at least
+\(b\) in the first coefficient.
+
+\subsection{Virtual rows}
+Fix \(0\le y<H\). Select an interior tile of width \(w\)
+and bottom \(v\) when
+\begin{equation}\label{eq:select}
+               y-v\in w\mathbb N .
+\end{equation}
+For a vertical contact of length \(h\), make the same
+selection with \(w=P/h\), irrespective of the depth.
+We use its actual depth for its horizontal footprint inside
+the window. The horizontal intervals obtained in this way
+need not meet physical row \(y\). They will form part of a
+partition which we call the virtual row at \(y\).
+
+For a vertical list starting at \(t\) and ending at \(H-t'\)
+the number of selected contacts is
+\begin{equation}\label{eq:side}
+                         R(y-t)-R(y-H+t').
+\end{equation}
+Indeed for \(\{h,w\}=\{a,b\}\) one has
+\[
+                R(n)-R(n-h)=\ind_{\{n\in w\mathbb N\}} .
+\]
+Sum over the contacts. When a selection is possible it is
+constant or a function of one comparison. To see this, let
+\(y-t=ia+jb\). The possible contacts are the \(i\)th
+\(\A\) and the \(j\)th \(\B\), starting at index zero
+within each type. If both exist, their earlier member
+is selected. Indeed the \(i\)th \(\A\) qualifies precisely
+when at most \(j\) of the other type precede it.
+If only one exists, it is selected.
+
+The selection is fixed at every \(y>H-a-b\). Two
+competing contacts would use length at least
+\(t+(i+1)a+(j+1)b=y+a+b\) including the initial end portion.
+
+\begin{lemma}[Virtual row]\label{lem:virtual}
+In a completion, the selected interior footprints, together
+with specified extra intervals of lengths \(a,b\), partition
+an interval \([L,W-R_0)\). The exclusions \(L,R_0\) depend
+only on the respective left and right selections. For each
+extra interval its length and its starting residue modulo
+the other length are known without the interleavings.
+There is one exception, a blank row, with no selected
+interior footprints.
+\end{lemma}
+
+\begin{proof}
+First disregard horizontal contacts and their corner portions.
+At column \(x\) this excludes the bottom \(d_x\) and top
+\(u_x\) positions, leaving \([d_x,H-u_x)\) tiled by
+interior tiles and vertical contacts. A wall excludes nothing.
+By the same telescoping as in \eqref{eq:side}, the multiplicity
+of selected footprints over \(x\) is
+\begin{equation}\label{eq:multiplicity}
+                     R(y-d_x)-R(y-H+u_x).
+\end{equation}
+This is nonnegative and at most one. The missing positions
+come in two disjoint families, those where the first term
+vanishes and those where the second term is one.
+
+Suppose the bottom is a wall and \(R(y)=0\).
+Then \eqref{eq:multiplicity} is zero throughout, which
+gives the blank case. Otherwise a missing portion on an
+ordinary bottom or top contact is a complete interval of
+the contact's length. Insert that interval as a \emph{dummy}.
+The decision to insert it depends only on the depth of its
+own contact and on \(y\). An interval of length \(b\) can
+shift by multiples of \(a\) only, and conversely. This gives
+the required fixed data. A top wall never contributes a dummy.
+
+On the left, \eqref{eq:side} is either one or zero. In the
+first case \(L\) is the depth of the selected contact. In
+the second, exactly one of the two corners supplies the
+exclusion. Use the southwest width if \(R(y-t)=0\), the
+northwest width if \(R(y-H+t')=1\). Indeed these are exactly
+the respective missing-corner conditions in
+\eqref{eq:multiplicity}, including the convention for zero
+width. At a left wall put \(L=0\). The right end works
+identically. Thus removing the specified end pieces leaves
+the claimed partition.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[diagram,x=.343cm,y=.40cm]
+\foreach \y/\label in {7/{Physical \(19\)},3.5/{Virtual \(19\)},0/{Virtual \(20\)}}{
+ \node[anchor=east] at (-.55,\y+1.22) {\label};
+}
+\foreach \x/\y/\w/\c in {0/7/1/sea,20/7/8/sea,0/3.5/1/sea,
+                         0/0/1/ink,20/0/8/ink}{
+ \draw[line,fill=\c] (\x,\y) rectangle ++(\w,2.4);}
+\draw[line,fill=sand] (1,7) rectangle ++(10,2.4) node[midway] {\(\A\)};
+\foreach \x/\y in {11/7,1/3.5,10/3.5,19/3.5,11/0}{
+ \draw[line,fill=mist] (\x,\y) rectangle ++(9,2.4) node[midway] {\(\B\)};}
+\draw[line,fill=white] (1,0) rectangle (11,2.4);
+\draw[cut] (1.25,.25) rectangle (10.75,2.15);
+\node at (6,1.2) {Dummy};
+\foreach \x in {1,11,20,28}{\node[below] at (\x,-.04) {\(\x\)};}
+\end{tikzpicture}
+\caption{Three intervals from the completed window of
+Figure~\ref{fig:opening}. In the middle row all three
+interior intervals come from tiles with bottom \(1\), since
+\(19-1=2\cdot9\). At \(20\) the two upper corners are
+excluded and the top contact over \([1,11)\) contributes
+a dummy.}
+\label{fig:virtual}
+\end{figure}
+
+\begin{corollary}\label{cor:unique}
+Each slot has at most one interior tile.
+\end{corollary}
+\begin{proof}
+A partition of an interval of length less than \(P\) into
+lengths \(a,b\) has unique counts of both lengths. There
+are fewer than \(a\) intervals of length \(b\), and their
+starting residues modulo \(a\) are distinct, since they
+increase by \(b\) cyclically. If two interior \(\A\)
+tiles occupied the same slot, both would be selected at the
+larger of their two bottoms. Their starts would have the
+same residue, a contradiction. Interchange the lengths for
+\(\B\).
+\end{proof}
+
+\section{Recovering coordinates from the side comparisons}
+
+Check the slot counts of Lemma~\ref{lem:table}. Reject
+nonintegral counts, counts outside \(\{0,1\}\), inconsistent
+total area and slots that admit no whole tile within the
+window. Call a slot \emph{present} if its count is one.
+For a present \(\A\) slot of residues \((r,s)\), consider
+the probes \(y\equiv s\bmod b\), \(0\le y<H\). The desired
+bit \(Y_\A(y)\) is one when the tile's bottom is at most
+\(y\). For an absent slot the bit is zero. Define the
+analogous \(Y_\B(y)\), with period \(a\), and by transposition
+the bits \(X_\A(x),X_\B(x)\) for left coordinates.
+The slot being tested will be specified or clear from the
+probe. Each bit will depend on at most two comparisons.
+
+\subsection{Which starts occur?}
+Consider a virtual row that is not blank. Check that
+\(W-L-R_0\) is nonnegative and representable by \(a,b\).
+For an \(\A\) slot and \(y\) as above, put
+\begin{equation}\label{eq:ranks}
+     i=\res{(r-L)b^{-1}}{a},\qquad
+     j=\res{(W-R_0-b-r)b^{-1}}{a},
+\end{equation}
+where brackets give least nonnegative residues and the
+inverse is modular. Then a length-\(b\) interval starting
+in residue \(r\) occurs exactly when
+\begin{equation}\label{eq:weak}
+                            i+j+1<a.
+\end{equation}
+Indeed \(i,j\) must be its counts of preceding and following
+length-\(b\) intervals. Conversely the sum on the left is
+congruent modulo \(a\) to the actual count of such intervals.
+If \eqref{eq:weak} holds these numbers coincide, and the
+interval with \(i\) predecessors of this length has the
+desired residue. Use reversed lengths for \(\B\).
+
+Reject two dummies of the same length with the same starting
+residue. Require occurrence of every dummy, and set its
+interior bit to zero. At every other residue the bit is the
+occurrence test. On a blank row use zeros throughout. Require
+all absent slots to give zero. All these tests involve at most
+the two end comparisons. Impose them by forbidding each
+failing assignment to this pair. This convention also handles
+tests involving one or zero comparisons.
+
+\subsection{Comparing consecutive probes}
+For each present slot require its bits to be nondecreasing
+along the progression, and one at and beyond the last probe
+that could be a bottom of a whole tile. The latter involves
+only two comparisons per probe. A priori the monotonicity
+test could involve four comparisons.
+
+\begin{lemma}\label{lem:monotone}
+With additional necessary constraints on each individual
+probe, monotonicity can be imposed by binary clauses.
+\end{lemma}
+
+\begin{proof}
+Consider a present \(\A\) slot. Let \(y_*\) be the last probe
+in its progression, so \(y_*\ge H-b>H-a-b\). Both end
+choices at \(y_*\) are fixed. Reject unless the slot is
+selected there. Write \(i_*,j_*\) for its ranks from
+\eqref{eq:ranks} at \(y_*\). Whenever \(Y_\A(y)=1\),
+require also
+\begin{equation}\label{eq:strong}
+           \max(i,i_*)+\max(j,j_*)+1<a.
+\end{equation}
+This is necessary. The same tile with the same horizontal
+coordinate must fit at both probes, with room before it for
+at least \(b\max(i,i_*)\) and after it for at least
+\(b\max(j,j_*)\). Since \(W<ab\), the strict inequality
+follows. Again the test is on at most two comparisons.
+Since \eqref{eq:strong} implies \eqref{eq:weak}, at a
+nondummy residue in a nonblank row we may now use
+\eqref{eq:strong} as the bit itself.
+
+Regard each of the two comparisons, when variable, as positive
+for choosing \(\A\). A selected \(\A\) remains selected
+through \(y_*\) by \eqref{eq:select}. Thus choosing \(\A\)
+on the left gives \(i=i_*\), the best possible value for
+the first maximum. The same holds on the right. Consequently
+\eqref{eq:strong} is increasing in both comparison bits.
+This argument uses the test on all endpoint pairs, even if
+some pairs have already been forbidden. There is no need to
+extend an incompletely specified truth table. Including the
+dummy and blank cases, the bit is a constant, a positive
+literal, an AND or an OR of the two positive literals.
+
+Whenever the same side has a comparison at \(y\) and at
+\(y+b\), the first positive literal implies the next one
+by the order of the \(\B\) contacts. Among assignments
+respecting these persistence implications, consider any
+failure of monotonicity, with the earlier bit one and
+the later bit zero. On each side, if only one comparison occurs,
+keep its value fixed. If there are two comparisons on this
+side, keep the earlier one fixed when its positive literal
+is true, and the later one fixed otherwise. Under these
+pins and persistence, each earlier input can only increase
+and each later one can only decrease. The two increasing
+functions therefore still give a failure. Forbid the
+combination of at most two pins. Repeat for each failure.
+For a \(\B\) slot take the positive choices to mean
+\(\B\), interchanging the roles of the lengths.
+\end{proof}
+
+The first true probe of each present slot gives its only
+possible bottom. Transposition gives its only possible left
+coordinate. It remains to impose joint compatibility of
+these two sets of coordinates.
+
+\section{The two-dimensional compatibility test}
+
+\subsection{A triangular change of coordinates}
+For a proposed boundary order, let \(F(u,v)\) equal one
+minus the number of prescribed pieces covering the unit
+cell \((u,v)\). Use this signed array even if the pieces
+overlap. Define
+\[
+ J(n)=R(n)-R(n-1),\quad
+ M(x,y)=\sum_{u=0}^{W-1}\sum_{v=0}^{H-1}
+                    J(x-u)J(y-v) F(u,v).
+\]
+On the window this map is triangular with diagonal one,
+since \(J\) vanishes at negative arguments and \(J(0)=1\).
+A whole \(\A\) at \((p,q)\) contributes
+\[
+ \big(R(x-p)-R(x-p-b)\big)\big(R(y-q)-R(y-q-a)\big)
+     =\ind_{\{x-p\in a\mathbb N\}}\ind_{\{y-q\in b\mathbb N\}}
+\]
+to the transform of its own cells. Thus at a probe
+\((x,y)\), address the \(\A,\B\) slots with the residues
+of \((x,y)\) in their respective moduli. The exact test is
+\begin{equation}\label{eq:probe}
+                   X_\A Y_\A+X_\B Y_\B=M(x,y).
+\end{equation}
+The subscripts specify slots at this probe and the arguments
+\(x,y\) of the bits are suppressed.
+
+The full window contributes \(R(x)R(y)\). A selected left
+contact of depth \(u\) subtracts \(R(x)-R(x-u)\), and an
+unselected one subtracts zero by \eqref{eq:select}. A
+selected right contact subtracts \(R(x-W+u)-R(x-W)\).
+The bottom and top are analogous. The four corner contributions
+are fixed. Hence both sides of \eqref{eq:probe} together
+use at most the same four comparisons, one from each side.
+
+If \(x>W-a-b\), the bottom and top selections are fixed,
+so \eqref{eq:probe} is already a binary test. Similarly for
+\(y>H-a-b\). A blank row also leaves just two comparisons,
+since it has no side selections by \eqref{eq:side} and
+the bottom wall convention. The same holds for a blank column.
+
+\subsection{Two identities for an interior probe}
+Henceforth take nonblank probes with
+\[
+                 x\le W-a-b,\qquad y\le H-a-b.
+\]
+Write \(D,U_0\) for the bottom and top exclusions on the
+virtual column at \(x\). Use the four bits
+\begin{equation}\label{eq:four}
+\begin{aligned}
+ \lambda&=R(x-L), &\rho&=R(W-a-b-x-R_0),\\
+ \delta&=R(y-D),  &\theta&=R(H-a-b-y-U_0).
+\end{aligned}
+\end{equation}
+Each is a constant or one literal of the indicated side.
+Let \(s,t\) be the southwest corner dimensions as before,
+and put \(c=R(y-t)\), \(e=R(x-s)\).
+
+\begin{lemma}\label{lem:sums}
+Let \(\mu\) count dummies in the two addressed residues
+in the row, and \(\nu\) the corresponding number in the
+column. These counts are fixed, and
+\begin{align}
+ M(x,y)&=\lambda+\delta-(c+e-ce),\label{eq:M}\\
+ Y_\A+Y_\B&=\lambda+\rho-\mu,\qquad
+ X_\A+X_\B=\delta+\theta-\nu.\label{eq:sums}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+Only the left and bottom contacts and the southwest corner
+can affect \(M\) in the indicated range. The full rectangle
+less the corner gives \(R(x)c+R(y)e-ce\).
+The left contact contribution to subtract is
+\(c(R(x)-\lambda)\), with zero contribution at a wall,
+and the bottom contribution is \(e(R(y)-\delta)\).
+If \(c=0\), then \(L=s\), so \(\lambda=e\).
+If \(e=0\), then \(D=t\), so \(\delta=c\). Substitution
+proves \eqref{eq:M}.
+
+For \eqref{eq:sums} count starts in the row partition,
+including dummies. An interval of length \(b\) is counted
+if its start is congruent to \(x\) modulo \(a\), with
+the roles reversed for length \(a\).
+The number of counted starts at or before \(x\) telescopes
+to \(R(x-L)-R(x-W+R_0)=\lambda\). For a counted start
+strictly after \(x\), the interval's right endpoint is
+\(x+a+b\) plus a nonnegative multiple of the opposite
+length. Conversely that condition suffices. Counting from
+the right therefore gives \(\rho\). Subtract the known
+dummy count and repeat in the column. This proof uses only
+the individual interval tests, since each admitted interval
+length has an abstract partition with the given starting
+residues.
+\end{proof}
+
+\subsection{A restriction from the perpendicular direction}
+For the next argument, use all candidates for the selection
+on each side, even one that is eventually ordered second.
+
+\begin{lemma}[Forced bits]\label{lem:pin}
+If a left candidate of type \(\A\) at \(y\) has depth
+\(u\) with \(R(x-u)=0\), then \(X_\A=0\) in every
+completion. If a right candidate of that type satisfies
+\(R(W-a-b-x-u)=0\), then \(X_\A=1\) whenever its addressed
+slot is present. Analogous rules apply to \(\B\) and to
+the other axis.
+\end{lemma}
+
+\begin{proof}
+The left candidate has bottom congruent to \(y\bmod b\)
+in every interleaving. At the virtual column \(x\) this
+contact contributes a dummy of length \(a\) in that residue,
+regardless of its position. Hence the corresponding interior
+bit vanishes.
+
+Reflect horizontally for the second assertion, using the
+probe \(x'=W-a-b-x\). If the slot is present, write \(p\)
+for its tile's left coordinate. In the reflected window
+the left coordinate is \(W-b-p\), congruent to \(x'\)
+modulo \(a\). The first assertion gives \(W-b-p>x'\).
+This says \(p<x+a\), equivalent to \(p\le x\) since
+\(p\equiv x\bmod a\). Interchange the lengths for \(\B\).
+\end{proof}
+
+Every forced bit in this lemma is imposed by a test on at
+most two comparisons. The force is independent of which
+candidate wins its comparison. This independence will be
+essential.
+
+\subsection{Why four comparisons still suffice in pairs}
+
+\begin{lemma}\label{lem:binary}
+After the previous tests, \eqref{eq:probe} can be imposed
+by clauses of at most two literals.
+\end{lemma}
+
+\begin{proof}
+Treat a bit as constant if it has just one possible value
+on the assignments to its two side comparisons allowed by
+the tests on that pair. An empty set of assignments gives
+immediate rejection. These pair tests include the forced
+bits of Lemma~\ref{lem:pin}. The sum identities
+\eqref{eq:sums} may also be imposed on the respective pairs.
+
+Suppose both \(X\) bits vary. Every varying choice on the
+left must give \(\lambda=1\) for both candidates. Otherwise
+one of the two \(X\) bits would be forced. The analogous
+statement for the right gives \(\rho=1\) there whenever
+the choice varies. Thus \(\lambda,\rho\) are constant,
+and so is \(Y_\A+Y_\B\). If the \(Y\) bits are both fixed,
+\eqref{eq:probe} only involves bottom and top comparisons.
+Otherwise the two \(Y\) bits must vary complementarily.
+Then there is no addressed dummy in the row, since a dummy
+would fix a bit. Thus \(\lambda+\rho=1\), and at most one
+of the left and right choices can vary. Interchange axes to
+see that at most one of the bottom and top choices can vary
+as well. This proves the assertion in this case and, by
+symmetry, whenever both \(Y\) bits vary.
+
+Assume now at most one bit in each direction varies.
+If no product in \eqref{eq:probe} has two varying factors,
+substitute \eqref{eq:sums} for the varying bits, subtracting
+the fixed bit on the same axis. Each varying \(X\) enters
+with coefficient zero or one. In the first case only
+\(\delta\) from \eqref{eq:M} remains on its axis, and in
+the second \(\delta\) cancels, leaving only \(\theta\).
+Similarly at most one of \(\lambda,\rho\) remains.
+
+In the final case a varying \(X\) and \(Y\) belong to the
+same product. By \eqref{eq:sums} and \eqref{eq:M} we require
+\begin{equation}\label{eq:oneproduct}
+ (\delta+\theta-u)(\lambda+\rho-v)=\lambda+\delta-c_0,
+\end{equation}
+with both factors binary. The constants \(u,v\) are the respective dummy counts
+plus the other fixed bits on their axes. The constant
+\(c_0\) adds the other product to \(c+e-ce\).
+
+Write \(Z=\lambda+\delta-c_0\). For binary \(X,Y\),
+the equality \(Z=XY\) is equivalent to the four bounds
+\[
+            0\le Z,\qquad Z\le X,\qquad Z\le Y,
+                 \qquad X+Y\le Z+1.
+\]
+Indeed either a factor vanishes and \(Z=0\), or both
+are one and \(Z=1\). Substitution gives
+\[
+\begin{aligned}
+      c_0&\le\lambda+\delta, &\lambda+u&\le c_0+\theta,\\
+ \delta+v&\le c_0+\rho, &\theta+\rho+c_0&\le u+v+1 .
+\end{aligned}
+\]
+Each inequality concerns at most two of the four literals
+or constants in \eqref{eq:four}. This proves the lemma.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:local}]
+The comparison, interval, monotonicity and probe conditions
+are necessary, and all have the asserted form. Given a
+satisfying assignment, place each present slot at its two
+first true probes. These coordinates lie in the required
+residues and give whole tiles in the window. The thresholds
+of the resulting tiles are exactly the computed bits.
+Equation~\eqref{eq:probe} and triangularity show that
+their multiplicity array is \(F\). It is nonnegative,
+so the prescribed pieces cannot overlap. Since \(F\le1\),
+the interior tiles also have disjoint interiors and fill
+precisely the remainder. The coordinates are forced.
+
+If \(b>\max(W,H)\), there is no possible interior tile or
+contact of length \(b\). Check the sole boundary order for
+exact coverage directly. Otherwise \(P\le\max(W,H)^2\).
+All tables and probe loops are polynomial in the number of
+cells, and inversion can use rational elimination on matrices
+of polynomial size with polynomial bit lengths. The comparisons
+are at most quadratic in the boundary length, and each
+individual test needs at most sixteen assignments. Solve the
+resulting implication graph \cite{APT}.
+\end{proof}
+
+\begin{example}
+For Figure~\ref{fig:opening} the corner dimensions in
+southwest, southeast, northwest, northeast order are
+\((1,1),(8,1),(1,7),(8,7)\).
+The depths in \((\A,\B)\) order on left, right, bottom,
+top are respectively \((1,1),(8,0),(1,1),(7,6)\).
+At \((1,1)\) all four comparisons are available. Here
+\(\lambda=\delta=c=e=1\), \(\mu=\nu=0\), while \(\rho\)
+and \(\theta\) indicate that \(\A\) precedes \(\B\)
+on the right and top respectively. If both are one,
+\eqref{eq:sums} forces all four threshold bits to be one.
+This contradicts \eqref{eq:probe} since \(M=1\).
+
+Conversely for \((\rho,\theta)=(0,1),(0,0),(1,0)\)
+the unique interior \(\A\) has lower left corner
+\((1,11),(10,11),(10,1)\), respectively. In the first
+case use the four \(\B\) tiles drawn in the figure.
+For the second move its upper \(\B\) from \((11,11)\) to
+\((1,11)\). For the third keep the latter and the one
+at \((1,1)\), and put the other two at \((10,10),(19,10)\).
+Both orders on each of the other sides have identical
+intrusions in union. This accounts for all twelve completions.
+\end{example}
+
+\section{A grid around the vacancies}\label{sec:app}
+
+Return to the board of Theorem~\ref{th:global}. Use
+\(13\le a<b\) for the construction below. We treat smaller
+\(a\) at the end. We describe the word first for a genuine
+packing, taken integral by the rounding argument. Each of its
+\(K\) vacant unit cells is specified by its two coordinates.
+Sort them lexicographically. An integer field uses
+\(d=1+\ce{\log_2(W+1)}\) bits. In particular each coordinate,
+rank or phase fits in a field. The verifier will reconstruct
+a packing, possibly with different tile positions.
+
+\subsection{Choosing separator lines}
+A line is one column or row of unit cells, or a specified
+segment of one. Put
+\[
+                m=3b,\qquad M=m\fl{a/12}.
+\]
+Along an axis of length \(Z\) choose a least frequent
+residue \(r\) of the vacancy coordinates modulo \(m\),
+breaking ties by the smallest representative. The fine lines
+are at the indices \(j\equiv r\bmod m\) satisfying
+\(m-1\le j\le Z-m\). Use as coarse lines the subset with
+\(j\equiv r\bmod M\). The same rule applies independently
+to both axes. Thus at most \(K/m\) vacancies lie on fine
+lines of each direction, at most \(2K/m\) in their union.
+
+The lengths between fine lines, excluding the lines
+themselves and using the board walls at the ends, range
+from \(m-1\) to \(2m-2\). For the coarse lines they range
+from \(m-1\) to at most \(M+m-2\). Indeed an end interval
+can gain at most \(m-1\) positions before entering the
+eligible index range. We have
+\[
+               P/8\le M\le P/4,\qquad M+m<P/2.
+\]
+In particular parallel separators are farther apart than
+a tile. These bounds leave a gap even after intrusions
+of depth \(b-1\) from both sides.
+
+Make the following subdivisions in order
+(Figure~\ref{fig:grid}).
+\begin{enumerate}
+\item Mark all coarse columns, giving vertical strips between
+them and the walls.
+\item In each strip mark the coarse rows. For every vacancy
+in the strip also mark the two fine rows bounding its fine
+interval, omitting a wall. If the vacancy is on a fine row,
+mark just that row for it. This makes horizontal bands in
+the strip.
+\item For vacancies inside a band, apply the same fine rule
+to the columns, marking these extra segments only across
+that band.
+\end{enumerate}
+Call the rectangles between the marked lines \emph{windows}.
+Each window has both dimensions less than \(P\), and each
+window with an interior vacancy has both dimensions less than
+\(2m=6b\). A vacancy on a marked line need not be interior
+to any window. The coarse grid gives \(O(pq)\) windows.
+Each vacancy adds at most two rows in one strip and two
+columns in one band. Hence there are \(O(pq+K)\) windows
+and at most four times as many incidences at corners.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[diagram,x=.94cm,y=.67cm]
+ \fill[mist] (4,4) rectangle (12,8);
+ \fill[sand] (2,5) rectangle (3,6);
+ \fill[sand] (6,2) rectangle (7,3);
+ \foreach \x in {1,...,11}{
+   \draw[draw=ink!25,densely dotted] (\x,0)--(\x,8);}
+ \foreach \y in {1,...,7}{
+   \draw[draw=ink!25,densely dotted] (0,\y)--(12,\y);}
+ \foreach \x in {0,4,8,12}{\draw[frame] (\x,0)--(\x,8);}
+ \foreach \y in {0,4,8}{\draw[frame] (0,\y)--(12,\y);}
+ \foreach \y in {5,6}{\draw[cut] (0,\y)--(4,\y);}
+ \foreach \y in {2,3}{\draw[cut] (4,\y)--(8,\y);}
+ \foreach \x in {2,3}{\draw[cut] (\x,5)--(\x,6);}
+ \foreach \x in {6,7}{\draw[cut] (\x,2)--(\x,3);}
+ \foreach \x/\y in {2.42/5.42,6.5/2.45,8/5.47}{
+   \draw[frame,fill=white] (\x-.092,\y-.13) rectangle ++(.184,.26);}
+ \node at (6,6.5) {Exceptional};
+ \node at (10,6.5) {Exceptional};
+ \node at (2,2) {Ordinary};
+ \node at (10,2) {Ordinary};
+\end{tikzpicture}
+\caption{A portion of a dissection with \(M=4m\).
+Solid lines are coarse separators. Dashed segments are
+added fine separators. The small squares represent vacancies.
+The vacancy on a coarse separator makes the two adjacent
+windows exceptional. The other two vacancies are isolated
+in small shaded windows. Inside each of those windows we
+will also use the column through its vacancy.}
+\label{fig:grid}
+\end{figure}
+
+\subsection{Projections of the tiles meeting a line}
+Use the transition rule of \cite[Lemma~3.1]{Lines}. We
+recall it here because a second sweep will have unknown
+endpoints. On a column indexed by \(t\), a tile of height
+\(h\) and width \(w=P/h\) contributes the \emph{phase}
+of its left coordinate modulo \(w\). Its left coordinate
+is recovered from its phase \(z\) as
+\begin{equation}\label{eq:locate}
+                         t-\res{t-z}{w}.
+\end{equation}
+Keep two lists in upward order, one per height, with the
+vacancies omitted. These lists are the projections of the
+column. For rows transpose the convention. In general \(h\)
+is length along the scanned line and \(w\) perpendicular to
+it. Knowing the interleaving and the vacancy positions thus
+locates every incident tile.
+
+Reduce a projection by deleting \(w\) consecutive copies
+of any one phase, as often as possible. The reduced list is
+unique. Indeed two first deletions are either disjoint or
+give the same word in an overlapping constant run. Induction
+on length suffices. Reducing a subword first is consequently
+permitted. A deletion uses \(hw=P\) positions along a true
+scan, so on a full column there are at most \(q\) deletions.
+The original list can be recovered with their count and at
+most \(q\) pairs of ranks and phases, undoing the deletions
+in reverse order.
+
+When moving from line \(t-1\) to \(t\), suppose the available
+interval changes from \([l,r)\) to \([l',r')\). Write
+\[
+                 B_t(\Delta)=
+         \big(\res{t}{w}\big)^{\res{\Delta h^{-1}}{w}}
+\]
+for a run of one phase, the exponent indicating repetition.
+Obtain the next reduced word by the following insertions
+in the old projection followed by reduction.
+\begin{itemize}
+\item Prepend \(B_t(l-l')\) and append \(B_t(r'-r)\).
+\item For each old vacancy insert \(B_t(1)\) and for each
+new vacancy \(B_t(-1)\). Its rank counts the old projected
+tiles starting strictly before that position on the line.
+\end{itemize}
+All ranks refer to the original old projection. To see the
+rule, split at tiles continuing across the cut. In each gap
+the disappearing and entering tiles in a projection have
+the cut phase. If their occupied length changes by \(\Delta\)
+over both types, their change of count for length \(h\) is
+\(\Delta h^{-1}\bmod w\). End changes and vacancy changes
+give just these powers in their respective gaps. A vacancy
+cannot lie on a continuing tile. Start from the empty interval
+\([0,0)\) before the first line.
+
+A transition touching a vacancy uses the full old lists.
+If neither line has vacancies, exterior concatenation suffices
+and one may use the old reduced lists directly.
+
+\subsection{Sampled columns and prefixes}
+Sample all columns used even in part as vertical separators,
+and also every column through a vacancy. There are
+\(O(p+K)\) such columns. Run the preceding transition rule on
+the whole board up to the last sampled column. Record both
+insertion ranks per vacancy at every incident transition
+and restore the two projections at every sample and on the
+old side of each transition touching a vacancy. This needs
+\[
+                         O((p+K)(1+q))
+\]
+fields. Keep the reduced lists separately. Do not send the
+interleavings. Give each sampled line its own comparison
+variables and order implications, as in the local problem.
+
+A prefix of an interleaving is specified by two ranks,
+the numbers \(i,j\) taken from the two lists. Fixing it
+only requires that the last included contact of each type
+precede the first excluded one of the other type when both
+exist. Pin such a prefix before each vacancy in a sampled
+line, and verify its physical length with the earlier
+vacancies included. This fixes the vacancy breaks. To pin
+a contact at any specified occupied position, send its
+preceding prefix and its type, fixing also the prefix just
+after it. Check the position lies on the resulting contact.
+These are unit clauses and arithmetic checks. All ranks
+and prefix operations on a row use the same convention.
+
+\section{Reading rows without knowing the column orders}
+
+In a coarse vertical strip disregard the tiles meeting
+either bounding coarse column. The remaining part of row
+\(y\) is a single interval \([l_y,r_y)\), apart from the
+known vacancies. Its endpoints depend on the two unknown
+boundary orders. Its length is less than \(P\), so every
+true row projection is already reduced. We need the lists
+on the horizontal separators of this strip.
+
+At each such row and at both rows of every transition
+touching a vacancy in the strip, pin the contact of each
+bounding column at that row. Use zero intrusion at a wall
+or vacancy. This gives the actual endpoints at the pinned
+levels for the cost of \(O(pq+K)\) fields overall. At
+unqueried levels temporarily use any order satisfying the
+prefix and order constraints. The following statement
+justifies this choice with the query pins and vacancy
+prefixes held fixed.
+
+\begin{lemma}[Independence of the intermediate order]
+\label{lem:transport}
+The computed row projections at the queried levels are
+independent of the temporary orders.
+\end{lemma}
+
+\begin{proof}
+At a transition touching a vacancy all endpoints are
+given, and the two insertion ranks per vacancy on that
+transition are sent as before. Thus it suffices to justify
+the stretches of transitions without vacancies, from one
+queried row to the next or from initialization to the first
+query. Each projection is then changed only by successive
+prefixes and suffixes. We may consider the left and right
+products of these corrections separately, reducing the
+result at the end.
+
+Fix a projection of horizontal length \(h\) and modulus
+\(w\). Consider the left corrections at cuts \(t\), in
+reverse chronological order since they are prepended.
+At a complete vertical contact of length \(w\), entering
+at cut \(t\) and leaving at cut \(t+w\), the left endpoint
+is constant in between. Both changes have phase
+\(\res{t}{w}\). Their powers combine modulo \(w\), removing
+the dependence on the intermediate endpoint value. Deleting
+that complete contact and moving all later cuts earlier by
+\(w\) gives exactly this merged contribution and preserves
+every later phase. This argument includes the initial cut
+from the empty interval.
+
+Contacts crossing a queried level are fixed, including
+any partial contact at each end. Vacancy positions on the
+boundary column have pinned prefixes. Thus between fixed
+positions the remaining contacts form prescribed segments
+of the two lists. Delete all complete length-\(w\) contacts
+in such a segment as above. What remains is in fixed order.
+This proves independence for the left product. The right
+side uses the same argument in chronological order.
+\end{proof}
+
+For example take \(h=3,w=4\), and let two consecutive
+vertical contacts have lengths \(4,3\) and respective
+insets \(2,1\). Start at cut zero and use inset zero on
+either side. The left product is \(3^3 0^3 0^2\).
+Exchanging the contacts gives \(3^2 3^1 0^1\). Both reduce
+to \(3^3 0^1\). This calculation only illustrates the
+transition rule and needs no assumption on the grid spacing.
+
+By Lemma~\ref{lem:transport} the verifier obtains the actual
+projections at the queries of a genuine packing. The temporary
+order need not be feasible as a tiling on intermediate rows.
+In particular one does not reject on the physical length
+of a transient projected word there. Each step adds at most
+a polynomial number of letters and all required queries have
+their true lengths. Give the sampled row lists their comparison
+variables and pin any vacancy breaks.
+
+\section{Joining the windows and counting the bits}
+
+\subsection{Junctions and shared comparisons}
+At a corner where two separators meet, the unit cell at
+their intersection is a junction. Use corner pair \((0,0)\)
+at a junction vacancy and wherever a board wall intervenes.
+Otherwise pin its tile on the vertical list. At a fine
+vertical segment ending on a horizontal separator in the
+strip, pin the same tile also on the horizontal list and
+compare the rectangles. At a coarse bounding column, this
+tile was omitted in obtaining the horizontal projection.
+In either case its width and height extending into the
+window give the prescribed corner pair. Either extent can
+be zero. For example, a tile ending exactly at the vertical
+boundary of the window can still take up positions on its
+vertical separator.
+
+The separator along each side, excluding these two end
+portions, is a consecutive segment of the corresponding
+sampled line. Send the two ranks delimiting it at each end.
+Pin the prefixes and check the indicated physical endpoints.
+The two segments facing one another along a line can have
+different endpoints. At a T junction one side may have
+a pinned corner tile where the longer opposite side has an
+ordinary contact. The entire line uses just one pair of lists.
+Every local comparison is a comparison on that line by
+adding the two starting ranks to its indices. In particular
+any pinned tile on a longer segment retains its position.
+
+For each contact the depth into the window is known by
+\eqref{eq:locate}. Its position \emph{along} the side can
+still vary. A wall gives the absent-side convention of
+Theorem~\ref{th:local}.
+
+\subsection{Three kinds of windows}
+For an ordinary window, with no vacancy in it or on its
+four side segments, impose the clauses of
+Theorem~\ref{th:local}, using the common comparison variables.
+
+For an exceptional window, with no interior vacancy but
+a vacancy on a side segment, provide all four orders by
+one bit per contact. Each next choice pins a prefix. There
+are at most \(4K/m\) such windows, since a vacancy in a side
+segment can affect at most two windows in that direction.
+There are fewer than \(b\) contacts on each side, by its
+length \(<P\). Thus these orders cost \(O(K)\) bits.
+
+Finally consider a fine window with interior vacancies.
+Its side length in either direction is less than \(6b\).
+Pin its four full side orders by specifying the number of
+preceding length-\(a\) contacts at each length-\(b\)
+contact. Each such number and the known rank among
+length-\(b\) contacts fix the prefixes immediately before
+and after this contact. Thus at most five fields per side
+suffice, even if many short contacts or vacancy positions
+occur there. The vacancy prefixes are already known.
+
+In this last kind of window also use the sampled column
+through each of its interior vacancies, only over the
+height of the window. Count coincident columns in this
+window just once. Pin the contacts at the two endpoint
+positions when occupied. What lies between them is a
+segment of complete contacts and known vacancies.
+A vacant endpoint may simply be included in the segment.
+As before, give the two delimiting prefixes and the ranks
+of at most five long contacts. The entire order across the
+window is now fixed for \(O(1)\) fields per such column.
+This is the reason for sampling extra columns in the first
+sweep. There is no charge proportional to \(b/a\).
+
+\subsection{Completion and verification}
+Solve the joint formula. Recover every separator tile,
+every tile on a specified extra column segment and the
+unique interior tiles in the ordinary windows. Install
+multiple appearances of a rectangle just once, rejecting
+any other overlap, departure from the board or use of a
+vacancy.
+
+In each remaining window apply the polynomial tiler of
+\cite[Theorem~1.1]{Stairs} to the unoccupied cells other
+than the vacancies. It applies to a union of closed grid
+cells with connected complement. Indeed each removed
+boundary rectangle meets the exterior by an edge. In
+a fine window every additional marked column is removed
+across the entire height, including its vacant cells and
+the portions already occupied. Each additionally removed
+tile meets such a column. All removed cells therefore
+connect by edges to the exterior. This proves connectedness
+of the open complement, since each point in it can move
+locally into the exterior or an open removed cell.
+Check the entire output geometrically, including the
+requested number \(N\).
+
+These final checks prove soundness even for inconsistent
+guesses of ranks. For completeness use the word from a
+genuine packing. It passes the projection tests, including
+the use of arbitrary intermediate column orders by
+Lemma~\ref{lem:transport}. Its original orders witness
+satisfiability. We must also see that \emph{any} satisfying
+assignment works for this word. On a separator, contacts
+stay within their pinned segments. Their transverse
+positions remain fixed by their phases, and the along-line
+order is shared wherever the separator is used. A tile
+cannot meet parallel separators, by their spacing.
+If it meets intersecting separators at their junction it
+is fixed there. At the end of one separator, meeting the
+other beyond that end would still require covering their
+junction by rectangularity. At a coarse column the omitted
+portion of a horizontal row is fixed by the contact pinned
+on that column. These facts exhaust the possible interactions
+on the lines themselves. Away from the lines the intrusions
+are checked inside the windows. The exceptional and fine
+windows retain all their original boundary tiles and, in
+the fine case, all tiles on the extra column segments.
+Thus their remaining regions have the original tilings
+available. In ordinary windows the exact local formula
+supplies completions. This proves completeness.
+
+\subsection{Word length and a guard before allocation}
+Define
+\[
+      A=K(1+q)+(p+1)(q+1),\qquad
+      \mathcal B=32768\,d A .
+\]
+Here is an explicit conservative count for the implementation.
+There are at most \(10(p+1)\) coarse strips and at most
+\(10(q+1)\) initial bands per strip, by \(M\ge P/8\).
+Write \(T\) for the number of windows and \(V\) for the
+number of sampled columns. Then
+\[
+              T\le100(p+1)(q+1)+4K,\qquad
+              V\le10(p+1)+3K .
+\]
+The following upper counts use one field even for a single
+bit unless otherwise indicated.
+\begin{itemize}
+\item Vacancy coordinates cost \(2K\) fields. Both sweeps
+together use at most \(8K\) vacancy insertion ranks and
+\(4K\) vacancy prefix ranks. Restorations use at most
+\(2(V+2K)(1+2q)\) fields.
+\item Pinning both bounding columns at horizontal queries
+uses at most \(6(T+3K)\) fields, since one vacancy contributes
+at most its own level and both neighbors. Junctions cost
+at most \(24T\), allowing two pins per corner. Side prefixes
+cost at most \(16T\).
+\item The fine windows cost at most \(20K\) further side
+ranks. Each extra column segment uses at most two pins, two
+prefixes and five long-contact ranks, at most \(15K\) fields
+overall. Exceptional orders use at most \(16K/3\) bits.
+\end{itemize}
+These bounds sum to fewer than \(\mathcal B\) bits. In
+particular \(A=O(K(1+q)+pq)\).
+
+For the lower guard there are at least \(p\) coarse
+columns and \(q\) coarse rows. Indeed if an axis of length
+\(Z\) has \(n\) coarse separators, then \(Z+1\) is the
+sum of the \(n+1\) intervening lengths each increased by
+one, hence is at most \((n+1)P\). Each distinct coarse
+junction requires two ranks on its bounding column, either
+as a vacancy prefix or as part of a contact pin, in addition
+to the vacancy coordinate list.
+
+The byte implementation pads with fewer than eight zero
+bits. Before allocating any numerical board require the
+proposed bit length \(s\) to satisfy
+\[
+                2d(K+pq)\le s\le8\ce{\mathcal B/8}.
+\]
+Check also the final consumed length and exact padding.
+The guard is computed by binary arithmetic on the input.
+Since \(P\le36K^2\) and \(WH<4pqP^2\), every word passing
+the lower guard has numerical area polynomial in \(s\).
+All loops, including work on malformed words, are bounded
+by polynomials in this area and the input and word lengths.
+In particular ranks and restoration counts are checked
+against the corresponding list and geometric bounds.
+
+\begin{proof}[Proof of Theorem~\ref{th:global}]
+This completes the proof for \(a\ge13\).
+For \(2\le a\le12\) use \cite[Theorem~1.1]{Strands} with
+\(K\) freely placed unit holes. Recall that a transfer is a
+change of the two tile counts in a gap at a vertical cut
+where no hole starts or ends. Every transfer charges at least
+\(b\) tiles of height \(a\) on one side of the cut, since
+the change in counts is a nonzero multiple of \((b,-a)\).
+Every tile can be charged at most twice. Thus a budget
+\(e=\fl{2N/b}\) suffices, and
+\[
+               e\le 2WH/(Pb)<8apq=O(pq).
+\]
+The cited result uses \(O((1+K+e)\log(2+K+e))\) bits with
+polynomial verification in combined length. Here
+\(K+e=O(W^2)\). Include a bit per vacancy before expanding
+the implicit list of holes. This proves \eqref{eq:cost}.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:global}]
+The reduction \cite[Theorem~1.1 and Section~5]{Kernel}
+takes polynomial bit time. An affirmative arithmetic
+decision needs no word. Otherwise the walls are polynomial
+in \(K+1\). For \(H<P\), Corollary~1.2 of \cite{Strands}
+gives \(O((K+1)\log(K+2))\) bits by the same choice of
+holes, with no transfers.
+
+For the first case with \(H\ge P\) we have
+\(pq\le WH/P^2\le5C^2 a\) and
+\(q\le H/P\le C\sqrt{5a}\). Use \(a<b\le6K\).
+If \(H\ge10^{10}P\), the reduction either decides the
+input or gives precisely the first case with \(C=10^{10}\).
+The last case follows by direct substitution in
+\eqref{eq:cost}.
+\end{proof}
+
+\section{Checks and scope}
+
+The accompanying implementation constructs the local clauses
+by projecting the permitted assignments of each test onto
+singletons and pairs. Each probe uses at most sixteen assignments.
+If a forbidden assignment has no forbidden singleton or pair
+among its entries, the implementation signals a failure of the
+binary description. The preceding lemmas prove that this does
+not occur.
+
+An independent exact-cover routine enumerates boundary orders
+and fills the first uncovered cell recursively. Besides the
+opening example, it examined \(26\,101\) orders, of which
+\(3\,447\) admitted a completion. For each admissible order
+the two methods agreed on the interior rectangles. Tests
+included windows smaller than \(2b\), windows reaching
+\(P-1\), missing sides and zero corner extents.
+
+The global encoder and reader implement the construction for
+\(a\ge13\). A separate check painted the original and recovered
+rectangles in row masks for eight packings with \(3408\) tiles
+in total. In one example on a \(364\times209\)
+board with \(13\times14\) tiles, all rows are filled apart
+from one missing tile near the top. The bottom two rows of
+tiles have heights \(13,14\), in either order. Both layouts
+gave the same \(2362\)-byte word, and decoding preserved
+every vacancy. In another example a \(39\times42\) rectangle
+of vacancies on a \(182\times182\) board touches a separator
+and exercises the exceptional-window rule.
+
+A \(364\times364\) example illustrates why the old list
+is restored before a transition touching a vacancy. Fill
+by a grid of width-\(14\), height-\(13\) tiles except for
+the tile starting at \((42,117)\). The projection in column
+\(41\) is \(28\) copies of phase zero and reduces to the
+empty list. The first vacancy in column \(42\) needs rank
+nine in that original list. Both deleted runs are restored.
+
+The local result concerns a specified boundary without
+interior vacancies or gaps in the prescribed side lists. The global construction isolates such
+vacancies and pays for them separately. Its width term
+\(pq\) counts work proportional to the coarse grid, even
+if wide parts are entirely full. The proof does not remove
+that cost on arbitrary long boards.
+
+\medskip
+\noindent\textbf{Contributions.}
+Nazeeh Abdul-Hadi selected the problem and directed the
+investigation, verification and preparation of the manuscript.
+OpenAI Codex developed the arguments, wrote the text and
+programs, and prepared the figures.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{Kernel}
+N.~Abdul-Hadi, \emph{A logarithmic kernel for pallet loading
+by allowed waste}, preprint (2026).
+Source \texttt{waste-kernel.tex}, SHA-256 prefix
+\texttt{a1dc4a8889cd5769}.
+
+\bibitem{Stairs}
+N.~Abdul-Hadi, \emph{A uniform algorithm for tiling grid
+regions with a rectangle in two orientations}, companion
+manuscript. Source \texttt{uniform-stairs.tex}, SHA-256
+prefix \texttt{126c72fe5d4666b9}.
+
+\bibitem{Lines}
+N.~Abdul-Hadi, \emph{Marked lines and quadratic certificates
+for pallet loading}, companion manuscript.
+Source \texttt{marked-lines.tex}, SHA-256 prefix
+\texttt{ec339b36eafa1069}.
+
+\bibitem{Strands}
+N.~Abdul-Hadi, \emph{What a vertical cut tells us about
+pallet loading}, companion manuscript.
+Source \texttt{phase-strands.tex}, SHA-256 prefix
+\texttt{5ff5d3d3ddc82d63}.
+
+\bibitem{APT}
+B.~Aspvall, M.~F. Plass and R.~E. Tarjan,
+\emph{A linear-time algorithm for testing the truth of certain
+quantified Boolean formulas}, Inform. Process. Lett.
+\textbf{8} (1979), 121--123.
+\href{https://doi.org/10.1016/0020-0190(79)90002-4}{doi:10.1016/0020-0190(79)90002-4}.
+Erratum, \textbf{14} (1982), 195.
+\href{https://doi.org/10.1016/0020-0190(82)90036-9}{doi:10.1016/0020-0190(82)90036-9}.
+
+\bibitem{Remila}
+E.~R\'emila, \emph{Tiling a polygon with two kinds of
+rectangles}, Discrete Comput. Geom. \textbf{34} (2005),
+313--330.
+\href{https://doi.org/10.1007/s00454-005-1173-3}{doi:10.1007/s00454-005-1173-3}.
+
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J.~O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem~55, Pallet loading,
+\url{https://topp.openproblem.net/p55}.
+\end{thebibliography}
+\end{document}

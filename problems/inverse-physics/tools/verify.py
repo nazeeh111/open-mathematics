@@ -120,6 +120,9 @@ def check_math():
         "order",
         "shift",
         "maps",
+        "ends",
+        "poles",
+        "feedback",
         "jets",
         "twins",
         "sweep",
@@ -648,6 +651,161 @@ def mapped_checks():
     )
 
 
+def pole_checks():
+    from math import factorial, isclose
+
+    obj = record("poles")
+    rows = obj["cases"]
+
+    def read(vals):
+        require(len(vals) == 64, "pole experiment vector length")
+        return [complex(*z) for z in vals]
+
+    def peak(v):
+        return max(map(abs, v))
+
+    design = obj["design"]
+    limit = list(map(read, design["limit_response"]))
+    require(len(limit) == 2 and len(rows) == 14 and len(obj["angles"]) == 64, "pole protocol")
+    quality = [min(abs(v[j]) / peak(v) for v in limit) for j in range(64)]
+    idx = max(range(64), key=quality.__getitem__)
+    require(
+        idx == design["chosen"] == 50
+        and isclose(quality[idx], 0.79401067, abs_tol=1e-8)
+        and all(
+            isclose(x, y, abs_tol=1e-13) for x, y in zip(quality, design["quality"], strict=True)
+        ),
+        "limiting design",
+    )
+    retained = []
+    for i, item in enumerate(rows):
+        m, s, width, weight = ((1, 2.5, 0.165, 0.25), (2, 4.5, 0.16, 8.0))[i // 7]
+        w = width * 0.8 ** (i % 7)
+        require(
+            (item["m"], item["weight"], item["smoothness"]) == (m, weight, s)
+            and isclose(w, item["width"]),
+            "pole parameters",
+        )
+        e = weight * w ** (s + 2 * m)
+        distance = weight * w**s / factorial(2 * m)
+        require(
+            isclose(e, item["moment_norm"]) and isclose(distance, item["wall_distance"]),
+            "moment and real wall distances",
+        )
+        for start in (1, 2):
+            curvature_bound = sum(
+                weight
+                * w ** (s + 1)
+                * ((j * w) ** -2 + 2 * (j * w) ** -3)
+                / (factorial(j - 1) * factorial(2 * m - j))
+                for j in range(start, 2 * m + 1, 2)
+            )
+            require(curvature_bound < 0.23, "convex walls")
+        raw = read(item["raw_gap"])
+        coarse = read(item["coarse_gap"])
+        approx = read(item["linear"])
+        q = peak(raw)
+        ratio = abs(raw[idx]) / q
+        retained.append(ratio)
+        grid_error = max(abs(x - y) for x, y in zip(raw, coarse, strict=True)) / q
+        linear_error = max(abs(x - e * y) for x, y in zip(raw, approx, strict=True)) / q
+        require(grid_error < 3.2e-5 and linear_error < 0.00088, "numerical pole comparisons")
+        for actual, key in (
+            (q, "grid_peak"),
+            (q / e, "ratio"),
+            (ratio, "retained"),
+            (grid_error, "cross_grid_relative"),
+            (linear_error, "linear_relative"),
+        ):
+            require(isclose(actual, item[key], rel_tol=2e-9, abs_tol=1.0e-15), "pole " + key)
+    require(
+        min(retained) > 0.657 and isclose(min(retained), design["min_retained"]),
+        "fixed angle score",
+    )
+    print("Rational-wall gap, all 14 physical pairs and the limiting choice checked.")
+
+
+def feedback_checks():
+    from math import isclose
+
+    from benchmarks.feedback import PROTOCOL
+    from benchmarks.feedback import run as repeat
+    from inverse_physics.feedback import SplitExperiment
+
+    data = record("feedback")
+    theory = json.loads((ROOT / "proofs/feedback.json").read_text())["bounds"]
+    for label in ("fixed", "adaptive"):
+        require(
+            [PROTOCOL[label + "_" + side] for side in ("lower", "upper")] == theory[label],
+            "decision bounds",
+        )
+    require(
+        all(isclose(v, data["plan"][k], rel_tol=2e-13) for k, v in PROTOCOL.items()), "power scales"
+    )
+    regenerated = repeat()
+    require(len(data["worlds"]) == 144 and len(data["episodes"]) == 1152, "scalar design count")
+    for a, b in zip(data["worlds"], regenerated["worlds"], strict=True):
+        require(a == b, "rotated inclusion parameters")
+    for r in (data, regenerated):
+        require(
+            all(x["verdict"] == r["worlds"][x["index"]]["class"] for x in r["episodes"]),
+            "wrong decision",
+        )
+        require(max(x["shots"] for x in r["episodes"] if x["adaptive"]) == 26, "adaptive trials")
+        require(max(x["shots"] for x in r["episodes"] if not x["adaptive"]) == 60, "fixed trials")
+        require(
+            max(max(x["radius_four"]) for x in r["blocks"]) < 1.23e-10 * PROTOCOL["U"],
+            "reflection bound",
+        )
+    for row, reg in zip(data["blocks"], regenerated["blocks"], strict=True):
+        require(
+            row["half_spacing"] == reg["half_spacing"] and row["sine"] == reg["sine"],
+            "pair geometry",
+        )
+        for k in ("order_four", "order_five", "radius_four", "radius_five"):
+            require(
+                all(isclose(a, b, rel_tol=1e-13) for a, b in zip(row[k], reg[k], strict=True)),
+                "reflection data",
+            )
+    for k, r in data["traces"].items():
+        paired = data["traces"][k.split("-")[0] + "-fixed"]
+        require(paired["case"] == r["case"] and paired["style"] == r["style"], "comparison design")
+        test = SplitExperiment(1e-7, 0.5, 0.001, adaptive=r["adaptive"])
+        for s in r["steps"]:
+            drive = test.next_drive()
+            require(
+                drive.label == s["drive"]
+                and (
+                    drive.phase is None
+                    and s["phase"] is None
+                    or isclose(drive.phase, s["phase"], abs_tol=1e-12)
+                ),
+                "controller drive",
+            )
+            require(
+                abs(s["raw_reply"] - s["computed_power"]) <= PROTOCOL["epsilon"], "error budget"
+            )
+            require(
+                test.observe(s["raw_reply"]) == s["verdict"] and test.switch == s["switched"],
+                "trace decision",
+            )
+        require(
+            test.verdict == r["case"]["class"] and len(test.history) == r["shots"], "scalar replay"
+        )
+    modes = record("feedback_modes")
+    require(
+        [x["index"] for x in modes["results"]] == list(range(144))
+        and isclose(PROTOCOL["U"], modes["unit"]),
+        "mode trials",
+    )
+    for k in ("reciprocity", "implementation_gap", "modal_change"):
+        vals = [x[k] for x in modes["results"]]
+        require(min(vals) >= 0 and max(vals) == modes["maximum"][k] < 1.74e-8, "mode check " + k)
+    print(
+        "All 1,152 nonlinear decision trials repeated. Four transcripts and 144 modal comparisons checked."
+    )
+
+
 def documents():
     for p in [ROOT / "README.md", ROOT / "THIRD_PARTY.md", *(ROOT / "docs").glob("*.md")]:
         for url in re.findall(r"\]\(([^)]+)\)", p.read_text()):
@@ -667,6 +825,7 @@ def documents():
         "schiffer",
         "exterior-maps",
         "four-receivers",
+        "one-or-two",
         "one-sided",
         "one-tone",
         "second-look",
@@ -688,6 +847,8 @@ if __name__ == "__main__":
     finite_data_checks()
     storage_checks()
     mapped_checks()
+    pole_checks()
+    feedback_checks()
     documents()
     print(
         "Verification complete. Full numerical regeneration, browser layout and review of PDE proofs are separate checks."

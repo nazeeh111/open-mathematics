@@ -54,6 +54,45 @@ def contents():
     files = {"00README.json": (json.dumps(options, indent=2)+"\n").encode(),
              BASE+".tex": (ROOT/(BASE+".tex")).read_bytes(),
              "anc/README.txt": NOTE.encode()}
+    if BASE == "joins":
+        files["anc/README.txt"] = b"""Counting disjoint paths to find decreasing reversals in tournaments
+
+Compile joins.tex at the archive root with XeLaTeX (xdvipdfmx).
+Its three vector diagrams are part of the source. No ancillary
+file is an input to the typesetter.
+
+Run these checks here with Python 3.10+, a C++17 compiler and
+assertions enabled. No external modules or online data are needed.
+
+python3 -B joins-check.py
+python3 -B joins.py --lean
+
+The --lean option needs Lean 4.33.1 with Std. Omit it to skip Lean.
+Set CXX or LEAN to the executable as needed. The first program
+checks the scalar calculation, small path-list identities and
+sample exterior inequalities. The second checks the examples
+and compares all output with joins-counts.txt. It recomputes
+every reversal at order 16. For that example --lean compares the
+four literal lists to freshly computed data and checks the axiom
+report in joins-axioms.txt. The additional option --chart NEWFILE
+exports the 16-player cycle counts by game and length.
+
+An outgoing mask in row i has bit j set for i -> j. Each reversal
+starts from the original tournament. Losses and gains refer to all
+simple directed cycles counted up to rotation. All older inputs
+are from revision ece1fd710200814cad3f8da6c69144e1ed2fc15e
+of nazeeh111/open-mathematics, problems/adams-tournaments.
+The earlier reversal tables in loads-counts.txt are reused as data.
+Their full replay is in the cited paper's loads-arxiv.tar.gz.
+The Lean checks are partial. The arbitrary-order proofs and
+the link from the tournament rows to the enumerations are on paper.
+"""
+        for name in ("joins.py", "joins-check.py", "joins-margins.cpp",
+                     "load-small.cpp", "load-direct.cpp", "loads-counts.txt",
+                     "basin-lengths.txt", "joins-counts.txt", "joins-axioms.txt"):
+            files["anc/"+name] = (ROOT/name).read_bytes()
+        files["anc/Joins.lean"] = (ROOT/"lean/Joins.lean").read_bytes()
+        return files
     if BASE == "loads":
         files["anc/README.txt"] = b"""Reversing the arcs used by the most cycles in a tournament
 
@@ -244,7 +283,7 @@ def main():
     global BASE, STAMP
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--paper", choices=["dense-cuts", "unbounded-shores",
-                                            "chain-packing", "long-arcs", "windows", "loads"],
+                                            "chain-packing", "long-arcs", "windows", "loads", "joins"],
                         default="dense-cuts")
     parser.add_argument("--engine", choices=["tectonic", "xelatex"], default="tectonic")
     parser.add_argument("--bundle", type=Path)
@@ -253,7 +292,7 @@ def main():
     BASE = args.paper
     if BASE == "windows":
         STAMP = 1798675200
-    if BASE == "loads":
+    if BASE in ("loads", "joins"):
         STAMP = 1798761600
     if args.bundle and args.engine != "tectonic":
         parser.error("--bundle requires Tectonic")

@@ -1382,7 +1382,166 @@ function twins(){
   draw();
 }
 
-const pages={scattering,twins,passage,crossed,tank,resolution,reconstruct,waves,data:water,heat,design,bead,strip,walls};
+// This controller reconstructs its state from raw powers only. In the replay,
+// compare the proposed experiment to the one actually simulated before reading it.
+const splitTrial={sample:"A",adaptive:true,shots:0};
+const splitLabels=["C1","S1","C2","C3","C1+S1","C1+C2","S1+C2","C1+C3","S1+C3"];
+function splitReplay(readings,adaptive){
+  const {X,U,scan,max_width,normalized_radius:e,fixed_upper}=DATA.feedback.plan;
+  const s={n:readings.length,adaptive,arc:null,cell:0,reverse:false,verdict:null,scaled:[],phases:[]};
+  if(readings.length<9)return {...s,drive:splitLabels[readings.length],phase:null};
+  const [a,b,c,d,ab,ac,bc,ad,bd]=readings;
+  const cross=(v,x,y)=>v-(x+y)/2;
+  const gap=Math.hypot(a-b,2*cross(ab,a,b));
+  const tests=[gap>3*U, Math.abs((a+b)/2-4*X)+gap/2>7.5*U,
+    Math.hypot(cross(ac,a,c),cross(bc,b,c))>1.5*U, c>.025*X,
+    Math.hypot(cross(ad,a,d),cross(bd,b,d))>1.5*U, c>5.2*U];
+  const gate=tests.indexOf(true);
+  if(gate!==-1)return {...s,verdict:[0,4].includes(gate)?"pair":"single"};
+  for(let i=9;i<=readings.length;i++){
+    let phase,drive;
+    if(!adaptive){phase=2*Math.PI*(i-9)/(fixed_upper-9);drive="fixed"}
+    else if(i<11){phase=Math.PI/2*(i-9);drive="locate"}
+    else{
+      const [lo,hi]=s.arc;
+      if(hi-lo>max_width){phase=(lo+hi+Math.PI)/2;drive="narrow"}
+      else{
+        phase=lo+(s.cell+.5)*(hi-lo)/scan+(s.reverse?Math.PI:0);
+        drive=s.reverse?"reverse":"scan";
+      }
+    }
+    phase=(phase+2*Math.PI)%(2*Math.PI);
+    if(i===readings.length)return {...s,drive,phase};
+    const y=(readings[i]-3*X)/U;
+    s.scaled.push(y);s.phases.push(phase);
+    if(!adaptive){
+      if(i===fixed_upper-1)s.verdict=Math.max(...s.scaled)-Math.min(...s.scaled)>2*e?"pair":"single";
+    }else if(i===10){
+      const mid=Math.atan2(y,s.scaled[0]),half=Math.asin(Math.SQRT2*e);
+      if(Math.hypot(...s.scaled)<1-Math.SQRT2*e)s.verdict="single";
+      else s.arc=[mid-half,mid+half];
+    }else if(drive==="narrow"){
+      const mid=(s.arc[0]+s.arc[1])/2, limit=Math.sin((s.arc[1]-s.arc[0])/2);
+      s.arc=[mid-Math.asin(Math.min(limit,Math.max(0,e-y))),
+             mid+Math.asin(Math.min(limit,Math.max(0,e+y)))];
+    }else if(drive==="scan"||drive==="reverse"){
+      if(!s.reverse&&y>e)s.reverse=true;
+      else if(s.reverse&&y< -e)s.verdict="pair";
+      else if(++s.cell===scan)s.verdict="single";
+    }
+    if(s.verdict){
+      if(i+1!==readings.length)throw Error("Extra readings after decision");
+      return {...s,drive:null,phase:null};
+    }
+  }
+}
+function splitDraw(s,drive){
+  const [c,w,h]=area("splitMap"),{scan}=DATA.feedback.plan, TAU=2*Math.PI;
+  const X=w/2,Y=h*.39,R=Math.min(w*.355,h*.27),small=w<400;
+  const pt=(a,r=R)=>[X+r*Math.cos(a),Y-r*Math.sin(a)];
+  function arc(a,b,r,color,width){
+    c.beginPath();c.arc(X,Y,r,-b,-a);
+    c.lineWidth=width;c.strokeStyle=color;c.stroke();
+  }
+  const muted="#90a9a9", dark="#385052";
+  for(let j=0;j<24;j++){
+    let a=TAU*j/24;
+    line(c,...pt(a,R+9),...pt(a,R+(j%6?13:19)),j%6?dark:muted,1);
+    if(!(j%6))label(c,(15*j)+"°",...pt(a,R+31),muted,"center",11);
+  }
+  disk(c,X,Y,R,"#152d30",dark,6);
+  if(s.adaptive&&!s.verdict){
+    const [lo,hi]=s.arc||[0,TAU], step=(hi-lo)/scan;
+    const begin=lo+s.cell*step;
+    arc(begin,hi,R,cool,6);
+    if(s.arc&&hi-lo<=DATA.feedback.plan.max_width){
+      for(let j=0;j<scan;j++)disk(c,...pt(lo+(j+.5)*step,R+11),2.2,j<s.cell?dark:light);
+    }
+  }
+  for(const a of s.phases)disk(c,...pt(a,R-10),2.4,muted);
+  if(s.phase!=null){
+    line(c,...pt(s.phase,R*.6),...pt(s.phase,R+7),hot,1.6);
+    disk(c,...pt(s.phase),5.2,hot,"#132326",1);
+    if(s.reverse)disk(c,...pt(s.phase+Math.PI),5.2,null,hot,1.5);
+  }
+  const residual=s.arc?(s.arc[1]-s.arc[0])*(1-s.cell/scan):TAU;
+  const code=s.verdict?(s.verdict==="pair"?"Two disks":"One disk"):
+    s.adaptive?fmt(residual/rad,1)+"°":String(s.phases.length)+" / 51";
+  label(c,code,X,Y-7,s.verdict?light:cool,"center",small?16:20);
+  label(c,s.verdict?"decision":s.adaptive?"arc left":"grid tested",X,Y+14,light,"center",11);
+  const left=16,right=w-left,base=h*.877,amp=h*.064;
+  label(c,(s.verdict?"Last":"Next")+" current",left,h*.754,light,"left",12);
+  label(c,drive.phase==null?drive.drive:fmt(drive.phase/rad,2)+"°",right,h*.754,hot,"right",12);
+  line(c,left,base,right,base,dark,1);
+  c.beginPath();
+  for(let j=0;j<=320;j++){
+    const t=TAU*j/320, y=drive.coefficients.reduce((u,[a,b],i)=>u+a*Math.cos((i+1)*t)+b*Math.sin((i+1)*t),0);
+    const x=left+(right-left)*j/320;
+    if(j===0)c.moveTo(x,base-amp*y);else c.lineTo(x,base-amp*y);
+  }
+  c.strokeStyle=hot;c.lineWidth=2;c.stroke();
+  label(c,"0°",left,h-10,muted,"left",11);label(c,"360°",right,h-10,muted,"right",11);
+}
+
+function split(){
+  const trial=splitTrial, P=DATA.feedback.plan, controls=trial.adaptive?"feedback":"fixed";
+  const trace=DATA.feedback.traces[trial.sample+"-"+controls];
+  const n=trial.shots, rows=trace.slice(0,n), s=splitReplay(rows.map(r=>r.raw_reply),trial.adaptive);
+  const end=Boolean(s.verdict),budget=trial.adaptive?P.adaptive_upper:P.fixed_upper;
+  const drive=trace[end?n-1:n], last=rows.at(-1);
+  if(!end&&(s.drive!==drive.drive||Math.abs(s.phase-drive.phase)>1e-9))
+    throw Error("Replay diverged from the simulated experiment");
+  const h=end?(s.verdict==="pair"?"Two disks":"One disk"):
+    n<9?"Start with nine power readings":!trial.adaptive?"Test the entire phase grid":
+    s.drive==="locate"?"Locate the possible directions":s.drive==="narrow"?"Tighten the arc":
+    s.reverse?"Test the opposite phase":"Sweep the remaining arc";
+  const detail=end?(s.verdict==="pair"?
+    (s.reverse?"A positive answer followed by a low opposite answer rules out every single disk.":"The readings vary too much for a single disk."):
+    (s.reverse?"Every cell of the remaining arc has failed the pair test.":"The fixed scan varies too little for a pair.")):
+    n<9?"Measure four pure harmonics and five mixtures. These screen out large differences in location, strength and spacing.":
+    !trial.adaptive?"The same 51 phases follow the opening in every trial. Compare the largest and smallest normalized readings at the end.":
+    s.drive==="locate"?"A pair projects onto two perpendicular directions. These readings locate a whole arc that could still contain its doubled angle.":
+    s.drive==="narrow"?"The next phase is perpendicular to the center of the arc. Its reading cuts down the possible range even when spacing is unknown.":
+    s.reverse?"The earlier high reading forces any surviving single to have positive offset. A sufficiently negative reply now rules out every single disk.":
+    "A low reply excludes this cell. A high reply forces a sign for every surviving single, so we can retry on the opposite side.";
+  const sample=select("splitCase","Hidden sample",["A","B"].map(x=>opt(x,"Sample "+x,x===trial.sample)));
+  const strategy=select("splitPlan","Current selection",[opt("feedback","Feedback",trial.adaptive),opt("fixed","Fixed list",!trial.adaptive)]);
+  const stage=n<9?9:n<13&&trial.adaptive?13:n<24&&trial.adaptive?24:trace.length;
+  const next=end?"Complete":drive.phase==null?drive.drive:fmt(s.phase/rad,3)+"°";
+  const scaled=s.scaled.at(-1);
+  const fact=trial.adaptive?"12 – 28":"48 – 60";
+  const message=end?'<p class="gap"><strong>Hidden sample '+trial.sample+'</strong> · '+
+    (trial.sample==="A"?"Two equal disks, 5° axis, center spacing 0.000362.":"One centered disk, squared radius 2.00000002 × 10⁻¹⁴.")+
+    ' The other strategy took '+DATA.feedback.traces[trial.sample+"-"+(trial.adaptive?"fixed":"feedback")].length+' readings.</p>':"";
+  render(title("One disk or two?","Choose whether the last answer shapes the next current. Each replay uses the same hidden conductor and noise rule for both strategies.",sample+strategy)+
+    '<div class="layout"><section class="board"><div class="board-head"><h3>Doubled axis angle</h3><span class="minor">Boundary power · Simulation</span></div>'+
+    '<div class="figure">'+canvas("splitMap","Ring of doubled angles, previous phases and the next applied current as a function of boundary angle")+'</div>'+
+    '<div class="legend">'+(trial.adaptive?key(cool,"Arc still to test",true):"")+key("#90a9a9","Phases used")+key(hot,"Current pattern",true)+'</div></section>'+
+    '<section class="sheet">'+grid([["Readings",n],["Budget",budget],["Optimum",'<span class="splitBound">'+fact+'</span>']])+
+    '<div class="prompt" aria-live="polite"><h2>'+h+'</h2><p>'+detail+'</p>'+message+'</div>'+
+    '<div class="splitValues"><div class="entry">Next drive<span class="mono">'+next+'</span></div>'+
+    '<div class="entry">Last power loss<span class="mono">'+(last?last.raw_reply.toExponential(10):"—")+'</span></div>'+
+    '<div class="entry">Scaled reply<span class="mono">'+(scaled===undefined?"—":fmt(scaled,7))+'</span></div>'+
+    '<div class="entry">Decision levels<span class="mono">± '+fmt(P.normalized_radius,7)+'</span></div></div>'+
+    '<div class="actions">'+btn("splitBack","Back")+btn("splitJump",end?"Compare":stage<trace.length?"To shot "+stage:"Finish")+btn("splitTake",end?"Restart":"Read power",true)+'</div></section></div>'+
+    '<div class="details split"><div class="stacked"><h2>What a reading can rule out</h2><p>One disk gives an almost constant reply to the mixed currents. Two disks trace a cosine as the phase changes. Rotating a pair through 180° leaves it unchanged, so the instrument doubles its axis angle to cover one circle.</p>'+
+    '<p>After shot nine, subtract 3X from raw power and divide by U. Here X is 5 × 10⁻¹⁵ and U is about 1.13975 × 10⁻²¹. The scan compares scaled replies with the displayed levels. The fixed plan compares their range to twice that level.</p></div>'+
+    '<div class="stacked"><h2>What the budgets mean</h2><p>For every allowed sample and error sequence, 28 feedback readings suffice. No fixed design can guarantee the same decision in 47. The intervals above bracket the smallest worst-case budgets. They include the nine opening readings.</p>'+
+    '<p>The pair is centered in a unit tank. Its members have radius 10⁻⁷ and conductivity 3. One circular rival may have any interior position, size and positive contrast. This ideal experiment assumes full boundary access and a power error limit of approximately 5.69307 × 10⁻²². No laboratory precision is implied.</p></div></div>',
+    "Synthetic replay · Nonlinear conductivity model · First three harmonics");
+  draw=()=>splitDraw(s,drive);
+  const change=(shots,id)=>{trial.shots=shots;split();$(id)?.focus?.({preventScroll:true})};
+  $("splitBack").disabled=n===0;
+  $("splitBack").onclick=()=>change(Math.max(0,n-1),"splitBack");
+  $("splitCase").onchange=e=>{trial.sample=e.target.value;change(0,"splitCase")};
+  $("splitPlan").onchange=e=>{trial.adaptive=e.target.value==="feedback";change(0,"splitPlan")};
+  $("splitJump").onclick=()=>{if(end)trial.adaptive=!trial.adaptive;change(end?0:stage,"splitJump")};
+  $("splitTake").onclick=()=>change(end?0:n+1,"splitTake");
+  draw();
+}
+
+
+const pages={scattering,twins,split,passage,crossed,tank,resolution,reconstruct,waves,data:water,heat,design,bead,strip,walls};
 function route(){
   const name=Object.hasOwn(pages,location.hash.slice(1))?location.hash.slice(1):"scattering";
   for(const a of document.querySelectorAll("nav a")){
@@ -1393,7 +1552,7 @@ function route(){
   pages[name]();window.scrollTo(0,0);
 }
 $("about").onclick=()=>{
-  $("copy").innerHTML="<h2>How the instrument decides</h2><p>Fifth receiver uses a disk and the center of a certified parameter box. The four shared directions come from an exact existence proof. Other predictions use an explicit error allowance. One wave replays an ellipse fit. Pressure paths compares two stopping rules on the same measured signal. Two drives tests before and after readings with one active electrode pair at a time. The field image is computed from the known simulator. The estimator received only the 12 indicated complex amplitudes, the incidence, the frequency and an initial parameter guess.</p><p>In the tank library, each candidate predicts an interval of readings for each experiment. A measurement rules out exactly the candidates whose intervals miss it. The count is known within the library when all survivors have the same number of inclusions.</p><p>In Blind tank, the 25 candidates use a Fourier and electrode-panel solver. The hidden readings use an independent triangular mesh, with shifts in geometry, conductivity and contacts. The uncertainty allowance was calibrated on four other simulations. A larger noise setting widens the allowance on the same observations.</p><p>The ring shows a background field computed before any reading. It does not display the hidden material. Check the candidate comparison below the evidence log for a direct disagreement test.</p><p>Wave imaging searches a radial wall or traces an energy current. External probe compares a separate point-source solver against an angular expansion. Two wires replays 28 scalar readings and a passive matrix inversion. Tank shape inverts the selected raw voltages directly in this browser. Its ambiguity test uses a separate model with unknown contact and physical arc lengths.</p><p>Resolution uses rational error bounds for two specified physical models. Real data uses archived water-tank voltages. Heat flow compares a flux prediction bound with a separate ODE simulation. At the highest noise the lab returns the midpoint of the simulated range. Neither the translated disks nor the radial sound example answers the connected plane-wave conjecture.</p>";
+  $("copy").innerHTML="<h2>How the instrument decides</h2><p>Fifth receiver uses a disk and the center of a certified parameter box. The four shared directions come from an exact existence proof. Other predictions use an explicit error allowance. One disk or two replays simulated raw power losses and recomputes the protocol in this browser. One wave replays an ellipse fit. Pressure paths compares two stopping rules on the same measured signal. Two drives tests before and after readings with one active electrode pair at a time. The field image is computed from the known simulator. The estimator received only the 12 indicated complex amplitudes, the incidence, the frequency and an initial parameter guess.</p><p>In the tank library, each candidate predicts an interval of readings for each experiment. A measurement rules out exactly the candidates whose intervals miss it. The count is known within the library when all survivors have the same number of inclusions.</p><p>In Blind tank, the 25 candidates use a Fourier and electrode-panel solver. The hidden readings use an independent triangular mesh, with shifts in geometry, conductivity and contacts. The uncertainty allowance was calibrated on four other simulations. A larger noise setting widens the allowance on the same observations.</p><p>The ring shows a background field computed before any reading. It does not display the hidden material. Check the candidate comparison below the evidence log for a direct disagreement test.</p><p>Wave imaging searches a radial wall or traces an energy current. External probe compares a separate point-source solver against an angular expansion. Two wires replays 28 scalar readings and a passive matrix inversion. Tank shape inverts the selected raw voltages directly in this browser. Its ambiguity test uses a separate model with unknown contact and physical arc lengths.</p><p>Resolution uses rational error bounds for two specified physical models. Real data uses archived water-tank voltages. Heat flow compares a flux prediction bound with a separate ODE simulation. At the highest noise the lab returns the midpoint of the simulated range. Neither the translated disks nor the radial sound example answers the connected plane-wave conjecture.</p>";
   $("guide").showModal();
 };
 window.addEventListener("hashchange",route);

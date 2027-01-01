@@ -12,6 +12,7 @@ Use Python 3.10 or later. The learners use only the standard library. Run comman
 
 | Call | Use |
 | --- | --- |
+| `bounded.learn(n, size, epsilon, ask)` | [Bounded occurrence at every gate](#bounded-occurrence-at-every-gate). Uses adaptive memberships with no supplied formula or decomposition. |
 | `paired.learn(n, size, epsilon, ask)` | [Accounting for failed tests](#accounting-for-failed-tests). Handles overlapping rows without a private mark under the paper's conditions. |
 | `alternatives.learn(n, size, epsilon, ask)` | Deterministic [learner for nested groups](#nested-bounded-occurrence-gates). `guards.learn` is a simpler option marking positions that occur only once. |
 | `pair_votes.learn(n, size, epsilon, ask)` | Deterministic [learner from changing edges](#learning-from-changing-edges). Use `minimal=True` for the additional bounded-occurrence guarantee. |
@@ -127,6 +128,46 @@ python3 -B replay.py --only incidence incidence_large incidence_stress selector
 ```
 
 To split the five-bit census into independent ranges, run `python3 -B verify_fractional.py --dimension 5 --start 0 --stop 100` and continue with `--start 100` through the exclusive stop 7581. [verify_incidence.py](verify_incidence.py) and [verify_partial_gates.py](verify_partial_gates.py) use the same zero-based indices. Counts add over disjoint ranges and extrema take maxima. The default partial-composition census ends at four bits. The [frequency check](verify_frequency.py) works with exact ratios, rounding outwards to intervals in units of $10^{-8}$ only in the report. The [selector check](verify_selector.py) uses small set systems with the stated collision budgets. It compares two actual trees, the explicit padded rows and a direct simulation. These systems test the proof without imposing the asymptotic SAT parameters.
+
+## Bounded occurrence at every gate
+
+[Theorem 1.1](../bounded.pdf#page=2) · [Illustrated guide](../bounded/) · [Implementation](bounded.py) · [Proof coverage](../lean/README.md#bounded-occurrence-at-every-gate)
+
+Every membership query gives one answer about the whole target. Run the following in this directory. Five groups of three vote by majority. Two neighboring yes groups suffice. Computing every majority separately would give a tree with at most $6^5=7776$ leaves.
+
+```python
+from fractions import Fraction
+from bounded import learn
+from trees import predict, leaves
+
+def ask(word):
+    votes = [(word >> (3*j) & 7).bit_count() >= 2 for j in range(5)]
+    return int(any(a and b for a, b in zip(votes, votes[1:])))
+
+info = {}
+tree = learn(15, 7776, Fraction(1, 16), ask, stats=info)
+assert info["queries"] == 2556
+assert (info["leaves"], info["depth"]) == (700, 11)
+assert sum(1 for _ in leaves(tree)) == 700
+assert sum(predict(tree, x) != ask(x) for x in range(32768)) == 1216
+```
+
+The [learner](bounded.py) calls [list recovery](guards.py), tries both orientations and the symmetry option, and chooses the least certified fee at each gate. It never takes a reference tree or a rank as input. The [outer loop](paired.py) doubles the horizon. [Physical replay and output](guards.py) use separate child occurrences and count interrupted histories. Uniform error is bounded by `info["error"]`. An interrupted prefix has consumed the trial budget. A long run can count as one symmetry move while consuming several actual bits.
+
+**Which algorithm to use.** The full result here is `bounded.learn`. [stages.py](stages.py) also contains an earlier version for testing the weighted search on its own. [verify_stage_tree.py](verify_stage_tree.py) tests that version. The smaller ratio option in the full search competes with the proved choice. Every offered plan must still pass replay and the final mass test. The work cap is per occurrence search. The symmetry strategy has its own state bound. Outside the theorem's hypotheses total time can grow exponentially.
+
+```sh
+python3 -B replay.py --only bounded_example bounded_replay bounded_demo bounded_pins bounded_runs
+python3 -B replay.py --only bounded_marks bounded_choices bounded_mixed bounded_scan
+python3 -B replay.py --only bounded_greedy bounded_candidates bounded_scales
+python3 -B replay.py --only bounded_groups bounded_six bounded_charges bounded_erased bounded_stage_tree
+python3 -B replay.py --only bounded_tables bounded_stages
+node ../bounded/check.cjs
+```
+
+The last Python command is the slow pair of full censuses. To resume part of one, run `python3 -B verify_bounded.py tables --dimension 5 --start 0 --stop 500`. Use consecutive half-open intervals ending at 7,581. Add numeric fields except `n` and `start`, retaining the first start. For the other census use `verify_stages.py`. All shorter dimensions together contain 199 functions, including constants.
+
+[The demonstration](probe_demo.py) writes one JSON line per setting. `units` counts off, on and unfinished mass in 1,024 equal parts. The local policy first tests z and z′, checks the long rows on two zeros, then tries the chosen pair. A direct evaluation handles the other cases. Both pairs are on in the highlighted inputs, so switching the order changes no input. The full threshold is 288. The smaller width four is solely a teaching example. The [independent JavaScript check](../bounded/check.cjs) replays all 1,024 reply sequences at every setting. These are local experiments. The five-group example above runs the entire learner.
 
 ## Accounting for failed tests
 

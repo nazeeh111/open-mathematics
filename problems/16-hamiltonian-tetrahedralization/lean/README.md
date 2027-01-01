@@ -6,6 +6,24 @@
 
 Two triangles can meet the same rim edge, one at each pole of the star. The formal proof checks the local diagonal choice, a distinctness test on four cells, the counting bound on the tree of pieces and an abstract bound for the number of flips. The geometry, the dissection hypothesis, the passage through the pieces and the construction of the infinite family are proved in the article. The five reported declarations used only propositional extensionality and quotient soundness, or no axioms.
 
+## Pentagonal gluing and the cost of changing ends
+
+The following Lean 4.19.0 checks use only the standard library.
+
+* [Recenter.lean](../pentagonal-gluing/Recenter.lean) proves the new center works given the [ring and path incidences](../pentagonal-gluing/RECENTER.md). [BinaryLeaf.lean](../pentagonal-gluing/BinaryLeaf.lean) checks the obstruction with at most one missed cell and the relevant determinant signs in the 18-vertex example. Together the two files give 17 dependency reports.
+* [FiveTrees.lean](../five-trees/FiveTrees.lean) gives ten reports on local angle labels, edge counts, the final contraction bound and parity at opposite sectors.
+* [RankCost.lean](../one-retained/RankCost.lean) gives eight reports for the local transitions and counting inequalities in the retention theorem.
+
+None of these files adds problem-specific axioms. The geometric decompositions, transfer from meshes to the records, and verification of arbitrary gluings remain written arguments.
+
+## Three local calculations
+
+* [PolygonCuts.lean](../polygon-blocks/PolygonCuts.lean) proves five statements about the choice of a diagonal, the effect of reversing an order and the count at a site with five incident edges.
+* [PentagonalTransfer.lean](../pentagonal-reduction/PentagonalTransfer.lean) gives eight dependency reports for the finite transfer rule, including the criterion for arbitrary sequences of extensions. See the [scope](../pentagonal-reduction/LEAN.md).
+* [ContractedStars.lean](../contracted-stars/ContractedStars.lean) gives six reports for the eight-column obstruction and the selection with two misses. See the [scope](../contracted-stars/LEAN.md).
+
+The Lean 4.19.0 replays use no added axioms. The geometric realizations, the interpretation of the cuts and the larger table searches remain outside these formal statements.
+
 ## Triangles beyond two layers
 
 [TriangleOrders.lean](../blue-cacti/TriangleOrders.lean) proves five finite statements by kernel computation in Lean 4.19.0 with zero trust. The statements verify orders of visits, incidences and boundary triangles in the two alignment cases and the five-sector construction. All five dependency reports are axiom-free. The [companion instructions](../blue-cacti/) separate this part from the orientation search, the sign of determinants, the block decomposition and the proof for arbitrary chains.

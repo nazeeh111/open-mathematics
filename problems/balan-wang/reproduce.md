@@ -12,6 +12,39 @@ python3 -B -O four/verify.py
 
 The first command tests examples from each family, including the two implementations on all 35 bases in dimension four. The second checks the two limiting rates with outward rounding and rational inequalities over the full parameter ranges. The third verifies the global seven-measurement optimum by regenerating the normalized signs and checking each polynomial root and comparison. Expect the unique winning orbit to be class 6.
 
+## Trade two sensors
+
+~~~sh
+mkdir -p .runs
+python3 -B -O opposite/middle.py orbits/unit/random-7.json .runs/swap.json --anchor 0
+python3 -B -O opposite/check_middle.py orbits/unit/random-7.json .runs/swap.json
+python3 -B -O figures/exchange.py --check
+python3 -B -O replay.py opposite
+~~~
+
+The files count from zero. The figure counts from one. These checks cover the selected swap, a certificate of optimal gain ratios and the example separating the tests. See [the guide](opposite/) to test another sensor or choose comparisons before seeing the array.
+
+## Reconstruct from rounded readings
+
+~~~sh
+python3 -B -O quantized/compare.py
+python3 -B -O replay.py quantized
+python3 -B -O replay.py quantized-noise
+~~~
+
+The first two use exact inequalities with rational or integer endpoints. The last is a numerical replay with NumPy and SciPy. It uses 16,384 signals, three grid resolutions and two noise settings. [Fit a new design, test a threshold or run a decoder](quantized/)
+
+## Prescribe the largest integer determinant
+
+~~~sh
+mkdir -p .runs
+python3 -B -O integral/construct.py 3 101 .runs/eight.json --base 4 --prime 7
+python3 -B -O integral/audit.py .runs/eight.json --all
+python3 -B -O replay.py integral
+~~~
+
+For an optional exhaustive check of all 185,250,786 blocks of the rank-six example, use `python3 -B -O integral/scan_six.py`. This requires a C++17 compiler with signed 128-bit integers. The ordinary [modular verifier](integral/) covers every block without that enumeration.
+
 ## Check two fixed blocks and two signals
 
 ~~~sh
@@ -145,6 +178,10 @@ The second command rechecks every stored orbit mask and rebuilds the integer scr
 | `replay.py independent` | All direction records, including those underlying the equal elliptic grids, using a separate column-side integer calculation. This can take hours. |
 | `replay.py amplification` | Checks all seven worst-case least-squares intervals and their input directions with C++17 acceleration. The single-record `--direct` alternative in [the decoder guide](decoder/) needs only the standard library. |
 | `replay.py paley` | Compiles the two integer checkers, verifies the orbit data and replays the screen and final characteristic polynomial tests at 29 and 37 with 128 candidates for refinement. |
+| `replay.py opposite` | Check covering ratios, optimal gains, the separation and the article tables. |
+| `replay.py quantized` | Verify grid and sign bounds, finite examples and the design comparisons. |
+| `replay.py quantized-noise` | Cross-check simulated reconstruction statistics with a second solver. |
+| `replay.py integral` | Check integer examples, height bounds and the finite estimate for primitive directions. |
 | `replay.py pairs` | Recompute the two-block bounds, exchanges, signal pairs, seven table rows and slot example. |
 | `replay.py dispersion` | Recheck the 26 short lists, independent exterior sums, three large examples and figure values. |
 | `replay.py tilt` | Reproduce the gain intervals, independent audit, exact noise comparison, a sharp family and the displayed numbers. |
@@ -165,6 +202,17 @@ python3 -B -O decoder/compare.py certificates/recovery/pair-10.json
 ```
 
 The C++ programs use signed 128-bit integers. The sanitizer flag requires a supporting compiler. Use a fresh working directory for initial scans. Treat saved state as private local working data. An independent validation starts from the supplied certificates and checkers, without trusting a cache from a search.
+
+## Check the new results in use in Lean
+
+After `python3 -B -O replay.py lean`, run the following in the same checkout.
+
+~~~sh
+cd lean
+lake env python3 -B ../applications/check.py
+~~~
+
+[The six examples](applications/Checks.lean) import all six companion modules. The [driver](applications/check.py) builds them into a temporary directory and checks each example's list of axioms. These examples are additional to the 217 named statements in the main replay.
 
 ## Geometry after projecting off rows
 

@@ -1,0 +1,997 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.15in,includehead]{geometry}
+\usepackage{lmodern,mathtools,amssymb,booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={What vacancy counts determine in pallet loading},pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\fl}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\ce}[1]{\left\lceil#1\right\rceil}
+\newcommand{\res}[2]{[\,#1\,]_{#2}}
+\newcommand{\ind}[1]{\mathbf{1}[#1]}
+\newcommand{\src}[2]{\href{https://github.com/nazeeh111/open-mathematics/blob/20a588dd567487ca28350837c6528f4bc350caad/problems/14-pallet-loading/#1}{#2}}
+\definecolor{ink}{HTML}{193347}
+\definecolor{sea}{HTML}{155E60}
+\definecolor{tide}{HTML}{A1D3D4}
+\definecolor{wheat}{HTML}{F6E1AB}
+\definecolor{rust}{HTML}{8A351E}
+\definecolor{pale}{HTML}{EDF3F4}
+\tikzset{diagram/.style={font=\small,text=ink,line join=round,line cap=round},
+ tile/.style={draw=ink,line width=.55pt},
+ lefttile/.style={tile,fill=tide},
+ righttile/.style={tile,fill=wheat},
+ wall/.style={draw=ink,line width=.85pt},
+ markline/.style={draw=rust,line width=.68pt},
+ leader/.style={markline,-{Stealth[length=1.65mm]}},
+ note/.style={font=\footnotesize,text=ink},
+ labeltext/.style={font=\small\bfseries,text=ink}}
+\raggedbottom
+\setlength{\emergencystretch}{1.6em}
+\allowdisplaybreaks[2]
+\renewcommand{\topfraction}{.92}
+\renewcommand{\bottomfraction}{.8}
+\renewcommand{\textfraction}{.08}
+\setlength{\textfloatsep}{16pt plus 2pt minus 2pt}
+\title[Vacancy counts in pallet loading]{What vacancy counts determine\\ in pallet loading}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{Primary 05B45, 68Q25. Secondary 52C15, 90C10}
+\keywords{Pallet loading, rectangular packing, modular bounds, binary certificates}
+\begin{document}
+\begin{abstract}
+How much of a packing can be recovered from the numbers of
+empty cells in its columns? We consider a pallet of width \(W\)
+and height \(H\), with congruent rectangles of coprime sides
+\(a<b\) in either orientation. Write \(P=ab\) and let \(K>0\)
+be the area left by the requested rectangles.
+Suppose some column residue is free of vacancies modulo each
+tile side. For \(H=O(P)\) and \(W\) above an explicit threshold
+of order \((K+1)^{3/2}P\), we give a necessary and sufficient
+test using just the runs of nonfull columns, their initial
+residues and their vacancy counts. No vacancy ordinate is needed.
+The certificate takes \(O(K\log(K+2))\) bits and admits polynomial
+bit-time verification in the combined lengths.
+An arithmetic condition on the tile sides and waste gives the same
+size bound without any missing residue. The two conditions
+cover different cases. The unrestricted binary complexity
+question remains open.
+\end{abstract}
+\maketitle
+
+\section{One missing cell}
+
+How do we tell two pallets apart when the area test allows
+just one empty unit square on each? For \(3\times4\) tiles,
+a \(649\times25\) pallet holds 1352 tiles, yet 703 tiles
+cannot fit on a \(649\times13\) pallet.
+
+A residue argument puts the square in a column with index
+\(x\equiv0\bmod12\), numbering the columns from zero.
+At a wall use a fictitious full column just outside.
+Each adjacent full column needs a stack of tiles
+ending or starting at the near edge of the square, and another
+stack reaching the far edge. The sides of lengths three and four
+force a total height of at least \(13+12\).
+Figure~\ref{fig:one} realizes this height. Section~\ref{sec:word}
+shows how the same ten bits work for arbitrarily large
+tiles and requests.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[diagram]
+\begin{scope}[x=.43cm,y=.196cm]
+  \node[labeltext] at (.5,27.8){The two stacks};
+  \foreach \y in {4,7,10}
+     \draw[lefttile] (-4,\y) rectangle ++(4,3);
+  \draw[lefttile] (-3,0) rectangle ++(3,4);
+  \foreach \y in {13,16,19,22}
+     \draw[lefttile] (-3,\y) rectangle ++(4,3);
+  \foreach \y in {0,3,6,9}
+     \draw[righttile] (0,\y) rectangle ++(4,3);
+  \draw[righttile] (1,12) rectangle ++(3,4);
+  \foreach \y in {16,19,22}
+     \draw[righttile] (1,\y) rectangle ++(4,3);
+  \fill[ink] (0,12) rectangle ++(1,1);
+  \draw[markline] (0,0)--(0,-1);
+  \draw[markline] (1,25)--(1,26);
+  \node[below,rust] at (0,-1){\(x\)};
+  \draw[wall] (-4,0)--(5,0) (-4,25)--(5,25);
+  \foreach \y in {0,12,13,25}
+      \draw[wall] (-4.4,\y)--(-4.8,\y);
+  \node[left] at (-4.8,0){0};
+  \node[left] at (-4.8,25){25};
+  \node[left] at (-4.8,14.3){13};
+  \node[left] at (-4.8,10.7){12};
+  \draw[leader] (7.8,12.5)--(.92,12.5);
+\end{scope}
+\begin{scope}[shift={(3.55,0)}]
+ \node[anchor=west,labeltext] at (0,4.7){Before the gap};
+ \node[anchor=west] at (0,4.13){\(13=4+3+3+3\)};
+ \node[anchor=west] at (0,3.62){\(12=3+3+3+3\)};
+ \node[anchor=west,rust] at (0,2.45){One vacant unit};
+ \node[anchor=west,labeltext] at (0,1.33){After the gap};
+ \node[anchor=west] at (0,.76){\(12=3+3+3+3\)};
+ \node[anchor=west] at (0,.25){\(13=4+3+3+3\)};
+\end{scope}
+\end{tikzpicture}
+\caption{The rectangles incident with the full columns on
+either side of column \(x\). The incoming stacks end at
+\(x\) and \(x+1\). The outgoing stacks start there. Their
+order puts the empty square at height 12. Only the local
+tiles are shown, with unequal axis scales.}
+\label{fig:one}
+\end{figure}
+
+\subsection{The question and normalization}
+Problem 55 of the Open Problems Project \cite{TOPP} has five
+positive binary inputs \(A,B,u,v,n\). Do \(n\) copies of
+a rectangle of sides \(u,v\) fit in a pallet of sides \(A,B\)?
+Each copy may be translated in the plane and independently
+turned by a right angle. Sides must stay parallel to the pallet
+and interiors must be disjoint. Since copies can be discarded,
+one can ask for exactly \(n\). A list of the tiles may be
+exponentially long in the bit length of the input, a central
+difficulty even for membership in \(\mathsf{NP}\)
+\cite{TOPP,Marenco}.
+
+Divide by \(g=\gcd(u,v)\), round the resulting pallet lengths
+down and call them \(W,H\) in the chosen axis order. The tile
+lengths become \(a\le b\). This preserves feasibility. Indeed,
+flooring both lower coordinates of each scaled tile preserves
+every true separation and containment inequality with integral
+offset. Conversely scale back. We use integral placements from
+now on. Columns and rows are indexed by the lower left corners
+of unit cells. A vacancy is one uncovered unit cell. We study
+\[
+      2\le a<b,\qquad P=ab,\qquad K=WH-nP>0,
+          \qquad q=\fl{H/P}.
+\]
+Negative \(K\) precludes a packing. The bar case \(a=1\)
+and exact coverage \(K=0\) have elementary arithmetic tests
+\cite{Barnes,Kernel}.
+
+\subsection{A record containing no tile positions}
+Call a packing \emph{clean} if for each \(m=a,b\) there is a
+residue \(\sigma_m\bmod m\) such that no vacant cell has
+first coordinate in that residue. The residues may differ.
+A column without vacancies is \emph{full}. A \emph{cluster}
+is a maximal nonempty run of consecutive nonfull columns.
+The record gives the clusters from left to right. For each
+one it gives the initial column modulo each tile side and
+the list of its positive vacancy counts. The spacing between
+clusters and the positions within the columns are omitted.
+
+\begin{theorem}\label{th:clean}
+Put
+\[
+ B_0=q+1+\ce{\sqrt{2(q+1)K}},\qquad
+ T=(4B_0+3)(K+1)P.
+\]
+Suppose \(W\ge T\). The test in Section~\ref{sec:word} accepts
+a record exactly when some clean packing has that record.
+The same record works at every \(W'\ge T\) congruent to \(W\)
+modulo \(P\), with the same \(H,K\) and updated request
+\((W'H-K)/P\).
+Every clean packing has a record of \(O(K\log(K+2))\)
+bits. Verification takes polynomial time in the combined binary
+lengths of the input and proposed record, including on rejection.
+\end{theorem}
+
+When \(K<a\) every packing is clean. Section~\ref{sec:count} gives another case, allowing
+larger \(K\). For bounded \(q\) the width threshold is
+\(O((K+1)^{3/2}P)\). The next theorem uses a different test
+at a comparable scale. Write \(\|u\|_m\) for the distance
+from \(u\) to the nearest multiple of \(m\).
+
+\begin{theorem}\label{th:sparse}
+Let \(L\ge1\) be an integer. For each of \(m=a,b\) put
+\(h=P/m\). Assume
+\begin{equation}\label{eq:avoid}
+   L\|hr\|_m\ge K+1\qquad
+         \text{for every integer }0<r<m/L
+\end{equation}
+in both cases. Put \(R=2(1+(q+3)L)\) and
+\(T'=(4R+4)(K+1)P\). If \(W\ge T'\), ordinary feasibility
+is unchanged at every width \(W'\ge T'\) congruent to \(W\)
+modulo \(P\), with the same \(H,K\) and updated request.
+Every affirmative input in this range has a certificate
+of \(O(D\log(D+1))\) bits for \(D=(K+1)(q+1)\),
+verifiable in polynomial time in the combined lengths.
+\end{theorem}
+
+When \(q\) is bounded and \(L=O(\sqrt{K+1})\), the latter
+threshold is again \(O((K+1)^{3/2}P)\) and the bit bound
+is \(O(K\log(K+2))\). Theorem~\ref{th:sparse} has no
+missing-residue requirement. Section~\ref{sec:fib} exhibits
+an infinite family where this matters.
+
+\subsection{Relation to earlier results}
+Barnes \cite{Barnes} identified the modular bound on waste
+and proved its attainment on sufficiently large boards
+for fixed coprime sides. A uniform long-strip theorem
+\cite{Long} proves attainment under explicit width and height
+conditions. It also gives the prefix congruence we use to
+count phases. The width-period method in \cite{Kernel} can
+shorten a sufficiently long full stretch, with a threshold
+depending on the number of incident tiles. A later joining
+lemma \cite{Cuts} charges runs of equal phases instead.
+The same work supplies a short certificate when few gaps at
+cuts change their orientation counts, and a planar graph
+for bounding certain phase lists. For general boards
+a different construction \cite{Lines} gives
+\(O((K+1)^2)\) bits by specifying tiles on selected lines.
+
+Here we count the \emph{distinct} phases on a full column.
+For clean packings we are free to sort them before applying
+the joining lemma. For \eqref{eq:avoid} the planar graph
+controls the number of runs in the original order.
+Neither theorem bounds \(K\) by a polynomial in the input
+length. These results leave Problem 55 open.
+
+\section{Reading one full column}\label{sec:count}
+
+\subsection{A missing residue}
+Use \(\res{u}{m}\) for the least nonnegative residue.
+For \(m=a,b\) write \(r=\res{W}{m}\) and \(t=\res{H}{m}\).
+The bar bound of Barnes is
+\[
+       K\ge D_m=\min\{rt,(m-r)(m-t)\}.
+\]
+We recall its table argument, including the equality case
+\cite[Section~1]{Long}. The number of vacant cells of residues
+\((i,j)\) can be written
+\[
+            \ind{i<r}\ind{j<t}+u_i+v_j.
+\]
+Indeed the full board contributes the product of the two
+sample sizes. Each tile spans one cycle of length \(m\)
+in one coordinate, so its contribution depends only on the
+other residue.
+
+If \(rt>0\), split each index at its indicated threshold.
+The minima on the two diagonal blocks sum to one more than
+the minima on the two other blocks, by minimizing the two
+addends separately. At least one diagonal block must have
+all entries positive. This proves the bound, trivial if
+\(rt=0\). At positive equality all entries on one of the
+minimizing blocks are one, and all other entries are zero,
+even in a tie. Thus if \(K=D_a=D_b>0\), every packing
+is clean, and Theorem~\ref{th:clean} applies to ordinary
+feasibility at the stated widths.
+
+There is a useful consequence for the number of bits.
+Whenever \(m>K\), equality is forced since
+\(D_m\equiv WH\equiv K\bmod m\). The occupied part of the
+vacancy table has horizontal range of length at most \(K\)
+at one end of the residue interval. Every vacancy abscissa
+then has a representative modulo \(m\) of absolute value
+at most \(K\). This also holds if \(m\le K\).
+
+\subsection{Two lists}
+Call the left edge of a tile of width \(m\), taken modulo
+\(m\), its \emph{phase}. At column \(x\) this gives the
+actual left edge as \(x-\res{x-i}{m}\) for phase \(i\).
+On a full column, read the tiles from bottom to top.
+The two \emph{projections} are the phase lists of the two
+widths read separately. Together with their interleaving,
+they specify the entire incident tiles.
+
+Reduce a projection of width \(m\) by repeatedly deleting
+\(m\) consecutive copies of one phase. Two possible first
+deletions commute if disjoint and give the same word if
+overlapping. Induction on length proves uniqueness. Across a
+cut between two full columns, continuing tiles separate the
+remaining span into gaps. In each gap all changing tiles have
+the cut coordinate as phase modulo their width. Equal total
+height on the two faces implies that the count of width-\(m\)
+tiles changes by a multiple of \(m\). Hence both reduced words
+are unchanged. Call a gap where the counts change a
+\emph{transfer}. A transfer has height at least \(P\).
+
+We use the following quantitative converse.
+\begin{lemma}[Joining full columns, {\cite[Lemma~7.2]{Cuts}}]
+\label{lem:join}
+Prescribe full columns at indices \(l<u\) with height \(H\),
+including both interleavings. Suppose the two reduced projections
+agree respectively. Let \(r,s\) be the total numbers of
+constant runs in the two original projections at \(l,u\),
+respectively. If \(u-l\ge(r+s+1)P\), the columns can be joined
+through full columns preserving their incident tiles. At most
+\(2q+\ind{q>0}\) transfer gaps are required.
+\end{lemma}
+
+\subsection{How many phases can appear?}
+Fix \(m=a\) or \(b\), and let \(h=P/m\). At a full column
+\(x\) let \(n_i\) be its number of width-\(m\) tiles of phase
+\(i\). Let \(v_i\) count vacancies strictly to its left with
+first coordinate congruent to \(i\bmod m\). The prefix congruence
+of \cite[Section~3]{Long} gives
+\begin{equation}\label{eq:prefix}
+          h n_i\equiv H\ind{i=0}+v_{i-1}-v_i\pmod m
+\end{equation}
+with cyclic indices. Indeed, only the count with phase
+\(t\bmod m\) can change at cut \(t\). Its change multiplied
+by \(h\) is congruent to the old vacancy count minus the new
+one, by comparing heights. All tiles of the opposite
+orientation have height \(m\). Sum from the wall, taking
+the column before zero to be empty.
+
+\begin{lemma}\label{lem:distinct}
+The number of distinct phases of each width in a full
+column is at most \(B_0\). The same conclusion holds for
+any nonnegative counts obeying \eqref{eq:prefix} with
+\(h\sum n_i\le H\), \(v_i\ge0\) and \(\sum v_i\le K\).
+\end{lemma}
+\begin{proof}
+Take the successive \(k\) indices \(i\) with \(n_i>0\).
+There the sums \(\sum_{j=0}^i n_j\) are strictly increasing
+positive integers less than \(sm\), where \(s=q+1\).
+Summing \eqref{eq:prefix} over the same prefixes gives
+\[
+       h\sum_{j=0}^i n_j\equiv H+v_{m-1}-v_i\pmod m .
+\]
+Since \(h\) is invertible, each residue of \(v_i\) occurs
+at most \(s\) times among the selected indices. List their
+actual \(v_i\)'s in nondecreasing order. This gives
+\[
+       K\ge\sum_{j=0}^{k-1}\fl{j/s}\ge\frac{k(k-s)}{2s}.
+\]
+In the second inequality the difference is
+\(r(s-r)/(2s)\) for \(r=\res{k}{s}\). Hence
+\(k\le s+\sqrt{2sK}\).
+\end{proof}
+
+\begin{example}\label{ex:sharp}
+The square root cannot be dropped from a bound on the
+number of distinct phases in a given packing. Set
+\(a=2,\ b=2t+1,\ H=2t\) and \(W=jb+t-1\) for \(t\ge2,\ j\ge1\).
+In each row of height two place \(j\) tiles of width \(b\),
+starting at column \(i\) in row \(i\), \(0\le i<t\).
+Column \(t-1\) sees \(t\) phases, \(K=2t(t-1)\) and \(q=0\).
+This example concerns the displayed packing alone.
+\end{example}
+
+\section{Sorting one cluster}\label{sec:cluster}
+
+Consider \(d\) nonfull columns starting at \(x\), with full
+columns \(x-1\) and \(x+d\) on either side. Suppose \(d<a\).
+The affected phases of width \(m\) are
+\[
+            \lambda_{m,t}=\res{x+t}{m},\qquad 0\le t\le d.
+\]
+They are distinct for each width. Each such tile incident
+with the left full column ends at \(x+t\), and each incident
+with the right full column starts there. Every other incident
+tile continues through both columns. Each tile meeting the cluster meets one of its full neighbors
+because every tile is wider than the cluster.
+
+Write \(e_{m,t}\) and \(s_{m,t}\) for the counts of those
+ending and starting tiles, and
+\[
+      E_t=\sum_{m=a,b}(P/m)e_{m,t},\qquad
+      S_t=\sum_{m=a,b}(P/m)s_{m,t}.
+\]
+If \(z_t\) counts the vacancies of column \(x+t\), put
+\(z_{-1}=z_d=0\). By comparing heights,
+\begin{equation}\label{eq:delta}
+          \Delta_t=z_t-z_{t-1}=E_t-S_t,\qquad 0\le t\le d .
+\end{equation}
+Here and below \(\sum_{m=a,b}\) sums over the two choices
+of \(m\).
+
+\begin{lemma}\label{lem:cluster}
+Suppose the two full-column multisets have height \(H\),
+agree on the unaffected phases and satisfy \eqref{eq:delta}
+with \(z_t>0\) for \(0\le t<d\). For each \(m\) suppose
+some specified \(\sigma_m\) does not occur among the residues
+of \(x,\ldots,x+d-1\). Then these columns can be realized with
+both projections at both ends sorted in cyclic order starting
+just after \(\sigma_m\).
+\end{lemma}
+\begin{proof}
+In each such projection the affected phases form one interval
+in increasing order of \(t\). The change from \(\sigma_m\)
+to its successor never occurs between consecutive affected
+phases. Place the two unaffected prefixes below the active
+part in any fixed interleaving and the two unaffected suffixes
+above it in any fixed interleaving. These tiles coincide
+on the two full columns.
+
+Inside the remaining interval put the ending stacks in
+increasing order of \(t\), using a fixed order of widths
+at a tie. Do the same for the starting stacks. At column
+\(x+t\), the stacks already started fill the bottom
+\(\sum_{j\le t} S_j\) positions. Those yet to end fill the
+top \(\sum_{j>t}E_j\) positions. The available height is
+\(\sum_j E_j=\sum_j S_j\), so the space between the two
+parts has height \(\sum_{j\le t}(E_j-S_j)=z_t>0\).
+This proves disjointness and the required counts. See
+Figure~\ref{fig:cluster}.
+\end{proof}
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[diagram]
+\begin{scope}[x=.32cm,y=.235cm]
+ \foreach \x/\y/\w/\h in {-5/0/5/4,-4/4/4/5,-3/9/4/5,-3/14/5/4}
+      \draw[lefttile] (\x,\y) rectangle ++(\w,\h);
+ \foreach \x/\y/\w/\h in {0/0/5/4,1/4/5/4,2/8/4/5,3/13/4/5}
+      \draw[righttile] (\x,\y) rectangle ++(\w,\h);
+ \foreach \x/\y/\h in {0/4/5,1/8/6,2/13/5}
+   {\fill[ink] (\x,\y) rectangle ++(1,\h);
+    \node[white,font=\footnotesize] at (\x+.5,\y+.5*\h){\(\h\)};}
+ \foreach \x in {0,1,2,3}
+   {\draw[markline] (\x,0)--++(0,-.8);
+    \node[below] at (\x,-.8){\(\x\)};}
+ \node[note] at (1.5,-3.7){Cut index within the cluster};
+ \node[labeltext] at (1,19.6){Three nonfull columns};
+\end{scope}
+\begin{scope}[shift={(2.9,.3)}]
+ \node[anchor=west] at (0,2.6){%
+ \begin{tabular}{@{}crrr@{}}
+ \toprule
+ \(t\)&\(E_t\)&\(S_t\)&\(z_t\)\\
+ \midrule
+ 0&9&4&5\\
+ 1&5&4&6\\
+ 2&4&5&5\\
+ 3&0&5&0\\
+ \bottomrule
+ \end{tabular}};
+ \node[note,anchor=west,align=left] at (.15,.1)
+   {The empty interval starts\\at heights 4, 8 and 13.};
+\end{scope}
+\end{tikzpicture}
+\caption{A local example with \(4\times5\) tiles. The two
+outer full columns are at relative positions \(-1\) and 3.
+The dark intervals are the vacancies. The two lists at
+the left and the right are each sorted by their cut indices.}
+\label{fig:cluster}
+\end{figure}
+
+\section{The arithmetic test}\label{sec:word}
+
+The test does not receive either list of tiles. It must
+recover counts at the cuts from the recorded vacancies.
+We keep one array of counts modulo \(m\) per width, with
+unlisted entries zero. An array need only contain phases
+encountered so far. In this section write \(h_m=P/m\).
+
+\subsection{Preparing the record}
+At each modulus a residue \(r\in[0,m)\) is encoded by
+\[
+                 \min(2r,\,2(m-r)-1).
+\]
+The even codes represent nonnegative displacements from
+zero, the odd codes negative ones. Require canonical codes
+at most \(2K\), which suffice by Section~\ref{sec:count}.
+A field has \(\ce{\log_2(2K+1)}\) bits. Write the number of
+clusters first, then for each cluster its two initial residue
+codes, its length \(d\) and its \(d\) vacancy counts.
+All fields are unsigned binary integers of this common length.
+
+Check that the cluster count lies between 1 and \(K\), that
+all lengths satisfy \(1\le d<a\), and that vacancy counts are positive with total
+\(K\). For each modulus find the least missing residue among
+the recorded vacancy abscissae. Reject if none exists.
+Recover the start \(x\bmod P\) of each cluster by the Chinese
+remainder theorem.
+
+\subsection{Walls and updates}
+Set \(u_m=\res{Hh_m^{-1}}m\).
+In every full column the total count of width-\(m\) tiles
+is congruent to \(u_m\) modulo \(m\). Thus \(H\) is a sum
+of tile heights exactly when
+\[
+                H-\sum_{m=a,b}h_m u_m
+                    \quad\text{is in } P\mathbb Z_{\ge0}.
+\]
+Require this test. A wall filling uses those minimum counts,
+with any extra height assigned to groups of \(b\) tiles of
+width \(b\). At the left initialize each array to \(u_m\)
+at phase zero.
+
+For a cluster, take \(z_{-1}=z_d=0\). At each \(0\le t\le d\)
+let \(e^0_{m,t}\) be the present array entry at
+\(\lambda_{m,t}\), and set
+\begin{equation}\label{eq:update}
+ s^0_{m,t}=\res{e^0_{m,t}-h_m^{-1}\Delta_t}m,\qquad
+ c_t=\frac{\Delta_t-\sum_{m=a,b} h_m(e^0_{m,t}-s^0_{m,t})}{P}.
+\end{equation}
+Here \(\Delta_t=z_t-z_{t-1}\). The numerator of \(c_t\)
+is zero modulo each side, so division is exact.
+
+Construct the two incident multisets as follows.
+\begin{enumerate}
+\item Begin with \(e^0,s^0\) at the affected phases and the
+current array entries elsewhere. At \(t\) add \(b\max(0,c_t)\)
+tiles of width \(b\) to the ending count and
+\(b\max(0,-c_t)\) to the starting count.
+\item Equation~\eqref{eq:delta} now holds. The two heights
+are equal by telescoping. Reject if the common height exceeds
+\(H\), or if the shortfall is not divisible by \(P\).
+Supply any missing periods on both sides at \(t=0\), using
+\(b\) tiles of width \(b\) per period.
+\item Keep the right counts reduced modulo their respective
+widths as the new arrays. Thus on affected phases only the
+\(s^0\)'s survive.
+\end{enumerate}
+After all clusters require the final array for each \(m\)
+to have \(u_m\) at \(\res Wm\) and zero elsewhere.
+
+\begin{proof}[Proof of Theorem~\ref{th:clean}]
+Suppose a packing gives the record. Since \(W>K\), some
+column is full and \(H\) passes the wall test. For a cluster
+touching a wall, add a fictitious full column outside the
+board with every tile ending at zero or starting at \(W\),
+as appropriate. Each cluster has length less than \(a\),
+because the clean condition excludes a vacancy residue
+modulo \(a\).
+
+The carried arrays agree with the true counts modulo their
+widths through full stretches. At each cluster, reducing
+\eqref{eq:delta} modulo \(m\) gives \eqref{eq:update}
+for the outgoing counts. In the original packing the
+numbers of extra period groups at cut \(t\), summed over
+both orientations on the two sides, differ by \(c_t\).
+Step 1 uses the least possible nonnegative numbers with that
+difference. The unaffected counts are also minimized.
+Thus the common height cannot exceed \(H\) and differs from
+it by a multiple of \(P\). The final wall condition holds.
+This proves necessity.
+
+For sufficiency, realize every cluster locally using
+Lemma~\ref{lem:cluster}. Sort each projection with the
+same missing residue throughout. The incident multisets
+constructed by the test obey \eqref{eq:prefix}, since the
+updates are precisely the changes caused by the vacancies
+and the added period groups vanish modulo the tile width.
+Hence by Lemma~\ref{lem:distinct} every incident column has
+at most \(2B_0\) combined runs. Across a proposed full stretch,
+the reduced projections agree. Indeed they are sorted in the
+same order with congruent multiplicities at each phase.
+
+Set \(D=(4B_0+1)P\). Begin with full column zero of the
+left wall filling. If the previous full endpoint has index
+\(y\), choose the next cluster start \(x\) minimally in its
+prescribed residue modulo \(P\) so that \(x-1-y\ge D\).
+Then \(x+d\le y+D+P+d\). The right full column of the last
+cluster has index at most \(K(D+P)+K\). Since
+\(W\ge T\), there is distance at least \(D\) left to
+column \(W-1\). Give this column the right wall filling with
+all phases \(W\) modulo their widths. Its incident tiles
+end at the wall.
+
+Lemma~\ref{lem:join} applies to all intervening full
+stretches and preserves every incident tile. The pieces
+therefore agree at their joins. No other overlap is possible,
+since any tile traversing an interface is incident with its
+shared full column. The boundary columns ensure containment.
+There are exactly \(K\) vacant cells, with the prescribed
+record, so the count is exactly \(n\). Only the residue and
+lower bound on \(W\) were used.
+
+Finally the record has at most \(1+4K\) fields. Reject any
+incomplete field, out-of-range value or unused data. Before
+a counted loop require enough remaining bits for all its
+entries. A missing residue can be found in a sorted list
+of supplied residues, without scanning the modulus.
+The initial phase, final phase and the affected phases are
+the only possible keys in the sparse arrays. There is no
+iteration over tile multiplicities or unsupplied dimensions.
+All integer operations, including modular inversion and
+integer square roots, have polynomial bit cost in the
+combined input and proposed record lengths.
+\end{proof}
+
+\subsection{Ten bits at every scale}
+Assume \(a\ge3\). Let \(H=2P+1\), \(W\equiv1\bmod P\) with \(W\ge T\),
+and \(K=1\). The two vacancy tables force the empty cell
+to have column zero modulo \(P\). The same remains true if the
+height is lowered to \(P+1\). The word in both cases is
+\[
+                   \mathtt{01\ 00\ 00\ 01\ 01}.
+\]
+It gives one cluster, two zero residues, length one
+and one vacant cell. The height of the minimum wall counts
+is \(P+1\). Both counts are positive, their height is less
+than \(2P\), and it is congruent to one modulo \(P\).
+At the two cluster cuts formula~\eqref{eq:update} gives
+\(c_0=-1,\ c_1=1\), so the minimum common height in step 2
+is \(2P+1\). The larger request at height \(2P+1\) is
+certified. At \(P+1\) there is no alternative record, proving
+impossibility. The latter obstruction also appears in
+\cite[Section~4]{Uniform} for sides at least three.
+
+For \(a=3,\ b=4,\ H=25\), the threshold \(T\) is 648 and
+one can take \(W=649\). The first permitted start is
+\(x=312\). At \(H=13\) the threshold is 456.
+These are the instances of Section~1.
+
+The restriction \(a\ge3\) matters for impossibility.
+If \(a=2\) and \(b\) is odd, the table modulo two has a tie.
+At height \(2b+1\) the alternative
+\(\mathtt{01\ 01\ 00\ 01\ 01}\) has the vacancy column
+\(b\bmod 2b\). The two ending heights are \(b+1,b\)
+and the two starting heights are \(b,b+1\), so the word
+passes. Indeed the square of side \(2b+1\) takes four
+rectangles of sides \(b,b+1\) around a central unit vacancy.
+Each tiles since \(b+1\) is even. Fill any additional width
+divisible by \(2b\) in horizontal bands.
+
+\section{Keeping the original phase order}
+
+Without an absent residue, the affected phases of a cluster
+may cross the break in a cyclic ordering. Unaffected phases
+could then separate them. A different argument suffices
+when the two tile sides avoid the short relations
+excluded by \eqref{eq:avoid}.
+
+\subsection{From a count to a run bound}
+Take any full column of a packing, and fix one width \(m\).
+Use the planar graph from the sampled column argument
+of \cite[Section~6.5]{Cuts}. We recall the construction
+to explain where the arithmetic enters.
+
+Consider the packing from the left wall through the observed
+column. Draw a horizontal segment through the center of
+each tile of width \(m\) and through each vacancy, stopping
+at the right edge of the observed column. No segment is
+drawn for the opposite orientation. At each internal cut the
+tiles that continue across it divide the remaining span into
+gaps. In each gap join the incident segment ends at a vertex.
+There is one root at the left wall. On the right keep distinct
+terminal leaves in vertical order. These are all tile leaves,
+since the column is full. One can draw the stars in small
+neighborhoods of the gaps and the root, so the graph is
+planar with the leaves in order on the boundary.
+
+\begin{lemma}\label{lem:run}
+Under \eqref{eq:avoid}, the projection of width \(m\)
+in this full column has at most \(R\) runs.
+\end{lemma}
+\begin{proof}
+At an internal gap vertex write \(N_{\rm in},N_{\rm out}\)
+for the two counts of tile segments and
+\(V_{\rm in},V_{\rm out}\) for those of vacancy segments.
+The heights of the two faces are equal. Tiles of the omitted
+orientation have height \(m\), so
+\[
+ h(N_{\rm out}-N_{\rm in})
+          \equiv V_{\rm in}-V_{\rm out}\pmod m .
+\]
+Contract tile edges other than those ending at terminal
+leaves. For a resulting vertex other than the root with
+\(r>0\) terminal leaves, the incident vacancy edges, counting
+loops twice, number at least \(\|hr\|_m\) by summation.
+The vertices with \(r\ge m/L\) number at most \((q+1)L\),
+since there are fewer than \((q+1)m\) terminal leaves.
+Each remaining such vertex has at least \((K+1)/L\)
+vacancy incidences by \eqref{eq:avoid}. There are at most
+\(2K\) in total. Allowing also the root gives at most
+\(1+(q+3)L\) vertices with leaves.
+
+The leaves at one vertex all have the same phase.
+Indeed every contracted tile edge spans a length \(m\),
+so the cut abscissae in each contracted vertex are congruent.
+The classes of leaves at the vertices cannot interlace.
+Alternating leaves in two different classes would give
+disjoint paths joining alternating boundary points in a disk,
+which is impossible. The graph can be drawn inside the disk
+apart from the leaves.
+
+For \(s>0\) such classes there are at most \(2s-1\) runs
+of classes. To see this, consider the class of the first
+leaf. If it occurs in \(k\) runs, the intervals between them
+and the possible nonempty final interval contain disjoint
+sets of other classes. Induct in those intervals. There
+are at least \(k-1\) nonempty intervals, so their runs plus
+the original \(k\) number at most
+\(2(s-1)-(k-1)+k=2s-1\). Replacing classes by phases
+can only merge runs. An empty projection has no runs.
+\end{proof}
+
+\subsection{Moving the clusters}
+\begin{proof}[Proof of Theorem~\ref{th:sparse}]
+Take an integral packing. It has a full column because
+\(W>K\). Again use a fictitious full column outside either
+wall if needed. Keep each cluster in its entirety with its
+two adjacent full columns. Its length need no longer be
+less than \(a\). There are at most \(K\) clusters, of total
+length at most \(K\).
+
+At the ends of every intervening full stretch the reduced
+projections agree by conservation. The same holds between
+the wall fillings and the nearest cluster endpoints, by the
+wall phases. Each full endpoint has at most \(2R\) runs
+in all by Lemma~\ref{lem:run}, with at most two at a
+fictitious endpoint. Translate each cluster, including its
+adjacent full columns, by a possibly signed multiple of
+\(P\). As in the proof of Theorem~\ref{th:clean} choose the
+first possible location leaving distance at least
+\(D'=(4R+1)P\) between the full endpoints to be joined.
+Starting with column zero, the final cluster's right endpoint
+is at most \(K(D'+P)+K\). The bound \(W'\ge T'\) leaves room
+to join to the final column ending at \(W'\).
+All phases are unchanged, because the shifts are multiples
+of \(P\) and \(W'\equiv W\bmod P\).
+Lemma~\ref{lem:join} therefore gives a packing with the
+same waste on the new pallet. Applying this in both directions
+proves equivalence.
+
+For the certificate, carry out the construction with \(W'=W\).
+Treat all \(K\) vacancies as separate unit square holes.
+Call a transfer unmarked if its gap at a cut contains
+no side of a hole starting or ending there. The joins
+use at most \((K+1)(2q+\ind{q>0})\) transfers. A cluster
+of length \(d\) has \(d+1\) cuts between its full endpoints.
+At any such cut each unmarked transfer has height at least
+\(P\), by the same count equation as between full columns.
+There are at most \(q\) such gaps. In all, the number of
+unmarked transfers is at most
+\begin{equation}\label{eq:transfer}
+       e=(K+1)(2q+\ind{q>0})+2Kq.
+\end{equation}
+
+Apply \cite[Theorem~1.1]{Cuts} to the \(K\) labeled unit
+holes with both coordinates free and the budget
+\eqref{eq:transfer}. For \(D_0=1+K+e\) that result supplies
+an auxiliary word of \(O(D_0\log(D_0+1))\) bits with verification
+polynomial in the combined lengths. Its verifier constructs
+a packing as rectangular grids. We have \(D_0=O(D)\).
+To supply the auxiliary hole list during verification, prefix
+the word with \(K\) zeroes and test the length before creating
+any of those holes. This guarantees polynomial cost even for
+a short invalid word. Every accepted description gives a packing
+of the five original inputs after scaling back.
+\end{proof}
+
+\subsection{Checking the arithmetic condition}
+For a given \(L\), test \eqref{eq:avoid} in polynomial bit
+time by counting residues of \(hr\) in the two forbidden
+end intervals modulo \(m\) for \(1\le r\le\fl{(m-1)/L}\).
+More precisely put \(t=\fl{K/L}\). If \(2t+1\ge m\),
+every residue is forbidden. Otherwise the forbidden intervals
+are \([0,t+1)\) and \([m-t,m)\). For a general initial
+interval \([0,v)\) one can use
+\[
+      \ind{\res{hr}{m}<v}
+        =\fl{hr/m}-\fl{(hr-v)/m}.
+\]
+Sums of these floors are computable by the Euclidean algorithm
+as in \cite[Section~5]{Kernel}. Thus a verifier need not
+enumerate any range in \eqref{eq:avoid}. For the five-input
+test one may fix a formula for \(L\), for example
+\(L=4\ce{\sqrt{K+1}}\). More generally the verification
+of the short word itself does not require \(L\).
+Condition~\eqref{eq:avoid} guarantees that some short word
+will work on an affirmative input in the specified range.
+
+Failure of \eqref{eq:avoid} means that there is a relation
+\(hr-mv=s\) with \(0<r<m/L\) and \(0<|s|<(K+1)/L\).
+When \(L>\sqrt{2(K+1)}\), any two such pairs \((r,s)\)
+for a given modulus are parallel. Indeed \(rs'-r's\)
+is a multiple of \(m\) of absolute value less than
+\(2m(K+1)/L^2<m\). This narrows the possible exceptions,
+without determining feasibility there.
+
+\section{When every column residue occurs}\label{sec:fib}
+
+The next family shows why a second test can be useful.
+Its packing is elementary. The point is that \emph{every}
+packing at the same count fails the clean condition.
+Let \(F_0=0,\ F_1=1,\ F_{j+2}=F_{j+1}+F_j\).
+
+\begin{proposition}\label{pr:fib}
+For odd \(j\ge7\) take
+\[
+   a=F_j,\quad b=F_{j+1},\quad P=ab,\quad
+   H=2P+1,\quad W=tP+a,\quad t\ge1.
+\]
+At the area floor the waste \(K=a\) is attainable. Every
+integral packing at this count has a vacancy in each
+column residue modulo \(a\). Condition~\eqref{eq:avoid}
+holds with \(L=4\ce{\sqrt{K+1}}\).
+\end{proposition}
+\begin{proof}
+The two sides are coprime by the recursion. Induction gives
+\(a^2+ab-b^2=1\), since advancing the pair negates the
+left side. In particular
+\[
+         a^2=1+bF_{j-1}.
+\]
+The first \(tP\) units of width tile by horizontal bands
+since \(H\) is a sum of \(a,b\), as in Section~\ref{sec:word}.
+In the remaining width \(a\), stack tiles of height \(b\)
+up to \(2P\) and leave the top row empty. This gives the
+claimed \(K\), which is below \(P\).
+
+Modulo \(b\), the residues of \(W,H\) are \(a,1\).
+The product \(a\) is the strict minimum. Hence every vacancy
+is in a row \(y=kb\) and the \(a\) vacancies have different
+column residues modulo \(b\). Modulo \(a\), the table has
+entries \(u_i+v_j\) since \(a\mid W\). Normalize the least
+\(u_i\) to zero. Both sets of integers are then nonnegative,
+and their sums add to one. Consequently either every column
+residue occurs, or the vacancies share one column residue
+modulo \(a\) and use all the row residues.
+
+Suppose the latter holds. No two vacancies in a row
+are adjacent. The lowest vacancy is not in the top row since
+the ordinates use all \(a\) residues. The cell immediately
+above it is occupied, as the vacancy rows are multiples of
+\(b\). Its covering tile starts just above the vacancy.
+This tile covers a neighboring column too. The vertical
+interval in that column up to its bottom is completely filled,
+by minimality and horizontal nonadjacency. Thus the lowest
+vacancy at \(y=kb\) requires \(kb+1\) to be a sum of
+\(a,b\). This is the boundary argument of
+\cite[Section~3]{Short}. In any such sum the coefficient
+of \(a\) is congruent to \(a\) modulo \(b\), so
+\(kb+1\ge a^2\). Reflection in the horizontal midline gives
+the matching upper bound for the highest vacancy. Hence
+\[
+                F_{j-1}\le k\le 2a-F_{j-1}.
+\]
+There are only \(2F_{j-2}+1<a\) choices, since \(F_{j-3}>1\).
+This is impossible. Figure~\ref{fig:fib} gives the first case.
+
+It remains to check \eqref{eq:avoid}. For \(m=b,h=a\)
+and \(m=a,h=b\) use \(\varepsilon=1,-1\), respectively.
+Then \(h^2+\varepsilon hm-m^2=\varepsilon\).
+If \(s=hr-mv\), direct multiplication gives
+\[
+       m^2(v^2+\varepsilon rv-r^2)
+          =s^2-(2h+\varepsilon m)rs+\varepsilon r^2 .
+\]
+The integer in parentheses is nonzero for \(r>0\), since its
+two roots in \(v/r\) are irrational. Now
+\(|2h+\varepsilon m|<3m\).
+If \eqref{eq:avoid} failed, then \(r<m/L\) and
+\(|s|<(a+1)/L\le2m/L\). The absolute value of the right
+side would be less than
+\[
+        \frac{(5+3(a+1))m^2}{L^2}<m^2 ,
+\]
+a contradiction.
+\end{proof}
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[diagram]
+\begin{scope}[x=.465cm,y=1cm]
+  \node[labeltext] at (13,1.12){Possible levels before the boundary test};
+  \foreach \k in {0,...,26} {
+    \draw[tile,fill=pale] (\k-.5,0) rectangle ++(1,.5);}
+  \foreach \k in {8,...,18} {
+    \draw[tile,fill=tide] (\k-.5,0) rectangle ++(1,.5);}
+  \foreach \k in {0,4,8,13,18,22,26} {
+    \node[below] at (\k,-.04){\(\k\)};}
+  \draw[markline] (7.5,-.56)--(7.5,.64) (18.5,-.56)--(18.5,.64);
+  \node[rust,below] at (13,-.64){11 admissible values of \(k\)};
+\end{scope}
+\end{tikzpicture}
+\caption{For \(a=13,\ b=21\), the vacancies would have to
+occupy thirteen different row residues at levels \(y=21k\)
+if they shared a column residue modulo 13. Only eleven levels
+remain between the two boundary cuts.}
+\label{fig:fib}
+\end{figure}
+
+\begin{example}[The converse distinction]\label{ex:reverse}
+Let \(K\) tend to infinity and take \(a=K+2,\ b=a+1\),
+\(H=2P+1,\ W=T+K\), where \(T\) is from
+Theorem~\ref{th:clean}. The area floor has waste \(K<a\).
+It is attained. Indeed, concatenate \(K\) copies of the
+one-vacancy construction of Section~\ref{sec:word}, each
+at width \(54P+1\). For all large \(K\), \(T\ge54KP\)
+and the remaining width is a multiple of \(P\). Fill that
+remainder in horizontal bands. Theorem~\ref{th:clean}
+applies. But if \(L\le K\), the choice \(m=a,\ r=1\)
+violates \eqref{eq:avoid}. Thus \(L\ge K+1\) is required
+there, forcing \(T'\) to grow at least as fast as \(K^2 P\).
+This eventually exceeds \(W=O(K^{3/2}P)\).
+\end{example}
+
+\section{Checks and limits}
+
+The reference verifier implements the signed record and
+arithmetic test of Theorem~\ref{th:clean}. A separate
+replay uses the actual joining construction of \cite{Cuts}.
+It recovers both boundary columns of each cluster, checks
+the intervening physical tiles against every vacancy count
+and verifies the changes on all the full stretches.
+
+There were 720 distinct input and record pairs, including 685
+with \(K\ge b\). The same words passed after scaling the
+tile sides and the pallet by \(2^{1200}\), changing the
+axis order and adding wall lengths discarded by division.
+Of 2160 single-bit changes, 171 yielded accepted records.
+Each of those was also replayed. There were 4320 rejected
+malformed inputs. For 80 starting records a further check
+recovered the entire pallet, 906309 tiles in all, and
+verified containment, disjointness, count and vacancies.
+The ten-bit tests included \(a=2^{4096}+1,\ b=a+1\).
+On both introductory boards the test read all 1024 words
+of length ten. It also checked the alternative word in
+four cases with \(a=2\). A separate check compared the floor sums for
+\eqref{eq:avoid} with 12\,220 direct tests and verified three-grid
+packings on twelve members of Proposition~\ref{pr:fib}.
+These finite checks concern the implementation.
+
+The two arguments have different limitations. A missing
+residue allows the two lists to be sorted independently.
+Without one, Lemma~\ref{lem:distinct} alone gives no control
+over repetitions of the same phases in the original lists.
+Condition~\eqref{eq:avoid} controls those repetitions, but
+fails for some nearly commensurate lengths. For example,
+\(b=a+1\) gives a relation of absolute value one.
+These arguments leave open whether a bound of \(O(K\log(K+2))\)
+holds at all widths without additional restrictions.
+
+\medskip
+\noindent\textbf{Contributions.}
+Nazeeh Abdul-Hadi selected the problem, directed the
+investigation and requested independent verification
+and public documentation of the results. OpenAI Codex
+developed the arguments, implementation, computational
+checks, figures and manuscript.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J.~O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem~55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 1 January 2027.
+
+\bibitem{Marenco}
+J. Marenco, \emph{Column (and row) generation algorithms for the
+pallet loading problem}, Discrete Optim. \textbf{59} (2026), 100927.
+\href{https://doi.org/10.1016/j.disopt.2025.100927}{doi:10.1016/j.disopt.2025.100927}.
+
+\bibitem{Barnes}
+F.~W. Barnes, \emph{Packing the maximum number of \(m\times n\)
+tiles in a large \(p\times q\) rectangle}, Discrete Math.
+\textbf{26} (1979), 93--100.
+\href{https://doi.org/10.1016/0012-365X(79)90115-8}{doi:10.1016/0012-365X(79)90115-8}.
+
+\bibitem{Uniform}
+N. Abdul-Hadi, \emph{Uniform waste bounds and short certificates
+for pallet loading}, preprint (2026),
+\src{pallet.tex}{source at revision \texttt{20a588dd}}.
+
+\bibitem{Kernel}
+N. Abdul-Hadi, \emph{A logarithmic kernel for pallet loading by
+allowed waste}, preprint (2026),
+\src{waste-kernel.tex}{source at revision \texttt{20a588dd}}.
+
+\bibitem{Long}
+N. Abdul-Hadi, \emph{A sharp height threshold for pallet
+loading on long strips}, preprint (2026),
+\src{long-strips.tex}{source at revision \texttt{20a588dd}}.
+
+\bibitem{Short}
+N. Abdul-Hadi, \emph{Short strips for pallet loading},
+preprint (2026),
+\src{short-strips.tex}{source at revision \texttt{20a588dd}}.
+
+\bibitem{Cuts}
+N. Abdul-Hadi, \emph{What a vertical cut tells us about
+pallet loading}, preprint (2027),
+\src{phase-strands.tex}{source at revision \texttt{20a588dd}}.
+
+\bibitem{Lines}
+N. Abdul-Hadi, \emph{Marked lines and quadratic certificates
+for pallet loading}, preprint (2027),
+\src{marked-lines.tex}{source at revision \texttt{20a588dd}}.
+\end{thebibliography}
+\end{document}

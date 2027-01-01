@@ -1,0 +1,1125 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.13in,includehead]{geometry}
+\usepackage{lmodern,mathtools,amssymb,booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Short descriptions of path labels in rectangle tilings with vacancies},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\fl}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\res}[2]{[\,#1\,]_{#2}}
+\newcommand{\Zd}{\mathbb Z/d\mathbb Z}
+\newcommand{\NN}{\mathbb Z_{\ge0}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\tr}[1]{E_d(#1)}
+\newcommand{\wh}[1]{\widehat E_d(#1)}
+\newcommand{\rev}{^{-1}}
+\newcommand{\doc}[2]{\href{https://github.com/nazeeh111/open-mathematics/blob/ed92f411141eee7e5e3dc3b38889caa83474ca00/problems/14-pallet-loading/#1}{#2}}
+\definecolor{ink}{HTML}{19394B}
+\definecolor{sea}{HTML}{096765}
+\definecolor{mist}{HTML}{EBF4F5}
+\definecolor{teal}{HTML}{A9D7DB}
+\definecolor{buff}{HTML}{F7E4B4}
+\definecolor{rust}{HTML}{983913}
+\tikzset{diagram/.style={font=\small,text=ink,line join=round,line cap=round},
+ frame/.style={draw=ink,line width=.72pt},
+ thinframe/.style={draw=ink,line width=.38pt},
+ wire/.style={draw=sea,line width=1.12pt},
+ pathline/.style={draw=rust,line width=1.45pt,preaction={draw=white,line width=2.65pt}},
+ dot/.style={fill=ink}}
+\raggedbottom
+\setlength{\emergencystretch}{1.4em}
+\setlength{\textfloatsep}{15pt plus 2pt minus 2pt}
+\setlength{\intextsep}{14pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{.86}
+\renewcommand{\bottomfraction}{.82}
+\renewcommand{\textfraction}{.12}
+\allowdisplaybreaks[2]
+\title[Path labels in rectangle tilings]{Short descriptions of path labels\\
+  in rectangle tilings with vacancies}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{Primary 05B45, 68U05. Secondary 52C15, 68Q25}
+\keywords{Rectangle tiling, pallet loading, tiling group, normal coordinates,
+  plane graph, path labels}
+\begin{document}
+\begin{abstract}
+Consider a \(W\times H\) board tiled by \(a\times b\) rectangles
+in either orientation and \(K\) vacant unit squares. For each of the
+two coprime sides \(d=a,b\), steps along tile edges give a word
+in the free product of two cyclic groups of order \(d\).
+We encode the words of all walks between boundary and vacancy
+vertices, allowing detours around tiles. Put \(q=\lfloor H/(ab)\rfloor\)
+and \(N=10+WH+W+H+a+b\). Besides the vacancy locations, one
+description of
+\(O((1+K+qK/a+qK/b)\log N)\) bits suffices.
+Both encoding and queries take polynomial time in the numerical
+size and the explicit input lengths. The proof draws a plane graph
+for each group, bounds how many components can surround the
+vacancies, and records the remaining arcs by crossing counts.
+Examples with nested rectangles attain the order of the bound
+even for loops based at one corner.
+\end{abstract}
+\maketitle
+
+\section{A path across a tile}
+
+In Figure~\ref{fig:example}, start two units from the lower left
+corner of the board and go straight up to the vacancy. The path
+cuts an ordinary tile. Going around either end of that tile gives
+the same word if right and up steps have order three. Going
+around the vacancy need not preserve the word. How much of the
+tiling must we retain to answer all such path queries?
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[diagram,x=.75cm,y=.75cm]
+ \foreach \x/\y/\w/\h/\clr in {0/0/3/2/buff,3/0/2/3/teal,2/3/3/2/buff,0/2/2/3/teal}
+    \draw[thinframe,fill=\clr] (\x,\y) rectangle ++(\w,\h);
+ \draw[step=1,ink!35,line width=.23pt] (0,0) grid (5,5);
+ \fill[ink] (2,2) rectangle (3,3);
+ \draw[frame] (0,0) rectangle (5,5);
+ \draw[ink,dashed,thick] (2,0)--(2,2);
+ \draw[pathline,-{Stealth[length=2mm]}] (2,0)--(0,0)--(0,2)--(1.94,2);
+ \draw[sea,line width=1.15pt,dash pattern=on 3pt off 1.6pt]
+   (2,0)--(3,0)--(3,2)--(2,2);
+ \fill[ink] (2,0) circle[radius=1.55pt] (2,2) circle[radius=1.55pt];
+ \node[below] at (2,-.05) {\(p\)};
+ \node[above left] at (2,2) {\(r\)};
+ \node[white] at (2.5,2.5) {\(\ast\)};
+ \begin{scope}[xshift=5.45cm]
+  \node[anchor=west] at (0,4.15) {\textbf{Steps in \(G_3\)}};
+  \node[anchor=west] at (0,3.23) {Right \(U\), up \(V\), \(U^3=V^3=1\).};
+  \draw[pathline] (.12,2.22)--(.98,2.22);
+  \node[anchor=west] at (1.22,2.22) {Left detour \(U^{-2}V^2 U^2\)};
+  \draw[sea,line width=1.15pt,dash pattern=on 3pt off 1.6pt]
+       (.12,1.32)--(.98,1.32);
+  \node[anchor=west] at (1.22,1.32) {Right detour \(U V^2 U^{-1}\)};
+  \node[anchor=west] at (0,.28) {Both reduce to \(U V^2 U^2\).};
+ \end{scope}
+\end{tikzpicture}
+\caption{A \(5\times5\) board with four \(2\times3\) tiles.
+The square marked \(\ast\) is vacant. The vertical segment from
+\(p=(2,0)\) to \(r=(2,2)\) would give \(V^2\) if read directly.
+The detours give a different value.}
+\label{fig:example}
+\end{figure}
+
+Take positive integer dimensions \(W,H\) and coprime integers
+\(2\le a<b\). An \emph{ordinary tile} has dimensions
+\(a\times b\) or \(b\times a\), with width first. We are given
+an integral tiling of the board by ordinary tiles and \(K\)
+distinguished unit squares, called \emph{vacancies}. They may
+touch one another or a wall. The \emph{skeleton} consists of
+the complete sides of all these rectangles, subdivided into unit
+edges. Let \(o=(0,0)\) be the base point.
+
+For \(d\in\{a,b\}\), use the group
+\[
+    G_d=\langle U,V\mid U^d=V^d=1\rangle
+       \cong (\Zd)*(\Zd).
+\]
+The generators depend on \(d\). A skeleton walk gives a group
+element by reading its steps from start to finish, using \(U,V\)
+for right and up and their inverses for the reverse steps.
+A reduced word alternates nonzero powers of the two generators
+with exponents taken modulo \(d\). One can multiply by appending
+syllables and combining adjacent powers of the same generator,
+deleting zero powers.
+
+A \emph{query} is an explicit walk on the unit grid of the board.
+Its endpoints are grid vertices on the outer boundary or on
+vacancy perimeters. Replace any part passing through the interior
+of an ordinary tile by a walk on its perimeter between the same
+two points. We call the resulting group element \(\tr{\gamma}\)
+the \emph{transport} of the query \(\gamma\). It is well defined.
+A circuit of a tile has trivial word, since one of its dimensions
+is \(d\). Filling the ordinary tile faces therefore preserves the
+word of any walk under homotopy with fixed endpoints. Each
+vacancy minus its center retracts to its perimeter. Thus the
+appropriate domain for these homotopies is the board punctured
+at the \(K\) centers.
+
+\begin{theorem}\label{th:main}
+Put
+\[
+       P=ab,\qquad q=\fl{H/P},\qquad N=10+WH+W+H+a+b .
+\]
+Given the dimensions and the vacancy positions, there is an
+additional description of the supplied tiling of length
+\begin{equation}\label{eq:size}
+                  O\bigl((1+K+qK/a+qK/b)\log N\bigr)
+                  \quad\text{bits}
+\end{equation}
+from which both transports can be recovered for every query.
+One can produce the description in time polynomial in \(N\).
+The decoder takes time polynomial in \(N\), the length of the
+description and the length of the query. The same description
+serves for arbitrarily many queries.
+\end{theorem}
+
+Transposing the board exchanges the generators. Thus one may
+use the smaller of the two wall lengths in the definition of \(q\).
+For \(q=O(a)\), the bound becomes \(O((K+1)\log N)\).
+In particular, this holds on the geometric instances in the
+allowed-waste reduction of \cite[Section~5]{Kernel} after placing
+the shorter wall vertically. There \(q=O(1+\sqrt a)\), and the
+numerical dimensions are polynomial in \(K+2\).
+
+The question is how to retain information about a \emph{given}
+tiling. The theorem does not decide whether arbitrary proposed
+transports are realizable, reconstruct all the tiles or settle
+the complexity of binary pallet loading. Section~\ref{sec:shells}
+shows why even one fixed set of vacancy positions can require
+many bits to distinguish its different transports.
+
+\subsection*{Relation to earlier work}
+Conway and Lagarias~\cite{CL} used combinatorial group theory
+to study tilings. R\'emila~\cite{R} used two tiling groups for
+rectangles. For a simply connected region, labels propagated
+from a base point can be read along its boundary. A vacancy
+changes this calculation because the word around the vacancy
+can be nontrivial. Our construction records the effect of all
+such walks simultaneously. It uses normal coordinates for arcs
+in a triangulation, a standard representation discussed, for
+example, by Erickson and Nayyeri~\cite{EN}. We include the planar
+argument and the bounds on the number and size of the counts.
+Section~\ref{sec:lines} relates the resulting words to the two
+projections used for marked lines in \cite{Lines}.
+
+\section{Two plane graphs}\label{sec:draw}
+
+Fix \(d\in\{a,b\}\), let \(h=P/d\), and put \(c=h^{-1}\)
+in \(\Zd\). In \(G_d\) set
+\[
+                        Z_j=U^jV^h U^{-j}\qquad(j\in\Zd).
+\]
+For a walk \(\gamma\) from \(p\) to \(r\) on the skeleton,
+normalize its transport by
+\begin{equation}\label{eq:normalize}
+                 \wh{\gamma}=U^{p_x}\tr{\gamma} U^{-r_x}.
+\end{equation}
+Normalization respects concatenation. A horizontal step now
+contributes the identity. An upward step at abscissa \(x\)
+contributes \(Z_{\res{x}{d}}^c\).
+
+\subsection{Crossing a graph}
+Draw a plane graph whose edges have colors \(j\in\Zd\) and
+oriented weights \(u\in\Zd\). Reversing an orientation negates
+its weight. A transverse crossing contributes \(Z_j^u\) if the
+oriented edge followed by the crossing direction gives positive
+orientation in the plane, and \(Z_j^{-u}\) otherwise. Multiply
+these contributions in order along the walk. We mark some vertices.
+At every unmarked vertex all incident colors agree and the
+sum of the outgoing weights vanishes modulo \(d\).
+
+\begin{lemma}\label{lem:invariance}
+The crossing product is invariant under homotopy avoiding
+the marked vertices, with endpoints fixed off the graph.
+\end{lemma}
+\begin{proof}
+A small circuit of an unmarked vertex gives powers of just one
+element. Their exponents add to zero modulo \(d\). A tangency
+introduces or removes two mutually inverse crossings. These
+checks suffice. For example subdivide a polygonal homotopy
+away from the marks into pieces mapping into small disks.
+Choose each disk so that the graph there is empty, a single
+edge or a star about an unmarked vertex. After perturbing the
+intermediate paths to be transverse, the two routes along each
+piece have the same product by the local checks.
+\end{proof}
+
+\subsection{Construction}
+Place a graph vertex at the midpoint of every vertical unit
+edge of the skeleton. The half-edges on its two sides point
+east, have weight \(c\), and have color given by the abscissa
+modulo \(d\). Figure~\ref{fig:fans} gives the two rules for
+joining them inside tiles.
+\begin{enumerate}
+\item In a tile of width \(d\) and height \(h\), put a star
+point at mid-height, one quarter unit inside each vertical
+side. Connect each side's midpoints to its star. Join the two
+stars by a horizontal edge of weight one. Both colors agree
+since the width is \(d\). Conservation follows from \(hc=1\).
+\item In a tile of width \(h\) and height \(d\), use the two
+stars separately. There is no edge between them. Each fan of
+\(d\) edges has zero total weight.
+\end{enumerate}
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[diagram,x=1.12cm,y=1.12cm]
+ \draw[frame,fill=buff!67] (0,.5) rectangle (3,2.5);
+ \draw[frame,fill=teal!42] (5,0) rectangle (7,3);
+ \foreach \j in {1,2}{
+   \draw[wire] (0,\j)--(.25,1.5) (2.75,1.5)--(3,\j);
+   \fill[sea] (0,\j) circle (1.35pt) (3,\j) circle (1.35pt);
+ }
+ \draw[wire,-{Stealth[length=2mm]}] (.25,1.5)--(2.75,1.5);
+ \fill[sea] (.25,1.5) circle (1.65pt) (2.75,1.5) circle (1.65pt);
+ \node[below] at (1.5,1.46) {weight \(1\)};
+ \node[above] at (1.5,2.55) {Width \(d=3\)};
+ \node[below] at (1.5,.46) {\(2c=1\pmod 3\)};
+ \foreach \j in {.5,1.5,2.5}{
+   \draw[wire] (5,\j)--(5.25,1.5) (6.75,1.5)--(7,\j);
+   \fill[sea] (5,\j) circle (1.35pt) (7,\j) circle (1.35pt);
+ }
+ \fill[sea] (5.25,1.5) circle (1.65pt) (6.75,1.5) circle (1.65pt);
+ \node[above] at (6,3.03) {Width \(h=2\)};
+ \node[below] at (6,-.03) {\(3c=0\pmod 3\)};
+ \draw[frame,fill=mist] (9,1) rectangle (10,2);
+ \draw[wire] (9,1.5)--(9.5,1.5);
+ \draw[rust,line width=1.12pt] (9.5,1.5)--(10,1.5);
+ \fill[ink] (9.5,1.5) circle (2.35pt);
+ \node[above] at (9.5,2.05) {Vacancy};
+ \node[below] at (9.5,.95) {\(j\quad j+1\)};
+\end{tikzpicture}
+\caption{The local drawings for \(d=3\) and \(h=2\), so \(c=2\).
+All segments point from left to right. Each spoke has weight
+\(c\). Only the first orientation has an edge across the middle.
+At a vacancy the two colors meet at a marked point.}
+\label{fig:fans}
+\end{figure}
+
+In each vacancy end the two half-edges at its center. Their
+colors are consecutive residues. Immediately outside each
+vertical wall, one quarter unit away and at mid-height, put
+one more star and attach all the wall midpoints to it. Connect
+that star to a terminal half a unit outside the wall at the
+same height. Use the wall color and weight \(Hc\) on this edge.
+All orientations are eastward. Mark the vacancy centers and
+the two exterior terminals.
+
+The open edges are disjoint. An upward skeleton step crosses
+exactly the designated edge at a vertical side midpoint,
+with the convention that we follow the step past the bivalent
+vertex by a small perturbation. Both incident weights and
+colors there agree in the direction of travel of the edges.
+Horizontal skeleton steps have no crossings. The crossing
+product therefore gives \eqref{eq:normalize}. A query cutting
+tiles has the same crossing product as its detours by
+Lemma~\ref{lem:invariance}. The imposed punctures are the
+only marked points inside the board.
+
+For later use, the original drawing has fewer than \(2N\)
+straight segments. Each tile of area \(dh\) uses either
+\(2h+1\) or \(2d\) segments. Each vacancy uses two, and the
+two walls add \(2H+2\).
+
+\section{How many components matter?}\label{sec:count}
+
+The difficulty is that some components may surround the
+vacancies without ever reaching one. We first locate the points
+that the graph must respect during simplification.
+
+\subsection{Endpoints and terminal edges}
+For each vacancy let \(v\) be its lower left corner and \(z\)
+its center. Choose a point \(z^-\) just below \(z\), on the
+bottom side of a tiny square centered at \(z\). The straight
+segment from \(v\) to \(z^-\) does not cross the original
+drawing. Thus a grid path from \(o\) to \(v\), extended by this
+segment, gives the normalized word to \(v\). This is a statement
+about the crossing product, which is defined also on nongrid
+paths.
+
+It suffices to retain the products of loops at \(o\) and paths
+from \(o\) to all these \(z^-\). Indeed, use the preceding rule
+to read a fixed access path to \(v\) and then use ordinary
+letters around the vacancy to reach any of its corners.
+Outer boundary access paths already have known words. For a
+query \(\gamma\) from \(p\) to \(r\), let \(A,B\) be access
+paths from \(o\) to \(p,r\). Then
+\begin{equation}\label{eq:base}
+             \tr{\gamma}=\tr A\rev\,
+                     \tr{A\gamma B\rev}\,\tr B .
+\end{equation}
+The middle factor is a based loop value. This reduction matters
+because a later deformation of the graph may move an edge past
+an unprotected lattice vertex.
+
+When counting components, stop each edge entering a marked
+vertex at the boundary of its tiny square. The two ends at a
+vacancy now give distinct leaves. The inside of the square
+remains reserved for the original spokes. A component meeting
+such a leaf, or one at an exterior terminal, is called
+\emph{anchored}. There are at most \(2K+2\) anchored components.
+All edges of any single component have one color. We treat
+plane faces one component at a time. In this convention the
+square center and its point \(z^-\) lie in the same face.
+We specify the size of the squares in Section~\ref{sec:code}.
+
+\begin{lemma}\label{lem:nesting}
+At most \(qK/d\) unanchored components have a vacancy center
+in a bounded face.
+\end{lemma}
+\begin{proof}
+Let \(C\) be an unanchored component. If a bounded face of
+\(C\) contains a vacancy center, it contains both terminal
+arms there and the components attached to them. These cannot
+cross \(C\). Neither exterior terminal is in this face.
+For each residue \(j\), write \(k_j\) for the number of enclosed
+vacancies with lower abscissa \(j\) modulo \(d\).
+
+Sum the signed flow of color \(j\) in the face. It is conserved
+at every unmarked vertex, and only the terminal contributions
+remain. The two arms of a vacancy have opposite signs and
+successive colors. Thus
+\[
+                         c(k_j-k_{j-1})=0\pmod d.
+\]
+The \(k_j\) are congruent since \(c\) is a unit. Their sum is
+a positive multiple of \(d\). In particular \(C\) surrounds at
+least \(d\) vacancies.
+
+Conversely, fix a vacancy with center on \(x=i+1/2\).
+Every unanchored component enclosing this center meets that
+line. Each intersection is with a middle edge of a width-\(d\)
+tile. All the fans lie within a quarter unit of integer
+abscissae. The arms at vacancies belong to anchored components.
+Every middle edge points east with weight one. Summing the
+flow of the given component on the left of the line shows
+that its number of intersections is divisible by \(d\).
+Consequently the component uses at least \(d\) different
+tiles of height \(h\) on that line. Different components
+use different tiles. There is room for at most
+\(\lfloor H/(dh)\rfloor=q\) such components.
+Counting incidences with the \(K\) centers proves the bound.
+\end{proof}
+
+\subsection{Removing unnecessary faces}
+We simplify the original drawing while keeping the products at
+the protected endpoints \(o,z^-\). All bounded faces considered
+in the next lemma are faces of a single connected plane graph.
+A repeated edge of a facial walk can occur, for example, along
+a bridge.
+
+\begin{lemma}\label{lem:simplify}
+One can retain at most \(2K+2+\lfloor qK/d\rfloor\) components.
+If \(C_0\) remain, the sum of their numbers of bounded faces
+can be made at most \(C_0+K+2\).
+\end{lemma}
+\begin{proof}
+First take an unanchored component with no vacancy center in
+any bounded face. A sufficiently thin closed regular neighborhood
+of it, with its bounded complementary regions filled, is a disk
+containing no marked point or protected endpoint. To see the
+disk description, thicken vertices to pairwise disjoint little
+disks and edges to narrow strips. The outer boundary of this
+connected neighborhood is a simple polygonal circuit. Fill the
+holes inside it. The neighborhood may be chosen so small that
+it meets no other component. The filling can contain other
+components, but none of them has an attachment to a marked
+point or surrounds one. The base point is outside, since all
+the original edges are above \(y=0\).
+
+Erase everything in this filled disk. Every walk under
+consideration can be moved off the disk by detouring along
+its outer boundary. This is a homotopy away from the marks,
+so both before and after erasure the product is that of the
+detour. Repeat until Lemma~\ref{lem:nesting} and the anchored
+count give the first bound.
+
+Next take a bounded face containing neither a marked center
+nor any other component. Orient its facial walk with the face
+on the left. Add a common value to the weights in the direction
+of traversal, subtracting it on a reverse traversal.
+A bridge is traversed in both directions and has zero net
+change. The new flow is conserved. Some edge borders a different
+face, so is used just once. Choose the value making its weight
+zero and delete this edge. It is not a bridge. The component
+stays connected, and all its other edges may be kept, even
+when they now have weight zero.
+
+To check the word, an entrance to the face and an exit give
+opposite exponent changes. No other component lies inside.
+Consequently the intervening contributions are powers of the
+same \(Z_j\), and the changes cancel. An edge with the same
+face on both sides has no change. The protected endpoints
+are outside this face. A terminal leaf lies beside the face
+of its marked center, so this operation leaves all the terminal
+spokes unchanged. Figure~\ref{fig:face} shows the calculation.
+
+Each step deletes an edge. At termination every bounded face
+contains a marked center or another component. Connected
+disjoint plane graphs are nested by containment in bounded
+faces. Specifically, if two of them enclose the same point,
+one is in a bounded face of the other. This follows by taking
+disjoint thin regular neighborhoods and comparing their outer
+boundary circuits. For each bounded face containing another
+component, charge one immediately nested component. Such a
+component has only one immediate parent face. For every other
+bounded face charge a marked center. The latter faces are
+pairwise disjoint. This gives the second bound.
+\end{proof}
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[diagram,x=.81cm,y=.77cm]
+\foreach \off/\after in {0/0,8.4/1}{
+ \begin{scope}[shift={(\off,0)}]
+  \ifnum\after=0 \fill[mist] (0,0) rectangle (5,2.7);\fi
+  \draw[wire,-{Stealth}] (0,0)--(5,0)
+    node[midway,below] {\ifnum\after=0 \(u\)\else \(u-v\)\fi};
+  \draw[wire,-{Stealth}] (0,2.7)--(0,0)
+    node[midway,left] {\ifnum\after=0 \(s\)\else \(s-v\)\fi};
+  \draw[wire,-{Stealth}] (5,0)--(5,2.7)
+    node[midway,right] {\ifnum\after=0 \(t\)\else \(t-v\)\fi};
+  \ifnum\after=0
+   \draw[wire,-{Stealth}] (5,2.7)--(0,2.7) node[midway,above] {\(v\)};
+  \else
+   \draw[ink!45,densely dotted] (5,2.7)--(0,2.7)
+     node[midway,above,text=ink] {edge deleted};
+  \fi
+  \foreach \x in {0,5}\foreach \y in {0,2.7}{
+    \draw[thinframe] (\x,\y)--++({(\x-2.5)*.29},{(\y-1.35)*.37});
+    \fill[ink] (\x,\y) circle (1.35pt);
+  }
+  \draw[pathline,-{Stealth[length=2mm]}] (-.95,.7)--(5.95,2);
+  \node at (2.5,-1.04) {\ifnum\after=0 \(Z_j^s Z_j^{-t}\)%
+     \else \(Z_j^{s-v} Z_j^{-(t-v)}\)\fi};
+ \end{scope}
+}
+\end{tikzpicture}
+\caption{A face of color \(j\) with no marked point or other
+component inside. Subtract \(v\) along the indicated circuit.
+The two crossings of the sloping path have the same product
+after the change. Only the incident parts of the other edges
+are shown.}
+\label{fig:face}
+\end{figure}
+
+\subsection{Bounding the number of arcs}
+Prune unmarked leaves. Their incident edges have weight zero
+by conservation. Omit isolated unmarked vertices. Suppress
+the unmarked vertices of degree two, joining the two incident
+edges into one arc. The directed weight along that arc is
+constant by conservation. Retain one vertex on a component
+that is a circle. All arcs have disjoint interiors and consist
+of chains of original segments.
+
+Write \(F_0\) for the sum of the numbers of bounded faces.
+By Euler's formula it is the sum of the cycle ranks. If
+\(L_0\) is the number of remaining leaves, the degree sum
+formula gives
+\[
+            \sum_{\deg v\ge3}(\deg v-2)
+                    =2F_0-2C_0+L_0 .
+\]
+Here count the terminal leaves separately and take \(C_0\)
+after pruning, omitting isolated vertices. The original bound
+on the face count survives since pruning creates no faces.
+Thus \(F_0\le 3(2+K+\fl{qK/d})\), and \(L_0\le2K+2\).
+It follows that the number of branches, retained vertices
+and arcs is
+\begin{equation}\label{eq:s}
+             O(S_d),\qquad S_d=\min\{N,\ 2+K+\fl{qK/d}\}.
+\end{equation}
+The bound by \(O(N)\) also follows directly from the original
+number of segments. A circle with no branches needs only
+its one retained vertex.
+
+\section{Recording the arcs}\label{sec:code}
+
+A short list of vertices need not give a short list of bends.
+We record how the arcs pass through a triangulation whose size
+is controlled by \eqref{eq:s}. This retains how an arc goes
+around the marked points.
+
+\subsection{A subdivision with few sides}
+For this section scale both coordinates by four. A retained
+vertex is an integer point because it was a midpoint, a star
+or a marked point of the original drawing. About every retained
+vertex and every marked center put an axis-parallel square
+of radius
+\[
+                          \epsilon=1/(100N^4),
+\]
+where the radius is half the side length. These are the tiny
+squares used in the preceding section. They are pairwise
+disjoint and miss all nonincident segments. Indeed a nonzero
+determinant of integer vectors has absolute value at least
+one, so the distance from an integer point to a nonincident
+original segment is at least the reciprocal of \(8N\), or
+the distance to a nearer endpoint.
+
+Cut each incident arc at the first point where it leaves the
+square, called its \emph{port}. The incident segment is horizontal
+or has even integer slope by the construction. Thus no port
+is a corner. A port can be specified by the sign of the
+horizontal direction and the vertical change per unit of
+absolute horizontal displacement. The latter is an even integer
+of magnitude at most \(2H\). Give each port the color and the
+outgoing weight of its arc. These data use \(O(\log N)\) bits
+per port. The portion inside a square is recovered by straight
+segments to its center. In a vacancy square the two spokes
+are horizontal, leaving the point \(z^-\) at the midpoint
+of the bottom side untouched.
+
+Use the ambient rectangle
+\([-4,4W+4]\times[0,4H+4]\) in the scaled coordinates.
+Its bottom side contains the base point. Remove the open
+little squares. Their projections on the horizontal axis
+are either identical or disjoint. In each strip of a common
+projection retain the rectangles between squares, below the
+first and above the last. Also retain the full-height strips
+between these columns and beside the outer walls.
+
+If there are \(X\) squares and \(Y\) ports, this gives at most
+\(3X+1\) rectangles. Subdivide their sides at corners of
+neighboring rectangles. Each small square contributes at most
+four such additional subdivision points on the sides of adjacent
+full-height strips. On each square side place a subdivision
+point midway between consecutive ports. Each resulting open
+boundary edge now contains at most one port. Join each rectangle
+center to its successive boundary vertices. The triangulation
+has at most \(16X+4+Y\) triangles. All coordinates are rational
+with \(O(\log N)\)-bit numerators and denominators. The receiver
+can construct the same triangulation from the recorded centers
+and ports alone.
+
+\subsection{Normal coordinates}
+Place the arcs outside the little squares in general position
+with respect to the triangulation, keeping their ports fixed.
+Subdivision and an arbitrarily small generic perturbation
+suffice. The perturbation may be made with at most three
+segments for each original segment. This gives \(O(N)\)
+crossings of each triangulation edge and \(O(N^2)\) crossings
+in all.
+
+\begin{lemma}\label{lem:normal}
+The arcs can be moved without crossings, fixing their ports
+and the little squares, so that each piece inside a triangle
+joins distinct sides. The final counts of crossings of individual
+triangulation edges, together with the ports, determine this
+family of arcs up to isotopy relative to the boundary.
+The counts can be computed in polynomial time in \(N\).
+\end{lemma}
+\begin{proof}
+Suppose a piece returns to the same side. It forms a disk with
+a subinterval of that side. Take an innermost such disk. Its
+interior is free of arcs, and no other crossing lies on its
+open base. Indeed arcs entering across the base would have
+to return across it. No component is a circle wholly inside
+the triangle, because each circle has a retained vertex.
+The side is internal, since a boundary edge has at most one
+port. Move the piece across its base into the adjacent triangle,
+staying clear of the other arcs. This removes two crossings
+and adds none. Repeat to termination.
+
+For computation, list the internal edges met by each arc in
+order. A move erases consecutive copies of the same edge.
+The final list is independent of the order of such erasures.
+Two possible first erasures are either disjoint or remove two
+of three equal consecutive symbols, with identical results
+in the latter case. Induction on length proves uniqueness.
+Thus one may compute the lists by cancellation in a stack,
+even if an individual cancellation first requires moving
+some other arc. The geometric procedure above ensures that
+there is a simultaneous drawing realizing the reduced lists.
+
+Let the three edge counts around a triangle be \(i,j,k\),
+including boundary ports. The number of pieces joining
+the first two sides must be
+\begin{equation}\label{eq:triangle}
+                          (i+j-k)/2 .
+\end{equation}
+The two other numbers follow cyclically. Noncrossing requires
+the points allotted to each corner to be nearest that corner
+on both sides, paired in order. Thus one can move the
+intersection points in order along each internal edge and then
+straighten all the pieces in each triangle. For the latter
+step, cutting the triangle along the arcs gives disks with
+the same boundary order as for the straight chords. This gives
+an isotopy fixing the sides. The operations agree between
+triangles. See Figure~\ref{fig:normal}.
+\end{proof}
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[diagram,x=.88cm,y=.88cm]
+\coordinate (A) at (0,0);
+\coordinate (B) at (6,0);
+\coordinate (C) at (2.15,3.8);
+\fill[mist] (A)--(B)--(C)--cycle;
+\draw[frame] (A)--(B)--(C)--cycle;
+\foreach \k in {1,2,3}{
+  \draw[wire] ($(A)!{\k/6}!(B)$)--($(A)!{\k/5}!(C)$);
+}
+\foreach \k in {1,2}{
+  \draw[rust,line width=1.15pt,dashed]
+    ($(B)!{\k/6}!(A)$)--($(B)!{\k/4}!(C)$);
+}
+\draw[ink,line width=1.35pt] ($(C)!{1/5}!(A)$)--($(C)!{1/4}!(B)$);
+\foreach \k in {1,...,5} \fill[ink] ($(A)!{\k/6}!(B)$) circle (1.36pt);
+\foreach \k in {1,...,4} \fill[ink] ($(A)!{\k/5}!(C)$) circle (1.36pt);
+\foreach \k in {1,...,3} \fill[ink] ($(B)!{\k/4}!(C)$) circle (1.36pt);
+\node[below] at (3,-.10) {\(5\) points};
+\node[above left] at (1.02,1.94) {\(4\)};
+\node[above right] at (4.1,1.96) {\(3\)};
+\begin{scope}[shift={(7.05,0)}]
+ \node[anchor=west] at (0,3.32) {\textbf{Pairs at each corner}};
+ \draw[wire] (.1,2.55)--(.89,2.55);
+ \node[anchor=west] at (1,2.55) {\((5+4-3)/2=3\)};
+ \draw[rust,line width=1.15pt,dashed] (.1,1.72)--(.89,1.72);
+ \node[anchor=west] at (1,1.72) {\((5+3-4)/2=2\)};
+ \draw[ink,line width=1.35pt] (.1,.89)--(.89,.89);
+ \node[anchor=west] at (1,.89) {\((4+3-5)/2=1\)};
+\end{scope}
+\end{tikzpicture}
+\caption{Normal coordinates in one triangle. The three counts
+force both the numbers of connections and the pairing of the
+points on its sides.}
+\label{fig:normal}
+\end{figure}
+
+\subsection{Reading the description}
+Record one nonnegative count for each internal triangulation
+edge, in a fixed order. On the boundary use the already known
+ports. The decoder rejects nonintegral or negative values
+in~\eqref{eq:triangle} and its cyclic versions. Place the
+internal crossings at equally spaced points of each edge.
+Follow the resulting chords through the triangles, rejecting
+a closed component without ports. Each arc must have a common
+color and opposite outgoing weights at its two ports. Restore
+the stars, checking conservation and color agreement at every
+unmarked vertex and the required data at the terminals.
+
+These checks describe a graph. A string passing them is not
+thereby known to arise from a tiling. For a graph produced from
+a tiling, Lemma~\ref{lem:normal} gives a deformation fixing
+all marks and protected endpoints. Applying the inverse
+deformation to a query preserves its homotopy class relative
+to those points. Hence the graph still supplies the required
+products by Lemma~\ref{lem:invariance}.
+
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+For each modulus, \eqref{eq:s} bounds the number of centers
+and ports by \(O(S_d)\). The same bound holds for the number
+of edges of the triangulation. Each crossing count uses
+\(O(\log N)\) bits. This proves \eqref{eq:size} for the two
+graphs together.
+
+Here are explicit size and time details. The original drawing
+has fewer than \(2N\) edges. If \(S_d<N\), the bounds above
+give at most \(2S_d\) components, \(3S_d\) bounded faces and
+\(2S_d\) leaves. The degree sum then gives at most \(8S_d\)
+branch vertices. Allowing also the marks and one vertex for
+each circle, \(16S_d\) centers and \(48S_d\) ports suffice.
+When \(S_d=N\) these bounds follow from the original segment
+count. Each triangle edge is met fewer than \(6N\) times in
+general position before simplification. Thus fixed fields of
+\(\lceil\log_2(128N+1)\rceil\) bits suffice for the numbers
+of vertices and ports, the shifted coordinates and direction
+data, the colors and weights, and the crossing counts. Even
+reserving \(10^4S_d\) such fields per graph is sufficient
+by the triangle count. The decoder may check these bounds
+before expanding the data, including on malformed strings.
+
+All geometric operations can be implemented on rational data.
+For instance enumerate facial walks by the cyclic order of
+edges at each vertex. Use point inclusion for each marked center
+and an interior point of an edge of each other component.
+Each face operation deletes an edge. The initial drawing, the
+number of tests and the total length of all final arcs in
+triangulation crossings are polynomially bounded in \(N\).
+
+One can also order the face operations from a single list of
+facial walks. In the dual of each retained component start a
+breadth-first search from the unbounded face and all faces
+containing marks or other components. When a new face is
+reached, open it toward its parent. Its original boundary walk
+is still intact, since each earlier deletion was between two
+faces already reached. Use the current weights along this walk.
+
+To read a query first form the based walk and the auxiliary
+paths to the protected points as in~\eqref{eq:base}. Perturb
+the interiors of the step segments to make the paths transverse,
+avoiding all graph vertices. Find the crossings by segment
+intersections, sort them along each step, multiply in order
+and undo~\eqref{eq:normalize}. The explicit query length
+is charged separately.
+
+For clarity, the general position choices needed here and in
+encoding can be made in polynomial time. Use a subdivision
+point in a segment whose two endpoints must remain fixed.
+Choose nearby interior waypoints successively, avoiding the
+lines of graph edges and the lines from the preceding point
+to each graph vertex. On the final segment do the same for
+the prescribed last point. With \(m\) forbidden lines, a
+local \((m+1)\times(m+1)\) rational grid always supplies
+a choice. For the arc family use the triangulation in place
+of the graph. The original chains and truncated endpoints
+have polynomially bounded rational coordinates. Determinant
+distances between disjoint segments and angular separations
+at a common endpoint therefore admit inverse polynomial
+lower bounds. Choose the perturbation small enough to keep
+the arcs disjoint. For queries it need only avoid the punctures
+and fix the endpoints. The decoded intersection points also
+have polynomially bounded numerators and denominators. All
+these operations and word reductions have polynomial bit cost
+in \(N\) and the explicit lengths. This completes the proof.
+\end{proof}
+
+\subsection{Reusing the paths to the vacancies}
+For grid points \((x,y)\), let \(B_{x,y}\) run from \(o\) along
+the bottom edge to \((x,0)\), then up to \((x,y)\). For each
+vacancy with lower left corner \((x,v)\), retain
+\(F_{x,v}=\tr{B_{x,v}}\), obtained by the protected access in
+Section~\ref{sec:count}. Put
+\[
+     M_{x,v}=F_{x,v}\, V U V^{-1} U^{-1}\, F_{x,v}^{-1}.
+\]
+This is the word of a clockwise circuit of the vacancy based
+at \(o\) by way of \(B_{x,v}\).
+
+\begin{proposition}\label{prop:cache}
+The \(K\) access words in each group suffice for all the
+queries. In a based loop, replace a step to the right from
+\((x,y)\) by the product of \(M_{x,v}\) over vacancies in
+column \(x\) with \(v<y\), in decreasing order of \(v\).
+Use the inverse product for the reverse step and the identity
+for every vertical step.
+\end{proposition}
+\begin{proof}
+Insert the reverse of the canonical path \(B\) followed by
+\(B\) at each intermediate vertex. This is a path operation
+in the punctured board. We take words only for the resulting
+based loops, since the intermediate vertices need not be on
+the skeleton.
+
+Vertical loops cancel. Write \(L_{x,y}\) for the word of the
+loop \(B_{x,y}\), one right step, then \(B_{x+1,y}^{-1}\).
+We have \(L_{x,0}=1\). The loop for \(L_{x,y+1}L_{x,y}^{-1}\)
+reduces, after cancelling the common access paths, to a
+clockwise circuit of the cell at \((x,y)\) reached by
+\(B_{x,y}\). Its word is \(M_{x,y}\) for a vacancy and the
+identity for any other cell, which contains no puncture.
+The recurrence gives the stated order. Finally the same
+access words provide the endpoint factors in~\eqref{eq:base}.
+\end{proof}
+
+\section{Reading marked lines}\label{sec:lines}
+
+The descriptions have a useful interpretation in terms of
+the tiles met by a line. Consider the unit column
+\([t,t+1]\) and a maximal occupied interval in it, after
+cutting at vacancies. Each endpoint on its left grid line
+is an outer boundary vertex or a vacancy corner. Read the
+incident tiles from bottom to top. The \emph{projection for
+width \(d\)} lists the left abscissae of just the tiles of
+width \(d\), taken modulo \(d\). Call these residues their
+phases. Reduce a projection by deleting \(d\) consecutive
+copies of any one phase as often as possible. As in
+\cite{Lines}, the result is unique. Two available deletions
+commute if disjoint and give the same result if they overlap.
+
+\begin{corollary}\label{cor:line}
+One description as in Theorem~\ref{th:main} determines the two
+reduced projections in every such interval, in every column
+and, by interchanging the axes, in every row. On an interval
+of length less than \(P\), it determines the two unreduced
+projections as well.
+\end{corollary}
+\begin{proof}
+Follow the left grid line upwards. For a tile of width \(d\)
+and phase \(r\), put \(\delta=\res{t-r}{d}\). Detouring along
+the bottom, left and top edges gives
+\begin{equation}\label{eq:line}
+                        U^{-\delta} V^h U^\delta .
+\end{equation}
+The other orientation gives the identity in \(G_d\) since its
+height is \(d\). The intervening horizontal power in the
+product of two terms of~\eqref{eq:line} vanishes exactly when
+the offsets agree. Identical offsets combine by adding the
+vertical exponents. A run of \(d\) copies disappears.
+
+Conversely, for each surviving vertical syllable \(V^u\) read
+the preceding cumulative horizontal exponent as \(-\delta\)
+modulo \(d\). Output \(\res{u h^{-1}}{d}\) copies of the
+phase \(\res{t-\delta}{d}\). A reduced projection has adjacent
+runs of distinct offsets and all run lengths in
+\(\{1,\ldots,d-1\}\), so this rule recovers exactly that
+projection. Each deletion consumes \(dh=P\) units of interval
+length, proving the last assertion.
+\end{proof}
+
+For a complete column, the total number of deletions in the
+two projections across all occupied intervals is at most
+\(q\). Indeed their consumed lengths are disjoint. Restore
+the original lists by giving the deletions in reverse order.
+Each restoration specifies the interval, type, phase and
+insertion rank in the current projection. Thus \(m\)
+specified columns need only \(O(m(q+1)\log N)\) additional
+bits to restore all their projections. These lists keep the
+relative order within each type. One still has to account
+for how the two types interleave.
+
+\begin{remark}
+The reference-path calculation also works for an internal
+skeleton vertex provided the access path and its two words
+are known. For example, if a contact on a marked line is
+specified by its two preceding projection ranks and its type,
+its coordinate along the line is the sum of the preceding
+lengths added to the interval start. The phase determines the
+other coordinate. Formula~\eqref{eq:line} applied to the
+prefixes gives both words up to the contact independently of
+their interleaving. One can extend this reference along the
+contact's perimeter. Equation~\eqref{eq:base} then permits
+a further query between two such known endpoints.
+\end{remark}
+
+\section{Nested rectangles}\label{sec:shells}
+
+Figure~\ref{fig:transport-shells} shows two tilings with the same
+vacancies. Following one fixed path after detouring along the tile
+edges gives different words. Repeating this construction gives a
+lower bound even if the only queries are loops at the origin.
+
+\begin{proposition}\label{prop:transport-shells}
+Let \(d\ge3\), \(h=d+1\), \(P=dh\), let \(q\ge2\) be even and let
+\(z\) be a positive integer. For \(d\times h\) tiles on a board of
+width \(z(qP+h+1)\) and height \(qP+d\), one can fix \(K=zd\)
+vacancies and \(z\) based loops so that the tuple of their
+\(G_d\) transports takes at least
+\[
+                       (d-1)^{zq/2}
+\]
+different values among tilings. Consequently a description recovering
+the transports of any supplied tiling can require
+\(\Omega((qK/d)\log d)\) bits beyond the dimensions and vacancy positions.
+\end{proposition}
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=.196cm,y=.196cm,line join=round,line cap=round,
+    font=\small]
+\definecolor{shellink}{HTML}{19394B}
+\definecolor{shelltall}{HTML}{A9D7DB}
+\definecolor{shellwide}{HTML}{F7E4B4}
+\definecolor{shellpath}{HTML}{A33E17}
+\tikzset{shells/.style={draw=shellink,line width=.36pt,fill=shellwide},
+  shellt/.style={shells,fill=shelltall},
+  shelledge/.style={draw=shellink,line width=.8pt}}
+\foreach \off/\lo in {0/4,33/8}{
+\begin{scope}[shift={(\off,0)}]
+  \foreach \x in {0,25}
+    \foreach \y in {0,3,...,24}
+      \draw[shells] (\x,\y) rectangle ++(4,3);
+  \foreach \x in {4,17,21}
+    \foreach \y in {0,3,...,12}
+      \draw[shells] (\x,\y+\lo) rectangle ++(4,3);
+  \foreach \x in {8,13}
+    \draw[shells] (\x,12) rectangle ++(4,3);
+  \foreach \x in {4,7,...,22}{
+    \draw[shellt] (\x,0) rectangle ++(3,4);
+    \draw[shellt] (\x,23) rectangle ++(3,4);
+    \ifnum\lo=4 \draw[shellt] (\x,19) rectangle ++(3,4);
+    \else \draw[shellt] (\x,4) rectangle ++(3,4);\fi
+  }
+  \foreach \x in {8,11,14}{
+    \draw[shellt] (\x,8) rectangle ++(3,4);
+    \draw[shellt] (\x,15) rectangle ++(3,4);
+    \ifnum\lo=4 \draw[shellt] (\x,4) rectangle ++(3,4);
+    \else \draw[shellt] (\x,19) rectangle ++(3,4);\fi
+  }
+  \fill[shellink] (12,12) rectangle (13,15);
+  \foreach \y in {13,14} \draw[white,line width=.35pt] (12,\y)--(13,\y);
+  \draw[shelledge] (0,0) rectangle (29,27);
+  \draw[shelledge] (4,\lo) rectangle ++(17,15);
+  \draw[shellink,line width=.9pt,dash pattern=on 2.5pt off 1.55pt,
+     preaction={draw=white,solid,line width=1.7pt}]
+     (4,0)--(12,0)--(12,12);
+  \draw[shellpath,line width=1.6pt,
+     preaction={draw=white,line width=2.7pt}]
+     (0,0)--(4,0)--(4,\lo)--(8,\lo)--(8,12)--(12,12);
+  \fill[shellpath] (0,0) circle[radius=1.75pt];
+  \fill[shellpath] (12,12) circle[radius=1.75pt];
+  \ifnum\lo=4
+    \node[below] at (14.5,-.7) {\(U V U V^2 U\)};
+  \else
+    \node[below] at (14.5,-.7) {\(U V^2 U V U\)};
+  \fi
+\end{scope}
+}
+\end{tikzpicture}
+\caption{Two \(29\times27\) boards, each with 65 tiles of size
+\(3\times4\) and three vacancies. Start at the lower left, move
+right to the fourth unit and continue along the dashed route.
+The solid route follows tile sides in the same homotopy class.
+The words below the boards use \(U\) for right and \(V\) for up
+in \(G_3\).}
+\label{fig:transport-shells}
+\end{figure}
+
+\begin{proof}
+First take \(z=1\). A shell surrounds a rectangular panel of
+width divisible by \(d\) and height divisible by \(d\).
+Choose \(1\le k<d\). Put \(k\) rows of \(d\times h\) tiles
+below the panel and \(d-k\) above. Finally put a strip of
+\(h\times d\) tiles on each side along the full new height.
+
+Start with a column of \(d\) vacant squares. Add one \(h\times d\)
+tile on the left and \(d-2\) on the right to obtain a panel of width
+\(d^2\). After one shell the dimensions are \(P+h+1\) by \(P+d\).
+Before each further shell, add \(d-2\) full strips of width \(h\)
+on the right. They restore divisibility of the width by \(d\).
+Each further step adds \(P\) to both dimensions.
+
+Index the \(q\) shells from outside in. Choose each odd-indexed
+\(k_i\) independently and set \(k_{i+1}=d-k_i\) for odd \(i\).
+The bottom left corner of the vacant column is then the fixed point
+\[
+                       p=((q+1)h,qP/2).
+\]
+From the origin go right \(h\) and up \(k_i h\) for each shell
+in turn, then right \(h\) to \(p\). This path follows tile edges
+and is homotopic to the fixed path along the bottom and straight up
+to \(p\), since the entire rectangle between the two endpoints
+contains no vacancy center. With right and up generators \(U,V\),
+the resulting word in \(G_d\) is
+\[
+                   g=U V^{k_1}U V^{k_2}\cdots U V^{k_q}U .
+\]
+Indeed \(h\equiv1\pmod d\), so every displayed letter survives
+reduction. Follow the fixed path, circle the lowest vacancy and
+return by the same path. The transport is
+\(g\,VUV^{-1}U^{-1}g^{-1}\).
+At the joins only the two consecutive \(U^{-1}\) factors combine.
+Their product is nontrivial because \(d\ge3\). Thus the first
+\(2q+1\) letters recover all the choices.
+
+For general \(z\) put the boards side by side and transport each loop
+to the common origin along the bottom. These fixed conjugations
+preserve distinctness. The independent choices give the claimed
+count, and counting binary strings gives the bit bound.
+\end{proof}
+
+For instance, take \(q=2d^2\) and \(z=d\). The numerical size
+parameter \(N\) is polynomial in \(d\), and the lower bound has the
+order of the full transport upper bound. This concerns recovery of
+a specified tiling's labels. Certifying that some tiling exists
+allows a different choice of tiling.
+
+\subsection{Rectangular holes}
+
+A long empty rectangle need not be subdivided into individual
+vacancies. Take \(t\) distinguished rectangles with positive integer
+widths and heights and integer corners. As before they may touch
+each other or the wall. In a hole with lower left corner \((x,y)\)
+put one puncture at \((x+1/2,y+1/2)\). A query may now start or
+end at any grid vertex on a hole perimeter or the outer boundary.
+When a query enters a hole, follow its perimeter in the specified
+homotopy class relative to the puncture. The punctured rectangle
+retracts to its perimeter, so this gives a well-defined word even
+when the query winds around the puncture.
+
+\begin{corollary}\label{cor:transport-rectangles}
+Given the dimensions and the \(t\) rectangles, the transports
+of any supplied tiling have a description of
+\(O((1+t+qt)\log N)\) bits, with the same polynomial time
+guarantees as in Theorem~\ref{th:main}. This order is attained
+on a family of examples even for based loops.
+\end{corollary}
+\begin{proof}
+In a hole of width \(w\) and height \(s\), place the two side
+stars one quarter unit inside the vertical sides, both at height
+\(y+1/2\). Use the usual midpoint spokes on each side. Connect
+the two stars horizontally to the marked point, with the color of
+the respective side and eastward weight \(sc\) on both segments.
+These arms are disjoint except at the mark, and the flows balance
+at each star. The approach to \(z^-\) from the lower left corner
+stays below the two arms and all spokes.
+
+Split the two leaves even when their colors agree. Keep the
+terminal edges even when their weight vanishes. There are at most
+\(2t+2\) anchored components. At each puncture the half-integer
+vertical line in Lemma~\ref{lem:nesting} still meets at least \(d\)
+ordinary tiles for each enclosing unanchored component. Hence at
+most \(qt\) such components occur. We do not need the separate
+count of centers in a bounded face.
+
+Apply the same face operations. When pruning, leave an unmarked
+leaf if its last edge meets a terminal. This keeps every terminal
+edge, at a cost of at most one extra leaf per terminal. With
+\(S=\min\{N,2+t+qt\}\) and \(S<N\), at most \(2S\) components,
+\(3S\) bounded faces and \(4S\) leaves remain. The degree formula
+and one retained vertex per circle give at most \(16S\) vertices
+and \(48S\) ports. The original drawing uses fewer than \(4N\)
+segments since a hole uses \(2s+2\le4ws\). This gives the bounds
+also when \(S=N\). In the direction fields allow even slopes
+of magnitude up to \(4H\), as the new spokes have slopes
+\(0,\pm4,\ldots,\pm4(s-1)\). Each triangulation edge has fewer
+than \(12N\) crossings before reduction. Thus the same field
+width and decoding argument apply.
+
+For the lower bound use Proposition~\ref{prop:transport-shells},
+replacing each column of vacant cells by two adjacent holes
+of sizes \(1\times1\) and \(1\times(d-1)\), the unit hole below.
+The probes and the detours to the bottom vacancy are unchanged.
+So \(t=2z\) and the lower bound is
+\(\Omega(qt\log d)\) bits, of the asserted order for
+\(q=2d^2\) and \(z=d\).
+\end{proof}
+
+\subsection*{Checks}
+The proofs above are independent of the finite checks.
+A direct implementation encoded and decoded both plane graphs
+for each of five tilings, including the board in
+Figure~\ref{fig:example} and a nested frame. It checked 200
+paths and 166 occupied line intervals. An independent drawing
+and face calculation tested 256 graphs, including 22
+unanchored components enclosing vacancies. A separate test
+of the binary descriptions checked 710 based loops and 168
+access paths to vacancies. The rule in Proposition~\ref{prop:cache}
+agreed with the original drawing on 96 queries in both groups.
+The rectangular version was tested on 17 boards with 62 hole
+perimeter circuits. For the lower bound a physical replay
+checked 316 boards with 274,646 ordinary tiles and 510 loop
+queries.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi chose the problem, directed the investigation
+and requested the independent checks. OpenAI Codex developed
+the proofs, code, illustrations and manuscript, and carried
+out the computational and proof reviews.
+
+\begin{thebibliography}{9}
+\bibitem{CL}
+J.~H. Conway and J.~C. Lagarias,
+\emph{Tiling with polyominoes and combinatorial group theory},
+J. Combin. Theory Ser. A \textbf{53} (1990), 183--208.
+\href{https://www.sciencedirect.com/science/article/pii/0097316590900574}{Publisher's record}.
+
+\bibitem{R}
+E.~R\'emila, \emph{Tiling a polygon with two kinds of rectangles},
+Discrete Comput. Geom. \textbf{34} (2005), 313--330.
+\href{https://doi.org/10.1007/s00454-005-1173-3}{doi:10.1007/s00454-005-1173-3}.
+
+\bibitem{EN}
+J.~Erickson and A.~Nayyeri,
+\emph{Tracing compressed curves in triangulated surfaces},
+Discrete Comput. Geom. \textbf{49} (2013), 823--863.
+\href{https://jeffe.web.engr.illinois.edu/pubs/tracing.html}{Authors' publication page}.
+
+\bibitem{Lines}
+N.~Abdul-Hadi, \emph{Marked lines and quadratic certificates for
+pallet loading}, preprint,
+\doc{marked-lines.tex}{source at revision \texttt{ed92f411}}.
+
+\bibitem{Kernel}
+N.~Abdul-Hadi, \emph{A logarithmic kernel for pallet loading by
+allowed waste}, preprint,
+\doc{waste-kernel.tex}{source at revision \texttt{ed92f411}}.
+\end{thebibliography}
+\end{document}

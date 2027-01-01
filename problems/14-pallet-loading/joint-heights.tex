@@ -1,0 +1,1773 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.10in,includehead]{geometry}
+\usepackage{lmodern,mathtools,amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,patterns}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Polynomial grid certificates for rectangular tilings with holes},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\VV}{\mathsf V}
+\newcommand{\AAa}{\mathsf A}
+\newcommand{\BB}{\mathsf B}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\ord}{\mathcal C}
+\newcommand{\red}{\operatorname{red}}
+\newcommand{\res}[2]{[\,#1\,]_{#2}}
+\newcommand{\fl}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\preprint}[2]{\href{https://github.com/nazeeh111/open-mathematics/blob/ed92f411141eee7e5e3dc3b38889caa83474ca00/problems/14-pallet-loading/#1.tex}{\texttt{#2}}}
+\definecolor{ink}{HTML}{143449}
+\definecolor{sea}{HTML}{106965}
+\definecolor{mist}{HTML}{E5F2F2}
+\definecolor{sky}{HTML}{88C4CF}
+\definecolor{sand}{HTML}{F5DA97}
+\definecolor{rust}{HTML}{984325}
+\definecolor{pale}{HTML}{F8DBCF}
+\tikzset{diagram/.style={font=\small,text=ink,line join=round,line cap=round},
+ frame/.style={draw=ink,line width=.84pt},
+ fine/.style={draw=ink!82,line width=.37pt},
+ gridline/.style={draw=ink!38,line width=.23pt},
+ tileA/.style={draw=ink,line width=.52pt,fill=sand},
+ tileB/.style={draw=ink,line width=.52pt,fill=sky!84},
+ pathline/.style={draw=sea,line width=1.1pt,preaction={draw=white,line width=2.35pt}},
+ route/.style={draw=rust,line width=1.2pt,preaction={draw=white,line width=2.5pt}},
+ cut/.style={draw=ink,dash pattern=on 3pt off 2pt,line width=.6pt}}
+\raggedbottom
+\allowdisplaybreaks[2]
+\setlength{\emergencystretch}{1.6em}
+\renewcommand{\topfraction}{.91}
+\renewcommand{\bottomfraction}{.8}
+\renewcommand{\textfraction}{.08}
+\title[Grid certificates for tilings with holes]{Polynomial grid certificates\\ for rectangular tilings with holes}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{Primary 05B45, 68Q25. Secondary 52C20, 68W30}
+\keywords{Rectangular tilings, binary coordinates, tiling groups, periodicity,
+packing certificates}
+\begin{document}
+\begin{abstract}
+We study tilings of a rectilinear region by copies of one
+rectangle in either orientation. The boundary has integer
+coordinates on \(k\) supporting lines. All lengths are given
+in binary. For a disk we prove that \(O(k^8)\) rectangular
+arrays suffice whenever a tiling exists. The same bound holds
+with any number of holes whose perimeter words vanish in both
+tiling groups. For rectangular holes this requires each tile
+length to divide a side of each hole. These decision problems
+belong to \(\NP\). With \(t\) holes we give an algorithm
+taking time \((L+a)^{O(t+1)}\), where \(L\) is the input
+length and \(a\) the shorter tile length after division by
+the common divisor. The proof converts paths in two trees
+into layers of parallel tiles and shifts the layers to shorten
+the paths. A simultaneous bound in the two trees then permits
+parallel changes to arbitrarily tall columns.
+\end{abstract}
+\maketitle
+
+\section{How much of a tiling must be shown?}
+
+A drawing of a tiling need not be an economical proof that a region
+can be tiled. In Figure~\ref{fig:opening} two rectangular arrays,
+or \emph{grids}, suffice. The same two grids work when the number
+of tiles has thousands of binary digits. Most of a disk can be far
+from any corner. Can one always find a tiling that is simple to
+describe there?
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[diagram]
+\foreach \k/\dx in {0/0,1/7.08}{
+ \begin{scope}[shift={(\dx cm,0cm)}]
+ \begin{scope}[x=.232cm,y=.232cm]
+   \fill[sky!84] (0,0) rectangle (10,20);
+   \fill[sand] (10,0) rectangle (20,10);
+   \ifnum\k=0
+     \foreach \x in {2,4,6,8}{\draw[fine] (\x,0)--(\x,20);}
+     \foreach \y in {5,10,15}{\draw[fine] (0,\y)--(10,\y);}
+     \draw[fine] (15,0)--(15,10);
+     \foreach \y in {2,4,6,8}{\draw[fine] (10,\y)--(20,\y);}
+     \node[above] at (5,20){\(5\) columns};
+     \node[above] at (15,10){\(2\) columns};
+   \else
+     \node[align=center] at (5,10){width \(a\)\\height \(b\)};
+     \node[align=center] at (15,5){width \(b\)\\height \(a\)};
+     \draw[fine,{Bar}-{Bar}] (0,21.6)--(10,21.6);
+     \node[above] at (5,21.6){\(D\)};
+     \draw[fine,{Bar}-{Bar}] (10,11.6)--(20,11.6);
+     \node[above] at (15,11.6){\(D\)};
+     \draw[fine,{Bar}-{Bar}] (-1.6,0)--(-1.6,20);
+     \node[left] at (-1.6,10){\(2D\)};
+   \fi
+   \draw[frame] (0,0)--(20,0)--(20,10)--(10,10)--(10,20)--(0,20)--cycle;
+   \draw[frame] (10,0)--(10,10);
+ \end{scope}
+ \ifnum\k=0
+   \node[below] at (2.32,-.12){Thirty \(2\times5\) tiles};
+ \else
+   \node[below] at (2.32,-.12){Two grids at every scale};
+ \fi
+ \end{scope}
+}
+\end{tikzpicture}
+\caption{When \(D\) is a multiple of \(ab\), the two arrays on
+the right use \(3D^2/(ab)\) tiles. At the left \(D=10\).}
+\label{fig:opening}
+\end{figure}
+
+A \emph{grid region} is a finite union of closed unit squares
+with integer vertices. A \emph{disk} is a nonempty grid region
+with connected interior and connected complement in the plane.
+Throughout we require the region to have connected interior.
+Its holes are the bounded components of its complement.
+These correspond to bounded edge components of the missing
+unit cells. Two such components can meet at a vertex of
+their closures.
+
+The input consists of horizontal and vertical lines of integral
+coordinates and a selection of the bounded cells of their
+arrangement. Take the closure of the selected cells. Equivalently
+we may give polygonal contours with the occupied side specified.
+Write \(k\) for the total number of lines and \(L\) for the binary
+input length, including the two positive integral tile sides
+\(u,v\). A tiling covers the region exactly. Tiles can be translated
+and independently turned by a right angle. Their interiors must
+be disjoint.
+
+For each of \(d=u,v\), read a hole perimeter as a word.
+Use horizontal and vertical letters recording signed lengths
+modulo \(d\). Combine consecutive letters on the same axis by
+adding their residues, and erase zero letters until no further
+reduction is possible. Call the hole \emph{flat modulo \(d\)}
+if nothing remains. Changing the direction or start of the
+walk does not change this test, as seen in
+Section~\ref{sec:joint}. When \(d=1\) the test always passes.
+
+\begin{theorem}\label{th:main}
+Suppose every hole is flat modulo both \(u\) and \(v\).
+If the region can be tiled, it can be tiled by \(O(k^8)\)
+grids with integral coordinates. The decision problem is in
+\(\NP\).
+\end{theorem}
+
+\begin{theorem}\label{th:algorithm}
+In the same domain let \(t\) count the holes,
+\(g=\gcd(u,v)\) and \(a=\min(u,v)/g\). Decision and
+construction of a grid tiling on success take time
+\((L+a)^{O(t+1)}\). Thus polynomial bit time suffices for
+a bounded number of holes when \(a\) is bounded by a fixed
+polynomial in \(L\).
+\end{theorem}
+
+A grid specifies its enclosing rectangle and the width and height
+of one tile. The two side divisibilities give the number of rows
+and columns. Checking a proposed list uses only comparisons,
+divisibility and area. In particular one can test containment
+against the input cells and pairwise disjointness by their
+coordinate intervals. We will construct short lists without
+putting a bound on the numerical area in Theorem~\ref{th:main}.
+
+\subsection*{What changes at a hole?}
+The hypotheses are automatic for a disk. For a rectangular
+hole the test in modulus \(d\) reduces to divisibility of at
+least one side by \(d\). The two tile lengths can divide
+the same or different sides. Without flatness, a related
+result applies when short rows or columns join the relevant
+holes to the exterior, possibly via other holes. We give
+the bound in Proposition~\ref{pr:short}. The general packing
+question in Problem~55 of the Open Problems Project
+\cite{TOPP} allows the uncovered region to have no prescribed
+shape at all. Section~\ref{sec:scope} explains the distinction.
+
+\subsection*{Relations to earlier work}
+Conway and Lagarias~\cite{CL} developed the group method for
+tilings. Kenyon and Kenyon~\cite{KK} and R\'emila~\cite{Remila}
+studied algorithmic questions for rectangles. Their geometric
+setting motivates the two trees in our argument. The distinction
+between an explicit grid and a polygon with binary corner
+coordinates is important even for simple tiles. Aamand, Abrahamsen,
+Ahle and Rasmussen~\cite{AAAR} give polynomial algorithms in
+the latter model for square tiling and domino packing.
+
+The grid theorem of \cite{Holes} handles arbitrary prescribed
+regions with a bound \(k^{O(k)}\). The one-axis separation theorem
+of \cite{Wide} and its reduction of the bit length of the
+instance do not impose a bound polynomial in \(k\) on the
+number of grids. We use the coordinate collapse of \cite{Holes}
+and the linear column-joining bound in \cite{Strands}. For the
+explicit-area step of Theorem~\ref{th:algorithm} we use the
+uniform algorithms of \cite{Stairs,Labels}. The one-hole
+list in \cite[Lemma 8.1]{Labels} uses two letters from an
+outer turn. Our argument allows several holes and bounds
+all their connecting paths together.
+
+Sections~\ref{sec:joint} and~\ref{sec:outer} control the
+interior labels and then the labels on different contours.
+The result bounds every prefix of a crossing word. Thus
+Section~\ref{sec:join} can divide an arbitrarily tall column
+into windows and normalize them in parallel. The required
+horizontal distance depends on the prefix bound alone.
+Section~\ref{sec:periods} counts the grids using signed areas.
+Section~\ref{sec:long} turns the tree bounds into a search
+over short lists of letters.
+
+\section{A simultaneous bound in two trees}\label{sec:joint}
+
+For now the two lengths are coprime with \(2\le a<b\). The
+region in this section may have arbitrary holes. In an exact
+tiling all tile origins are integral. For instance follow a
+horizontal line missing the vertices, beginning at the integral
+left endpoint of the occupied interval under consideration.
+Every full tile width traversed is integral. Use vertical lines
+for the other coordinate.
+
+\subsection{Labels and levels}
+For \(d=a,b\) use the free product
+\[
+                 G_d=(\Z/d\Z)*(\Z/d\Z).
+\]
+Its horizontal and vertical letters are \(\HH(t),\VV(t)\)
+with arguments read modulo \(d\). Append letters on the right,
+combining adjacent letters on the same axis by addition and
+deleting zeros. The normal form alternates nonzero letters
+from the two factors. Its length is the number of letters.
+
+The skeleton consists of the unit edges and vertices on tile
+sides. A labeling in \(G_d\) assigns elements to the vertices
+so that traveling along a skeleton edge multiplies the label
+by the letter of that signed step. The word around every tile is trivial.
+Changing the start of a closed walk conjugates its word and
+reversal inverts it.
+
+For clarity, the skeleton is a finite connected plane graph.
+Its faces are the tile interiors and the complementary
+components of the region. Each has one connected boundary
+walk, possibly repeating vertices. If every hole is flat
+modulo \(d\), the word on every bounded face is trivial.
+Consequently every closed walk has trivial word. Indeed, one
+may first split at repeated vertices, then fill a simple
+circuit by its bounded faces. Attaching these faces gives
+a disk, so its boundary reduces by backtracking and insertion
+or deletion of face walks. Equivalently, the boundary word
+is a product of conjugates of face words and their inverses.
+Thus starting with the identity at any vertex and following
+paths gives consistent labels everywhere. All perimeter
+tests use only the input contours and binary arithmetic.
+
+A boundary assignment specifies both labels at every boundary
+vertex, with only one value per group even at a point contact.
+Call the assignment \emph{realized} if it extends to the skeleton
+of a tiling. Retiling a rectangle made up of whole tiles
+preserves realization. All perimeter values stay in place, and
+the disk argument extends from its perimeter over the new tiling.
+
+For each \(G_d\) take a tree whose vertices are the cosets
+\(g\HH,g\VV\) of the two factors. Its edges are the elements
+\(g\), each joining the two cosets just displayed. A word gives
+a walk, so the graph is connected. A nonbacktracking cycle
+would give a nonempty alternating reduced word equal to the
+identity. Thus it is a tree, and distance between the midpoints
+of two edges equals the reduced length of the quotient from
+one label to the other. Choose as root the horizontal coset
+of the identity, or its vertical coset. A coset's \emph{level}
+is its graph distance from the root. Adjacent levels differ by
+one. Every positive-level vertex has exactly one lower neighbor.
+The root has none.
+
+On a straight skeleton interval, the coset for the direction
+of travel is constant. Its incident edges are visited periodically
+by unit steps, once each in a period of length \(d\). Thus at
+a positive level there is exactly one residue along this line
+where the other coset is lower. Call it the \emph{low position}.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[diagram]
+ \begin{scope}[x=.295cm,y=.295cm]
+   \foreach \j in {0,3,6,9,12}{\draw[tileB] (\j,0) rectangle ++(3,5);}
+   \draw[frame] (0,0) rectangle (15,5);
+   \foreach \j in {0,5,10,15}{\fill[sea] (\j,0) circle[radius=2.1pt];}
+   \foreach \j in {3,6,9,12}{
+      \draw[route] (\j,.15)--(\j,4.87);
+   }
+   \node[above] at (7.5,5.55){A block of five tiles};
+   \foreach \j in {0,5,10,15}{\node[below] at (\j,-.26){\(\j\)};}
+   \node[below] at (7.5,-2){Low positions modulo five};
+ \end{scope}
+ \begin{scope}[shift={(7.32cm,0)},x=.295cm,y=.295cm]
+    \draw[tileB] (0,0) rectangle (15,5);
+    \foreach \j in {0,5,10}{\draw[tileA] (\j,5) rectangle ++(5,3);}
+    \foreach \j in {3,6,9,12}{\draw[fine] (\j,0)--(\j,5);}
+    \draw[frame] (0,0) rectangle (15,8);
+    \draw[route] (.13,5)--(14.87,5);
+    \foreach \j in {0,5,10,15}{\fill[sea] (\j,5) circle[radius=2.25pt];}
+    \node[above] at (7.5,8.52){A strip across a high side};
+    \node[below] at (7.5,-.30){Steps of three below};
+    \node[below] at (7.5,-2){Steps of five above};
+ \end{scope}
+\end{tikzpicture}
+\caption{The two progressions for \(d=5,h=3\). On the left,
+neighboring tiles of width three align at the high vertical
+seams. On the right the two sets of dividing points have only
+the extreme endpoints in common.}
+\label{fig:block}
+\end{figure}
+
+A tile has one \emph{designated coset} in each group. In
+\(G_d\) take the coset along a side of the \emph{other} length.
+The two choices agree, since the connecting side has length
+\(d\). The \emph{weight} of the tile is the sum of the two
+designated levels. The cosets used for this weight are in
+opposite physical directions.
+
+\begin{theorem}[Joint height bound]\label{th:height}
+For a realized boundary assignment let \(C\) be the maximum,
+over the unit boundary edges, of the sum of their two
+direction-coset levels. In any realization minimizing the sum
+of all tile weights, every tile has weight less than \(C\).
+In particular there is a realization in which \emph{both}
+labels at every skeleton vertex have reduced length at most
+\(C+2\).
+\end{theorem}
+\begin{proof}
+A minimum exists by integrality and finiteness. The number
+\(C\) is positive since at a boundary turn the incident
+cosets in either tree are adjacent. Write \(M\) for the greatest
+tile weight in a minimum and suppose \(M\ge C\).
+
+Choose one of the two moduli, now called \(d\), for which a
+tile of weight \(M\) has positive designated level. Call the
+other modulus \(h\). Among all tiles of weight \(M\), maximize
+the level \(m\) of the designated coset in \(G_d\). Put
+\(n=M-m\). Call the direction of this coset horizontal. Thus the
+chosen tile has width \(h\), height \(d\), and its other
+designated coset is vertical in \(G_h\). In this proof call
+such a tile blue and its transpose gold, as in
+Figure~\ref{fig:block}. Either of \(d,h\) may be larger.
+
+Call a vertical side of the chosen tile high if its coset in
+\(G_d\) has level \(m+1\). Call a horizontal side high if its
+coset in \(G_h\) has level \(n+1\). Each high side has
+directional sum \(M+1\). No part of positive length can
+therefore be exposed on the boundary.
+
+\smallskip
+\noindent\emph{Building the first block.}
+Across a high vertical side a touching tile cannot be gold.
+Its designated \(G_d\) level would be \(m+1\). Its designated
+\(G_h\) coset would be adjacent to the common vertical coset
+of level \(n\), so its level would be at least \(n-1\).
+A weight above \(M\) is impossible, and equality would
+contradict the choice of \(m\).
+
+A touching blue tile uses the common vertical \(G_h\) coset.
+Its horizontal \(G_d\) coset is the unique lower neighbor of
+the high vertical coset, as the other choice gives weight
+\(M+2\). Its two ends on the common line are therefore at
+the same positions modulo \(d\) as those of the original tile.
+The intervals have length \(d\) and overlap positively, so they
+coincide. Both designated cosets of the new tile agree with
+those of the original one.
+
+Continue the row in each direction across the high vertical
+sides. Its dividing positions advance by \(h\) along a single
+horizontal \(G_d\) coset of level \(m>0\). Since \(\gcd(d,h)=1\),
+the low position is reached once every \(d\) steps. The result
+is a block of \(d\) blue tiles, of size \(dh\times d\). Its
+outside vertical sides have level \(m-1\) in \(G_d\).
+
+\smallskip
+\noindent\emph{The only two neighbors of a block.}
+Consider a high top or bottom side of this block. Its
+horizontal cosets have levels \(m\) in \(G_d\) and \(n+1\)
+in \(G_h\). A neighboring blue tile must have designated
+\(G_h\) level \(n\), so it aligns with the blue columns by
+the low positions modulo \(h\). A neighboring gold tile
+must have designated \(G_d\) level \(m-1\), so its ends lie
+at the low positions modulo \(d\).
+
+Both progressions start at the left end of the block.
+Neither type can overhang either end. A switch of type inside
+the interval would require an interior dividing point common
+to both progressions. There is none, by coprimality. The
+entire side therefore meets another aligned blue block or
+an entire strip of \(h\) gold tiles. Every tile just described
+has weight \(M\).
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[diagram]
+ \foreach \k/\dx in {0/0,1/4.68,2/9.36}{
+  \begin{scope}[shift={(\dx cm,0cm)},x=.208cm,y=.208cm]
+    \ifnum\k<2
+      \ifnum\k=0 \def\cy{0}\def\ty{10}\else \def\cy{3}\def\ty{0}\fi
+      \foreach \x in {0,3,6,9,12}{
+        \foreach \y in {0,5}{\draw[tileB] (\x,\cy+\y) rectangle ++(3,5);}
+      }
+      \foreach \x in {0,5,10}{\draw[tileA] (\x,\ty) rectangle ++(5,3);}
+      \draw[frame] (0,0) rectangle (15,13);
+    \else
+      \foreach \x in {0,5,10}{
+        \foreach \y in {0,3,6,9,12}{\draw[tileA] (\x,\y) rectangle ++(5,3);}
+      }
+      \draw[frame] (0,0) rectangle (15,15);
+    \fi
+  \end{scope}
+ }
+ \draw[->,draw=ink,line width=.82pt] (3.47,1.31)--(4.31,1.31);
+ \node[below] at (1.56,-.05){Two blocks};
+ \node[below] at (6.24,-.05){After the shift};
+ \node[below] at (10.92,-.05){Retiled square};
+\end{tikzpicture}
+\caption{A strip moves across the whole stack. The first
+two drawings show the same rectangle before and after this
+operation. When a third block has been acquired, the square
+can be retiled in the other orientation.}
+\label{fig:stack}
+\end{figure}
+
+\smallskip
+\noindent\emph{Moving the whole stack.}
+Take a stack of aligned blue blocks obtained in this way.
+The horizontal coset in \(G_d\) is shared, because advancing
+by \(d\) has no effect. Likewise the vertical coset in
+\(G_h\) is shared. Suppose its high top meets a gold strip.
+Retile the union by putting the strip underneath, moving
+the stack up by \(h\). Figure~\ref{fig:stack} illustrates
+the exchange.
+
+In \(G_h\) the blue tiles retain their vertical coset of
+level \(n\), and the top is still high. In \(G_d\) the
+vertical coset through the left edge still has level \(m-1\),
+so the new horizontal coset of the blue tiles has level at
+most \(m\). Each gold tile has designated \(G_d\) level
+\(m-1\) and its horizontal \(G_h\) coset is incident to the
+vertical one of level \(n\), so it has level at most \(n+1\).
+Thus no tile in the new rectangle exceeds \(M\). All the old
+ones had weight \(M\), and their total count is unchanged.
+Minimality forces every new weight to be \(M\). The outside
+vertical sides of the translated stack still have level
+\(m-1\) in \(G_d\). The same argument works downward.
+
+Across a high top, grow one block or move the whole stack
+upward in this way. The top ordinate increases strictly.
+It cannot increase indefinitely. If \(n=0\), all tops would
+be high, which is impossible. Otherwise stop at a low top in
+the vertical \(G_h\) progression. Now grow or shift downward
+until the bottom too is low. Each shift preserves the horizontal
+levels of the stack in \(G_h\), in particular the low top.
+The first low ends are \(h\) blocks apart because the successive
+block boundaries have step \(d\) modulo \(h\).
+
+The stack is now a square of side \(dh\). Retile it by gold
+tiles. All their vertical sides in \(G_d\) use the level-\((m-1)\)
+coset through the left boundary. All their horizontal sides
+in \(G_h\) use the level-\((n-1)\) coset through the bottom
+boundary. Thus the weight of each tile has fallen by two.
+This contradicts minimality.
+
+At each skeleton vertex and for either group, the incident
+side coset of any tile containing the vertex on its boundary
+is either designated or adjacent to its designated coset.
+Its level is at most \(M+1\). Traveling from the identity edge
+through the root to the vertex label edge gives length at most
+\(M+2\) between midpoints. This proves the final assertion.
+\end{proof}
+
+\section{Keeping several boundary components close}\label{sec:outer}
+
+There is a second source of long words. Even if every hole
+has trivial perimeter word, the label at a hole corner might
+be far from any exterior label. In a tree this would leave
+a long path with no boundary information along its interior.
+We show that such a path can always be shortened.
+
+\subsection{The marked subtree}
+Use coprime lengths \(1\le a<b\). When \(a=1\), omit
+\(G_1\) throughout. Put the identity at an outer turn in each
+group. Mark the direction coset of each straight boundary run
+in the corresponding tree. Split runs at every turn, including
+a vertex with four incident boundary edges. Let \(m_0\) count
+the runs, with multiplicity. The number of runs is also the
+number of turns, counting the two passages at a double point.
+Every mark is an endpoint of a turn label edge. Use the
+horizontal mark at the chosen outer turn as root.
+
+In each tree let \(K\) be the smallest subtree containing all
+marks. The marks on any connected part of the boundary graph
+form a connected subtree, since each turn links the marks of
+the two meeting runs. Branch vertices of \(K\) have degree at
+least three in \(K\).
+
+\begin{theorem}\label{th:layers}
+If a tiling with both labelings exists, one can choose a tiling
+such that in each tree every path of \(K\) with all interior
+vertices unmarked and of degree two in \(K\) has at most
+three edges. In particular each \(K\) has at most
+\(3(2m_0-3)\) edges.
+\end{theorem}
+
+We give the proof in stages. Among all tilings admitting the
+labelings minimize the sum of the distances of the marks to
+their roots, counted once per run and summed over both groups.
+Keep the resulting boundary assignments fixed for the next
+lemma. In one group \(G_d\), write \(h\) for the other tile
+length. Thus \(d>1\) and \(h\) may equal one.
+
+\begin{lemma}\label{le:hull}
+For the fixed assignments there is a realization in which
+all designated cosets in \(G_d\) lie in \(K\).
+\end{lemma}
+\begin{proof}
+Use distance to \(K\) as level. A positive level gives one
+lower neighbor. At level zero each neighbor has level zero
+or one. Minimize the sum of the designated levels in this
+one group. Suppose their maximum \(M\) is positive. Choose
+a tile attaining \(M\), transposing the picture to give the
+tile width \(h\) and height \(d\).
+
+As in Theorem~\ref{th:height}, the vertical sides have
+level \(M-1\) or \(M+1\), with at least one high side.
+Across a high side neither the boundary nor a tile of the
+other orientation can occur. The touching tiles must have
+their ends at the unique low residue on that line, so they
+align. Continuing the row gives a full \(hd\) by \(d\)
+block between successive low positions in steps of \(h\).
+The two outer vertical sides have level \(M-1\). Its bottom
+has level \(M\), so no positive part of the bottom is exposed.
+
+A neighbor of width \(h\) below has designated level \(M\)
+and hence gives a lower block, even if it overhangs. Otherwise
+all neighbors below have width \(d\) and both ends at low
+positions, since their designated vertical cosets are adjacent
+to the common horizontal one. These positions include both
+ends of the block and repeat every \(d\). Thus there is a full
+strip of height \(h\) below it. Move the strip above the block,
+moving the block down by \(h\). The strip retains its vertical
+coset. The block's new horizontal coset is adjacent to it,
+so has level at most \(M\). Equality follows from minimality.
+The two boundary assignments are preserved by rectangular
+replacement. We can therefore repeat the argument with
+a strictly lower block, which is impossible.
+\end{proof}
+
+\subsection{From tree edges to plane regions}
+Suppose that a path forbidden by Theorem~\ref{th:layers}
+exists in the \(d\) tree. Direct it away from the root, which
+cannot be an interior vertex of this path. Denote its edges in
+order by \(e_0,\ldots,e_s\), \(s\ge3\), using the same symbols
+for their group elements. Take the realization of
+Lemma~\ref{le:hull}.
+
+Cut the tree at \(e_i\). Form \(E_i\) from all closed tiles
+whose designated coset is on the far side of the cut. Also
+include the closure of each complementary component whose
+boundary marks are on that side. These marks are connected and
+cannot straddle the cut, since at least one endpoint of \(e_i\)
+is unmarked. In fact the marks of each component stay on
+the same side of \emph{all} cuts, since there are no interior
+marks. The unbounded component stays on the root side.
+Each \(E_i\) is nonempty because the far part of \(K\)
+contains a mark. We obtain bounded, nested unions of cells
+\[
+                      E_0\supseteq\cdots\supseteq E_s.
+\]
+A hole on the far side lies in \(E_s\) with its perimeter.
+A complementary component on the root side is outside the
+interior of \(E_0\), including its perimeter. Thus the two
+extreme sets may touch original contours.
+
+Each horizontal unit edge separating the classes of the cut
+has direction coset equal to the horizontal endpoint of \(e_i\).
+Indeed its direction coset is equal or adjacent to the designated
+coset of each incident tile. If a complementary component
+is incident there, use the direction mark itself on its side.
+The path between these two cosets passes through the direction
+coset and crosses \(e_i\). The same argument applies vertically.
+Thus at every turn of \(E_i\), including a point contact, the
+label is the edge \(e_i\). By abelianization all such turns have
+one pair of coordinate residues \((u_i,v_i)\) modulo \(d\).
+Each boundary run ends at turns, so \(E_i\) is a union of
+\(d\) by \(d\) squares in that residue grid. These sets need
+not be connected or simply connected.
+
+The layer between \(E_i\) and \(E_{i+1}\) consists exactly
+of the tiles with the intervening designated coset. Indeed all
+designated cosets belong to \(K\), the intervening vertex has
+degree two there, and no complementary component changes
+side. If the intervening coset is horizontal, call the layer
+an \(X\)-step. It is tiled by rectangles of width \(h\)
+and height \(d\), and
+\begin{equation}\label{eq:layer}
+ e_{i+1}=e_i\HH(q_i h),\qquad
+  1\le q_i<d,\qquad
+ (u_{i+1},v_{i+1})\equiv(u_i+q_i h,v_i)\pmod d .
+\end{equation}
+Here the two edges are distinct and \(h\) is invertible
+modulo \(d\). The other possibility is a \(Y\)-step given
+by transposition, with \(\VV\) in place of \(\HH\).
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[diagram]
+\foreach \k/\dx/\u in {0/0/2,1/7.15/6}{
+ \begin{scope}[shift={(\dx cm,0cm)}]
+ \begin{scope}[x=.40cm,y=.40cm]
+   \foreach \x in {0,2,...,10}{
+     \foreach \y in {0,3,6,9}{
+       \draw[tileA] (\x,\y) rectangle ++(2,3);
+     }
+   }
+   \filldraw[fill=sky!70,draw=ink,line width=.8pt]
+     (\u,3) rectangle ++(6,6);
+   \node at (\u+3,6){\ifnum\k=0\(B\)\else\(B'\)\fi};
+   \draw[frame] (0,0) rectangle (12,12);
+   \draw[route] (0,3)--(12,3);
+   \foreach \x in {0,\u,\u+6,12}{
+     \filldraw[draw=white,fill=rust,line width=.45pt] (\x,3) circle(2.3pt);
+   }
+   \draw[fine,{Bar}-{Bar}] (0,13)--(\u,13);
+   \node[above] at (\u/2,13){\(\u\)};
+   \ifnum\k=0
+     \draw[fine,{Bar}-{Bar}] (8,13)--(12,13);
+     \node[above] at (10,13){\(4\)};
+   \fi
+   \node[below] at (6,-.25){\ifnum\k=0\(q=1\)\else\(q'=3\)\fi};
+ \end{scope}
+ \end{scope}
+}
+\draw[->,draw=ink,line width=.85pt] (5.1,2.4)--(6.85,2.4);
+\node[above] at (5.975,2.44){\(\delta=4\)};
+\end{tikzpicture}
+\caption{An \(X\)-step with \(d=3\), \(h=2\) inside the
+square \(A\). Moving the inner square right by four preserves
+the two groups of labels as in Lemma~\ref{le:translate}.
+Along the marked horizontal line the last two anchors coincide
+after translation.}
+\label{fig:slide}
+\end{figure}
+
+\subsection{Moving one layer}
+\begin{lemma}\label{le:translate}
+Write \(A=E_i\), \(B=E_{i+1}\), \(q=q_i\) for an \(X\)-step.
+Translate \(B\) horizontally by
+\[
+                \delta=h(q'-q),\qquad 0\le q'\le d
+\]
+with \(q'\) integral. The translated set \(B'\) remains in
+\(A\). The new layer can be tiled in the original orientation
+with the following perimeter labels. In \(G_d\) the turn value
+of \(A\) stays \(e_i\), while that of \(B'\) becomes
+\(e_i\HH(q'h)\). In \(G_h\) both perimeters keep their labels,
+carrying those of \(B\) with it. The transposed statement
+holds for a \(Y\)-step.
+\end{lemma}
+\begin{proof}
+Consider the open horizontal slabs of height \(d\) between
+successive levels congruent to \(v_i\) modulo \(d\). Throughout
+each slab both sets are constant unions of intervals. In an
+interval of \(A\) meeting \(B\), let the left and right margins
+be the lengths before the first and after the last interval
+of \(B\). Both are multiples of \(h\) by the old tiling.
+By \eqref{eq:layer} they are at least \(qh\) and \((d-q)h\),
+respectively. The new margins, obtained by adding \(\delta\)
+and subtracting it, remain nonnegative multiples of \(h\).
+The gaps between intervals of \(B\) keep their lengths.
+This proves tileability slab by slab, and containment at
+every intermediate translation by \(t\delta\), \(0\le t\le1\),
+using closure at the slab boundaries.
+
+In \(G_d\), at each slab boundary use
+\[
+                          e_i\HH(x-u_i)
+\]
+on the layer and both perimeters. Propagate vertically along
+tile sides from the slab bottom. A whole height \(d\) returns
+to the same value. The two perimeter grids have exactly the
+required horizontal residues, giving the specified labels
+even where a margin is now zero.
+
+It remains to check \(G_h\) when \(h>1\). Fix a horizontal
+line at a slab boundary. Its intersection with
+\(A\setminus\operatorname{int}(B)\) lies entirely on the old
+skeleton, including both perimeters. Indeed every tile of
+the layer has its bottom and top at slab boundaries. This
+follows by subdividing each generic vertical interval of
+the layer into lengths \(d\) from its endpoint. The same
+property holds for the new layer. Call points of either
+perimeter on our line \emph{anchors}, reading labels at lattice
+points. See Figure~\ref{fig:slide}.
+
+Any two anchors in a common connected interval of the new
+section came from one connected interval of the old one.
+Move the anchors continuously by zero or \(t\delta\)
+according to their perimeters. Each stays in a single
+connected interval of the section of \(A\). Neither enters
+a moving open interval of the section of
+\(\operatorname{int}(B)+(t\delta,0)\), by containment for a
+fixed anchor and by translation for a moving one. A positive
+open interval separating the anchors at the start would
+therefore still separate them at the end. This proves the
+claim, including the case of coincident new anchors.
+
+The old labels along each old interval propagate by \(\HH\).
+Since \(h\mid\delta\), the transported labels of the anchors
+agree under horizontal propagation on the new intervals.
+Extend accordingly, using that each nonempty interval has
+anchors at its ends. Within a slab the left end of each
+positive interval of layer tiles is on one of the perimeters
+throughout and its labels propagate vertically by \(\VV\).
+Every tile side parallel to that end is at distance a multiple
+of \(h\) from it. The same vertical labels therefore work on
+each such side, including the right end. Coincident vertical
+perimeter segments agree by their endpoints and vertical
+propagation. This establishes all required consistencies.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:layers}]
+For each axis separately replace the entries \(q_i\) by
+\(q'_i\in[0,d]\) with the same total sum and at most one entry
+outside \(\{0,d\}\). Use the quotient and remainder
+of the sum upon division by \(d\), padding by zeros.
+
+Translate each \(E_j\) by the sum of the translation vectors
+for steps \(i<j\). The extreme sets \(E_0,E_s\) do not move.
+Each neighboring pair has the required relative translation
+and hence stays nested. Retile all the resulting layers by
+Lemma~\ref{le:translate}. A point shared by two nonconsecutive
+perimeters is on every intervening perimeter by nesting.
+The propagated assignments thus agree there as well.
+
+In \(G_h\) no original boundary labels change. In \(G_d\)
+start with \(e'_0=e_0\) and right multiply in order by the
+new letters \(\HH(q'_ih)\) or \(\VV(q'_ih)\). Left translation
+of all labels on a layer is allowed, so each step can start
+with its new first edge. On the unchanged inner part \(E_s\)
+multiply all labels on the left by \(e'_s e_s^{-1}\), keeping
+the outer part unchanged. This agrees on both extreme
+perimeters, including contacts with original contours.
+Consequently all root-side marks are fixed and all far-side
+marks move by the same tree isometry.
+
+The path from the root to every far-side mark originally
+passed through the midpoints of \(e_0,e_s\) in that order.
+The distance between them was \(s\ge3\). The new distance
+from \(e_0\) to \(e'_s\) is at most two, since at most two
+new letters are nontrivial. By the triangle inequality every
+far-side mark is strictly closer to the root. There is at
+least one, contradicting the original minimization over
+both groups.
+
+All leaves of \(K\) are marked. With at most \(m_0\) distinct
+marks there are at most \(m_0-2\) unmarked branch vertices.
+Suppressing the unmarked degree-two vertices leaves at most
+\(2m_0-3\) edges. Each stood for at most three edges.
+\end{proof}
+
+\begin{corollary}\label{co:words}
+For coprime lengths \(1\le a<b\), a tileable region with
+all hole words trivial in both groups has a tiling with every
+skeleton label of length at most \(12m_0+2\).
+\end{corollary}
+\begin{proof}
+Take the two assignments of Theorem~\ref{th:layers}. The
+direction levels are at most \(6m_0\) on the boundary, so
+\(C\le12m_0\). Take a joint minimum for these assignments
+and apply Theorem~\ref{th:height}.
+
+For \(a=1<b\) use \(G_b\) alone. The weight of a bar is
+the level of its designated coset along a unit side. In a
+minimum-sum realization the largest bar weight \(M\) is
+less than the greatest boundary direction level \(C\).
+Indeed, if \(M\ge C>0\), the first block argument in
+Theorem~\ref{th:height} with \(d=b\), \(h=1\) gives a square
+of \(b\) parallel bars. Retiling in the other direction gives
+all bars level \(M-1\), a contradiction. The same bound on
+skeleton labels follows.
+\end{proof}
+
+\section{Joining columns without paying for the height}\label{sec:join}
+
+\subsection{Phases and prefixes}
+Keep \(1\le a<b\) coprime and put \(P=ab\).
+Now let \(\AAa\) always mean a tile of width \(b\) and
+height \(a\), and \(\BB\) its transpose. A \emph{channel}
+consists of consecutive unit columns with the same full
+vertical interval, with no tile crossing its top or bottom.
+Tiles may overhang either end.
+
+In a unit column read the incident tiles from bottom to top.
+The \emph{phase} of a tile of width \(w\) is its left
+coordinate modulo \(w\). Write a letter giving type and phase.
+The resulting word and the column index recover the positions
+of all incident tiles, since a tile in column \(x\) with
+phase \(r\) starts at \(x-\res{x-r}w\), where the brackets
+give the least nonnegative residue. Keeping the letters of
+one type at a time gives two projected lists.
+
+A run is a maximal nonempty constant part of one list.
+In the \(\AAa\) list delete \(b\) consecutive copies of a
+phase at a time. In the \(\BB\) list use \(a\). These rules
+have unique reduced forms. They are precisely the normal
+forms in a free product of cyclic groups, one factor per
+phase, of order the width of the type. Equivalently, two
+available deletions commute when disjoint and have the same
+result when they overlap. Induction then gives uniqueness.
+
+The reduced pair stays the same throughout a channel.
+At a cut between columns the tiles crossing the cut are
+unchanged. Between them the ending and starting tiles have
+the cut phase in their respective types. Since their total
+heights agree, the change in the two counts is an integral
+multiple of \((b,-a)\). Hence both changes preserve the
+reductions.
+
+\begin{lemma}\label{le:prefix}
+In a tiling as in Corollary~\ref{co:words}, for any prefix
+of any full column interval the two reduced lists together
+have at most \(R=48m_0+8\) runs. The same holds on rows.
+\end{lemma}
+\begin{proof}
+Take the left unit-grid line of the column from the bottom
+of the interval to the given prefix boundary. For each tile
+detour to its left side, up and back. In \(G_b\), an
+\(\AAa\) tile with left offset \(\delta\) contributes
+\[
+                \HH(-\delta)\VV(a)\HH(\delta).
+\]
+A \(\BB\) tile contributes the identity. At this column
+different phases of type \(\AAa\) give different offsets.
+Deleting \(b\) copies leaves the word unchanged. Each remaining
+run contributes a nonzero vertical letter by coprimality.
+Between runs is a nonzero horizontal letter. Thus the number
+of runs is at most the length of the walk's reduced word,
+which is at most \(2(12m_0+2)\) by its endpoint labels.
+Use \(G_a\) for the other projection. When \(a=1\) the
+second reduced list is empty.
+\end{proof}
+
+\subsection{Why the prefix matters}
+For a column word \(w\), let \(r(w)\) be the sum of the
+two \emph{unreduced} run counts. We use the following
+column-joining estimate.
+\begin{lemma}[{\cite[Lemma 7.2]{Strands}}]\label{le:old}
+Suppose the two prescribed column words \(w,w'\) of a channel
+have the same height and the same reduced pair. If the
+difference of their column indices is at least
+\((r(w)+r(w')+1)P\), the columns can be joined preserving
+every incident tile.
+\end{lemma}
+
+The estimate uses the fact that every \(P\) consecutive
+cuts include a common renewal for each pair of phases of
+opposite types. Sorting a pair of runs at such a cut and
+reducing settled runs from the two ends produces the two
+reduced lists with a middle reserve of whole periods. The
+reserve is converted at a common cut. The proof in
+\cite[Section 7]{Strands} works also for \(a=1\), since
+the unique phase modulo one is zero and a single \(\BB\)
+constitutes a deletion.
+
+The quantity \(r(w)\) can be large even when the two lists
+reduce to the empty pair after every few letters. For
+\(a=2,b=3\), let the left column consist of \(m\) triples of
+\(\AAa\)'s, with phases cycling through \(0,1,2\) from triple
+to triple. At the right use \(m\) pairs of \(\BB\)'s with
+phases alternating between 0 and 1. Both have height \(6m\).
+The bound in Lemma~\ref{le:old} asks for \(2m+1\) periods.
+Each reduced prefix, however, has at most one run.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[diagram,x=1cm,y=1cm]
+ \node[anchor=west] at (0,3.05){Read the column left to right, starting at the bottom};
+ \foreach \i in {0,1,2}{
+    \pgfmathtruncatemacro{\j}{\i+1}
+    \draw[frame,fill=mist] (4*\i,1.58) rectangle ++(4,.77);
+    \node at (4*\i+2,1.965){window \(\j\)};
+ }
+ \foreach \i in {0,1,2,3}{\node[above] at (4*\i,2.33){\(g_{\i}\)};}
+ \foreach \i in {0,1,2}{
+    \draw[->,line width=.73pt,draw=sea] (4*\i+2,1.47)--(4*\i+2,.94);
+ }
+ \draw[fine,fill=mist] (0,0) rectangle (2.85,.8);
+ \draw[tileB] (2.85,0) rectangle (4,.8);
+ \draw[tileB] (4,0) rectangle (5.15,.8);
+ \draw[fine,fill=mist] (5.15,0) rectangle (6.85,.8);
+ \draw[tileA] (6.85,0) rectangle (8,.8);
+ \draw[tileA] (8,0) rectangle (9.15,.8);
+ \draw[fine,fill=mist] (9.15,0) rectangle (10.85,.8);
+ \draw[frame,fill=pale] (10.85,0) rectangle (12,.8);
+ \foreach \x in {1.425,6,10}{\node at (\x,.40){reserve};}
+ \foreach \x/\lab in {3.425/g_1,4.575/g_1^{-1},7.425/g_2,8.575/g_2^{-1},11.425/g_3}{
+    \node at (\x,.40){\(\lab\)};
+ }
+ \foreach \x in {4,8}{
+    \draw[cut] (\x-1.2,.87) rectangle (\x+1.2,-.08);
+    \draw[-{Stealth},line width=.78pt,draw=ink] (\x,-.19)--(\x,-.83);
+ }
+ \draw[frame,fill=mist] (0,-1.76) rectangle (10.85,-.96);
+ \draw[frame,fill=pale] (10.85,-1.76) rectangle (12,-.96);
+ \node at (5.425,-1.36){one reserve of whole periods};
+ \node at (11.425,-1.36){\(g_3\)};
+\end{tikzpicture}
+\caption{Normalization in two passes. Each named pair stands
+for a stack with that reduction. First fill the windows
+independently. Then turn each adjacent pair of inverse stacks
+into a reserve. Widths in the diagram are schematic.}
+\label{fig:window}
+\end{figure}
+
+\begin{theorem}[Joining by windows]\label{th:windows}
+Let two endpoint words have equal heights and equal reductions
+in both types. Suppose every prefix at either end has at most
+\(R\ge1\) reduced runs combined. Then a column-index difference
+of at least \((28R+8)P\) suffices to join the ends while
+preserving their incident tiles.
+\end{theorem}
+\begin{proof}
+Represent a reduced pair \(g\) by a stack \(\ord(g)\)
+with its \(\AAa\) list below its \(\BB\) list. In each
+projection the inverse reverses the runs, replacing each
+length \(j\) by \(w-j\) for deletion modulus \(w\). If \(g\)
+has at most \(R\) runs, \(\ord(g)\) and \(\ord(g^{-1})\)
+each have height less than \(RP\), since every run has
+height less than one period. A \emph{reserve} of height
+\(uP\) consists of \(ua\) phase-zero \(\BB\)'s. Its reduced
+pair is the identity. The height modulo \(P\) depends only
+on the reduced pair and is additive under concatenation.
+
+Normalize each end independently. Partition its column
+into windows at tile boundaries. If the whole height is
+less than \(2RP\), use just one window. Otherwise take
+successive shortest prefixes of height at least \(2RP\)
+and append any final shorter suffix to its predecessor.
+Each tile height is at most \(P\), and immediately before
+reaching the threshold the prefix height is strictly below
+\(2RP\). Thus the windows in
+this case have heights at least \(2RP\) and less than
+\((4R+1)P\).
+
+Let \(g_0,\ldots,g_j\) be the reduced prefix pairs at the
+division points, with \(g_0\) the identity. In window \(i\)
+use the new stack, from bottom to top,
+\[
+           \ord(g_{i-1}^{-1}),\quad
+           \text{reserve},\quad \ord(g_i).
+\]
+The two end stacks fit. In the single short window the first
+is empty and the last comes from the original word by
+deletions. The old and new reductions are \(g_{i-1}^{-1}g_i\).
+Thus the height remaining for the reserve is a nonnegative
+multiple of \(P\).
+
+The original window's reduced pair has at most \(2R\)
+runs, and at most \(4R\) deletion steps occur by height.
+Restoring one deleted block increases the number of runs
+by at most two. Hence there were at most \(10R\) unreduced
+runs. The proposed stack has at most \(2R+1\). Apply
+Lemma~\ref{le:old} in all windows simultaneously, using
+\((12R+2)P\) columns of separation.
+
+Next replace each contiguous pair
+\(\ord(g_i),\ord(g_i^{-1})\) at an internal joint by a
+reserve of its full height, skipping empty pairs. These
+intervals have disjoint interiors. By Lemma~\ref{le:old}
+another \((2R+2)P\) separation suffices for all of them.
+Continue untouched stacks by straight renewals.
+Figure~\ref{fig:window} shows the result. From either end
+we reach one reserve followed by \(\ord(g_j)\). Both stacks
+are identical in order and phases, since the heights and
+the full reductions agree.
+
+Continue this common stack straight through any unused
+columns and reverse the other normalization. Whenever two
+schedules meet in a column they prescribe exactly the same
+incident tiles, so they fit together. The total distance is
+twice \((14R+4)P\).
+\end{proof}
+
+\section{From long sides to polynomially many grids}\label{sec:periods}
+
+\begin{proposition}\label{pr:clip}
+For a region with all holes flat in both coprime
+moduli, let \(1\le a<b\), \(P=ab\),
+\(R=48m_0+8\) and \(U=28R+8\).
+A gap of length at least \((U+1)P+1\) between consecutive
+vertical input lines can be shortened by \(P\) without changing
+tileability. The statement is symmetric in the two axes.
+\end{proposition}
+\begin{proof}
+Suppose the region can be tiled. Use Corollary~\ref{co:words}
+and take the first and last columns of that gap. Each occupied
+vertical interval persists through the whole gap, giving a
+channel. The two columns in it have the same reduced pair,
+and Lemma~\ref{le:prefix} applies at both ends. Move the
+last one and everything beyond it left by \(P\). The
+column-index difference is still at least \(UP\). The phases
+of the translated endpoint tiles are unchanged. Use
+Theorem~\ref{th:windows} to fill each shortened channel.
+The endpoints preserve every crossing with the rest of
+the tiling.
+
+Conversely extend across a generic vertical cut in the gap
+by a whole period in every occupied interval. Each crossing
+tile extends to a row of tiles and the remainder translates.
+Both operations keep the pattern of occupied arrangement
+cells. Each affected contour run changes length by a multiple
+of \(P\), preserving every perimeter word.
+\end{proof}
+
+Shorten all gaps on both axes independently, using the
+proposition anew at each step. The new geometry stays in
+the same class. For a positive gap length \(D\), write
+\(D-1=jP+r\), \(0\le r<P\), and retain
+\begin{equation}\label{eq:gap}
+                         \min(j,U)P+r+1.
+\end{equation}
+Thus the number of arithmetic steps does not depend on the
+number of periods removed. By Proposition~\ref{pr:clip} the resulting extent on
+either axis is at most \(k(U+1)P\).
+
+\subsection{Coordinate collapse}
+We give the argument from \cite[Section 3]{Holes} to make
+clear how the count and the inverse construction work.
+Translate the minimum coordinates to zero. Every integer
+has a unique expression
+\begin{equation}\label{eq:crt}
+             z=ia+jb+\nu P,\quad
+             0\le i<b,\quad 0\le j<a,\quad \nu\in\Z.
+\end{equation}
+This follows by reduction modulo \(b\) and \(a\).
+Retain in each index the values occurring on the input
+lines, including zero. Replace \(i,j\) by their greatest
+retained predecessors or themselves, leaving \(\nu\)
+unchanged.
+
+The map fixes the given lines. A step of length \(a\)
+advances \(i\) by one with possible wraparound, increasing
+\(\nu\) on wraparound. Thus it maps to a nonnegative
+multiple of \(a\). The statement for \(b\) is symmetric.
+Apply this change first to the horizontal coordinates of
+tile sides. In any generic row each occupied interval is
+a succession of widths \(a,b\), so its image stays ordered
+with the same endpoints. Drop collapsed tiles. Each survivor
+is a grid one tile high. Now use the vertical coordinate map
+on these grids and argue by generic columns. This works
+even though comparisons of unrelated coordinates might
+reverse during a collapse.
+
+For later use, in any interval of length \(jP\) the number of
+distinct remaining levels is at most \(k^2(j+4)\). There are
+at most \(k^2\) pairs of retained indices, and the first two
+summands of \eqref{eq:crt} together lie in \([0,2P)\).
+
+\subsection{Counting by signed areas}
+A smaller bound than the product of the level counts uses
+the rank change for multiplicities of \cite[Section 7]{Wide}.
+On each axis let \(I,J\) be the two sets of retained indices.
+Starting ranks at zero, put
+\[
+  \rho(z)=\frac{\operatorname{rank}_I(i)}{|I|}
+         +\frac{\operatorname{rank}_J(j)}{|J|}+\nu
+    \quad\text{for }z=ia+jb+\nu P .
+\]
+In particular \(\abs{\rho(z)-z/P}<2\). On a positive grid
+side of length divisible by \(a\), the index \(j\) is fixed
+and the order is given by \(\nu\) and then \(i\). Hence
+\(\rho\) increases by at least \(1/|I|\ge1/k\). The same is
+true for a positive multiple of \(b\), using \(J\) instead.
+
+Give each rectangle the product of the two directed
+differences of \(\rho\), always taking the larger original
+coordinate last. Every grid contributes at least \(1/k^2\).
+The product can be negative on other rectangles, but is
+additive under rectangular subdivision by telescoping in
+each coordinate. Subdivide the grids and the occupied input
+cells into their common refinement. Thus the sum over the
+grids equals the sum over the occupied input cells. On one
+axis the sum of absolute differences of \(\rho\) between
+consecutive input lines is at most \(W/P+4k\), where \(W\)
+is the shortened extent there. With \(H\) the other extent,
+\begin{equation}\label{eq:piece}
+  \#\{\text{grids}\}
+  \le k^2(W/P+4k)(H/P+4k)
+  = O\bigl(k^4(m_0+1)^2\bigr).
+\end{equation}
+
+To restore all deleted periods in a gap, use a cut half a
+unit past its lower coordinate, missing every grid edge
+parallel to the cut. Increase each crossing grid by the
+whole deleted length there, and translate later grids by
+that amount. This adds whole rows or columns to the arrays
+without creating any new grid. The rule is valid also in
+a gap crossing a hole.
+
+\subsection{Removing a common divisor}\label{sec:gcd}
+We explain the splitting step of \cite{Holes} and check the
+topology here. Let \(g=\gcd(u,v)\) and write the lengths as
+\(ga,gb\), \(a\le b\). Color each occupied arrangement
+cell by a pair of residues modulo \(g\). The first is the
+left endpoint of the horizontal occupied interval through
+a generic point in the cell. The second is the bottom
+endpoint of the vertical occupied interval there. These
+residues are constant on the open cell.
+
+In an integral tiling they are exactly the two residues
+of the lower left corner of the covering tile. Hence each
+tile lies in one color class and one of its components for
+edge adjacency. On each component every vertical side
+coordinate must have the specified first residue and every
+horizontal one the second. Reject any discrepancy. Discard
+unused levels and translate and divide by \(g\) in each
+component separately. Figure~\ref{fig:gcd} shows a split. The operation uses
+only the binary input and at most \(k^2\) arrangement cells.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[diagram,x=.48cm,y=.48cm]
+ \begin{scope}
+  \draw[tileB] (0,0) rectangle (4,6);
+  \draw[tileA] (4,1) rectangle (10,5);
+  \draw[frame] (0,0)--(4,0)--(4,1)--(10,1)--(10,5)--(4,5)--(4,6)--(0,6)--cycle;
+  \node at (2,3){\((0,0)\)};
+  \node at (7,3){\((0,1)\)};
+  \node[below] at (5,-.45){Before division by two};
+  \draw[fine,{Bar}-{Bar}] (10.55,0)--(10.55,1);
+  \node[right] at (10.55,.5){\(1\)};
+ \end{scope}
+ \draw[->,line width=.84pt,draw=ink] (12.45,3)--(14.85,3);
+ \begin{scope}[shift={(16,0)}]
+   \draw[tileB] (0,0) rectangle (4,6);
+   \draw[tileA] (5,1) rectangle (11,5);
+   \node at (2,3){\(2\times3\)};
+   \node at (8,3){\(3\times2\)};
+   \node[below] at (5.5,-.45){Two separate coordinates};
+ \end{scope}
+\end{tikzpicture}
+\caption{The two \(4\times6\) tiles meet along a segment
+but have different vertical residues. Translate the two parts
+separately before dividing. The drawings use different scales.}
+\label{fig:gcd}
+\end{figure}
+
+Fix one edge component \(S\) of a color class, and assume
+that the region was tileable. Restrict a tiling and its labels
+to the tiles of \(S\). For \(d=a\) or \(b\) with \(d>1\), use
+the injection
+\begin{equation}\label{eq:embed}
+ G_d\longrightarrow G_{gd},\qquad
+       \HH(r)\longmapsto\HH(gr),\qquad
+       \VV(r)\longmapsto\VV(gr).
+\end{equation}
+Under \eqref{eq:embed} a nonempty reduced word remains
+reduced and nonempty. The
+image of any closed walk on the scaled tile skeleton is the
+word along the corresponding original walk, which is trivial.
+Thus every scaled component has ordinary labels. In particular
+its hole words must be trivial. This gives another rejection
+test on the scaled contours.
+
+Moreover \(S\) has at most as many holes as the original
+region. Suppose a bounded complementary component of \(S\)
+contains no original hole. It cannot meet the unbounded
+exterior. Hence all its open arrangement cells were occupied.
+Some cell across a boundary edge from \(S\) must have a
+different color, since an equal color would put it in \(S\).
+Follow an occupied interval on which the residue differs.
+It stays different along the interval, so one reaches a point
+of the original complement across an edge without entering
+\(S\). This is impossible. Distinct complementary components
+of \(S\) cannot meet the same original hole, which is connected.
+Scaling preserves these conclusions.
+
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+If \(a=b=1\), use one square array per occupied arrangement
+cell of each scaled component. Otherwise apply the coprime
+argument to each component. The total number of turns across
+the components is at most \(4k^2\), because each turn charges
+a corner of an occupied arrangement cell in that component.
+The sum of \eqref{eq:piece} over the components is therefore
+\(O(k^8)\), using the square of the sum to bound the sum
+of squares. Translate and rescale the grids. Their positions
+and dimensions have \(O(L)\) bits each by containment. The
+verification described in Section~1 proves the complexity
+assertion.
+\end{proof}
+
+\section{The long side as part of the input}\label{sec:long}
+
+We now reduce the numerical value of \(b\) while keeping
+\(a\) unchanged. The general change of both sides in
+\cite[Section 7]{Wide} preserves the order of combinations
+of fractional indices. For fixed \(a\) it suffices to
+preserve an order of remainders. Figure~\ref{fig:long} illustrates the change. This is
+closely related to the contraction for a bounded number of grids in
+\cite[Section 4]{Fixed}.
+
+\begin{lemma}\label{le:long}
+On any grid region with \(k\) supporting lines and coprime
+tile lengths \(1\le a<b\), one can change the coordinates
+and replace \(b\) by \(b'\) in polynomial bit time, with
+\[
+              a<b'\le a(k+1),\quad b'\le b,\quad
+                      b'\equiv b\pmod a .
+\]
+The pattern of occupied cells on the ordered lines, the
+tileability and the minimum number of grids are preserved.
+A grid tiling in either direction can be transferred in
+polynomial time in the combined bit lengths of the input
+and the grid tiling.
+\end{lemma}
+\begin{proof}
+Translate both axes to start at zero. List in increasing
+order the remainders modulo \(b\) of the input lines on both
+axes together, including zero. Append \(b\) itself.
+Replace each positive gap \(\delta\) between consecutive
+entries by \(1+\res{\delta-1}a\). If the new total is at
+most \(a\), add \(a\) to the last gap. This is possible
+without exceeding the original total, since it was larger
+than \(a\) and is congruent to the new one modulo \(a\).
+Call the new total \(b'\) and denote the image of a
+remainder \(r\) by \(r'\).
+
+On coordinates with a listed remainder use
+\begin{equation}\label{eq:b}
+                      qb+r\ \longmapsto\ qb'+r'.
+\end{equation}
+This map is strictly increasing, preserves the coordinate
+modulo \(a\), and preserves equality of remainders in the
+respective long moduli. Thus a distance divisible by a
+tile side stays divisible by its corresponding side, in
+either direction.
+
+For a given tiling we can ensure that every grid edge to be
+mapped has a listed remainder. In \eqref{eq:crt} retain
+only the first indices \(i\) of the input coordinates and
+round this index down to its retained predecessor or itself.
+The second index is left alone. This is a coordinate
+collapse as above, since a step of length \(a\) still maps
+to a nonnegative multiple of \(a\) and a step of length
+\(b\) is unchanged. Apply the same argument to whole grids,
+one axis at a time. In particular the collapse can be made
+directly on grid endpoints. The resulting coordinates have
+remainders \(ia\bmod b\) from the list. Map them by
+\eqref{eq:b}, obtaining another grid tiling by order and
+divisibility.
+
+In the reverse direction the remainders of the new input
+lines are precisely the images of the original ones.
+Collapse in this new system first and invert \eqref{eq:b}.
+Neither direction increases the number of arrays.
+\end{proof}
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[diagram,x=.50cm,y=1cm]
+ \foreach \x/\y in {0/6,5/8,10/10,17/11}{
+   \draw[draw=sea,dashed] (\x,-.18)--(\y,-1.30);
+ }
+ \foreach \x in {0,5,10,17}{
+   \draw[frame] (\x,-.16)--(\x,.16);
+   \node[above] at (\x,.16){\(\x\)};
+ }
+ \draw[fine] (0,0)--(17,0);
+ \foreach \x/\v in {2.5/5,7.5/5,13.5/7}{
+    \node[below,fill=white,inner sep=1.2pt] at (\x,-.12){gap \(\v\)};
+ }
+ \foreach \x in {0,2,4,5}{
+    \draw[frame] (6+\x,-1.66)--(6+\x,-1.34);
+    \node[below] at (6+\x,-1.66){\(\x\)};
+ }
+ \draw[fine] (6,-1.50)--(11,-1.50);
+ \foreach \x/\v in {7/2,9/2,10.5/1}{
+   \node[above,fill=white,inner sep=1.2pt] at (\x,-1.39){\(\v\)};
+ }
+ \node[anchor=west] at (17.7,0){\(b=17\)};
+ \node[anchor=west] at (11.7,-1.50){\(b'=5\)};
+\end{tikzpicture}
+\caption{For \(a=3\) retain remainders 0, 5 and 10
+modulo 17. The three gaps 5, 5 and 7 shorten to 2, 2 and 1.
+This example illustrates the order in \eqref{eq:b}.}
+\label{fig:long}
+\end{figure}
+
+\subsection{Enumerating the boundary data}
+
+A shorter long side also preserves triviality of contour
+words. In \(G_a\) every letter keeps its argument modulo \(a\).
+For \(G_b\), reducing a walk by combining neighboring letters
+and dropping zeros involves only comparisons between
+coordinates of input vertices modulo \(b\). Indeed every
+current letter represents a subwalk. Its argument equals
+the net displacement on its axis modulo \(b\), since any
+deleted subword has zero displacement on both axes modulo
+\(b\). The zero tests therefore have identical outcomes with
+\(b'\) and the new coordinates. This works also on paths
+forming only part of a contour.
+
+\begin{lemma}\label{le:enumerate}
+On a connected region with \(N\) unit cells and \(t\) holes,
+for a fixed modulus \(d>1\) one can list boundary assignments
+in time \((N+d)^{O(t+1)}\) so as to include every normalized
+assignment satisfying the path bound of
+Theorem~\ref{th:layers}.
+\end{lemma}
+\begin{proof}
+The boundary graph has at most \(t+1\) connected components.
+Choose the identity at the lowest turn on the leftmost
+vertical line, which is exterior. Given one value on any
+component, propagate along all its edges, rejecting conflicts.
+Thus the exterior component is known.
+
+For an assignment to be listed, the marks of each component
+form a connected subtree of \(K\). Merge intersecting subtrees
+in groups, then contract each resulting subtree to one vertex.
+If there are \(c\) groups, we get a tree with \(c\le t+1\)
+specified vertices and no other leaves. Suppress all unspecified
+vertices of degree two. The remaining unspecified vertices
+number at most \(\max(0,c-2)\). Each edge of the resulting tree
+stands for at most three original edges, by
+Theorem~\ref{th:layers}.
+
+To see how to guess the data without knowing that tree,
+maintain a list of available label edges, initially all turn
+labels of the known component. Use two operations.
+\begin{enumerate}
+\item Choose a turn of an unassigned component. Give it
+the value of any available label right multiplied by a word
+of length at most four. Propagate on this component and add
+all its turn labels to the available list.
+\item At most \(\max(0,t-1)\) times in all, add an auxiliary
+edge given by any available label right multiplied by a word
+of length at most three.
+\end{enumerate}
+These operations suffice. Traverse the tree outward from the
+exterior group. Each mark is incident to a turn label. To
+cross a tree edge to a new group, the starting label and the
+desired turn label are at midpoint distance at most
+\(\tfrac12+3+\tfrac12=4\). Once a group is entered, reach the
+remaining components there through intersecting subtrees,
+using distance at most one at each intersection. To reach an
+unspecified branch vertex use as auxiliary edge the last edge
+into it, at distance at most three from the starting label.
+Use that auxiliary edge thereafter as an incident label at the
+branch vertex. Thus a sequence generating the desired assignment
+exists. Every step has polynomially many choices in \(N+d\).
+There are \(O(t+1)\) steps, each involving only polynomial
+word lengths and time.
+\end{proof}
+
+\begin{example}\label{ex:branch}
+The auxiliary edge is useful even for two rectangular holes.
+Figure~\ref{fig:branch} gives a realized assignment for \(2\)
+by \(3\) tiles. The outer rectangle is \(54\) by \(34\).
+The two missing \(12\) by \(12\) squares start at \((6,8)\)
+and \((32,8)\). Start at the lower left of the board with the
+identity. In \(G_3\) the outer turn labels are the identity
+and \(\VV(1)\). Put
+\[
+     p=\VV(2)\HH(2)\VV(2),\qquad
+     g_j=p\HH(2j)\VV(2)\HH(2)\VV(2)
+                       \quad (j=1,2).
+\]
+In the pictured tiling all turns of hole \(j\) have label
+\(g_j\). Indeed trace the lower and left margins inward.
+The two central \(24\) by \(24\) squares start at \((2,4)\)
+and \((26,4)\), both with label \(p\). Their first left
+margins have widths \(2j\), followed by bottom, left and
+bottom margins of width two. Every turn label in \(G_2\)
+is trivial.
+
+The distance between any two turn labels on different contours
+in \(G_3\) is seven. For the inner pair the common prefix
+\(p\) cancels and the two different horizontal letters combine
+to a nonzero one. The marked hull has a branch vertex
+\(p\HH\) with three paths of length three to the marks.
+A rule using only jumps of length four between turn labels
+would miss this assignment. The auxiliary label \(p\)
+is within three of the identity and within four of both
+hole labels. This concerns the list of assignments, without
+any claim of uniqueness of the tiling.
+\end{example}
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[diagram]
+ \begin{scope}[x=.145cm,y=.145cm]
+   \draw[tileA] (0,0) rectangle (54,34);
+   \draw[tileB] (0,2) rectangle (54,32);
+   \draw[tileA] (2,2) rectangle (50,32);
+   \foreach \x/\l/\j in {2/2/1,26/4/2}{
+      \draw[tileB] (\x,4) rectangle ++(24,24);
+      \draw[tileA] (\x+\l,4) rectangle ++(18,24);
+      \draw[tileB] (\x+\l,6) rectangle ++(18,18);
+      \draw[tileA] (\x+\l+2,6) rectangle ++(12,18);
+      \draw[fill=white,frame] (\x+\l+2,8) rectangle ++(12,12);
+      \node at (\x+\l+8,14){\(g_{\j}\)};
+      \filldraw[draw=white,fill=rust,line width=.45pt]
+             (\x,4) circle(2.3pt);
+   }
+   \draw[frame] (0,0) rectangle (54,34);
+   \draw[route] (0,0)--(0,2)--(2,2)--(2,4)--(4,4)--(4,6)--(6,6)--(6,8);
+   \node[below] at (27,-.5){Each colored region is a grid};
+ \end{scope}
+ \begin{scope}[shift={(10.93cm,2.3cm)}]
+   \coordinate (o) at (0,0);
+   \foreach \angle in {90,210,330}{
+      \draw[fine] (o)--(\angle:1.71);
+      \foreach \r in {.57,1.14}{
+         \filldraw[draw=ink,fill=white] (\angle:\r) circle(2pt);
+      }
+      \fill[ink] (\angle:1.71) circle(2.5pt);
+   }
+   \draw[line width=1.4pt,draw=sea]
+     (90:1.71) -- ++(-.65,.35) (90:1.71) -- ++(.65,.35)
+     (210:1.71) -- ++(-.55,-.45) (330:1.71) -- ++(.55,-.45);
+   \foreach \x in {-.65,.65}{\fill[ink] (\x,2.06) circle (2.5pt);}
+   \foreach \x in {-2.031,2.031}{\fill[ink] (\x,-1.305) circle (2.5pt);}
+   \node[above] at (0,2.15){outside};
+   \node[below] at (-1.8,-1.36){\(g_1\)};
+   \node[below] at (1.8,-1.36){\(g_2\)};
+   \fill[rust] (o) circle (3pt);
+   \node[right] at (.12,.08){\(p\HH\)};
+   \node[below] at (0,-2.37){Three arms of length three};
+ \end{scope}
+\end{tikzpicture}
+\caption{Left, grids of \(3\) by \(2\) tiles in gold and
+\(2\) by \(3\) tiles in blue. The path reads \(g_1\).
+Right, the marked subtree in \(G_3\). Solid dark vertices
+are marked. The central vertex is unmarked.}
+\label{fig:branch}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{th:algorithm}]
+After splitting and clipping, apply Lemma~\ref{le:long}
+to each coprime region. The quotient \(\fl{z/b}\) is
+unchanged under \eqref{eq:b} when read in the new modulus.
+Hence \(\fl{z/(ab)}\) also stays unchanged. Both numerical
+dimensions are now bounded by
+\[
+                 \bigl(k(U+1)+1\bigr)ab',
+\]
+polynomial in \(k,a\). The topology and trivial contour
+words persist. Expand this smaller region into its unit
+cells. It has at most \(t\) holes, by Section~\ref{sec:gcd}.
+
+Try the lists of Lemma~\ref{le:enumerate} independently for
+the two groups. For \(a\ge2\) apply the explicit-area algorithm
+with both labelings prescribed from \cite{Labels}, using
+ordinary labels and zero transport. Its running time is
+polynomial in the cell count, tile dimensions and input word
+lengths. By Theorem~\ref{th:layers} a pair realizing a tiling
+is included whenever a tiling exists. Alternatively on disks
+one may use \cite{Stairs} directly.
+
+For \(a=1<b'\), apply the lemma just for \(G_{b'}\).
+With labels fixed, take an exposed unit edge of maximum
+direction level \(C\) for distance from a root vertex.
+Make this edge horizontal. In a minimum realization no
+vertical bar can touch it, because its designated level
+would be \(C\), contrary to Corollary~\ref{co:words} and its
+proof. The horizontal bar has both ends low. This identifies
+its length-\(b'\) interval uniquely from the residue at the
+unit edge. Check containment and agreement with all boundary
+vertices touched, including point contacts. Remove the bar
+and retain its labels on all new exposed vertices. Repeat.
+
+At each step a realizable assignment has a realization
+containing the chosen bar. Conversely the removed pieces
+can be put back with all their values. This argument works
+also when removal disconnects the region. There are at most
+as many removals as cells per initial choice, with words
+of polynomial length since the labels propagate along
+paths of already removed bars. Unit squares are immediate.
+
+Finally use the inverse side map, expand all periods and
+restore the original scale. Each tile on the reduced region
+gives at most one output grid. The arithmetic and the total
+number of list entries attempted give the claimed time bound.
+\end{proof}
+
+\section{Short routes to the exterior}\label{sec:scope}
+
+The flatness condition in Theorem~\ref{th:main} lets us
+connect contours in group coordinates. Sometimes we can
+connect them directly in the tiling. The next result allows
+holes of arbitrary shape and nontrivial word.
+
+A \emph{bridge} is a maximal occupied interval in a unit
+row or column. It joins the two complementary components
+at its ends, possibly equal. Include the exterior among
+these components. Use a family \(\mathcal B\) of bridges as
+edges of a graph on the complementary components.
+
+\begin{proposition}\label{pr:short}
+Let \(1\le a<b\) be coprime. Suppose every hole that is not
+flat in both groups has a path in this graph to the exterior.
+Put
+\[
+             J=\sum_{I\in\mathcal B}\ceil{\abs{I}/P}.
+\]
+If a tiling exists, one exists with
+\(O((k^2(J+1))^8)\) grids. In particular polynomially
+bounded \(J\) in the binary input length suffices for
+membership in \(\NP\).
+\end{proposition}
+\begin{proof}
+Use coordinate collapse on a given tiling without first
+shortening the gaps. For a horizontal bridge \(I\), the number
+of grid-edge levels along it is at most
+\(k^2(\ceil{\abs{I}/P}+4)\) by \eqref{eq:crt}. From each grid
+meeting its interior retain just the one row of tiles covering
+the corresponding part of \(I\). The retained rows form an
+edge-connected chain joining the two ends, as illustrated
+in Figure~\ref{fig:bridge}. Use columns for vertical bridges.
+
+Take the union of the \(O(k^2J)\) retained rows and columns.
+Within each original grid their sides are tile boundaries.
+Thus the union is itself tiled by whole tiles. If rows and
+columns intersect, subdivide within each original grid by the
+retained sides there. This gives \(O((k^2J+1)^2)\) disjoint
+arrays in the union and uses no new supporting lines.
+
+Remove this union. For each remaining edge component, any
+original hole with a nontrivial word is now connected to
+the exterior in the complement. Every bounded complementary
+component of the remaining piece therefore consists only
+of original flat holes and tiles, including any other pieces
+inside it. Its perimeter word is trivial in each group by
+the face argument of Section~\ref{sec:joint}. Apply
+Theorem~\ref{th:main} to each remaining component. Their
+combined support count, counting common lines just once,
+is \(O(k^2(J+1))\). Sum over components as in the proof
+of that theorem and restore the retained arrays.
+\end{proof}
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[diagram]
+ \foreach \k/\dx in {0/0,1/7.15}{
+ \begin{scope}[shift={(\dx cm,0cm)}]
+  \begin{scope}[x=.385cm,y=.385cm]
+   \foreach \x in {0,5,7}{
+    \foreach \y in {0,3,6}{
+       \ifnum\k=0
+         \draw[tileB] (\x,\y) rectangle ++(2,3);
+       \else
+         \ifnum\y=3
+           \ifnum\x>0\else\draw[tileB] (\x,\y) rectangle ++(2,3);\fi
+         \else
+           \draw[tileB] (\x,\y) rectangle ++(2,3);
+         \fi
+       \fi
+    }
+   }
+   \foreach \y in {0,5,7}{\draw[tileA] (2,\y) rectangle ++(3,2);}
+   \draw[frame] (0,0) rectangle (9,9);
+   \fill[pale] (2,2) rectangle (5,5);
+   \draw[frame] (2,2) rectangle (5,5);
+   \node at (3.5,3.5){hole};
+   \ifnum\k=0
+      \draw[route] (5,3.5)--(9,3.5);
+      \fill[rust] (5,3.5) circle[radius=2pt];
+      \fill[rust] (9,3.5) circle[radius=2pt];
+   \else
+      \draw[draw=white,line width=1.8pt] (9,3.04)--(9,5.96);
+      \draw[draw=white,line width=1.8pt] (5,3.04)--(5,4.96);
+      \draw[cut] (5,3)--(9,3) (9,6)--(5,6)--(5,5);
+      \draw[route,-{Stealth}] (3.1,4.16)--(10.25,4.15);
+   \fi
+  \end{scope}
+  \ifnum\k=0
+    \node[below] at (1.733,-.10){A row meets two tiles};
+  \else
+    \node[below] at (1.733,-.10){Removing them opens the hole};
+  \fi
+ \end{scope}
+ }
+ \draw[->,draw=ink,line width=.72pt] (4.42,1.82)--(5.91,1.82);
+\end{tikzpicture}
+\caption{A \(9\times9\) board with the \(3\times3\) square
+at \((2,2)\) removed. The marker at height \(3.5\) selects
+two \(2\times3\) tiles in one grid. The remaining cells form
+a disk.}
+\label{fig:bridge}
+\end{figure}
+
+\subsection{An implication for pallet loading}
+The decision problem in \cite{TOPP} has five positive binary
+inputs. One asks for \(n\) congruent \(u\times v\) rectangles
+in a single rectangular pallet, with quarter turns and real
+translations allowed. Listing the rectangles may take exponential
+space. For integer lengths one may divide all dimensions by
+\(g=\gcd(u,v)\), round the walls down and seek integral origins
+in the new units. Rounding down lower coordinates preserves
+all separating inequalities since the offsets are integral.
+Scaling back proves the converse.
+
+\begin{corollary}\label{co:pallet}
+Suppose a normalized pallet admits an integral packing of at
+least the requested count such that the vacant cells are the
+union of at most \(t\) integral rectangles. Suppose every bounded
+component of the vacant cells is a rectangle flat in both
+moduli or has a path to the exterior through a family of
+bridges of total cost \(J\) as in Proposition~\ref{pr:short}.
+There is a certificate of \(O(((t+1)^2(J+1))^8(L+1))\) bits
+verifiable in polynomial time in the input and certificate
+lengths. For \(J=0\) the bound improves to
+\(O((t+1)^8(L+1))\).
+\end{corollary}
+\begin{proof}
+The occupied cells use at most \(4t+4\) supporting lines.
+Apply the bridge construction if needed. It works even
+with disconnected occupied interior here. For each remaining
+edge component, its bounded complementary components consist
+of flat rectangular holes and whole tiles. Apply the grid
+theorem component by component and sum as before. When
+\(J=0\) the original supporting lines suffice. Give only
+the grids, checking containment, disjoint interiors and
+the total count. Extra tiles may be discarded.
+\end{proof}
+
+This leaves the general packing problem open. For instance,
+\cite[Proposition 8.1]{Strands} has a family with exponentially
+many isolated vacant cells in every integral optimum, even
+with both walls shorter than \(P\). The lower bound concerns the number
+of holes. It does not exclude short descriptions of the
+packing itself by other means.
+
+\subsection{Computational checks}
+The implementation prunes the list of
+Lemma~\ref{le:enumerate} only by necessary conditions or
+duplicate removal. Abelianization fixes both coordinates
+of a label modulo \(d\) relative to the chosen origin.
+A second test uses an occupied row or column interval
+of length \(n\) between assigned components. Follow it in
+the positive direction with the detours of
+Lemma~\ref{le:prefix}. In \(G_d\) each surviving letter
+of residue \(r\) on the interval's axis accounts for at
+least \(\res{rh^{-1}}d\) steps of length \(h\). Here \(h\)
+is the other tile length and \(d>1\). Indeed the detours
+give only positive \(h\)-steps on that axis. Each letter
+comes from a disjoint subword. Reject if the sum of these
+lower bounds times \(h\) exceeds \(n\).
+
+On small explicit masks the reduction and reader were compared
+with an independent exact-cover search in 1,338 decisions,
+including 189 punctured cases. The checks included arbitrary
+common scales, the single-group bar case and direct verification
+of the returned grids. Separate calculations tested 18,690
+retained levels and 31,904 inverse step pairs.
+A further 141 decisions matched exact cover, including
+94 two-hole cases and 47 with a nonrectangular hole.
+Separate retilings of 234 layers checked 31,068 transported
+labels. The search recovered the branch assignment of
+Example~\ref{ex:branch} and a tiling of all 258 tiles.
+
+In the column construction 63 pairs were joined, with
+4,771 physical changes checked. The example of alternating
+triples and pairs with \(m=160\) takes 36 periods by
+Theorem~\ref{th:windows}, compared with the sufficient
+321 periods of Lemma~\ref{le:old}.
+
+For Figure~\ref{fig:opening} take
+\[
+          a=2,\qquad b=2^{4096}+1,\qquad
+          D=ab(2^{4097}+17).
+\]
+The implementation lifts two grids from the shortened
+region. The full wall length \(2D\) has 8,196 bits and the
+tile count has 12,293 bits. A separate punctured example
+with this \(b\) uses a reduced region of 180 unit cells and
+returns ten grids for a 4,100-bit count. Another example
+with three holes uses 450 cells and returns 25 grids for
+a 4,101-bit count. These checks illustrate
+the arguments. The proofs apply independently of them.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi selected the underlying pallet problem and
+directed the investigation, independent checks and preparation
+for publication. OpenAI Codex developed the arguments, programs,
+figures and manuscript and carried out separate computational
+and proof reviews.
+
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{AAAR}
+A.~Aamand, M.~Abrahamsen, T.~D.~Ahle and P.~M.~R.~Rasmussen,
+\emph{Tiling with squares and packing dominos in polynomial time},
+\href{https://arxiv.org/abs/2011.10983v2}{arXiv:2011.10983v2} (2021).
+
+\bibitem{Fixed}
+N.~Abdul-Hadi, \emph{A finite basis for pallet loading with one
+tile side fixed}, preprint (2026). Source
+\preprint{fixed-side}{fixed-side.tex} at revision \texttt{ed92f411}.
+
+\bibitem{Holes}
+N.~Abdul-Hadi, \emph{Short grid descriptions for tilings with
+prescribed holes}, preprint (2026). Source
+\preprint{prescribed-holes}{prescribed-holes.tex} at revision
+\texttt{ed92f411}.
+
+\bibitem{Wide}
+N.~Abdul-Hadi, \emph{Wide strips and narrow openings in tilings
+by one rectangle}, preprint (2026). Source
+\preprint{wide-masks}{wide-masks.tex} at revision \texttt{ed92f411}.
+
+\bibitem{Stairs}
+N.~Abdul-Hadi, \emph{A uniform algorithm for tiling grid regions
+with a rectangle in two orientations}, preprint (2027).
+Source \preprint{uniform-stairs}{uniform-stairs.tex} at revision
+\texttt{ed92f411}.
+
+\bibitem{Strands}
+N.~Abdul-Hadi, \emph{What a vertical cut tells us about pallet
+loading}, preprint (2027). Source
+\preprint{phase-strands}{phase-strands.tex} at revision
+\texttt{ed92f411}.
+
+\bibitem{Labels}
+N.~Abdul-Hadi, \emph{Boundary labels for rectangular tilings
+with holes and prescribed tile phases}, preprint (2027). Source
+\href{https://github.com/nazeeh111/open-mathematics/blob/f30e0946177e0ba781e084c709b2fd65da2f72d3/problems/14-pallet-loading/boundary-labels.tex}{\texttt{boundary-labels.tex}}
+at revision \texttt{f30e0946}.
+
+\bibitem{CL}
+J.~H.~Conway and J.~C.~Lagarias, \emph{Tiling with polyominoes
+and combinatorial group theory}, J. Combin. Theory Ser. A
+\textbf{53} (1990), 183--208.
+\href{https://doi.org/10.1016/0097-3165(90)90057-4}{doi:10.1016/0097-3165(90)90057-4}.
+
+\bibitem{TOPP}
+E.~D.~Demaine, J.~S.~B.~Mitchell and J.~O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem 55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 1 January 2027.
+
+\bibitem{KK}
+C.~Kenyon and R.~W.~Kenyon, \emph{Tiling a polygon with rectangles},
+Proceedings of the 33rd Annual Symposium on Foundations of
+Computer Science (1992), 610--619.
+\href{https://doi.org/10.1109/SFCS.1992.267790}{doi:10.1109/SFCS.1992.267790}.
+
+\bibitem{Remila}
+E.~R\'emila, \emph{Tiling a polygon with two kinds of rectangles},
+Discrete Comput. Geom. \textbf{34} (2005), 313--330.
+\href{https://doi.org/10.1007/s00454-005-1173-3}{doi:10.1007/s00454-005-1173-3}.
+\end{thebibliography}
+\end{document}

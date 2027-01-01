@@ -1,0 +1,2325 @@
+\newcommand{\DoNotLoadEpstopdf}{} % All figures are drawn in TeX.
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz,booktabs}
+\usepackage[final,hidelinks]{hyperref}
+\usepackage[expansion=false]{microtype}
+\hypersetup{
+ pdftitle={Learning monotone decision trees with bounded occurrence at every gate},
+ pdfauthor={Nazeeh Abdul-Hadi},
+ pdfsubject={Proper learning under the uniform distribution},
+ pdfkeywords={Decision trees, membership queries, bounded occurrence, query complexity}}
+\setlength{\textwidth}{34pc}
+\calclayout
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\ceil}[1]{\lceil#1\rceil}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\ax}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\texttt{#1}}}
+\definecolor{ink}{RGB}{28,52,75}
+\definecolor{sea}{RGB}{0,103,96}
+\definecolor{ice}{RGB}{227,243,239}
+\definecolor{rust}{RGB}{152,60,26}
+\definecolor{sand}{RGB}{254,237,221}
+\definecolor{stone}{RGB}{91,109,120}
+\tikzset{
+ lab/.style={font=\sffamily\footnotesize,text=ink,inner sep=2pt},
+ smalllab/.style={font=\sffamily\scriptsize,text=stone,inner sep=2pt},
+ head/.style={font=\sffamily\small\bfseries,text=ink,inner sep=2pt},
+ point/.style={circle,fill=ink,draw=white,line width=.45pt,minimum size=6pt,inner sep=0pt},
+ on/.style={draw=sea,line width=1.65pt,line cap=round,line join=round},
+ off/.style={draw=stone!55,line width=.7pt,dash pattern=on 2pt off 2pt},
+ hot/.style={draw=rust,line width=1.8pt,line cap=round,line join=round},
+ thinlink/.style={draw=stone,line width=.6pt,line cap=round},
+ branch/.style={draw=ink,line width=.7pt,line cap=round},
+ item/.style={rounded corners=2pt,draw=sea,line width=.6pt,fill=ice,
+              text=ink,font=\sffamily\footnotesize,minimum height=19pt,inner xsep=7pt},
+ result/.style={fill=ink,text=white,font=\sffamily\footnotesize\bfseries,
+                rounded corners=2pt,inner sep=3pt}}
+\newcommand{\floor}[1]{\lfloor#1\rfloor}
+\newcommand{\E}{\mathbb E}
+\newcommand{\rjoin}{\mathbin{\star}}
+\newcommand{\family}{\mathcal F}
+\newcommand{\prog}{\mathcal B}
+\newcommand{\logp}{\log^+}
+\title[Bounded occurrence at every gate]{Learning monotone decision trees\\
+with bounded occurrence at every gate}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{68Q32, 68Q17, 06E30}
+\keywords{Decision tree learning, monotone Boolean function,
+membership queries, weighted query complexity, bounded occurrence}
+\begin{document}
+\begin{abstract}
+Let an increasing Boolean function have an ordinary decision tree
+with at most $s$ leaves. Suppose also that it has a hidden formula
+whose gates act on disjoint blocks. At each gate list the minimal
+sets of ones forcing one, or the minimal sets of zeros forcing zero.
+Assume each input occurs in at most $D$ sets on the chosen side.
+For fixed $D$ we give a deterministic membership-query learner
+that writes an ordinary tree of uniform error at most $\eps$
+in time polynomial in $n,s,1/\eps$. Both the lengths of the sets
+and the nesting depth are unrestricted.
+
+The proof reduces a weighted search in stages. At each stage a
+small expenditure bounds the number of remaining groups of
+questions. For long conjunctions we keep the outcome of a failed
+check while forgetting some of its positive answers. Replaying
+the chosen strategy restores the actual query histories and
+counts every copy in the final tree. We give a family separating
+the result from earlier sufficient conditions and showing a
+superpolynomial loss for a particular greedy rule at fixed error.
+The case of general monotone targets remains open.
+\end{abstract}
+\maketitle
+\section{What can a search forget?}\label{sec:what}
+
+Consider six switches. The light turns on when at least one
+of the following four rows is entirely on.
+\begin{equation}\label{eq:opening}
+             xabc,\qquad za,\qquad zc,\qquad bd .
+\end{equation}
+First suppose $z=0$. Two rows disappear. Now take $x=1$ and
+test $a,b,c$ in that order. There are two interesting ways
+to fail. We could see $a=0$ immediately. Or we could see
+$a=b=1$ and then $c=0$.
+
+In both cases it is safe to carry on with the same question
+$bd$. In the second case the answer to $b$ is already in hand.
+We can forget that fact while \emph{searching} for a strategy,
+provided we use it when \emph{writing} the tree. This distinction
+is one of the reasons that a small search table and a small
+ordinary tree require separate proofs.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=.95cm,y=.92cm]
+ \node[head] at (1.82,3.3) {Failed row};
+ \node[head] at (6.47,3.3) {Common question};
+ \node[head] at (10.94,3.3) {Next real test};
+ \node[smalllab] at (1.82,2.86) {$z=0$, $x=1$ on both paths};
+ \node[item,minimum width=2.85cm] (u) at (1.82,2.18) {$a=0$};
+ \node[item,minimum width=2.85cm] (v) at (1.82,.82) {$a=b=1,\ c=0$};
+ \node[result,minimum width=1.4cm,minimum height=31pt] (q) at (6.47,1.50) {$b\land d$};
+ \node[item,minimum width=2.5cm] (b) at (10.94,2.18) {Ask $b$};
+ \node[item,minimum width=2.5cm,draw=rust,fill=sand] (d) at (10.94,.82) {Ask $d$};
+ \draw[branch,->] (u.east)--(q.west);
+ \draw[branch,->] (v.east)--(q.west);
+ \draw[branch,->] (q.east)--(b.west);
+ \draw[branch,->] (q.east)--(d.west);
+ \node[smalllab] at (10.94,.18) {$b=1$ is known};
+\end{tikzpicture}
+\caption{The two branches can share a calculation. Their next
+physical probes differ. The outcome of $b$ on the lower branch
+must never be charged or branched on a second time.}
+\label{fig:two}
+\end{figure}
+
+\subsection{The learning problem}
+Order $\bits$ by $0<1$. A function
+$f:\bits^n\to\bits$ is \emph{increasing} when $x\le y$
+coordinatewise implies $f(x)\le f(y)$. At a membership query
+we choose the whole word $x$ and receive $f(x)$. An ordinary
+decision tree tests one coordinate at a node, has separate
+children for the two replies and returns a bit at a leaf.
+Each occurrence of a leaf counts, even if some subtrees are
+identical.
+
+Blanc, Lange, Qiao and Tan~\cite[Section~4]{problem} ask whether,
+given $n,s,0<\eps<1$ and such query access to an increasing
+target having a tree of at most $s$ leaves, one can write
+a tree $T$ with
+\[
+                \Pr_{X\ {\rm uniform}}[T(X)\ne f(X)]\le\eps
+\]
+in $\poly(n,s,1/\eps)$ time. A success probability of $2/3$
+suffices. The size of the output may exceed $s$. Their earlier
+algorithm~\cite{blqt} gives almost-polynomial time and, on
+increasing targets, can use uniform examples. Our result
+requires additional structure on the target. No description
+of that structure is supplied to the algorithm.
+
+\subsection{What is bounded}
+A \emph{formula} here is a rooted tree on disjoint sets of
+variables. A leaf is an input bit. Each internal node is an
+increasing Boolean function, called a gate, of the answers
+of its children. We call a gate input a \emph{slot}. Every
+variable occurs at most once as a formula leaf. The function
+of a gate may use a slot in many different ways. Suppress
+constants, irrelevant slots and unary gates.
+
+A \emph{positive prime} is a minimal set of coordinates whose
+ones force one. Writing one conjunction per positive prime
+gives the \emph{rows} of the positive description of a gate.
+The gate is the OR of these rows. A negative prime is a minimal
+set whose zeros force zero. It is a positive prime of the
+dual $g^*(x)=1-g(1-x)$. We can work on either side at any
+gate by also dualizing all its children and translating their
+answers back. For example, every slot of~\eqref{eq:opening}
+occurs at most twice on the positive side.
+
+A \emph{class} consists of interchangeable slots. Interchanging
+any two of them preserves the gate. The children at these slots
+can have different functions and costs. All logarithms below
+are to base two.
+
+\begin{theorem}[Learning with local occurrence bounds]\label{th:main}
+Fix $D\ge1$. Suppose the target has a formula of the above
+kind. At each gate require at least one of the following.
+\begin{enumerate}
+ \item On one side each slot occurs in at most $D$ rows.
+ \item There are at most $c$ classes.
+\end{enumerate}
+A deterministic algorithm given only $n,s,\eps$ and membership
+access recovers both prime lists of the target and returns an
+ordinary decision tree of error at most $\eps$ in time
+\[
+                     2^{O_D(c)}\poly_D(n,s,1/\eps).
+\]
+The number of membership queries is polynomial in $n,s$.
+In particular logarithmically many classes in
+$(n+1)s/\eps$ suffice for polynomial time. There is no bound
+on formula depth, number of slots per row, or type of child
+in either alternative.
+\end{theorem}
+
+The promise concerns individual gates, before substitution.
+For example, we may replace every letter of~\eqref{eq:opening}
+by another such gate on six new blocks and continue to any
+depth. An AND or OR may be inserted anywhere. An unbounded
+majority is also allowed because it has just one class.
+The gate descriptions need not take polynomial space as
+truth tables. To specify accuracy one may give
+$e=\ceil{\log(1/\eps)}$ and use $2^{-e}$, since
+$2^e<2/\eps$. With a rational input include its encoding
+length in the running time.
+
+\subsection{Where the improvement comes from}
+Earlier work allowed a bounded number of levels without
+private positions for selected groups of rows~\cite{guard}.
+A different comparison~\cite{paired} allowed arbitrary depth
+under limits on the children appearing in a row or on the
+remaining search tables. An unlimited number of cheap questions
+could make those tables too large. The present result removes
+these requirements.
+
+The main difficulty is preserving a single cost estimate through
+the formula. A constant factor lost at each gate would grow with
+the depth. We use three steps.
+\begin{enumerate}
+ \item An elementary polynomial argument selects many useful rows
+ at once. It gives a test that reduces the number of possible next
+ questions at a controlled cost (Sections~\ref{sec:select}
+ and~\ref{sec:reduce}).
+ \item The search spends only what earlier work can pay for.
+ At first it permits many choices for a few steps. It gradually
+ shrinks that set as the number of steps grows. This makes the
+ \emph{sum} of the search exponents linear
+ (Sections~\ref{sec:phases}--\ref{sec:states}).
+ \item A special rule for conjunctions uses the distinction in
+ Figure~\ref{fig:two}. The search can identify histories on which
+ the formula has different restrictions, by choosing a common
+ continuation valid on both. Actual replay then determines
+ the price and mass of each path
+ (Sections~\ref{sec:wide}, \ref{sec:cost}, \ref{sec:tree}).
+\end{enumerate}
+Section~\ref{sec:family} gives a family separating the sufficient
+conditions. On the same family a specified greedy rule requires
+superpolynomially many leaves at error $1/64$. This is a
+limitation of that rule.
+
+\section{From the hidden formula to one local question}\label{sec:basic}
+
+\subsection{Rank and the reference tree}
+At each test predict one of the two answers. At a leaf allow
+zero mistakes. When the two subtrees allow $a,b$ mistakes, the
+best bound at the parent is
+\[
+                       a\rjoin b=\max(a,b)+\ind\{a=b\}.
+\]
+Predict the branch with the larger bound. This is the
+decision tree rank recurrence~\cite{eh,dm}. The minimum rank
+of an exact tree for a function $h$ is denoted by $R(h)$.
+A tree of rank $R$ has at least $2^R$ leaves, by induction.
+Write
+\[
+                  L=\max\{1,\ceil{\log s}\}.
+\]
+Every restriction or identification of variables has rank
+at most that of the initial function. To see this, follow
+a tree for the initial function and prune tests with known
+answers. A relevant child on a disjoint block is a restriction
+of its parent. Indeed a changing edge of the quotient gives
+suitable pins on the other blocks.
+
+We will use three different bounds. For nonnegative integer
+weights $w_i$, \emph{weighted rank} adds $w_i$ to $a\rjoin b$
+at a test of $i$. It counts weights plus mistakes.
+\emph{Weighted depth} adds $w_i$ to $\max(a,b)$, counting
+only weights. Finally the \emph{fee} of the plan we construct
+bounds
+\begin{equation}\label{eq:fee}
+             4\,(\text{mistakes})-(\text{raw bits read})
+\end{equation}
+at every prefix. The fee is for the learner's chosen plan.
+A reference tree of small rank serves only to prove a bound.
+The learner has no access to such a tree or to its rank.
+
+\begin{lemma}[Projection, {\cite[Section~3]{classes}}]\label{le:projection}
+In a disjoint substitution $f=g(h_1,\ldots,h_k)$, compress any
+subset of its nonconstant children to logical bits of weight
+$w_i=R(h_i)-1$. Keep all other inputs as raw bits of weight
+zero. The resulting function has weighted rank at most $R(f)$.
+\end{lemma}
+\begin{proof}
+Increasing one logical weight by one increases the optimum by at
+most one since repeated questions can be pruned. Induct on the
+raw dimension. Inspect the first question of an optimal raw tree.
+If it is outside the compressed children, apply induction to
+both replies. Inside a child of rank $r_i$, use just a branch
+retaining that rank if it exists. This includes the case of
+one constant and one nonconstant restriction, by the recurrence.
+If both branches are constant the child is a literal or constant,
+and we may test the literal at weight zero or omit it. Otherwise
+both restricted ranks have to be $r_i-1\ge1$. Both subtrees
+have rank at least the desired optimum minus one. Their join
+has at least the desired rank.
+\end{proof}
+
+\subsection{How many rows are possible?}
+The following bound will also pay for rows that consist
+entirely of conjunctions.
+\begin{lemma}[{\cite[Section~2]{guard}}]\label{le:pairs}
+If each position belongs to at most $D$ rows of an antichain
+of positive primes, the number of nonsingleton rows is at most
+$A_D R$, where $A_D=D(4D^2+1)$ and $R$ is the rank after any
+disjoint substitution of nonconstant children.
+\end{lemma}
+\begin{proof}
+Pin each child to a literal and all singleton rows to zero.
+Choose a minimal hitting set $U$ of the remaining $m$ rows.
+Then $m\le D|U|$. Each $v\in U$ has a row $P_v$ meeting
+$U$ only at $v$. Choose for $v$ a partner in each incident
+row. If a row contains several elements of $U$, use cyclic
+successors among them. Otherwise take any other position.
+The set $B_v$ of partners has size at most $D$ and each
+position is a partner in at most $D$ such sets.
+
+Draw an arc from $v$ to $w\ne v$ if $B_v$ meets $P_w$ or
+$B_w$. The outdegree is at most $2D^2$. Every induced
+undirected graph has a vertex of degree at most $4D^2$.
+Greedy deletion therefore gives an independent set $I$ of
+size at least $|U|/(4D^2+1)$. Pin $U\setminus I$ to zero.
+For each $v\in I$ identify all of $B_v\setminus U$ with a
+new bit $y_v$, and set other positions outside $U$ to one.
+The sets identified are nonempty and disjoint. Independence
+makes $P_v$ exactly $v y_v$ and prevents a row meeting $U$
+twice from surviving. Every surviving row implies some such
+pair. The result is the OR of these disjoint pairs. On the
+first query to each pair answer against the prediction, then
+answer zero to its other bit. Each pair must be visited, giving
+the result.
+\end{proof}
+
+\subsection{What the learner recovers}\label{sec:recovery}
+A \emph{module} is a nonempty subset of the relevant inputs
+on which all nonconstant sections obtained by fixing the
+exterior coincide. A module is strong if it overlaps no
+other module. Overlap means a nonempty intersection and
+two nonempty differences. The strong modules form a tree
+under inclusion. The gate on the answers of the maximal
+proper strong children is its \emph{quotient}. It is either
+an AND or OR, or is prime, meaning that no proper union of
+two or more children defines a module.
+
+We use the list recovery result of~\cite[Section~7]{guard},
+based on~\cite{cert,sets,sec}. We spell out its hypotheses
+and the bounds that matter here.
+\begin{enumerate}
+ \item Under either alternative of Theorem~\ref{th:main}
+ at each hidden gate the two prime lists and the strong
+ tree can be found with polynomially many membership
+ queries and $2^{O(c+A_D L)}\poly(n,s)$ work. No choice of
+ side or type is given.
+ \item A prime quotient comes from the lowest hidden gate
+ containing its strong node. The node and its immediate
+ children group whole children of that gate. The quotient is
+ a restriction up to renaming. It inherits either the occurrence
+ bound on the specified side or the class bound.
+\end{enumerate}
+
+Here is how these statements are used. The lists together have
+at most $s$ members. On the input with ones precisely on a
+positive prime, every one of these positions must be tested.
+The positive replies identify that prime, giving distinct
+one-leaves. The dual argument uses zero-leaves. An uncovered
+word gives a new prime by querying it and deleting favorable
+positions whenever possible. Two opposite primes meeting in
+one coordinate witness its relevance. Nonempty traces give the
+two lists inside a module. At a quotient a trace records the
+child blocks met. Conversely, a prime on a disjoint composition
+selects a prime at the quotient and one same-sign prime per
+selected child. This follows from minimality and independence.
+
+The decomposition procedure in the cited results keeps partial
+lists. It either adds a genuine prime or produces provisional
+quotients. With lower nodes complete, each has a total
+increasing extension by a restriction of a hidden gate. The
+listed rows are minimal in this extension by the relevance
+witnesses. A gap lifts to an uncovered raw word. A prime of
+a restriction is a trace of a prime, by shrinking a witnessing
+assignment with its favorable pins. Thus occurrence cannot
+increase under restriction. Transpositions between remaining
+members of a class still preserve the restricted gate.
+
+For clarity, on the occurrence side the extension has at
+most $A_D L$ nonsingleton rows by Lemma~\ref{le:pairs}.
+An uncovered word exists exactly when some minimal set
+meeting the listed positive rows is missing from the negative
+list. Singletons force their own positions. For each further
+position a minimal hitting set has a private witness row.
+Guess the \emph{set} of witness rows. For each such row choose
+a position unique to it among the witnesses. A suffix table
+of masks on the remaining rows tests whether choices can be
+completed. For a fixed witness set each completion has a
+unique description, so at most $s$ listed completions precede
+a gap. The symmetry alternative uses the section procedure
+of~\cite{classes}, stopping at a missing label. Doubling the
+tested bounds suffices. No later assumption about the cost
+of evaluating children enters this discovery step.
+
+At a prime quotient a singleton row would split off an OR
+factor, contradicting primality. A binary gate depending on
+both slots is complete. Identical columns in the incidence
+table would give a conjunction module. Hence a prime quotient
+of rank bound $R$ on the occurrence side has
+\begin{equation}\label{eq:initial}
+ m\le A_D R,\qquad
+ \#\text{slots}\le\sum_{j=1}^{D}\binom{m}{j}\le(1+m)^D.
+\end{equation}
+The second bound alone is too large for a table of all
+partial assignments. The next two sections give a way to
+reduce that table.
+
+\section{Choosing rows that can be charged together}\label{sec:select}
+
+In this section the input is an explicit antichain $\family$
+of $m$ nonempty rows, with at most $D$ occurrences per position.
+They define the Boolean function
+\[
+                       g(x)=\bigvee_{v\in\family}\bigwedge_{i\in v}x_i .
+\]
+A test at position $i$ has price $a_i\ge0$ on either answer.
+Write $a(U)=\sum_{i\in U}a_i$. A row has price
+\[
+                    W(v)=\alpha+a(v),\qquad 0\le\alpha\le1 .
+\]
+We use $\alpha=0$ for an ordinary weighted-depth comparison.
+Later $\alpha=1$ leaves room for one failure on a long
+conjunction of zero-price positions.
+
+\subsection{Why an arbitrary union can be misleading}
+Every Boolean function has a unique multilinear polynomial
+on the cube, obtained by interpolation in one coordinate at
+a time. Define $d_a$ to be the maximum $a(U)$ over supports
+$U$ of nonzero monomials of this polynomial. We may take
+coefficients in any field. Every exact decision tree has
+weighted depth at least $d_a$. Indeed, sum the indicators of
+its one-leaves, each a product of the literals along a path.
+A nonzero coefficient requires some path containing its
+whole support.
+
+One cannot simply take the union of the variables in the
+rows. Consider
+\begin{equation}\label{eq:p4}
+                            ab\lor bc\lor cd .
+\end{equation}
+The coefficient on $abcd$ is zero. In the expansion of
+$1-(1-ab)(1-bc)(1-cd)$ the contribution of choosing $ab,cd$
+is canceled by choosing all three. Asking $b$ first leaves
+$cd$ or $a\lor c$. Each branch can skip a variable.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=.95cm,y=.96cm]
+ \foreach \x/\title in {0/{An extra row},6.65/{After cancellation}}{
+  \node[head] at (\x+2.89,3.18) {\title};
+  \foreach \k/\j in {0/a,1/b,2/c,3/d}{
+   \node[lab] at (\x+1.65+.86*\k,2.65) {$\j$};
+  }
+  \foreach \y/\name in {2.06/ab,1.31/bc,.56/cd}{
+    \node[lab,anchor=east] at (\x+.98,\y) {$\name$};
+    \draw[thinlink] (\x+1.29,\y)--(\x+4.56,\y);
+  }
+  \foreach \y/\a/\b in {2.06/1.65/2.51,1.31/2.51/3.37,.56/3.37/4.23}{
+   \draw[thinlink] (\x+\a,\y)--(\x+\b,\y);
+   \node[point] at (\x+\a,\y) {};
+   \node[point] at (\x+\b,\y) {};
+  }
+ }
+ \draw[thinlink] (6.13,.05)--(6.13,3.48);
+ \draw[on] (1.65,2.06)--(2.51,2.06);
+ \draw[on] (3.37,.56)--(4.23,.56);
+ \draw[hot] (2.51,1.31)--(3.37,1.31);
+ \draw[off] (2.51,2)--(2.51,1.39);
+ \draw[off] (3.37,1.22)--(3.37,.64);
+ \draw[on] (10.02,.56)--(10.88,.56);
+ \draw[hot] (8.47,1.86)--(9.04,2.26);
+ \draw[hot] (9.04,1.86)--(8.47,2.26);
+ \node[smalllab,text=rust] at (9.16,1.68) {$b$};
+ \node[smalllab] at (2.89,.02) {$ab,cd$ also cover $bc$};
+ \node[smalllab] at (9.54,.02) {Only $cd$ remains marked};
+\end{tikzpicture}
+\caption{Mark the outer two rows. Together they cover the
+middle row. Choosing $b$ as its witness cancels the mark on
+$ab$. Setting $a=b=0$ now leaves exactly $cd$.}
+\label{fig:mark}
+\end{figure}
+
+\subsection{A selection inequality}
+Choose a subset $P$ of rows, with scores $0\le t_p\le W(p)$.
+For \emph{every} row $v$, choose a position $z_v\in v$.
+Let
+\[
+        Z=\sum_{v\in\family}
+          \ \sum_{\substack{p\in P,\ p\ne v\\z_v\in p}}t_p,
+        \qquad G_0=Dd_a+\alpha m .
+\]
+The witness $z_v$ can be different in different applications.
+
+\begin{lemma}[Selection]\label{le:selection}
+For every $0<h\le1$,
+\begin{equation}\label{eq:selection}
+                h\sum_{p\in P}t_p\le G_0+D h^2 Z .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Mark each member of $P$ independently with probability $h$.
+For each $v$ covered by the union of marked rows other than
+$v$, cancel the marks of all $p\ne v$ containing $z_v$.
+Use the initial marks for every cancellation decision.
+
+Fix a possible cancellation of $p$ by $v$. Because the rows
+form an antichain, there is a position of $v$ outside $p$.
+Even given that $p$ is marked, covering this position requires
+a mark among at most $D$ other rows. The probability of losing
+this score for this reason is at most $D h^2$. Counting even
+duplicate losses, the expected score retained is at least
+$h\sum_{p\in P}t_p-Dh^2Z$.
+
+Let $S$ be the retained set and $U$ its union. Each row $v$
+has a position outside the union of $S\setminus\{v\}$.
+If coverage failed initially use an uncovered position.
+Otherwise use $z_v$. Thus setting all positions outside $U$
+to zero leaves exactly $S$, with a private position in each
+of its rows. For $S\ne\varnothing$, expand one minus the
+product of one minus each retained term. The only way to
+obtain the product on $U$ is to choose all terms, since each
+has a private position. Its coefficient is $(-1)^{|S|+1}$,
+which is nonzero in every field. Setting exterior variables
+to zero did not change this coefficient. Hence $a(U)\le d_a$.
+The retained score is at most $D a(U)+\alpha |S|\le G_0$,
+also if $S$ is empty. This proves~\eqref{eq:selection}.
+\end{proof}
+
+The learner never samples marks. Even the witness can be
+found deterministically for rational input. For each possible
+cancellation fix a position $i\in v\setminus p$. Upper bound
+the loss by summing $t_p$ times the product of the marks of
+$p$ and $q$ over all eligible $q$ containing $i$. The two
+marks are distinct. The resulting lower bound on retained
+score is affine in each mark separately. Start all marks at
+$h$ and move each in turn to the better endpoint in $\{0,1\}$.
+This takes polynomial arithmetic work.
+
+\subsection{Deletion and a bound for prices on positions}
+
+Consider the following abstract deletion. Among the rows
+still present choose one of least original price. Choose any
+one position in it, delete all rows containing that position
+and repeat until none remains. The chosen positions need
+not form an actual computation path.
+
+\begin{lemma}\label{le:deletion}
+If $P$ is the list of selected rows, then
+\begin{equation}\label{eq:deletion}
+                        \sum_{p\in P} W(p)\le4 D^3 G_0.
+\end{equation}
+If $s_i\ge0$ are any numbers satisfying
+$s_v^*=\min_{i\in v}s_i\le W(v)$ for every $v$, then
+\begin{equation}\label{eq:dual}
+                        \sum_v s_v^*\le4 D^4 G_0 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Use the position deleting $v$ as $z_v$ and use $t_p=W(p)$.
+Every selected row containing $z_v$ was selected by the time
+$v$ was deleted. Selected prices are nondecreasing. Each step
+deletes at most $D$ rows and at most $D$ selected rows use its
+position. Therefore $Z\le D^2\sum_{p\in P} W(p)$.
+Taking $h=1/(2D^3)$ in Lemma~\ref{le:selection} gives
+\eqref{eq:deletion}. For~\eqref{eq:dual}, choose at each step
+a position minimizing $s_i$ in the selected row. Every row
+deleted at this step has $s_v^*$ at most that selected price.
+Apply~\eqref{eq:deletion} and the multiplicity bound $D$.
+\end{proof}
+
+In particular, with $\alpha=0$ the algorithm that scans a
+least-price remaining row up to the first zero or success
+has weighted depth at most $4D^4d_a$. Use original prices,
+and reuse earlier ones. The failed scans give the corresponding
+deletion steps. Include a successful or interrupted last scan
+by choosing its deleting position arbitrarily and completing
+the abstract process. The earlier weighted-depth comparison
+of~\cite[Section~3]{guard} also allows pins. Here the bound is
+by a polynomial coefficient, and the second conclusion of
+Lemma~\ref{le:deletion} will let us vary the prices.
+
+\section{Spending a little to reduce a search}\label{sec:reduce}
+
+We want the remaining question to have few distinct types of
+inputs. Two positions have the same type when their columns in
+the row incidence table agree. They occur together everywhere,
+so their conjunction can be treated as a single answer.
+
+\subsection{The test}
+Use two parameters $T\ge1$ and $B\ge1$. We call a surviving
+row $v$ eligible if
+\begin{align}
+ W(v)&<T,\label{eq:cap}\\
+ \text{for each }i\in v\text{ some surviving }u\ni i
+        &\text{ has } W(u)>B W(v).\label{eq:pressure}
+\end{align}
+The larger row can depend on the position. A zero kills all
+rows containing its position. A known one leaves the row
+present. Prices, row names and incidences are frozen for the
+whole scan. In particular condition~\eqref{eq:pressure} includes
+positions known to be one. Delay deletion of redundant rows
+until this scan ends.
+
+Choose a least-price eligible row and test it to its first
+zero or success. Break ties by a fixed order. On failure
+repeat the procedure. Stop at a determined answer or when
+no row qualifies. It suffices to notice a success at the end
+of an attempt. Later we will sometimes forget ones from an
+unsuccessful test. This is allowed provided all observed
+zeros still kill their rows and each attempt is charged in
+full. The current problem then means the one with only
+the retained pins.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=.94cm,y=.86cm]
+ \node[head] at (2.98,3.64) {The test at $B=2$};
+ \node[head] at (9.60,3.64) {Charge a failure};
+ \foreach \x/\k/\p in {1.04/a/5,2.49/b/1,3.94/c/1,5.39/d/5}{
+    \node[circle,draw=sea,fill=ice,minimum size=21pt,text=ink] at (\x,2.56) {$\k$};
+    \node[smalllab] at (\x,1.79) {price $\p$};
+ }
+ \draw[branch] (1.46,2.56)--(2.07,2.56);
+ \draw[hot] (2.91,2.56)--(3.52,2.56);
+ \draw[branch] (4.36,2.56)--(4.97,2.56);
+ \node[lab] at (1.765,1.10) {$ab: 6$};
+ \node[lab,text=rust] at (3.215,1.10) {$bc: 2$};
+ \node[lab] at (4.665,1.10) {$cd: 6$};
+ \draw[thinlink] (6.34,.3)--(6.34,3.91);
+ \node[item,minimum width=2.3cm] (r) at (9.64,2.75) {Try $bc$};
+ \node[lab] (s) at (8.16,.79) {Kill $ab$};
+ \node[lab] (t) at (11.19,.79) {Kill $cd$};
+ \draw[branch,->] (r)--node[lab,left] {$b=0$}(s);
+ \draw[branch,->] (r)--node[lab,right] {$b=1,\ c=0$}(t);
+\end{tikzpicture}
+\caption{The row $bc$ qualifies when $\alpha=0$ and $T>2$.
+Each position also belongs to a row of price $6>2\cdot2$.
+Either failure removes at least one of those larger rows.
+If both tests succeed the function is one.}
+\label{fig:failed}
+\end{figure}
+
+\subsection{Cost and size of the remainder}
+For convenient scaling, suppose $G_0\le G N$ and
+$1+d_a\le J_0 N$. Put
+\[
+                 C=4D^4G,\qquad A=G+D^2 C+J_0 .
+\]
+We will use values of $G,J_0$ depending only on $D$.
+
+\begin{theorem}[Reduction by a scan]\label{th:reduce}
+The sum of the prices of all attempted rows, including a
+possibly incomplete last one, is at most
+\begin{equation}\label{eq:prefix}
+                         A N/\sqrt B .
+\end{equation}
+If a nonconstant question remains after a completed scan,
+its surviving rows satisfy
+\begin{equation}\label{eq:residual}
+                  \sum_{v\ {\rm surviving}}\min\{T,W(v)/B\}\le C N .
+\end{equation}
+When each nonzero price is at least one, the number of types
+among the remaining positive-price positions after minimizing
+is at most
+\begin{equation}\label{eq:types}
+                     B C N+(1+C N/T)^D .
+\end{equation}
+\end{theorem}
+\begin{proof}
+For each failed attempt choose one of the larger rows in
+\eqref{eq:pressure} covering the position that returned zero.
+These chosen rows are distinct, since each dies at its charge.
+Write $u_p$ for the price of the attempt charged to $p$.
+Take any prefix of the failed attempts.
+
+Give position $i$ the maximum of zero and the numbers $u_p$
+for chosen $p\ni i$. Call this $s_i$. We claim that
+$\min_{i\in v}s_i\le W(v)$ for every original $v$. Otherwise
+each $i\in v$ has a chosen larger row $p_i$ with
+$u_{p_i}>W(v)$. Consider the earliest attempt charging one
+of these $p_i$. Before that attempt all the $p_i$ survive.
+So does $v$, since a previous zero on $v$ would have killed
+at least one of them. Also $W(v)<T$ and
+$W(p_i)>B u_{p_i}>B W(v)$ at every position.
+Thus $v$ qualified then and had smaller price than the attempted
+row, a contradiction.
+
+Choose $z_v$ attaining this minimum in each original row.
+Use the chosen larger rows as $P$ with scores $t_p=B u_p$.
+At most $D$ scores occur at $z_v$, each at most $B s_v^*$.
+Consequently $Z\le D B C N$ by~\eqref{eq:dual}. In
+\eqref{eq:selection} take $h=1/\sqrt B$. This gives
+\[
+              \sqrt B\sum_p u_p\le(G+D^2 C)N .
+\]
+For an additional successful or unfinished attempt,
+condition~\eqref{eq:pressure} supplies a row of price
+at least $B$ times its price. Every original prime has
+price at most $\alpha+d_a$. Indeed restricting to that
+prime by setting its exterior to zero leaves just its
+conjunction. The additional price is at most $J_0 N/B$.
+This proves~\eqref{eq:prefix}.
+
+At the end set $s_i$ to the largest $\min\{T,W(p)/B\}$
+over surviving rows $p$ containing $i$, or zero if there
+are none. Again $s_v^*\le W(v)$. A violation would mean
+the entire row was still covered by surviving rows, so
+it survived itself, and would give both eligibility
+conditions. The stopping rule precludes this. Each surviving
+row contributes at least its own capped price to
+$\sum_v s_v^*$. This proves~\eqref{eq:residual}.
+
+The surviving rows of price at most $BT$ have total price
+at most $BCN$. They contain at most that many positive-price
+positions. There are at most $CN/T$ other surviving rows.
+Every positive-price position outside the former rows is
+specified by at most $D$ incidences with the latter rows.
+Erasing known ones and deleting rows cannot increase the
+number of patterns on the remaining columns. This gives
+\eqref{eq:types}.
+\end{proof}
+
+\subsection{The use of a type}
+A group with identical columns has answer equal to the AND
+of the positions in it. If all are logical bits with weights,
+add their weights when replacing them by their conjunction.
+The minimum weighted rank cannot increase. In a reference tree
+answer one until it asks for the last member. At that moment
+ask for the group answer, keeping the prediction made at the
+last question. If the last member is never reached, at least
+one unasked position can be chosen to realize either group
+answer. Thus every path of the new strategy lifts to an old
+path paying all the weights of every group actually requested.
+This lifting preserves multiple weight bounds simultaneously.
+In particular it applies to weighted depth. Conversely, for
+weighted depth a group request can simply read its members.
+
+This operation contracts the \emph{entire remaining} reference
+tree on the frozen partition. At a later scan we work with the
+group as an atomic question. A later partition may merge groups
+but never splits one.
+
+\section{A search in stages}\label{sec:phases}
+
+We now describe the work at one prime quotient of the strong
+tree on an occurrence side. Orient the gate so its rows describe
+success. All predictions and replies in the description are in
+this orientation. Write $R$ for the rank of the actual module
+function. We treat chains directly, so here $R\ge2$.
+
+\subsection{The three sorts of input}
+
+A \emph{chain} is an increasing function of rank one. It is a
+decision list on distinct bits. In a reduced rank-one tree every
+internal node has a constant child, whose answer is its
+stopping value by monotonicity. Conversely such a list needs
+at most one wrong prediction if we predict continuation.
+A chain is recognized by peeling positions with a constant
+cofactor. Every nonconstant restriction is again a chain, and
+monotonicity makes the corner test sufficient for constancy.
+
+We keep the following sorts throughout the search. They
+describe the children \emph{before} any of the gate's tests.
+\begin{center}
+\begin{tabular}{@{}cll@{}}
+\toprule
+Sort & Function & Ordinary action\\
+\midrule
+$P$ & AND of raw bits, including a literal & Test a conjunction\\
+$C$ & Any other chain & Read a run\\
+$H$ & Any nonchain & Call a child or a group\\
+\bottomrule
+\end{tabular}
+\end{center}
+A suffix of a $C$ list keeps its sort even if it becomes
+a conjunction. For $H$ slot $i$ write
+\[
+        w_i=R(h_i)-1\ge1,\qquad K_i\ge1
+                    \quad\text{for its certified fee}.
+\]
+We know $K_i$ from the plan already built. We do not know
+$w_i$. Give the remaining logical $H$ slots their weights $w_i$
+and keep the actual raw bits of the other lists at weight
+zero. Call the minimum weighted rank of this function $\rho$.
+Initially $\rho\le R$ by Lemma~\ref{le:projection}.
+
+\subsection{Prices and the reason for a second scale}
+For now fix integer parameters $N,T,c_0$ with
+\[
+          R\le N,\quad \sqrt N\le T\le N,\quad c_0\ge4 .
+\]
+The parameters to use without knowing $R$ are given in
+Section~\ref{sec:cost}. An $H$ slot is called cheap when
+$K_i<c_0 T$ and costly otherwise. Put
+\begin{equation}\label{eq:price}
+          a_i=\min\{T,\ceil{K_i/c_0}\}.
+\end{equation}
+Until Section~\ref{sec:cost} we assume $a_i\le w_i$.
+The choice just below the current rank level will prove this
+inequality. A cheap slot has $K_i\le c_0 a_i$ and a costly
+slot has $a_i=T$. When merging $H$ slots group the two kinds
+separately and add the prices, weights and fees. The $H$ groups
+start as singletons. Thus any costly group has price at least
+$T$. A cheap group may also become that large.
+
+A \emph{board} is the current collection of rows, the remaining
+lists and logical groups, and the counters of the search.
+If one row has all of its conditions fulfilled the answer is
+one. If all rows have failed the answer is zero. Use the
+following two counters for ordinary moves.
+\begin{enumerate}
+\item The sum of the $a$-prices of all ordinary $H$ requests
+must stay at most $N$ on every path.
+\item Let $J$ count ordinary raw actions, one each for a
+$P$ or $C$ move. Let $U$ be the total $a$-price of ordinary
+cheap $H$ requests. The credit is $Q=J+U$.
+\end{enumerate}
+Initially both counters are zero. The $H$ requests cost their
+whole group prices even if the first child says zero.
+
+\subsection{When to run an extra scan}
+Let $q$ range over $1,2,4,\ldots$ up to the largest power
+of two at most $N$. Before any positive credit the search uses
+the original names. Whenever the largest $q\le\min(Q,N)$
+changes, run one scan for the new $q$. Skip intervals passed
+over by a jump. There are no scans after that last scale.
+A constant board needs no further work.
+The scan takes the parameters
+\begin{equation}\label{eq:timing}
+             B=(E N/q)^2,\qquad\text{cap }T ,
+\end{equation}
+where $E$ will be a constant at the current level.
+A scan does not increase either counter. Immediately after it,
+regroup the remaining positions and start the next phase.
+Keep the groups fixed between scans, except for dropping
+resolved or irrelevant positions.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=.93cm,y=.91cm]
+ \node[head,anchor=west] at (.05,3.63) {Ordinary credit};
+ \draw[branch,->] (.65,2.74)--(12.54,2.74);
+ \foreach \x/\q in {1/0,2.42/1,3.91/2,5.86/4,8.32/8,11.46/16}{
+   \draw[thinlink] (\x,2.60)--(\x,2.88);
+   \node[lab] at (\x,3.10) {$\q$};
+ }
+ \foreach \x/\q in {2.42/1,5.86/4,8.32/8,11.46/16}{
+  \node[circle,fill=sea,inner sep=2.45pt] at (\x,2.74) {};
+  \draw[branch,->] (\x,2.58)--(\x,1.76);
+  \node[item,minimum width=1.20cm] at (\x,1.27) {$\q/4$};
+ }
+ \draw[off] (3.91,2.56)--(3.91,1.86);
+ \node[smalllab,text=rust] at (3.91,1.46) {skipped};
+ \node[lab] at (6.54,.36) {Total scan allowance $(1+4+8+16)/4 <16/2$};
+\end{tikzpicture}
+\caption{A jump from one unit of credit to four enters only
+the scale four. A scan spends at most one quarter of its
+entered scale. Spacing is schematic.}
+\label{fig:stage}
+\end{figure}
+
+\subsection{A weighted-depth bound valid at every entry}
+
+Minimize the board at scan entry. This means keep the
+inclusion-minimal surviving rows with their currently untested
+positions. They are primes on the remaining logical inputs
+since those inputs are independent and nonconstant. A group
+already contracted counts as one position. Assign prices zero
+to $P$, one to each remaining $C$ list, and~\eqref{eq:price}
+with addition on groups to $H$. Use
+\begin{equation}\label{eq:unit}
+                     W(v)=1+\sum_{i\in v}a_i
+\end{equation}
+with these prices. In particular the initial unit is paid
+even for a row made entirely of $P$ slots.
+
+\begin{lemma}\label{le:depth}
+On a path of ordinary rank comparisons that starts at rank
+at most $R$ and never increases it, the logical game at a
+scan entry has weighted depth at most $2N+m$. Here $m$ is
+the initial number of rows at the gate, bounded by $A_D R$.
+\end{lemma}
+\begin{proof}
+The weighted rank $\rho$ at entry is at most $N$. Before
+this scan at most $N$ ordinary raw actions have occurred.
+Indeed the previous positive scale, if any, was strictly
+below the last one, and an overshoot by a whole group adds
+no raw action. Thus at most $N$ distinct $C$ lists have
+been shortened by ordinary actions. Earlier scans finish
+each list they use.
+
+Restrict each remaining $P$ to a literal. Restrict each
+$C$ that is a conjunction to a literal also. These latter
+lists are among the shortened ones. Each other $C$ has a
+negative prime of size at least two, since otherwise its
+function would be an AND. Pin all but two members of that
+prime to zero and its exterior to one. This realizes a
+two-bit OR. Use the following simulation
+from~\cite[Section~2]{guard} in a reference tree for the
+restriction. On the first bit of an OR predicted one,
+reply zero, paying a mistake and deferring the logical
+question to the second bit. If the first bit is predicted
+zero, ask the logical question and make both bits equal
+to its answer. This pays a mistake for a logical one.
+Stopping without inspecting the second bit is consistent
+in both cases.
+
+Hence we have a logical tree charging the $H$ prices and
+one for each such OR answering one, within $N$ units.
+The at most $N$ exceptional $C$ literals add at most $N$
+units on their one answers. Prune irrelevant requests and
+repetitions. Each zero answer to a $C$ question now rules
+out at least one previously surviving row. There are at most
+$m$ such answers. This proves the claim.
+\end{proof}
+
+For use in Theorem~\ref{th:reduce}, take
+\begin{equation}\label{eq:constants}
+ \begin{aligned}
+ G&=D(2+A_D)+A_D, &J_0&=3+A_D,\\
+ C_0&=4D^4G, & A&=G+D^2 C_0+J_0 .
+ \end{aligned}
+\end{equation}
+Here $C_0$ plays the role of $C$ in that theorem.
+The extra $m$ in $G_0$ accounts for the initial units.
+With $E\ge4 c_0 A$ the total attempted price in a scan
+is at most $Aq/E$. Charge $c_0 W(v)$ at the \emph{start}
+of each attempt. Even allowing an interrupted final attempt,
+the scan charge is at most $q/4$.
+
+\subsection{Executing the scan}
+Keep the entry rows intact. At a selected row check all its
+remaining $P$ slots first, predicting one on the underlying
+bits. If this part succeeds, keep its ones on all other rows.
+If it fails, keep the zero and forget the new ones in that
+failed part for the purpose of optimization. They stay in
+the actual answer cache. Then, only after a successful $P$
+part, check the remaining $C$ and $H$ positions in a fixed
+order to the first failure or completion. Use the residual
+list for $C$ and keep each logical answer. A full list
+requires at most one wrong prediction. A requested $H$ group
+is cheap since $W(v)<T$. Its fee is at most $c_0$ times its
+price. The single unit in~\eqref{eq:unit} covers the only
+possible mistake in the $P$ part. These bounds also cover
+an unfinished call.
+
+Minimize again at the end of a scan. Group $H$ positions with
+equal incidences within each of their two kinds, taking their
+AND. Within $C$ use equal incidences as classes for the
+order of questions, leaving the individual lists available.
+The number of $H$ groups plus $C$ classes is at most
+\begin{equation}\label{eq:classes}
+               3\left(C_0 B N+(1+C_0 N/T)^D\right)
+\end{equation}
+by~\eqref{eq:types}. The factor three allows for separating
+$C$, cheap $H$ and costly $H$. This argument places
+\emph{no} limit on the number of zero-price columns. We
+address these next.
+
+\section{Forgetting some answers to long conjunctions}\label{sec:wide}
+
+\subsection{Ordinary moves and the reference rank}
+Start an ordinary move on the minimal form of the current
+board. After each ordinary move erase the new ones, delete
+all rows hit by zeros and minimize. While scanning, instead
+follow the frozen convention of Section~\ref{sec:reduce}.
+When a group dies, all its now irrelevant slots can be
+dropped.
+
+A request to an $H$ group gives its AND. We pay the
+whole sum of the fees and update both counters with the whole
+prices as applicable. Physically we may stop at a zero. In
+particular a successful request needs every member. Each
+group so charged is removed from the board, and its members
+cannot be charged again there.
+
+For a nonliteral chain take consecutive equal stopping signs
+in \emph{runs}, counting the last literal in the last run.
+Thus the final run has length at least two. A hit at the
+first run fixes the chain to its stopping sign. A miss fixes
+it to the other sign if this was the last run, and otherwise
+leaves its remaining runs. Predict a miss at each raw probe
+in a run.
+
+Within a $C$ class the search need only offer a first run
+of either available sign. For that sign take a list with
+the most remaining runs and use fixed ties. An original
+$P$ is tested in its entirety up to a zero, predicting ones.
+For a literal in $P$ either prediction is allowed. In a
+moment we will extend certain $P$ moves to several tests.
+
+\begin{lemma}[Ordinary choices]\label{le:order}
+Without this extension there is an available first move
+with the following guarantees at weighted rank $\rho$.
+A logical $H$ request of weight $w$ leaves rank at most
+$\rho-w$ on both answers and $\rho\ge w+1$.
+A raw action has a flag in $\{0,1\}$, set on a wrong
+literal prediction or a run hit. It leaves rank at most
+$\rho$ minus its flag. A zero in a nonliteral pure AND is
+a run hit.
+\end{lemma}
+\begin{proof}
+Use an optimal fresh weighted-rank tree and prune irrelevant
+tests. For an $H$ action the assertions follow from the
+recurrence. The raw actions use the list-order and run
+arguments of~\cite[Sections~3--4]{classes}, which we detail
+since the other positions may have unequal weights.
+
+If a raw first probe in a list cannot settle that list on
+either answer, both child games have \emph{both} games fixing
+the list as restrictions. If the latter have ranks $a,b$,
+the proposed action costs at least $1+\max(a,b)$.
+Reading the whole list first with optimal continuations
+achieves at most that. If one answer settles the list,
+the bit belongs to the first run, where the variables are
+interchangeable. This proves that a first-list probe can
+be taken in prefix order.
+
+Suppose a run hit leaves rank $u$ and a full miss leaves
+rank $v$. For a run of length at least two the first
+nonstopping answer still permits both games by restriction.
+So the rank is at least
+\[
+                   u\rjoin\max(u,v)=\max(u+1,v).
+\]
+Reading the whole run attains that bound. For a run of
+length one the miss leaves a nonconstant suffix, hence
+$v\ge u$ and the same conclusion holds. A literal by
+itself uses $\rjoin$ and both possible predictions.
+
+These rules show by induction that individual lengths within
+runs do not affect the optimum. To start instead with a
+longest list of the same initial sign in the class, consider
+a hit. After interchanging slots it keeps a shorter list
+in place of a longer one. This is a restriction after
+normalizing nonfinal run lengths to one and final run length
+to two. To retain $j$ runs, keep the first $j$ stopping bits
+and restrict the suffix to one literal. The miss branch
+cannot exceed the starting rank since it is a restriction.
+This proves the transfer. The argument exchanges only lists
+in the specified class. It makes no assumption on the
+ordering of weighted $H$ requests.
+\end{proof}
+
+\subsection{A test that removes its own name}
+A direct test of one $P$ slot can be specified by its name.
+There could be polynomially many names in $L$. Recording
+an arbitrary choice at each of $L$ steps could therefore
+give $2^{\Theta(L\log L)}$ histories. We will arrange that
+many choices leave a record on the rows alone.
+
+At the beginning of the local computation put
+\begin{equation}\label{eq:trigger}
+              M=32(D+1)^2,\qquad F=4(D+1).
+\end{equation}
+Call a $P$ slot simple if one of its original incident rows
+has fewer than $M$ original $P$ slots. There are at most
+$Mm$ such names. Every other $P$ slot is called wide.
+The names keep this classification even when rows get shorter.
+
+A simple $P$ action just records its own reply. For a wide
+$P$ slot $i$, called the trigger, extend the action as follows.
+\begin{enumerate}
+\item Evaluate $i$ with its chosen prediction. On a zero
+kill all rows containing it and finish the action with the
+usual flag.
+\item On a one, keep the current list of at most $D$ rows
+containing $i$. Visit them in fixed order, skipping rows
+already killed. Check the remaining $P$ part of each to its
+first zero or completion, predicting ones. A zero kills
+every row containing that position. Ignore the other new
+ones from this failed check in the board description.
+\item If the entire $P$ part succeeds, call the row
+\emph{confirmed}. Retain all these positive pins throughout
+the board, even if the row later dies on a $C$ or $H$ test.
+A row is confirmed also if its last unknown $P$ slot was
+the successful trigger. During the action always remember
+the initial one on $i$.
+\end{enumerate}
+At the end, every row that contained the trigger has either
+failed or had its $P$ part confirmed. The next board does
+not need a separate record identifying the trigger.
+
+On an initial one set the flag if the prediction was zero
+\emph{or} if there was no confirmation. Thus the flag is not
+simply the count of wrong predictions. A single flag can pay
+for several tests. The next lemma explains the second way
+of earning it.
+
+\begin{lemma}[All incident rows fail]\label{le:false}
+Lemma~\ref{le:order} still supplies an available move with its
+stated rank decrease when the wide action and the new flag
+are used.
+\end{lemma}
+\begin{proof}
+Take the trigger and prediction supplied before the extension.
+On an initial zero nothing changes. On an initial one with a
+confirmation, impose the additional positive and negative pins
+on the one branch. This gives the new board. On the one branch
+with a wrong prediction we may do the same regardless of
+confirmations.
+
+Suppose the first reply agrees with a prediction of one,
+but no row was confirmed. Each row that needed $i$ was
+killed by a witnessed zero elsewhere in that row. With these
+zeros imposed the function is independent of $i$ on the
+whole remaining cube. Consequently the new board is also a
+restriction of the \emph{zero} branch, which costs a flag.
+We have changed no observation in the real computation.
+In every case a failed prefix of ones is simply left free
+when taking the restriction.
+\end{proof}
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=.95cm,y=.91cm]
+ \node[head] at (3.13,4.08) {Both checks fail};
+ \node[head] at (9.56,4.08) {One check succeeds};
+ \draw[thinlink] (6.33,.07)--(6.33,4.38);
+ \foreach \x in {0,6.43}{
+   \node[result] at (\x+3.13,3.28) {Trigger $i=1$};
+   \draw[branch,->] (\x+2.83,2.93)--(\x+1.67,2.27);
+   \draw[branch,->] (\x+3.43,2.93)--(\x+4.59,2.27);
+ }
+ \node[item,fill=sand,draw=rust] at (1.67,1.84) {$ia\cdots,\ a=0$};
+ \node[item,fill=sand,draw=rust] at (4.59,1.84) {$ib\cdots,\ b=0$};
+ \node[item,fill=sand,draw=rust] at (8.10,1.84) {$ia\cdots,\ a=0$};
+ \node[item] at (11.02,1.84) {All $P$ bits one};
+ \node[lab] at (3.13,.93) {Now $i=0$ gives the same board.};
+ \node[lab] at (9.56,.93) {Keep the confirmed positions.};
+ \node[smalllab] at (3.13,.37) {Rank drops by at least one.};
+ \node[smalllab] at (9.56,.37) {Many real bits have been read.};
+\end{tikzpicture}
+\caption{In both panels the prediction was one. The dots
+stand for additional conditions. In the right panel we have
+confirmed just the conjunction part of a row. Other conditions
+may still kill that row.}
+\label{fig:trigger}
+\end{figure}
+
+\subsection{Certifying what the physical probes cost}\label{sec:cache}
+During execution remember \emph{all} actual replies. When
+a requested raw bit has appeared before, use the stored value
+without testing it or charging another mistake. The search
+may have allowed both replies after forgetting that value.
+The true one is among those allowed. Every commitment in
+the board holds for the actual input, so an answer obtained
+on a board is valid there.
+
+\begin{lemma}[Prefix accounting]\label{le:credit}
+For a prefix ending between ordinary moves, let $U_0$ count
+the distinct raw bits already probed at this gate outside
+$H$ calls. Include in $U_0$ bits read in extra scans. Let
+$J$ be the number of completed ordinary raw actions, $z$
+their total flags, and $e_0$ the mistakes made in these
+ordinary raw actions. Then
+\begin{equation}\label{eq:credit}
+                     4e_0-U_0\le Fz-J/2 .
+\end{equation}
+A prefix stopping inside the next ordinary raw action costs
+at most $F$ more.
+\end{lemma}
+\begin{proof}
+Each completed ordinary raw action has a distinct witness
+among \emph{all probes so far}. Take the first bit of its
+run or its $P$ trigger. Runs advance, a direct trigger is
+settled, and a wide trigger disappears from all its rows.
+Thus $J\le U_0$. We do not assert that the witness was
+physically read for the first time during that action.
+
+An action with a flag makes at most $D+1$ mistakes. An
+unflagged action makes none, with one possible exception.
+A wide trigger predicted one can confirm at least one row
+yet see failures on other rows. It makes at most $D$ mistakes.
+For each of the $b$ such actions choose one row confirmed
+during it. These rows are distinct because all their $P$
+slots are settled on confirmation. Each chosen row had at
+least $M$ original $P$ slots. Every one of them was checked
+at some time. A position earlier removed as a known one
+was itself actually read, and a forgotten one can be reused
+only from the real cache. Counting a single raw representative
+of each $P$ slot gives $bM\le D U_0$. It follows that
+\[
+             4e_0\le Fz+4Db\le Fz+U_0/2 .
+\]
+Use $J\le U_0$ for the other half. A partially completed
+action has at most $D+1$ mistakes, giving the last assertion.
+\end{proof}
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=.94cm,y=.88cm]
+ \node[head,anchor=west] at (0,3.68) {Probes seen before the common test};
+ \foreach \y/\tag/\bitslist in {2.76/First/{z,z',x,a_0,x',a'_0,a'_1,a'_2},
+                              1.52/Second/{z,z',x,a_0,a_1,a_2,x',a'_0}}{
+  \node[lab,anchor=west] at (0,\y) {\tag};
+  \foreach \valuex [count=\j] in \bitslist {
+   \node[draw=stone!48,rounded corners=2pt,fill=ice,minimum width=20pt,minimum height=20pt,lab]
+      at (1.39+.92*\j,\y) {$\valuex$};
+  }
+ }
+ \node[draw=rust,rounded corners=2pt,fill=sand,minimum width=20pt,minimum height=20pt,lab]
+     at (5.99,1.52) {$a_1$};
+ \draw[branch,->] (9.17,2.76)--(9.76,2.76);
+ \draw[branch,->] (9.17,1.52)--(9.76,1.52);
+ \node[item,minimum width=2.36cm] at (11.10,2.76) {Probe $a_1$};
+ \node[item,minimum width=2.36cm] at (11.10,1.52) {Reuse $a_1$};
+ \node[lab] at (6.25,.52) {With a limit of nine, only the second history can also probe $b_1$.};
+\end{tikzpicture}
+\caption{Two equal-length histories with the same logical state.
+The shaded reply on the lower line changes what can be
+done before interruption. See Section~\ref{sec:checks} for
+the input and the check at the actual threshold.}
+\label{fig:cache}
+\end{figure}
+
+\section{How much work the search does}\label{sec:states}
+
+\subsection{Which value to optimize}
+The search uses a finite horizon $t$ for ordinary moves at
+this gate. At the horizon resolve a return if available.
+Otherwise allow an interruption. We will impose a second
+limit on fresh physical actions during replay. It is harmless
+to specify any exact continuation of the virtual strategy
+at its cutoff. The physical limit is then already reached,
+as shown in Section~\ref{sec:tree}.
+
+Use the following \emph{adjusted} charges for optimization.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Action & Charge\\
+\midrule
+Ordinary $H$ request & Sum of the member fees\\
+Ordinary $P$ or $C$ action & $F\cdot\text{flag}-1/2$\\
+One row attempted in an extra scan & $c_0 W(v)$\\
+Regrouping or return & $0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For a state $s_0$ with an available move $a$ and a possible
+reply record $b$, let $u(a,b)$ be its charge and $s_{a,b}$
+the next state. Compute
+\begin{equation}\label{eq:minimax}
+ V(s_0)=\min_a\max_b\max\{0,u(a,b)+V(s_{a,b})\}.
+\end{equation}
+At a return or a permitted interruption use zero. Use
+infinity when no feasible move exists. A scan step is
+mandatory and has just one choice of move. The records
+for a batch give the first zero or confirmation at each
+visited row. After a forgotten reply the computation admits
+either value, subject to the remaining pins. Thus the optimum
+covers the actual input. Equation~\eqref{eq:minimax} minimizes
+the maximum adjusted prefix sum, including the empty prefix.
+The future choices need no copy of the past sum.
+
+For any path, the scans entered cost in total at most
+\[
+          \sum_{\text{entered }q}q/4\ \le\ Q/2
+                      =J/2+U/2 .
+\]
+Indeed the last entered power is at most the current credit
+and the sum of smaller powers is less than that power. This
+calculation counts a scan still in progress. One half of each
+ordinary raw action has already been set aside. It remains to
+absorb just $U/2$, and only on the cheap requests.
+
+\subsection{Counting states of a whole phase}
+Here are the parameter bounds used in the count.
+\begin{equation}\label{eq:assumptions}
+ \begin{gathered}
+        N=O_D(L),\qquad T\ge\sqrt N,\qquad
+        (1+N/T)^D=O_D(\sqrt L),\\
+        c_0,E=O_D(1),\qquad t\ge L .
+ \end{gathered}
+\end{equation}
+The constants will be chosen in Section~\ref{sec:cost}.
+The key is that, after the scale-$q$ scan, the number of
+$C$ classes and $H$ groups is at most
+\begin{equation}\label{eq:groups}
+                     O_D(N^3/q^2+\sqrt L)
+\end{equation}
+by~\eqref{eq:classes}. In particular it is $O_D(L)$ at the
+last scale.
+
+\begin{lemma}[Search bound]\label{le:time}
+Assume~\eqref{eq:assumptions}. A search takes
+$2^{O_D(L+t)}\poly(n,s)$ time. It uses at most
+\begin{equation}\label{eq:ticks}
+         4^t\,2^{O_D\left(L(1+\log(1+t/L))\right)}
+\end{equation}
+elementary state, action and reply visits, allowing polynomial
+work on the original input per visit. In particular $8^t$
+such visits suffice when $t/L$ is sufficiently large in
+terms of $D$.
+\end{lemma}
+\begin{proof}
+We count separate copies whenever a phase is entered from
+a different preceding state or move. Within each copy use a
+table. Starting with the same entry, two histories that give
+the same current rows, remaining lists, frozen groups and
+counters admit the same future computation. A query that
+has been forgotten by the search does not change the
+available moves or the virtual reply sets.
+
+Consider a phase of scale $q$ before the last one. Through a
+state still in that phase there have been at most $2q$ ordinary
+raw actions and at most $2q$ ordinary cheap group requests,
+as every such move earns at least one. The next move may cross
+the upper endpoint. Count that one move and all its replies
+separately. Costly group requests number at most $N/T$ in
+the entire path.
+
+\smallskip
+\noindent\emph{Group and list choices.}
+Record the subsets of the current entry groups of sort $H$
+that have been tested, with their answers. For each $C$
+class store in order the signs selected and whether each was
+a hit. There are at most four symbols per action since an
+original $C$ is not a literal and its last run has length at
+least two. The class word determines the names tested and
+their suffixes by the tie order. Indeed as long as a class
+is used its unsettled members still occur together. A class
+discarded entirely cannot become relevant again.
+
+For $p$ classes the number of collections of such words of
+total length at most $r$ is at most $4^r\binom{p+r}{r}$.
+This follows by counting lengths with one slack category.
+For $H$ use the same subset bound with two answers per
+selected group. Inserting~\eqref{eq:groups} and using
+$\binom{p+r}{r}\le(\mathrm e(1+p/r))^r$ gives logarithmic
+cost $O_D(q(1+\logp(L/q)))$ for the cheap and list portions,
+where $\logp x=\max\{0,\log x\}$. Costly groups contribute
+$O_D((1+N/T)\log(2+L))$ by~\eqref{eq:initial}.
+
+\smallskip
+\noindent\emph{Conjunctions.}
+There are at most $Mm$ simple $P$ names. Record the ones
+tested directly and their replies. For wide actions store
+the names of all rows hit by their zeros and all rows whose
+$P$ parts were confirmed. Per action at most $D^2$ row
+names are needed for the former set and at most $D$ for
+the latter. These sets may intersect.
+
+To verify this encoding, refer to the rows at phase entry.
+A confirmation erases the entire original $P$ part of that
+row in every row, including the positions already known at
+confirmation time. Take the union for \emph{all} confirmations,
+even if the confirming row was later killed. Add the direct
+simple ones. Independently remove rows hit by recorded zeros
+and perform the indicated $C$ and $H$ updates. Finally
+minimize. This recovers the current board even when ordinary
+moves minimize immediately. A term once containing another
+continues to contain its projection until a zero hits one
+of them. If that zero kills the smaller one, it kills the
+larger one too. Thus an omitted redundant term never becomes
+necessary. One may keep the phase-entry names for this count
+even for discarded rows. They still obey the original
+occurrence bound. The two sets of row names and the simple
+replies cost $O_D(q(1+\logp(L/q)))$ bits.
+
+There is no factor counting the choice of one arbitrary
+wide name per earlier step. At the current state there are
+only $(1+A_D R)^D$ possible names. For a proposed wide move
+try all tuples of the first failed $P$ slot or confirmation
+in the at most $D$ incident rows, with a fixed symbol for
+a skipped row. This takes $\poly_D(L)$ choices even when
+including inadmissible tuples examined for rejection.
+Within one raw list or conjunction the physical location
+of a stopping reply need not be stored. That information is
+used in replay alone.
+
+\smallskip
+\noindent\emph{Transitions through a scan.}
+At a scan of entered scale $q$, the number of attempts and
+of logical non-$P$ requests in them are each $O_D(q)$
+by~\eqref{eq:unit} and~\eqref{eq:prefix}. There can be
+many possible failed $P$ slots per attempt. Cache the states
+\emph{between} attempts. The following data suffice to
+recover a state from its scan entry.
+\begin{enumerate}
+\item Record the subset of attempted rows. While the prices
+and incidences are frozen, eligibility can only be lost. Thus
+these names in sorted order give the sequence of attempts.
+\item Record whether the $P$ portion of each succeeded and
+the set of rows killed by zeros in $P$. There are at most
+$D$ such deaths per attempt. Use all confirmations to recover
+the positive pins, independently of the deaths.
+\item Record the logical $C$ and $H$ replies in order.
+After a successful $P$ part, the non-$P$ tests of that row
+are in fixed order, skipping previously known ones. Stop at
+the first zero or completion. Test for success elsewhere
+between attempts. The selected names and the earlier
+non-$P$ answers suffice to reconstruct this sequence, without
+knowing the times of the $P$ deaths.
+\end{enumerate}
+Consequently an automatic transition contributes only
+$O_D(q(1+\logp(L/q)))$ bits, apart from polynomial factors
+for considering the current attempt. Its possible first
+failures can be tried in $\poly_D(L)$ visits. Charge this
+cost to the scale \emph{entered}, also when jumping.
+
+\smallskip
+\noindent\emph{All phases and unsuccessful alternatives.}
+Before the first positive credit, only costly requests and
+one crossing action need be described. For all nonfinal
+phases, counting possible states and all successor entries
+even with no sharing \emph{across} phases costs in the
+exponent at most
+\[
+ O_D\left(
+ \sum_{q=1,2,4,\ldots\le N} q(1+\logp(L/q))
+        +(1+\sqrt N)\log^2(2+L)\right)=O_D(L).
+\]
+For instance
+$\sum_{j=0}^k 2^j(1+k-j)=4\cdot2^k-k-3$.
+The second term includes the costly requests and polynomial
+factors in $L$ for all candidate moves and their replies.
+
+In the last phase the name sets and group counts cost
+$O_D(L)$ bits. The $C$ histories contribute at most
+$4^t\binom{p+t}{p}$ choices, with $p=O_D(L)$. This gives
+\eqref{eq:ticks}. Counters of size polynomial in $L+t$
+per phase add at most $O(\log(2+L)\log(2+L+t))$ bits, also
+covered there. Physical bit names, list lengths and lookups
+use polynomial work per visit. We have not multiplied a
+factor depending on $n$ for each phase.
+
+This reasoning applies to all candidate histories of this
+search. Whatever the ordinary choices, each successor is a
+restriction or a contraction and the current $\rho$ never
+increases. The scan estimates therefore apply on unsuccessful
+branches as well. The ratio of
+$L(1+\log(1+t/L))$ to $t$ tends to zero as $t/L$ tends to
+infinity, giving the last assertion.
+\end{proof}
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=.95cm,y=.84cm]
+ \node[head,anchor=west] at (0,4.67) {Credit};
+ \node[head,anchor=west] at (2.35,4.67) {Length of a record};
+ \node[head,anchor=west] at (8.65,4.67) {Total bits};
+ \foreach \y/\q/\l/\v in {4/1/6/6,3.3/2/5/10,2.6/4/4/16,1.9/8/3/24,1.2/16/2/32,.5/32/1/32}{
+  \node[lab,anchor=west] at (.12,\y) {$\q$};
+  \foreach \j in {1,...,\l}{
+    \fill[sea] (2.46+.74*\j-.7,\y-.18) rectangle ++(.67,.36);
+  }
+  \node[lab,anchor=west] at (7.04,\y) {$\l$};
+  \fill[ink] (8.82,\y-.18) rectangle ++(.074*\v,.36);
+  \node[lab,anchor=west] at (11.41,\y) {$\v$};
+ }
+\end{tikzpicture}
+\caption{For $L=32$, the illustrative count $q(1+\log(L/q))$
+sums to $120$. The record lengths fall from six to one as
+the allowance for moves grows. This is an exponent calculation,
+not a measurement of program memory.}
+\label{fig:sum}
+\end{figure}
+
+\section{Keeping a common bound at every depth}\label{sec:cost}
+
+It remains to justify the prices and to prevent the fee
+from accumulating a new factor at every level of the formula.
+We use a short list of numerical rank bounds. A formula
+can have many more levels than this list.
+
+\subsection{The equal-rank exception}
+Write $V_b(f)$ for minimum tree rank with a one-unit initial
+cost at leaves of label $b$ and zero at the other leaves.
+Define
+\[
+       \sigma(f)=V_0(f)+V_1(f)-2R(f),\qquad
+       \prog_\lambda(R,\sigma)=16\lambda(R-1)-6\lambda+\lambda\sigma .
+\]
+Each $V_b$ is between $R$ and $R+1$ by the recurrence.
+Thus $0\le\sigma\le2$. The value is invariant under duality.
+A restriction preserving the rank cannot increase it.
+We will certify for a nonchain of rank $R$ a fee at most
+$\prog_\lambda(R,\sigma)$. In particular its fee is at most
+$16\lambda(R-1)-4\lambda$.
+
+We recall the equal-rank lemma~\cite[Section~6]{guard}.
+At most one child of a parent of rank $R\ge2$ has this same
+rank. For such a child $h$ either
+\begin{equation}\label{eq:tag}
+                      \sigma(f)\ge\sigma(h)+1
+\end{equation}
+or the exterior settings where the parent passes the child's
+answer form a subcube.
+
+For a proof, project only children of rank $R$. A request
+at cost $R-1$ can also force a mistake. Thus it is reached
+with no earlier mistake and no positive charge. Only one
+such node is possible, since a second request on a path
+would be too expensive. Every projected input is relevant.
+After the request both continuation ranks are at most one
+and one is zero. The remainder is $h$ itself, $h\land Y$
+or $h\lor Y$ for an exterior chain $Y$. The preceding path
+gives necessary exterior pins. For $h\land Y$, a pure AND
+gives further pins. Otherwise $Y$ restricts to a two-bit OR,
+and $V_1(h\land(u\lor v))\ge V_1(h)+1$. To see the latter,
+induct on an exact tree for the conjunction. At a query of
+$u$ or $v$ both replies retain $h$ as a restriction. At a
+query in $h$ apply induction to its cofactors attaining one.
+If the other cofactor is zero, adjoining a zero leaf does
+not increase a positive labeled rank. The other labeled
+rank is bounded below by restriction. This proves
+\eqref{eq:tag}. The OR case follows by duality.
+
+The subcube alternative can be checked in polynomial time
+from the lists. Replace the child by a literal. Opposite
+primes meeting just at that literal specify compatible pins
+that make it decisive. Every decisive setting has such a
+pair, by shrinking the two endpoints. Keep the pins common
+to all pairs to form the smallest containing subcube. With
+the literal zero check for output zero at the greatest
+exterior in the subcube. With it one check for one at the
+least exterior. Monotonicity makes these tests sufficient.
+Equivalently, check first on the quotient and then on the
+fibers of the forced answers. A forced one requires a pure
+AND and a forced zero requires a pure OR. Indeed every
+relevant bit in a block must participate in the pins of a
+subcube describing the whole fiber.
+
+Try a priority plan for each qualifying $H$ child, as well
+as the ordinary plan. Predict agreement with all the
+subcube pins and stop at the first disagreement. On full
+agreement call only that child. On disagreement its answer
+is irrelevant. Fix its answer to zero in the chosen
+orientation, delete the rows containing it and start a
+fresh search on the remaining rows. During physical replay
+reuse the earlier replies. The original pins ask only raw
+chain bits. There is at most one extra mistake. The raw
+deduction is preserved because each replayed bit corresponds
+to a distinct preliminary probe. This costs at most four
+extra in~\eqref{eq:fee}. In estimating a prefix inside
+the preliminary test alone use four. After deletion the
+remaining rows are still nonsingletons, the original rank
+is an upper bound and there is no other full-rank child
+if the exceptional child was removed.
+
+\subsection{Symmetry gates}\label{sec:sym}
+We use the symmetry procedure of~\cite[Sections~3--4]{classes}
+with the scale comparison of~\cite[Section~6]{guard}. Here is
+the applicable statement. If the nonchain children meet
+$\prog_\lambda$ at one scale $\lambda\ge4$ divisible by four,
+a plan at that scale is available for the parent. At a horizon
+$t$ at least the number of classes it takes $2^{O(t)}$
+times polynomial work.
+
+For clarity, in this procedure give up the raw deduction
+and charge four per mistake. Round each call fee up to a
+multiple of four, which cannot exceed the stated bound.
+Project the nonchains as before. At weighted rank $u$ of
+the reference tree use continuation bounds
+\[
+ U(0)=0,\qquad U(1)=4,\qquad
+ U(u)=16\lambda(u-1)-3\lambda\quad (u\ge2),
+\]
+enforcing the sharper $\prog_\lambda(R,\sigma)$ at $u=R$.
+Raw tests use the gap of at least four between successive
+bounds. A call of weight $w$ leaves $v=u-w\ge1$. For $v\ge2$
+the sum of its fee and $U(v)$ is at most
+$16\lambda(u-1)-7\lambda$. For $v=1$ the sum is at most
+$16\lambda w-4\lambda+4$, which fits $U(u)$. If $u=R$ too,
+the equal-rank argument applies. The gain in~\eqref{eq:tag}
+pays four, or the remaining pure pins can be tested first
+without a mistake on the path to the child.
+
+For actual search use the run choices of Lemma~\ref{le:order},
+a literal, or the least-fee unasked nonchain in a class.
+The last choice is valid for fee minimization by exchanging
+it with the chosen nonchain in the same class. Paths using
+both have the same total and paths using just the first pay
+no more. For $c'\le t$ classes the histories of at most
+$t$ moves have at most $8^t\binom{t+c'}{c'}$ descriptions
+using separate class words. Truncation cannot increase the
+bound. This proof does not require equality of child fees
+within a class.
+
+\subsection{Numerical levels}
+Fix
+\begin{equation}\label{eq:powers}
+        b=\max\{2,\ceil{L^{1/(2D)}}\},\qquad
+        N_j=b^j,\qquad 1\le j\le 2D .
+\end{equation}
+Set $\lambda_1=4$. At $j\ge2$ put
+\begin{equation}\label{eq:scales}
+         N=N_j,\qquad T=N_{j-1},\qquad c_0=16\lambda_{j-1}
+\end{equation}
+and take $\lambda_j$ a power of two at least
+$\max\{c_0+1,2F+4\}$ using $F$ from the upper bound $D$.
+Take $E=4 c_0 A$ in Section~\ref{sec:phases}.
+These constants can be fixed as functions of $D$ alone.
+We have $N\le b^{2D}=O_D(L)$, $T\ge\sqrt N$, and
+$(1+N/T)^D=(1+b)^D=O_D(\sqrt L)$.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=.95cm,y=.84cm]
+ \node[head,anchor=west] at (.17,4.34) {Ranks for $D=2$ and $L=256$};
+ \foreach \y/\j/\v/\w in {3.54/1/4/2,2.72/2/16/4,1.90/3/64/6,1.08/4/256/8}{
+  \node[lab,anchor=east] at (2.62,\y) {Level $\j$};
+  \fill[ice] (2.85,\y-.26) rectangle ++(\w,.52);
+  \draw[on] (2.85,\y)--++(\w,0);
+  \node[lab,anchor=west] at (3.0+\w,\y) {$\v$};
+ }
+ \draw[branch,->] (7.50,2.72)--(8.07,2.72)--(8.07,2.20);
+ \node[smalllab,anchor=west] at (8.35,2.72) {sets the next cap};
+ \node[smalllab] at (6.45,.29) {Length represents $\log N_j$. The formula can have any depth.};
+\end{tikzpicture}
+\caption{The third level uses the bound through rank $16$
+to price the smaller children. At the same level the induction
+on the tree covers children of ranks up to $64$.}
+\label{fig:levels}
+\end{figure}
+
+\begin{samepage}
+\begin{proposition}[The fee induction]\label{pr:scales}
+For sufficiently large trial horizon
+$t\ge C_D(L+c)$, select at every node one plan of least
+certified fee from the offered plans, raising a nonchain
+fee to at least one. For every $j$, every nonchain module
+of rank $R\le N_j$ has selected fee at most
+$\prog_{\lambda_j}(R,\sigma)$.
+\end{proposition}
+\end{samepage}
+\begin{proof}
+Use induction on $j$, and within a level proceed from
+children to parents. The same selected child fees are used
+in \emph{all} comparisons. We neither know the ranks nor
+ask the algorithm to identify a correct level.
+
+At level one, every descendant also has rank at most $b$.
+The number of classes at a prime occurrence quotient is at
+most $(1+A_D b)^D=O_D(\sqrt L)$ by~\eqref{eq:initial}.
+All other quotients have at most $\max\{1,c\}$ classes on
+their designated symmetry alternative. Thus symmetry alone
+suffices throughout this subtree. At higher levels symmetry
+nodes likewise use Section~\ref{sec:sym}.
+
+Consider the designated side of an occurrence node at level
+$j\ge2$. Suppose $w_i<T$. Then $R(h_i)\le T$, and the
+preceding level gives
+\[
+              K_i\le16\lambda_{j-1}w_i-4\lambda_{j-1}
+                              \le c_0 w_i .
+\]
+Thus $a_i\le w_i$ in~\eqref{eq:price}. This also holds if
+$w_i\ge T$, by the cap alone. Current-level induction gives
+$K_i\le16\lambda_jw_i-4\lambda_j$ for every $H$ child,
+including a child of rank $R$ itself. On cheap children
+there is a stronger inequality for the inflated fee,
+\begin{equation}\label{eq:cheap}
+           K_i+a_i/2\le(c_0+1)w_i\le\lambda_j w_i
+                                \le16\lambda_jw_i-4\lambda_j .
+\end{equation}
+
+For the comparison in~\eqref{eq:minimax} always choose an
+action from Lemma~\ref{le:order} with the modification of
+Lemma~\ref{le:false}. Scans restrict the current board.
+If a check forgets some ones, simply impose only the
+retained pins. The exception using the zero branch is valid
+on the entire successor board by Lemma~\ref{le:false}.
+Contractions do not increase weighted rank. Thus ordinary
+$H$ weight plus flags is at most $R$. In particular the
+ordinary price cap $N$ is feasible on every path of this
+strategy. This comparison can be made separately at each
+state, even if several histories lead there.
+
+Fix any prefix and let $k$ be the number of individual $H$
+slots in the ordinary requests made so far, $W$ the sum
+of their $w_i$, and $q'=R-W$. Count the full group of a
+request already started. Since the last such request was
+possible only with rank at least its weight plus one, we
+have $q'\ge1$. For $k=0$ use $q'=R$. At most $q'$ flags
+occurred. Combining the scan payments with the $-J/2$
+deduction in the adjusted game gives
+\begin{equation}\label{eq:sum}
+    V_{\rm prefix}\le F q' + \sum_{\rm ordinary\ } K_i + U/2
+                 \le F q'+16\lambda_j W-4\lambda_j k .
+\end{equation}
+Here the sum is over the individual ordinary $H$ slots and
+$U$ counts just the cheap prices among them. The two
+appearances of $q$ have different roles. The stage index
+$q$ is a known power of two. The gap $q'$ is used only in
+the analysis.
+
+For a physical prefix allow a further $F$ by
+Lemma~\ref{le:credit} and four for the possible priority
+test. The difference between $\prog_{\lambda_j}(R,0)$ and
+the last two weight terms in~\eqref{eq:sum} is
+\[
+                   \lambda_j\big(16(q'-1)+4k-6\big).
+\]
+It pays $Fq'+F+4$ whenever $q'\ge2$ or $k\ge2$.
+For $q'\ge2$ the least margin is at $q'=2,k=0$ and
+then increases with $q'$. At $q'=1,k=2$ it is
+$2\lambda_j$.
+
+If $q'=k=1$, the sole ordinary child has rank $R$. For
+a cheap child the middle bound $\lambda_jw_i$ in
+\eqref{eq:cheap} already suffices. For a costly child there
+is no inflation. If~\eqref{eq:tag} holds, the gain of at
+least $\lambda_j$ over its actual fee pays $2F+4$.
+Otherwise use the priority variant for this child. On
+agreement it incurs its actual fee without any earlier
+mistake. After disagreement no full-rank child remains.
+The same variant works on all paths, by uniqueness.
+The priority agreement branch is handled directly outside
+the adjusted game.
+
+These estimates bound the maximum over all comparison
+prefixes. Minimization can only lower that maximum.
+The conversion from an adjusted bound to a physical one
+uses the same additive allowance $F$ on all plans. It
+does not require the search to reproduce the comparison
+path. In particular, on the subcube-miss variant the
+comparison applies to the whole restarted game before
+replaying the preliminary pins. This proves the induction.
+\end{proof}
+
+\section{Recovering the ordinary tree}\label{sec:tree}
+
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+First recover the two lists and the strong tree by
+Section~\ref{sec:recovery}. Return constants directly.
+Let $n'$ be the number of relevant bits. Double $t$ from
+one, capping at $n'$. At each trial work from the bottom
+up. Use the direct list for a chain, with fee at most four.
+At a nonchain try both orientations, the available priority
+variants and the symmetry game if its classes fit. Include
+an elementary direct scan of the terms to ensure an option
+at every horizon.
+
+\subsection*{Which guesses suffice}
+For the occurrence choices use the observed occurrence number
+on the side being tried for~\eqref{eq:trigger} and
+\eqref{eq:constants}. On a priority restart the occurrence
+in the remaining rows suffices. Use at least one even on
+empty families. The row bound in~\eqref{eq:initial} still
+holds for these rows by applying Lemma~\ref{le:pairs} after
+deletion. For the initial arity use the original bound before
+the deletion.
+
+Try integers $b\ge2$, $j\ge2$ with $b^j\le t$ and use
+$N=b^j,T=b^{j-1}$. Try powers of two for $c_0$ starting at
+four through the first power at least four and at least as
+large as every child fee. If the theoretical scale is larger,
+all $a_i$ are already one and every $H$ slot is cheap at
+the last tried value, since $T\ge2$. Using this smaller
+$c_0$ still gives $K_i\le c_0 a_i$, and $E$ computed with
+it suffices. We may also offer $E=1$ as a competing heuristic.
+It need not meet the theoretical estimate.
+
+For each occurrence search allow $8^t$ state, action and
+reply visits. The symmetry search has its separate
+$2^{O(t)}$ bound from Section~\ref{sec:sym}.
+Charge even rejected tuples and infeasible continuations.
+Discard incomplete occurrence searches. The state description and
+individual transition routines use polynomial work per
+visit, also on an unpromised orientation. In particular
+tuples for wide actions are generated one at a time.
+The numbers of parameter choices and priority variants
+are polynomial. For sufficiently large $t\ge C_D(L+c)$,
+all necessary parameters occur and
+Lemma~\ref{le:time} permits the required searches.
+The base level needs only symmetry.
+
+\subsection*{Certifying a plan by replay}
+For an occurrence or direct plan, replay each local history
+through $t$ fresh actions. A fresh action here is the first
+probe of a raw bit in a list, or the first whole request to
+one individual nonchain child. Keep all earlier answers.
+Neither a repeated probe nor a replayed priority pin gives
+another branch. The histories at this step distinguish the
+two cases of Figure~\ref{fig:cache}, even if their logical
+boards agree. Resolve any available returns. A request for
+another fresh action beyond the horizon interrupts the
+computation. One can implement a virtual cutoff by specifying
+a direct exact continuation, since the physical budget will
+then be exhausted.
+
+To verify this last assertion, map every completed ordinary
+raw move to its distinct representative from
+Lemma~\ref{le:credit}, possibly probed earlier. Map each
+completed ordinary group request to the first constituent
+child it used. The latter representatives are distinct since
+a used group disappears. No priority pin is on an $H$ child.
+Consequently $t$ ordinary moves imply at least $t$ distinct
+local actions over the whole history. Completing a whole
+nonconstant child requires at least one raw bit on its own
+untouched block. An interruption \emph{inside} that child
+ends the entire run.
+
+The symmetry procedure counts $t$ \emph{moves} instead.
+Each move is a literal test, a run or a whole child call.
+A run can use many fresh bits and always uses at least one.
+Expand a run as a list with one test per bit, sharing its
+two continuation instructions for now. This takes only
+linear space per run at a stored state. A direct chain can
+likewise be stored in full. Thus induction gives the same
+guarantee for all plans. An interrupted path has used at
+least $t$ fresh raw positions.
+
+This physical replay visits at most $2^{t+1}-1$ histories per
+occurrence or direct candidate. For fees $a_0,a_1$ after a
+raw test predicting $\beta$ use
+\[
+               \max\{0,a_0+4\beta-1,a_1+4(1-\beta)-1\}.
+\]
+A request to child $i$ uses $K_i+\max\{a_0,a_1\}$. Returns and
+interruptions have future cost zero. A child fee covers
+every prefix, including a prefix that stops inside the child.
+The calculation can allow both logical answers even when
+a call will be interrupted. Select the least certified fee
+at each node, rounding up to at least one on nonchains.
+Use the symmetry certificate from Section~\ref{sec:sym}
+when that method is chosen.
+
+Each local program references the one selected plan
+per child. Their stored sizes add over at most $2n'-1$ nodes.
+Fees have polynomial bit length since raw probes are fresh
+and completed requests are on disjoint inputs. The allowance
+for rounding adds at most four per node. This proves a trial
+time bound of $2^{O(t)}\poly(n,s)$.
+
+\subsection*{Checking the mass before expanding}
+Store counts by raw length and return label, with a third
+label for interruption. At a raw probe shift lengths by
+one and add the two tables. At a call, $u$ ways to return
+$b$ at length $i$ followed by $v$ paths of length $j$ in
+the corresponding continuation contribute $uv$ paths of
+length $i+j$. An interrupted call contributes one count
+per interrupted path and takes no continuation. These
+counts apply to the real replay plans. They include every
+copy. The disjointness and freshness proved above give
+lengths at most $n'$ and counts at most $2^{n'}$.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=.92cm,y=.86cm]
+ \node[head] at (2.39,4.27) {Child returns one};
+ \node[head] at (7.28,4.27) {Continuation};
+ \node[head] at (11.22,4.27) {Copies};
+ \node[item,minimum width=3.40cm] (a) at (2.39,3.43) {1 way at depth 2};
+ \node[item,minimum width=3.40cm] (b) at (2.39,2.25) {2 ways at depth 3};
+ \node[result,minimum width=2.68cm] (c) at (7.28,2.84) {2 paths of length $j$};
+ \node[lab] (d) at (11.22,3.43) {2 at $2+j$};
+ \node[lab] (e) at (11.22,2.25) {4 at $3+j$};
+ \draw[branch,->] (a.east)--(c.west);
+ \draw[branch,->] (b.east)--(c.west);
+ \draw[branch,->] (c.east)--(d.west);
+ \draw[branch,->] (c.east)--(e.west);
+ \draw[thinlink] (.21,1.54)--(12.81,1.54);
+ \node[lab] at (6.41,.83) {Their total mass is $2\cdot2^{-2-j}+4\cdot2^{-3-j}=2^{-j}$.};
+\end{tikzpicture}
+\caption{A three-bit majority has three paths returning one.
+Even two equal-length child paths need distinct copies of
+each continuation.}
+\label{fig:copies}
+\end{figure}
+
+Each length-$i$ path has uniform mass $2^{-i}$. For $d\le t$
+test whether
+\begin{equation}\label{eq:risk}
+ \Pr[\text{interruption}]+
+ \Pr[\text{completed one-leaf at depth greater than }d]\le\eps .
+\end{equation}
+When this holds, write the tree to depth $d$. Follow both
+branches of every raw query, carrying the return stack.
+Propagate completed answers at the cutoff. Write zero for
+an unresolved answer. Only events counted on the left can
+cause an error. In particular a rare restriction has never
+been dropped on the basis of its own probability.
+
+\subsection*{When a trial succeeds}
+For $t\ge C_D(L+c)$ the root certificate $K$ is at most
+$16\lambda_{2D} L$ by Proposition~\ref{pr:scales}, or at
+most four for a chain. For the accuracy test suppose
+\[
+            t\ge\max\{C_D(L+c),\,8(16\lambda_{2D}L+e)\}.
+\]
+Then $d=8(K+e)\le t$. Under the uniform input the fresh
+prediction errors are independent
+fair bits up to stopping. Extend them if necessary by further
+independent fair bits. Write $Y$ for their sum through $d$.
+Either event in~\eqref{eq:risk} requires reaching that length
+with $4Y-d\le K$. Consequently their combined mass is at most
+\[
+       2^{(K+d)/4}\E[2^{-Y}]
+           =2^{(K+d)/4}(3/4)^d
+           \le2^{-e}\le\eps ,
+\]
+using $(3/4)^8<1/8$. This is the exponential moment argument
+for truncating low-rank trees~\cite{fkv}. If $t=n'$ is
+reached first, there is no fresh test left at the horizon
+and the tree at $d=n'$ is exact. The last trial therefore
+has $t=O_D(L+c+e)$, including doubling.
+
+Allocate a new output node or leaf on every visit, even
+when the called program is shared. The output has at most
+$2^d$ leaves in total. Following any one path takes only
+polynomial additional work because returns are nested and
+each genuine test uses a new bit. Adding all discarded
+trials and discovery gives the stated bound.
+\end{proof}
+
+\section{A family that makes a greedy rule expensive}\label{sec:family}
+
+The following example serves two purposes. It places a
+family within Theorem~\ref{th:main} that escapes earlier
+sufficient conditions. It also gives a test of a greedy
+rule that repeatedly chooses a long row. The size lower
+bound is for this particular rule.
+
+\subsection{A choice between two kinds of edge}
+
+Take an integer $u$ tending to infinity. Put
+\[
+ v=2^u,\qquad
+ g=\ceil{v^{2u}/\tbinom vu},\qquad
+ m=gv,\qquad b_0=g\binom vu .
+\]
+Start with $g$ groups of $v$ vertices each. Join two of
+these \emph{original} vertices by a direct edge whenever
+they are in different groups. Inside each group add a
+\emph{hub} for every $u$-subset. Connect that hub by $u$
+spokes to the members of the subset. In total we have
+\[
+        H=m(m-v)/2\quad\text{direct edges},\qquad
+        ub_0\quad\text{spokes}.
+\]
+Put a slot on each edge. Accept when some vertex wins,
+meaning all its incident edges are one. Each star is a
+prime row because distinct stars meet in at most one edge
+and every degree exceeds two. Every slot occurs twice.
+
+\begin{figure}[!hbp]
+\centering
+\begin{tikzpicture}[x=.92cm,y=.88cm]
+ \node[head] at (2.55,4.38) {Inside a group};
+ \node[head] at (9.80,4.38) {Between groups};
+ \foreach \nx/\xx/\yy in {A/.85/3.50,B/4.25/3.50,C/4.25/1.05,D/.85/1.05}{
+    \coordinate (\nx) at (\xx,\yy);
+ }
+ \coordinate (U) at (2.97,2.77);
+ \coordinate (V) at (2.13,1.78);
+ \foreach \nx in {A,B,C}{\draw[on] (U)--(\nx);}
+ \foreach \nx in {A,C,D}{\draw[hot] (V)--(\nx);}
+ \foreach \nx/\num in {A/1,B/2,C/3,D/4}{
+    \node[circle,fill=ink,inner sep=0pt,minimum size=15pt,text=white,font=\sffamily\scriptsize] at (\nx) {\num};
+ }
+ \node[fill=sea,draw=white,minimum size=10pt,inner sep=0pt] at (U) {};
+ \node[fill=rust,draw=white,minimum size=10pt,inner sep=0pt] at (V) {};
+ \node[smalllab] at (2.55,.34) {Two hubs and their spokes};
+ \draw[off] (6.18,.18)--(6.18,4.6);
+ \foreach \i/\x/\y/\dy in {1/8/3.42/.19,2/11.71/3.42/.19,3/9.85/1.11/-.19}{
+    \coordinate (G\i) at (\x,\y);
+    \draw[fill=ice,draw=sea!50] (\x,\y) ellipse (.87 and .48);
+    \foreach \dx in {-.49,.49}{\node[point] at (\x+\dx,\y+\dy) {};}
+ }
+ \draw[on] (G1)--(G2);
+ \draw[on] (G1)--(G3);
+ \draw[off] (G2)--(G3);
+ \foreach \i in {1,2,3}{\node[point,minimum size=9pt] at (G\i) {};}
+ \node[smalllab] at (9.85,.34) {Two direct edges carry recursive calls};
+\end{tikzpicture}
+\caption{A schematic with three spokes per hub. The actual
+number $u$ grows. The solid edges on the right share a vertex.
+Only one other direct edge is shown.}
+\label{fig:hubs}
+\end{figure}
+
+Let $f_0$ be majority on three bits. At level $j\ge1$
+substitute the following disjoint blocks into the star gate
+to define $f_j$. Each majority below uses three fresh bits.
+\begin{itemize}
+ \item On a spoke take the AND of $2u-1$ bits and a majority.
+ Its probability of a one is $v^{-2}$.
+ \item On a direct edge take the OR of $P=\ceil{4\log m}$
+ bits and a majority. On two direct edges sharing a vertex,
+ with the three endpoints in distinct groups, also OR in
+ separate copies of $f_{j-1}$.
+\end{itemize}
+Every edge block is a nonchain since it restricts to majority.
+All the other gates within a level use one class.
+This puts $f_j$ in Theorem~\ref{th:main} with $D=2,c=1$.
+
+\subsection{An ordinary tree that starts with the spokes}
+
+Set
+\begin{align*}
+ d&=\floor{u/3},\\
+ A&=ub_0(2u+2)+g(u-1)(m-v)(P+3),\\
+ L&=(A+3)2^d,\qquad s=2^L.
+\end{align*}
+Read all the spokes at a level. Return one if any hub wins.
+Otherwise each group has at most $u-1$ originals with all
+spokes one. Indeed any $u$ such originals would give a
+winning hub. Only direct edges at the remaining candidates
+need testing. This costs at most $A$ new bits at this level,
+and at most two recursive evaluations. If $S_j$ bounds the
+number of leaves, grafting fresh copies gives
+\[
+       S_0=6,\qquad S_j\le 2^A S_{j-1}^2,\qquad S_d\le s.
+\]
+Here we can probe all surviving masks before either call.
+
+The useful comparison is $L=o(H)$. Indeed $b_0/v^{2u}\to1$,
+$g\ge v^u$, $\log m=\Theta(u^2)$ and
+$H=\Omega(v^{2u+2})$. Dividing the two terms of $A$ by $H$
+gives respectively $O(u^2/v^2)$ and $2(u-1)(P+3)/v$.
+Hence
+\begin{equation}\label{eq:ratio}
+            L/H=\Theta(u^3/v^{2/3}),\qquad \log n=O(u^2),
+\end{equation}
+where the second estimate counts all blocks at fewer than
+$2^{d+1}$ copies of a level. Fix $\eps=1/64$.
+
+\subsection{Which earlier conditions fail?}
+
+We first check that a different description cannot change
+the relevant quotient. A module of the edge slots has the
+rectangle property. Two positive primes meeting the module
+can exchange their interiors in both directions by the product
+rule. Two stars cannot differ both inside and outside, since
+then the exchange produces another star inside their union.
+A third vertex has at least three neighbors, precluding this.
+If two interiors differ, comparison with both forces all
+meeting stars to agree outside.
+
+A module with two distinct edges meets at least three stars.
+Their interiors cannot all be identical since no edge belongs
+to three stars. Thus all their exteriors agree and are empty
+by the same observation. Connectivity gives every edge.
+This proves primality. A transposition can remove at most
+one edge from any star. Different stars lose at least two,
+so the transposition would fix each star and thus each edge.
+All classes are singletons.
+
+After substitution, a module overlapping a block would leave
+a nontrivial module of this prime gate. Indeed retain one
+pivotal representative per block by pinning its other bits.
+The trace of the module is still a module when nonempty,
+since nonconstant sections restrict a common interior function.
+Choose representatives in the module wherever possible.
+The trace has at least two slots and so is full. Switching
+the representative of the overlapped block to one outside
+the module leaves a proper trace of size at least two, a
+contradiction. No proper union of several blocks works either.
+These are therefore the immediate strong children. The same
+argument applies at every star gate, as in~\cite[Section~8]{paired}.
+
+Negative primes are minimal edge covers. In each group
+order the originals cyclically. At each of the $v$ hubs
+corresponding to cyclic windows of length $u$ take the spoke
+to its starting vertex. At every other hub take any one spoke.
+This covers every original and every hub, and each chosen
+spoke is necessary at its hub. Thus $u^{b_0-m}$ different
+covers contain the same prescribed spokes. No fixed occurrence
+bound holds on the opposite side.
+
+The private-position criterion of~\cite{guard} groups rows
+by their traces on marked positions. Each nonempty trace
+must contain a mark in no other trace. Both recursive edges
+cannot be marked. Their common star would have a unique
+trace containing both, yet each of its marks lies on a
+different star with another trace. Following an unmarked
+recursive edge gives $d$ unmarked steps. The transfer to
+the strong tree in~\cite[Lemma~7.2]{guard} excludes a fixed
+bound in any hidden representation with fixed occurrence
+and logarithmically many classes. Indeed the class count at
+each star gate is at least $H$, exceeding any such limit
+by~\eqref{eq:ratio}.
+
+Consider next the conditions of~\cite[Sections~5 and~9]{paired}.
+Every nonspecial child here has price $d_i=1$ in that paper.
+The price is the maximum of one and the following quantity
+minus one. Over the child's modules take the maximum of the
+smaller of the two shortest prime lengths, one on each side.
+This maximum is two. A majority attains two. All remaining
+modules are singletons, or AND or OR combinations of literals
+and possibly that majority. In particular there are more
+than logarithmically many light children, and the number
+of nonchains on each row grows.
+
+Before any priority deletion every row has at least $u$
+price-one positions. All fees are at least one. Neither the scan with a fixed
+length and fee cutoff nor the prefix test with constant 32
+starts for large $u$. Indeed the prefix of price-one
+positions already fails. The full component is connected
+and its count of partial assignments is at least
+\[
+                         2^L\binom{H-2}{L}.
+\]
+Its logarithm is $\Omega(uL)$ by~\eqref{eq:ratio}.
+At horizons $t=O(L)$ even with $t\ge L$ this exceeds
+$3^t$, and the component has more than $t$ slots.
+This violates the earlier sufficient table bound on the
+undeleted game. Indeed for every proposed threshold $t_*=O(L)$, a doubled
+trial horizon above $\max(t_*,L)$ is still $O(L)$ and is
+below the raw dimension. The criterion includes such horizons
+even if a particular run would stop earlier. This comparison
+gives no lower bound on implementations that avoid the table.
+
+\begin{proposition}[How a long row can mislead]\label{pr:greedy}
+At the top gate, repeatedly select a longest current
+positive prime, counting slots. In it select a slot with
+the largest raw block. Stay in that block until its answer
+is obtained, then simplify and minimize the rows. Allow
+arbitrary ties and early final predictions. Any such
+ordinary tree of error at most $1/64$ for $f_d$ has at least
+$2^{H-1}$ leaves for large $u$.
+\end{proposition}
+\begin{proof}
+Let $E$ be the event that all top direct edges are one.
+Its probability is at least $1-H2^{-P-1}=1-o(1)$.
+While only direct ones have been learned, every original
+retains its $\binom{v-1}{u-1}>u$ spokes. These sets of
+spokes are disjoint between originals. A hub meets an original
+in at most one spoke. Thus no row is removed. Until all
+direct answers are known a longest row has an unknown direct
+edge, with a larger block than a spoke. On $E$ the rule
+therefore reads at least $H$ distinct raw bits before
+touching any spoke, unless it stops early.
+
+Fix \emph{all} direct block inputs in $E$. The hub events
+use disjoint sets of spokes. Consequently
+\begin{align*}
+ \Pr[\text{no hub wins}]&=(1-v^{-2u})^{b_0}\longrightarrow
+ \exp(-1),\\
+ \Pr[\text{an original wins}]
+ &\le m(v^{-2})^{\binom{v-1}{u-1}}\longrightarrow0 .
+\end{align*}
+Both labels have conditional probability at least $1/4$
+for large $u$. A stop before $H$ distinct tests on $E$
+depends only on the fixed inputs. Its error costs at least
+a quarter of that early mass. Thus at least half of the
+total mass reaches $H$ distinct tests. Each leaf reached
+after so many tests has mass at most $2^{-H}$. This proves
+the bound, superpolynomial in $n,s$ at fixed error by
+\eqref{eq:ratio}.
+\end{proof}
+
+\section{What the checks establish}\label{sec:checks}
+
+\subsection{A run from membership answers}
+Split twelve or fifteen bits into consecutive triples and
+write $y_j$ for majority on triple $j$. Accept exactly when
+two adjacent $y_j$ are one. Only the input length, a leaf
+bound, the tolerance and membership access were given to
+the learner. Table~\ref{tab:learner} counts distinct membership
+queries and leaves of the actual output. We checked every
+input, including the ones on which the tree stops early.
+
+\begin{table}[htbp]
+\caption{A hidden path of majorities. A tolerance below one
+atom of uniform mass requires exact answers.}
+\label{tab:learner}
+\centering
+\begin{tabular}{rrrrrrr}
+\toprule
+Bits & $s$ & $\eps$ & Queries & Depth & Leaves & Errors / inputs\\
+\midrule
+12 & 126 & $2^{-13}$ & 462 & 9 & 126 & $0/4096$\\
+12 & 126 & $1/16$ & 462 & 8 & 110 & $128/4096$\\
+\addlinespace
+15 & 7776 & $2^{-16}$ & 2556 & 15 & 1116 & $0/32768$\\
+15 & 7776 & $1/16$ & 2556 & 11 & 700 & $1216/32768$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The first exact tree itself certifies the bound 126.
+Evaluating all five majorities gives the bound $6^5=7776$.
+The latter is intentionally loose. A state count alone does not determine output size. Both
+15-bit trials visited 6616 logical boards across their
+searches, yet their leaf counts differ.
+
+\subsection{A check where the cache matters}
+Here are the inputs of Figure~\ref{fig:cache}. In each of
+two disjoint blocks put the following rows, using primes
+on letters in the second block.
+\[
+       x a_0\cdots a_{M-2},\quad za_0,\quad za_2,\quad
+       a_j b_j\quad(0\le j\le M-2,\ j\ne0,2).
+\]
+Take the OR of all the rows. Set $z=z'=0$, then trigger
+the two long rows with $x=x'=1$. One fails at $a_0=0$,
+the other after $a_0=a_1=1$ at $a_2=0$, with the
+appropriate primes. Exchange the two failure patterns on
+the second input. In both cases set $a_1=b_1=1$.
+
+At occurrence two the threshold is $M=288$. This gives
+1148 raw bits and 576 rows. The two histories reach exactly
+the same logical state with 570 rows after eight distinct
+probes. Now try $a_1 b_1$. At a budget of nine the first
+path interrupts while the second returns one. Both inputs
+have value one. A smaller test used $M=4$, giving the six switches
+in each block of~\eqref{eq:opening}. These are tests of a specified
+local strategy and its physical replay. The minimization need
+not choose this strategy.
+
+\subsection{Finite tests and scope of formal verification}
+On all 189 nonconstant increasing truth tables on one
+through four labeled variables, the selection tests used
+every assignment of weights from $\{0,1,3\}$. This gave
+13\,971 weighted examples. The checks include polynomial
+cancellation and the choice of rows after deletions.
+On three and four slots a separate test mixed raw lists and
+weighted children. It made 1544 comparisons with independent
+rank calculations and checked 93\,632 input words across
+the resulting cases. Some runs deliberately lower the
+width threshold to exercise the transition on small boards.
+They test correctness of those moves. We use only the
+proved threshold for the fee bound.
+
+For the family of Section~\ref{sec:family}, an integer check
+of the parameters gives $\floor{H/L}=40,414,4469,592289$
+at $u=36,42,48,60$ respectively. We evaluated the formulas
+for these numbers. Explicit smaller graphs were used for
+exhaustive tests of remaining candidates and greedy ties.
+
+The accompanying Lean~4 proofs include coordinate rounding,
+finite selection and collision inequalities, bounds on scan
+prices, contraction of a group in a query tree, geometric
+budgets, and implications about forgotten pins and fees.
+They state the hypotheses of these steps individually.
+The construction of all comparisons, the global counting
+argument, the transfer through hidden gates and correctness
+of the composite program remain mathematical arguments in
+the text and the cited work. No finite test replaces these
+arguments.
+
+One further control distinguishes a run from a single
+raw test. Take majority on three disjoint three-bit ORs.
+With a symmetry horizon of one move, the procedure reads
+one to three bits before interruption. Two moves settle
+400 of the 512 inputs, and three settle them all. Even then
+some inputs need nine raw bits. The final depth test uses
+the raw counts.
+
+\begin{samepage}
+\subsection{Contributions and limits}
+The weighted selection bound lets us shrink the search
+in stages. We use partial memory on failed conjunctions to
+obtain one fee bound through arbitrary nesting. Section~\ref{sec:family} gives a separation from
+earlier conditions and a counterexample to one greedy rule.
+We use earlier list recovery, projection, symmetry and
+equal-rank results as indicated in the text. The author
+selected the problem and specified the research requirements.
+The arguments, exposition, figures, code and partial
+formalization were developed with AI assistance. Separate
+AI-assisted checks examined the proof and implementation.
+
+The occurrence bound $D$ has two distinct jobs. It bounds the number
+of rows that one observation can affect, and it gives a
+small enough row family for list recovery. Neither estimate follows here
+from the ordinary leaf bound alone. A polynomial total time
+learner under just the hypotheses of Blanc, Lange, Qiao
+and Tan~\cite[Section~4]{problem} remains open.
+\end{samepage}
+
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{classes}
+N.~Abdul-Hadi. Proper learning of monotone decision trees via read-once formulas.
+\href{https://github.com/nazeeh111/open-mathematics/blob/04a532f0e39eddea3f692f95f9e1422062f3d32d/problems/23-decision-tree-learning/gate-rank/monotone.pdf}{Preprint, 2026}.
+
+\bibitem{cert}
+N.~Abdul-Hadi. Learning monotone decision trees from partial certificate lists.
+\href{https://github.com/nazeeh111/open-mathematics/blob/7ad45fbb7768642850b8fb72f3b6d4dd3a9688bb/problems/23-decision-tree-learning/gate-rank/certificates.pdf}{Preprint, 2026}.
+
+\bibitem{sets}
+N.~Abdul-Hadi. Learning monotone decision trees by searching subsets of gate inputs.
+\href{https://github.com/nazeeh111/open-mathematics/blob/dd3b3b21bae087eb5fbec45c854301b423ce98ed/problems/23-decision-tree-learning/gate-rank/subsets.pdf}{Preprint, 2026}.
+
+\bibitem{sec}
+N.~Abdul-Hadi. Locating relevant gate inputs in monotone decision tree learning.
+\href{https://github.com/nazeeh111/open-mathematics/blob/b7017bdfe1c3f5bd70b2798734a03d534fa921d3/problems/23-decision-tree-learning/gate-rank/sections.pdf}{Preprint, 2026}.
+
+\bibitem{guard}
+N.~Abdul-Hadi. Learning monotone decision trees with nested bounded-occurrence gates.
+\href{https://github.com/nazeeh111/open-mathematics/blob/4c933fa007995ff7717511482cd07bb53719547b/problems/23-decision-tree-learning/gate-rank/guards.pdf}{Preprint, 2026}.
+
+\bibitem{paired}
+N.~Abdul-Hadi. Learning monotone decision trees by accounting for failed tests.
+\href{https://github.com/nazeeh111/open-mathematics/blob/1bbdf3cd6b89298a9c0cbf603863f4a198dfb265/problems/23-decision-tree-learning/gate-rank/paired.pdf}{Preprint, 2027}.
+
+\bibitem{blqt}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan.
+Properly learning decision trees in almost polynomial time.
+\emph{FOCS 2021}.
+\ax{2109.00637}.
+
+\bibitem{problem}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan.
+Open problem: Properly learning decision trees in polynomial time?
+\emph{COLT 2022}, \href{https://proceedings.mlr.press/v178/open-problem-blanc22a.html}{PMLR \textbf{178}}, 5619--5623.
+
+\bibitem{dm}
+Y.~Dahiya and M.~Mahajan.
+On (simple) decision tree rank.
+\emph{Theoret. Comput. Sci.} \textbf{978} (2023), 114177.
+Also \ax{2209.12877}.
+
+\bibitem{eh}
+A.~Ehrenfeucht and D.~Haussler.
+Learning decision trees from random examples.
+\emph{Inform. and Comput.} \textbf{82} (1989), 231--246.
+\doi{10.1016/0890-5401(89)90001-1}.
+
+\bibitem{fkv}
+V.~Feldman, P.~Kothari and J.~Vondr\'ak.
+Representation, approximation and learning of submodular functions
+using low-rank decision trees.
+\emph{COLT 2013}, \href{https://proceedings.mlr.press/v30/Feldman13.html}{PMLR \textbf{30}}, 711--740.
+
+\end{thebibliography}
+\end{document}

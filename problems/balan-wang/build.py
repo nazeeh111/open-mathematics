@@ -22,6 +22,14 @@ EPOCH=1797724800
 LEAN=['lean/*.lean','lean/README.md','lean/lean-toolchain','lean/lakefile.toml',
       'lean/lake-manifest.json','lean/replay.json']
 AUXILIARY={
+    'integral': ['integral/*.py','integral/*.cpp','integral/*.csv','integral/*.lean','integral/records/*.json',
+                 'integral/README.md',*LEAN],
+    'opposite': ['opposite/*.py','opposite/*.csv','opposite/*.lean','opposite/README.md',
+                 'opposite/records/*.json','orbits/unit/*.json',*LEAN],
+    'quantized': ['quantized/*.py','quantized/*.csv','quantized/*.lean','quantized/README.md',
+                  'quantized/records/*.json','quantized/*.json','requirements.txt',
+                  'orbits/unit/*.json','figures/rounding.py',
+                  'rounding.md','dispersion/large/mod-24.json','pairs/witness/mod-24-1-omega.json',*LEAN],
     'pairs': ['pairs/*.py','pairs/*.csv','pairs/*.lean','pairs/README.md','pairs/records/*.json','pairs/witness/*.json',
               'orbits/unit/*.json','dispersion/large/mod-*.json','dispersion/verify.py',
               'dispersion/compact.py','dispersion/kernel.py','dispersion/audit.py',
