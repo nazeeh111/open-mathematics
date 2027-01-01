@@ -44,6 +44,7 @@ import EightMarginCheck
 import ThirdPairs
 import Opposite
 import LocalPower
+import Chord
 import OrbitCost
 
 /-! A downstream client. Re-instantiate the theorem without the
@@ -369,3 +370,15 @@ example (a b c d : ZMod 333 → ℤ) (h : IsPair a b) (g : IsPair c d)
 #print axioms Legendre.LocalPower.flip
 #print axioms Legendre.LocalPower.vanishing
 #print axioms Legendre.LocalPower.obstruction
+#print axioms Legendre.Chord.triple
+#print axioms Legendre.Chord.orbit_cost
+#print axioms Legendre.Chord.transport
+#print axioms Legendre.Chord.inherited
+#print axioms Legendre.Chord.determinant
+#print axioms Legendre.Chord.spectral
+#print axioms Legendre.Chord.sparse
+#print axioms Legendre.Chord.singular
+#print axioms Legendre.Chord.unique
+#print axioms Legendre.Chord.mass
+#print axioms Legendre.Chord.parallel
+#print axioms Legendre.Chord.antiparallel
