@@ -11,6 +11,12 @@
 
 The general problem remains open. For an overview, see [simple polytopes](simple/), [two planes](two-plane-join.md), [maximum degree four](noncofacial.pdf) and the [computer-assisted theorem through 21 vertices](four-cycle-cuts.pdf). Degrees in the maximum-degree theorem count the original edges of the polytope.
 
+### Which pieces can be joined through five faces?
+
+The [gluing theorem](pentagonal-gluing.pdf) supplies **all twenty noncrossing requests on five faces** at any degree-five vertex incident only with triangular facets, when the graph is five-connected and the vertices beyond two steps from a suitable center induce a forest. The mesh may depend on the requested connections. The local theorem joins trees of such pieces, with different centers, through independent degree-five sites. It also handles a triangular section where one side already has a walk.
+
+[Five tree deletions](five-trees.pdf) gives a second test for sparse pentagonal disks. It applies directly to polygonal facets. The last example shows why grouping noncoplanar triangles into larger faces requires more work. [Changing one exit](one-retained.pdf) shows that keeping one tetrahedron can make the cost of a prescribed traversal grow linearly.
+
 ### Larger blocks and the remaining local questions
 
 **[The polygonal block theorem](polygon-blocks.pdf)** allows arbitrarily many distant triangles to share edges. In a five-connected polytope remove the vertices within distance two of a chosen vertex. In every remaining maximal two-connected block of order at least four, require each vertex to have at least three neighbors outside the block in the original graph. Then there is a traversal. The [81-vertex example](polygon-blocks/example.py) includes quadrilateral and octagonal facets.

@@ -1,0 +1,1685 @@
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass{amsart}
+\usepackage{amsmath,amssymb,booktabs,tikz}
+\usepackage[expansion=false]{microtype}
+\usetikzlibrary{arrows.meta,calc,positioning}
+\usepackage[pdfusetitle,hidelinks]{hyperref}
+\hypersetup{pdftitle={Retaining one tetrahedron in a Hamiltonian tetrahedralization},pdfauthor={Nazeeh Abdul-Hadi}}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\DeclareMathOperator{\conv}{conv}
+\newcommand{\mesh}{\mathcal T}
+\newcommand{\base}{\mathcal T_0}
+\newcommand{\source}[2]{\href{https://github.com/nazeeh111/open-mathematics/blob/cd873ee1be577493a41c09fe66e1f1d61a988851/problems/16-hamiltonian-tetrahedralization/#1}{\emph{#2}}}
+\definecolor{ocean}{RGB}{0,74,113}
+\definecolor{burnt}{RGB}{158,54,16}
+\tikzset{
+  pic/.style={font=\footnotesize,line cap=round,line join=round,line width=.46pt},
+  wire/.style={ocean,line width=1.1pt},
+  dashwire/.style={burnt,line width=1.1pt,densely dashed},
+  direct/.style={-{Stealth[length=4pt,width=3.6pt]}},
+  dot/.style={circle,inner sep=1.25pt,fill=black},
+  open/.style={circle,draw,fill=white,inner sep=1.35pt},
+  tag/.style={fill=white,inner sep=1pt,font=\scriptsize},
+  cell/.style={circle,draw,fill=white,inner sep=1pt,minimum size=13pt,font=\scriptsize}}
+\title[Retaining one tetrahedron]{Retaining one tetrahedron in a\\
+Hamiltonian tetrahedralization}
+\author{Nazeeh Abdul-Hadi}
+\date{January 1, 2027}
+\subjclass[2020]{Primary 52B45, 05C45. Secondary 52B10, 05C10}
+\keywords{Hamiltonian path, tetrahedralization, polytope, bistellar flip,
+plane triangulation}
+
+\begin{document}
+\begin{abstract}
+For every positive integer $k$ we construct a five-connected
+simplicial three-polytope on $57k+23$ vertices. A tetrahedralization
+made by coning from one vertex has a Hamiltonian path in its dual.
+Change one prescribed end face of the path and require just one
+specified tetrahedron to remain. In every convex realization the
+minimum number of original tetrahedra lost is then $2k$. The
+minimum number of flips is $k$. Disjoint flips attain both minima.
+Without that requirement we exhibit two realizations of the same
+sphere. In the first the minima are two and one, respectively,
+even when any other individual cell must remain. In the second the
+minima are $2k$ and $k$. Forbidding that tetrahedron in the
+second realization gives the exact values $15k+6$ and $15k+4$.
+We count all loss minimizers with the specified tetrahedron retained.
+
+The loss bound applies to arbitrary face-to-face tetrahedralizations
+on the original vertices. Its proof counts how the portions of
+a path in unchanged regions can connect through changed regions.
+The retained tetrahedron fixes the parity of those connections.
+\end{abstract}
+\maketitle
+
+\section{A prescribed visit}
+
+A \emph{mesh} of a convex three-polytope is a face-to-face
+tetrahedralization on its own vertices. Its cells have positive
+volume. A \emph{traversal} is an ordering of the cells, each used
+once, with successive cells sharing a whole triangular face. In
+other words, it is a Hamiltonian path in the face-adjacency dual.
+A boundary triangle is a \emph{contact}. Its owner is its unique
+incident cell. A passage from one contact to another is a traversal
+whose ends are their owners.
+
+Problem~29 of the Open Problems Project~\cite{topp} asks whether
+every convex three-polytope has a mesh with a traversal. One way
+to build such meshes is to replace a visit to a cell by a longer
+passage in a larger region. Then the adjacent cells of the original
+walk can specify the entrance and exit contacts. It can also be
+useful to keep part of the earlier mesh for a later attachment.
+We study the cost of keeping a single cell.
+
+For meshes $\base,\mesh$ of the same polytope put
+\[
+                   L(\mesh)=|\base\setminus\mesh|.
+\]
+Here $\base$ is fixed. A flip means a strict bistellar move
+$2\leftrightarrow3$, replacing two tetrahedra sharing a triangle
+by three around an edge, or conversely, with the same union and
+boundary. We call the minimum number of flips from $\base$ to a
+mesh satisfying a requirement its flip distance.
+
+\begin{theorem}\label{th:main}
+For each integer $k\ge1$ there is a five-connected triangulated
+sphere on $57k+23$ vertices. It has a distinguished vertex $q$
+of degree five, three triangular contacts $F_0,F_1,F_4$ at $q$,
+and a specified cell $D$ in the cone $\base$ from $q$. The following
+hold in every convex realization.
+\begin{enumerate}
+\item The initial cone $\base$ admits a passage from $F_0$ to $F_1$.
+\item Among all meshes containing $D$ and admitting a passage from
+$F_0$ to $F_4$, the minimum loss is $2k$ and the flip distance is $k$.
+A set of $k$ flips on disjoint pairs of original cells realizes both.
+\end{enumerate}
+For each $k$ a convex realization can be chosen in which, without
+the requirement to retain $D$, the minimum loss for the passage
+from $F_0$ to $F_4$ is two and the flip distance is one.
+These values hold also if any other single cell of
+$\base$ is specified for retention.
+\end{theorem}
+
+Both $F_1$ and $F_4$ share an edge with $F_0$. The cell $D$
+owns none of the three contacts. Part~(2) imposes no condition on
+intermediate meshes in a sequence of flips. In particular $D$
+need occur only in the final mesh. The lower bound on $L$ includes
+meshes obtained by any method. Theorem~\ref{th:count} gives
+an exact count of the loss minimizers. Theorem~\ref{th:near} shows
+that even without the retention requirement the two minima can
+both grow linearly on the same combinatorial examples.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[pic,x=1.08cm,y=.85cm]
+\foreach \y in {0,1.6}{
+  \foreach \x in {1,...,7}{
+    \draw (\x-.41,\y-.39) rectangle (\x+.41,\y+.39);
+    \node at (\x,\y) {\ifnum\x<7 $A$\else $B$\fi};
+  }
+  \foreach \x in {1,...,6}\draw (\x+.41,\y)--(\x+.59,\y);
+}
+\foreach \x in {4,7}{
+ \draw[wire] (\x-.41,1.6-.39) rectangle (\x+.41,1.6+.39);
+ \fill[ocean] (\x+.23,1.6+.14) circle(1.55pt);
+}
+\foreach \y in {0,1.6}{
+ \draw (.59,\y)--(.09,\y) node[left] {$F_0$};
+ \draw (7.41,\y)--(7.91,\y) node[right] {$F_4$};
+}
+\draw (1,1.99)--(1,2.41)--(7,2.41)--(7,1.99);
+\node[cell] at (4,2.41) {$D$};
+\draw (1,-.39)--(1,-.83)--(7,-.83)--(7,-.39);
+\node[cell] at (4,-.83) {$D$};
+\fill[burnt] (4.34,-.73) circle(1.55pt);
+\node[right] at (8.45,1.6) {keep $D$};
+\node[right] at (8.45,0) {release $D$};
+\end{tikzpicture}
+\caption{The case $k=2$. Each box represents a region in the
+original mesh. Lines indicate possible connections, without their
+multiplicities. The colored dots mark where the attaining constructions
+make a change. Above, two separated regions each lose two cells.
+Below, an exchange involving $D$ suffices in a suitable realization.}
+\label{fig:intro}
+\end{figure}
+
+\subsection{Prior work}
+Arkin, Held, Mitchell and Skiena~\cite{arkin} studied Hamiltonian
+triangulations in connection with rendering. Some convex
+three-polytopes admit no Hamiltonian vertex cone
+\cite{chin,esc}. Escalona, Fabila-Monroy and Urrutia~\cite{esc}
+also give a general construction using additional vertices.
+The importance of prescribed contacts in gluing and an obstruction
+to preserving two given meshes appear in~\cite{marked}.
+
+The five-connected examples of~\cite{five} require linear loss
+from every vertex cone, even for free ends. Sharp linear bounds
+for marked and unmarked traversals at a triangular opening are
+given in~\cite{retain}. Here the initial cone already has
+a traversal, and even after changing one end the required passage
+can be a single flip away. In that realization the linear cost comes from requiring a
+particular tetrahedron in the final mesh.
+
+Our construction uses the insertion of a missed triangle from
+\cite{forest} and the idea of tracking pairs of visits through a
+layer, as in~\cite{cross}. We give the local arguments. A new
+point in the lower bound is that a region losing only two cells
+can be charged to a single missing visit even when it straddles
+a boundary between two pieces. The proof first controls such
+changes, then allows arbitrary routing in all remaining changed
+regions.
+
+\section{Cones and local changes}\label{sec:cones}
+
+Write $abc$ for the convex hull of labelled points $a,b,c$, and
+similarly for cells. In a simplicial polytope the triangles on
+the facets missing $q$ form a disk. Joining them to $q$ gives
+the cone mesh. Indeed projection from $q$ onto a plane separating
+$q$ from all the other vertices gives a straight triangulation
+of a convex polygon. The last point in each projected direction
+lies on that disk. Every cell has positive volume because its
+base facet plane misses $q$. The cells meet in common faces.
+Their dual is the edge-adjacency graph of the triangles of the disk.
+
+Call a vertex of the triangulation a \emph{site}. For a subdisk,
+number its boundary sides, called ports. A port
+$ab$ stands for the lateral triangle $qab$. A pairing of ports
+asks for disjoint paths through the cells over the subdisk,
+covering all of them, with one path connecting the specified
+faces of each pair. Both contacts may belong to the same cell
+in a one-cell path. The lateral triangles must stay intact.
+
+\begin{lemma}\label{lem:insert}
+Call an internal side of a projected disk \emph{free} when its
+two incident triangles form a strictly convex quadrilateral.
+Suppose a proposed cover omits one triangle of the disk, and the
+omitted triangle has a free side with a visited triangle. Then a
+single strict flip gives the requested cover, preserving the
+lateral triangles of the disk.
+\end{lemma}
+\begin{proof}
+Let $abc$ be visited and $abd$ omitted, with $ab$ free.
+On the ray through the intersection of the projected diagonals,
+the point of $cd$ is closer to $q$ than the point of $ab$.
+Indeed the latter is a last point, and equality would put both
+tips in a supporting plane through $ab$, contradicting
+simpliciality.
+Thus $cd$ pierces the relative interior of $qab$. The two
+cells are replaced by
+\[
+                     qacd,\qquad abcd,\qquad qbcd .
+\]
+These are the three tetrahedra around the new edge of the convex
+bipyramid. Equivalently, subdivide the common triangle at the
+piercing point and pair the six resulting tetrahedra around $cd$.
+The two used sides of $abc$ are $ac,bc$, including any used
+contacts of the disk. The new cells in the displayed order
+connect those sides. Reverse the order if needed.
+\end{proof}
+
+\begin{lemma}\label{lem:spoke}
+At an interior vertex of degree at least five in a projected disk,
+some incident side is free.
+\end{lemma}
+\begin{proof}
+Point every blocked side to the end where the two angles sum
+to at least $\pi$. This end is unique since the other two
+corners of the quadrilateral have positive angles. At most two spokes point into the vertex.
+Indeed two incoming spokes without a common triangle use at
+least $2\pi$ in four angles, leaving no room for a fifth.
+Three pairwise consecutive spokes are impossible. Each outgoing
+spoke goes to a straight or reflex corner of the simple link
+polygon. At least three corners of this polygon are strictly
+convex. Thus at degree $d$ at most $2+(d-3)$ spokes are blocked.
+\end{proof}
+
+\section{A pentagonal disk}\label{sec:five}
+
+For $m\ge5$ take two $m$-cycles $g_i$ and $r_i$ and two poles
+$p,b$. Indices are read modulo $m$. The triangles in the
+sphere are
+\begin{equation}\label{eq:ring}
+ P_i=p g_i g_{i+1},\quad S_i=g_i g_{i+1}r_{i+1},\quad
+ C_i=g_i r_i r_{i+1},\quad B_i=b r_i r_{i+1}.
+\end{equation}
+Delete the open star of $r_0$. Its rim in cyclic order is
+\[
+                  b,\ r_1,\ g_0,\ g_{m-1},\ r_{m-1}.
+\]
+Number the sides from $0$ to $4$, starting with $b r_1$.
+Let $Y$ be this disk for $m=8$. Its sides need not form a
+convex pentagon when it occurs in a larger projected disk.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[pic]
+\begin{scope}[xshift=-2.75cm]
+\foreach \j in {0,...,7}{
+  \coordinate (g\j) at ({67.5-45*\j}:1.94);
+  \coordinate (r\j) at ({90-45*\j}:1.06);
+}
+\coordinate (b) at (0,0);
+\fill[black!11] (b)--(r7)--(g7)--(g0)--(r1)--cycle;
+\foreach \j in {0,...,7}{
+  \pgfmathtruncatemacro{\k}{mod(\j+1,8)}
+  \draw (g\j)--(g\k) (g\j)--(r\j)--(r\k)--(g\j) (b)--(r\j);
+}
+\draw[wire] (b)--(r1)--(g0)--(g7)--(r7)--cycle;
+\foreach \j in {0,...,7}{
+ \node[dot] at (g\j) {};
+ \node[dot] at (r\j) {};
+ \node at ({67.5-45*\j}:2.24) {$g_{\j}$};
+}
+\node[dot] at (b) {};
+\node[tag] at (-.17,-.46) {$b$};
+\node[tag] at (0,1.43) {$r_0$};
+\foreach \j in {1,7}
+ \node[tag] at ({90-45*\j}:1.35) {$r_{\j}$};
+\end{scope}
+\begin{scope}[xshift=2.5cm]
+\coordinate (x) at (0,0);
+\foreach \i/\a/\v in {0/90/p,1/162/g_1,2/234/r_2,3/306/r_3,4/18/g_3}{
+  \coordinate (y\i) at (\a:1.72);
+  \node at (\a:2.05) {$\v$};
+}
+\fill[ocean!12] (x)--(y0)--(y1)--(y2)--cycle;
+\fill[ocean!12] (x)--(y3)--(y4)--cycle;
+\foreach \i in {0,...,4}{
+  \pgfmathtruncatemacro{\j}{mod(\i+1,5)}
+  \draw (y\i)--(y\j);
+  \draw[wire] (x)--(y\i);
+  \node[dot] at (y\i) {};
+}
+\node[dot] at (x) {};
+\node[tag] at (-.93,.65) {$P_1$};
+\node[tag] at (-.91,-.30) {$S_1$};
+\node[tag] at (.90,-.30) {$S_2$};
+\node[tag] at (0,-.41) {$g_2$};
+\end{scope}
+\end{tikzpicture}
+\caption{At left delete the gray star of $r_0$ and cap the outside
+octagon from $p$ on the reverse. This gives $Y$. At right the three
+shaded triangles in the link of $g_2$ are alternative omissions.
+Together they touch all five spokes.}
+\label{fig:five}
+\end{figure}
+
+Write $ij$ for a pair and concatenate the pairs in a request.
+Order each pair increasingly, and order pairs by their first
+entries. Only paths in the triangle dual are called
+\emph{ordinary}. They require no changes to the cone.
+
+\begin{lemma}\label{lem:pentagon}
+The ordinary covers of $Y$ give exactly the ten requests
+\begin{equation}\label{eq:ten}
+       01,\ 12,\ 23,\ 34,\ 04,\quad
+       0123,\ 0134,\ 0412,\ 0423,\ 1234.
+\end{equation}
+If $Y$ occurs as a subdisk of a cone over a simplicial boundary,
+one strict flip within it suffices for $02$.
+\end{lemma}
+
+\begin{proof}
+We use a degree count as in~\cite{five}. Draw the paths by
+joining the midpoints of the two used sides within each
+triangle. Since these are disjoint proper arcs, they separate
+the disk into regions which may be colored alternately. Color
+each site by its region. The crossed edges are exactly those
+between different colors. A monochromatic cycle would enclose
+triangles that the arcs cannot visit. Thus each induced color
+graph is a forest.
+
+With $t=2$ or $4$ used ports the number of crossed edges is
+$N=27+t/2$. The two forests have in total
+$17-(43-N)=1+t/2$ components, equal to the number of regions.
+Each region contains a site, since each side of the segment
+in a triangle has a corner. Hence there is one component per
+region. For the sites $V$ of either color, with $c$ components
+and $u$ sites on the rim, summing degrees in the disk gives
+\begin{equation}\label{eq:count}
+           N=\sum_{v\in V}(\deg v-2)+2c\equiv 2u+2c\pmod3.
+\end{equation}
+Indeed the interior degrees are five or eight, the rim degrees
+four or seven. For $t=2$ each color has $c=1$, so that
+$u=1$ or $4$. The two used ports meet at a corner. For $t=4$
+the middle region has $c=1$ for its color, hence $u=3$.
+Each outer region has one rim site. Both pairs therefore join
+consecutive sides. These possibilities are precisely
+\eqref{eq:ten}.
+
+For the converse, number the triangles $0,\ldots,26$ by
+reading $P_i,S_i,C_i,B_i$ in order for increasing $i$
+from zero, skipping triangles at $r_0$. Use the letters
+$\mathtt{A},\ldots,\mathtt{Z},\mathtt{a}$ for these numbers.
+Table~\ref{tab:paths} gives paths. Consecutive letters share a side
+by~\eqref{eq:ring}. The five rim owners are
+$\mathtt{F},\mathtt{B},\mathtt{a},\mathtt{X},\mathtt{Z}$.
+In a two-path row the first string is for the first pair.
+\begin{table}[htbp]
+\centering
+\caption{Ordinary covers of $Y$ and three ways to serve $02$
+after one omission.}\label{tab:paths}
+\begin{tabular}{@{}clc@{}}
+\toprule
+Request & Orders & Omitted\\
+\midrule
+$01$   & \texttt{FEDCGHIJNMLKOSTUPQRVZYXWaAB} &\\
+$12$   & \texttt{BACDEFJIHGKLMNRQPOSTUVZYXWa} &\\
+$23$   & \texttt{aWSTUPOKGHIDCABEFJNMLQRVZYX} &\\
+$34$   & \texttt{XYTSWaABEFJIDCGHMNRQLKOPUVZ} &\\
+$04$   & \texttt{FJIHGCDEBAaWXYTSOKLMNRQPUVZ} &\\
+$0123$ & \texttt{FEDCAB aWSTUPOKGHIJNMLQRVZYX} &\\
+$0134$ & \texttt{FEDCGHIJNMLKOPQRVUTSWaAB XYZ} &\\
+$0412$ & \texttt{FEDIJNRQPUVZ BACGHMLKOSTYXWa} &\\
+$0423$ & \texttt{FEBACDIJNMHGKLQRVUPOSTYZ aWX} &\\
+$1234$ & \texttt{BACDEFJIHGKLMNRQPOSWa XYTUVZ} &\\
+\midrule
+$02$   & \texttt{FJNMLQRVZYXWSTUPOKGHIDEBAa} & $\mathtt{C}$\\
+$02$   & \texttt{FEBACGHIJNMLKOSTUPQRVZYXWa} & $\mathtt{D}$\\
+$02$   & \texttt{FJIDEBACGKLMNRQPOSTUVZYXWa} & $\mathtt{H}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The last three rows omit respectively $P_1,S_1,S_2$.
+These triangles touch every spoke at the interior site $g_2$
+of degree five. By Lemma~\ref{lem:spoke} one of them has a free
+side. Use that row and apply Lemma~\ref{lem:insert}.
+\end{proof}
+
+\section{The sphere and its contacts}\label{sec:sphere}
+
+Put
+\[
+                 n=3k+1,\qquad m=4n+1.
+\]
+Use the sphere~\eqref{eq:ring} for this $m$, retaining $q=r_0$.
+For $i=2,6,\ldots,4n-2$ remove the open star of $g_i$ and insert
+a fresh copy of $Y$. Identify its rim in the order used in
+Section~\ref{sec:five} with
+\begin{equation}\label{eq:slot}
+                    g_{i-1},\ r_i,\ r_{i+1},\ g_{i+1},\ p
+\end{equation}
+in that order. All its interior vertices are new vertices of
+the sphere. Distinct openings share only $p$. They miss the
+link of $q$.
+
+\begin{lemma}\label{lem:conn}
+The resulting sphere is five-connected and has $57k+23$ vertices.
+\end{lemma}
+\begin{proof}
+In~\eqref{eq:ring} each adjacent pair has two common neighbors.
+For a nonadjacent pair the common neighbors form a clique.
+On the same ring these are its pole and possibly an intermediate
+site. On opposite rings there are either none or two adjacent
+sites. A pole and a site of the other ring have two consecutive
+common neighbors. Thus all three-cycles are facial and all
+four-cycles have a chord.
+
+In either sphere used at an identification, the link of the
+removed vertex has no chord. No site on its interior side sees
+two nonconsecutive corners. Such a pair with the removed vertex
+and the site would give a chordless four-cycle. After gluing,
+a cycle of length at most four visiting both interiors would
+need two paths of length two between rim corners. These corners
+are consecutive and give a chord. Cycles entirely on one side
+keep the old face or chord. The short-cycle properties therefore
+persist.
+
+For completeness, a minimal vertex separator in a triangulated
+sphere induces a graph of minimum degree two. Each of its sites
+has neighbors in at least two components of the complement and
+its cyclic link must separate them. A separator of size at most
+four would then give a separating triangle or a chordless
+four-cycle. Indeed a triangle is facial, and if a fourth site
+of the separator adjoins two corners, it gives a second face
+sharing an edge with the first. The four sites then bound two
+triangles forming a disk with no other separator sites outside
+it. At an end of the shared edge its other neighbors form a
+single interval in the link, unless the four sites form a complete
+graph. In that case all four triangles are faces, exhausting the
+sphere. This proves five-connectivity.
+
+Each insertion removes a vertex and adds $17-5=12$ vertices.
+The total is $2m+2+11n=57k+23$.
+\end{proof}
+
+The graph is planar and three-connected, so Steinitz's theorem
+gives a convex realization~\cite{rote}. All realizations of this
+graph are simplicial and have the indicated facets, since the
+triangular faces attain the Euler bound and the three-cycles are
+exactly these faces. Section~\ref{sec:lift} will construct a
+realization with an additional property.
+
+The link of $q$ is unchanged. Put $F_j$ equal to the triangle
+joining $q$ to side $j$ of its link in the order
+$b,r_1,g_0,g_{m-1},r_{m-1}$. Throughout the proof we use the
+triangle labels also for the corresponding cells of the cone from
+$q$. The required cell is
+\[
+                       D=qP_{m-1}=q p g_{m-1}g_0 .
+\]
+It owns contact $F_2$. The other two faces of $D$ containing
+$q$ meet $P_0$ and $P_{m-2}$ in the cone. Any passage from $F_0$
+to $F_4$ retaining $D$ must cross both of these faces of $D$,
+since the two other faces are on the boundary and neither is an
+end contact.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[pic,x=1.25cm,y=1.03cm]
+\coordinate (p) at (0,2.35);
+\coordinate (b) at (0,-1.85);
+\coordinate (a) at (-1.6,.65);
+\coordinate (d) at (1.6,.65);
+\coordinate (l) at (-1.64,-.62);
+\coordinate (r) at (1.64,-.62);
+\coordinate (u) at (-3.21,.42);
+\coordinate (v) at (3.21,.42);
+\fill[ocean!12] (p)--(a)--(d)--cycle;
+\draw (p)--(u)--(a)--(p)--(v)--(d)--(p)
+      (u)--(l)--(a) (d)--(r)--(v) (b)--(l) (b)--(r);
+\draw[very thick] (a)--(d)--(r)--(b)--(l)--cycle;
+\node at (0,1.22) {$P_{m-1}$};
+\node[tag] at (-1.83,1.15) {$P_0$};
+\node at (-2.19,.02) {$S_0$};
+\node[tag] at (1.83,1.15) {$P_{m-2}$};
+\node at (2.25,.02) {$S_{m-2}$};
+\foreach \s/\pos/\name in {p/above/p,b/below/b,a/above right/g_0,d/above left/g_{m-1},
+  l/left/r_1,r/right/r_{m-1},u/left/g_1,v/right/g_{m-2}}{
+ \node[dot,label={[font=\scriptsize,inner sep=.5pt,fill=white]\pos:{$\name$}}] at (\s) {};
+}
+\foreach \s/\t/\i in {b/l/0,l/a/1,a/d/2,d/r/3,r/b/4}
+ \node[cell] at ($(\s)!.5!(\t)$) {$\i$};
+\node at (0,-.27) {link of $q$};
+\end{tikzpicture}
+\caption{The opening at $q$ on the surface. The shaded triangle
+gives the cell $D$. The marked contacts for the loss bound are
+$0$ and $4$. In an intact cone the path from the left to the right
+through $D$ must also visit $S_0,P_0$ consecutively.}
+\label{fig:opening}
+\end{figure}
+
+\section{A strip with three contacts at each cut}\label{sec:strip}
+
+Set the three triangles $S_0,P_0,P_{m-1}$ aside for a moment.
+Read the remaining triangles of the disk in increasing index
+order. A whole group of four triangles $P_j,S_j,C_j,B_j$
+will be denoted by $X$. The three left sides of a group, from
+top to bottom, are
+\begin{equation}\label{eq:cut}
+                      pg_j,\quad g_jr_j,\quad r_jb .
+\end{equation}
+On its right use the same list at $j+1$. The letters top and
+bottom describe the diagram and do not refer to heights in a
+realization. Each cut represents three triangular interfaces in
+the cone. They are numbered $0,1,2$ on the left of a piece and
+$3,4,5$ on its right, each list read downwards.
+
+At an insertion at $g_i$ two groups, for $i-1$ and $i$, have
+changed. Call the result $H$. It consists of $C_{i-1},B_{i-1},B_i$
+and the inserted pentagonal disk. Use the same three contacts at
+$i-1$ and $i+1$. Group the strip into $n$ pieces, with
+\begin{equation}\label{eq:pieces}
+                A=HXX,\qquad B=HX,\qquad
+                \text{strip}=A^{n-1}B.
+\end{equation}
+For example the first $H$ occupies positions $1,2$, the
+following two $X$'s positions $3,4$, and the last $H$ occupies
+positions $4n-3,4n-2$. The last $X$ is at $m-2$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[pic,x=.89cm,y=.92cm]
+\begin{scope}
+\foreach \j/\y in {0/2,1/1,2/0}{
+ \draw (0,\y)--(3.15,\y);
+ \node[left] at (0,\y) {$\j$};
+ \node[right] at (3.15,\y) {$\the\numexpr\j+3\relax$};
+}
+\draw[white,line width=2pt] (1.08,1)--(2.09,1);
+\draw (1.59,2)--(2.07,1)--(1.10,1)--(1.59,0);
+\foreach \x/\y/\n in {1.59/2/P,2.07/1/S,1.10/1/C,1.59/0/B}
+ \node[cell] at (\x,\y) {$\n$};
+\node at (1.58,-.69) {$X$};
+\end{scope}
+\begin{scope}[xshift=5.08cm]
+\foreach \j/\y in {0/2,1/1,2/0}{
+ \node[left] at (0,\y) {$\j$};
+ \node[right] at (4.7,\y) {$\the\numexpr\j+3\relax$};
+}
+\coordinate (z0) at (1.72,1.12);
+\coordinate (z1) at (2.74,.60);
+\coordinate (z2) at (3.84,1.12);
+\coordinate (z3) at (3.59,2.18);
+\coordinate (z4) at (1.77,2.18);
+\draw (0,2)--(z4) (0,1)--(z0) (z2)--(4.7,1) (z3)--(4.7,2)
+      (0,0)--(4.7,0) (.82,1.06)--(.82,0) (2.74,0)--(z1);
+\filldraw[fill=ocean!9,draw=ocean]
+ (z0)--(z1)--(z2)--(z3)--(z4)--cycle;
+\foreach \j in {0,...,4} \node[cell] at (z\j) {$\j$};
+\node at (2.71,1.47) {$Y$};
+\node[cell] at (.82,1.06) {$C_{i-1}$};
+\node[cell] at (.82,0) {$B_{i-1}$};
+\node[cell] at (2.74,0) {$B_i$};
+\node at (2.34,-.69) {$H$};
+\end{scope}
+\end{tikzpicture}
+\caption{Dual connections for the two parts of a strip.
+Inside $X$ all subscripts are $j$. Inside $H$ the numbers on
+the shaded pentagon are its own ports. For instance the upper
+left contact of $H$ goes to port $4$ of $Y$.}
+\label{fig:groups}
+\end{figure}
+
+\subsection{Joining requests}
+Choose one pairing in each region. On a shared cut the same
+positions must be used from both sides. Trace the connections
+through them. Discard every choice with a closed component,
+including a component using only two matching edges. This is
+exact for ordinary covers. Paths in a cover restrict to paths
+in each region, and conversely one obtains the paths themselves
+by expanding each matching edge. Contacts not used in the
+pairing remain intact.
+
+For clarity we specify all the small tables used in the proof.
+A letter denotes a shared contact and a digit an exterior
+position. On a triangle use any one pair of its three contacts.
+For an $X$ use, in order $P_j,S_j,C_j,B_j$, the lists
+\begin{equation}\label{eq:xjoin}
+                      03a,\quad a4b,\quad 1bc,\quad 2c5.
+\end{equation}
+For $H$ the lists for $C_{i-1},B_{i-1},B_i$ and $Y$ are
+\begin{equation}\label{eq:hjoin}
+                  1xa,\quad 2xy,\quad yb5,\quad ab430 .
+\end{equation}
+On the last list apply~\eqref{eq:ten}, reading the letters
+and digits as the labels assigned to ports $0$ through $4$.
+For example a pair $01$ in $Y$ joins $a$ with $b$ in $H$.
+To multiply two resulting tables, match $3,4,5$ of the first
+with $0,1,2$ of the second, respectively.
+
+Call a request \emph{even} if the number of contacts it uses at
+the left end is even. Then the same is true at the right end.
+A pair may be used entirely at one end. The following list
+includes that possibility.
+
+\begin{lemma}\label{lem:tables}
+The ordinary tables on $X,H,A,B$ have $13,19,26,21$ entries,
+respectively. Their even parts are as follows.
+\begin{center}
+\begin{tabular}{@{}cl@{}}
+\toprule
+Region & Even entries\\
+\midrule
+$X$ & $02,\ 35,\ 0324,\ 0415,\ 1234,\ 1325$\\
+$H$ & $12,\ 0245,\ 0314,\ 0315,\ 0325,\ 1234,\ 1245$\\
+$A$ & $0134,\ 0135,\ 0234,\ 0235,\ 0315,\ 0415,\ 0425,\ 1234,\ 1235$\\
+$B$ & $01,\ 02,\ 0235,\ 0314,\ 0324,\ 0415,\ 1235,\ 1245$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{lemma}
+\begin{proof}
+For~\eqref{eq:xjoin} try the $3^4$ choices of pairs. For
+\eqref{eq:hjoin} try $3^3\cdot10$. Retain an internal letter
+only with degree two or zero, discard cycles, and record the
+remaining end pairs without multiplicity. Use the same operation
+for $B=HX$ and $A=BX$. For the even parts one may discard all
+odd entries at the start since the parity at any cut passes
+unchanged through the next region. For example, when composing
+one pair entirely on the left of $H$ with a right pair in $X$,
+the middle cut must be unused. This gives $1235$ in $B$.
+The displayed lists result.
+\end{proof}
+
+\subsection{The rank of two used positions}
+In a passage from $F_0$ to $F_4$ with $D,S_0,P_0$ unchanged,
+these three cells must be traversed in order $S_0,P_0,D$
+or its reverse. Indeed $S_0$ has an unused boundary
+contact $F_1$ and must use both its dual links. The same
+holds at $D$ with $F_2$. In particular $P_0$ does not
+use its link to the upper left contact of the strip.
+
+Consequently the left end of the strip has active positions
+$12$ and the right end $35$, counting the end contacts themselves.
+Here $12$ means middle and bottom, and $35$ means top and bottom.
+This statement specifies positions only, without requiring them
+to be paired.
+
+At a cut with two active positions call the level
+\[
+             \begin{array}{lccc}
+             \text{positions}&\text{top, middle}&\text{top, bottom}&
+                                \text{middle, bottom}\\
+             \midrule
+             \text{level}&0&1&2
+             \end{array}.
+\]
+A piece with two used contacts at either end is called
+\emph{through} if both paths go from one end to the other.
+Otherwise one path joins the two left contacts and the other
+joins the two right contacts. We call this a \emph{turn}. A restriction to an intact $Y$
+within a piece has no terminal except at its ports. Hence it
+uses one or two paths and is covered by Lemma~\ref{lem:pentagon}.
+
+\begin{corollary}\label{cor:level}
+A through $A$ with ordinary visits raises the level strictly.
+A through $B$ with ordinary visits cannot end at top and bottom.
+\end{corollary}
+\begin{proof}
+In the row of $A$ the through entries are $0315,0415,0425$,
+with level changes $0$ to $1$, $0$ to $2$, and $1$ to $2$.
+In $B$ the through entries are $0314,0324,0415$.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[pic,x=1cm,y=.65cm]
+\foreach \x/\a/\b/\c/\d/\w/\e in {0/2/1/2/0/0315/{0\to1},
+  3.47/2/1/1/0/0415/{0\to2},6.94/2/0/1/0/0425/{1\to2}}{
+  \begin{scope}[xshift=\x cm]
+   \draw[wire] (0,\a)--(2.12,\c);
+   \draw[dashwire] (0,\b)--(2.12,\d);
+   \foreach \s in {0,1,2}{
+     \node[open] at (0,\s) {};
+     \node[open] at (2.12,\s) {};
+   }
+   \node at (1.06,2.59) {$\w$};
+   \node at (1.06,-.64) {$\e$};
+  \end{scope}
+}
+\end{tikzpicture}
+\caption{All ordinary through passages of $A$ with an even
+number of used contacts. The level increases in each case.}
+\label{fig:rank}
+\end{figure}
+
+\section{The lower bound for arbitrary meshes}\label{sec:lower}
+
+Fix a mesh $\mesh$ with a passage from $F_0$ to $F_4$ which retains
+$D$. We do not assume that any other original cell survives.
+To include the rest of the cone in the strip, put $S_0,P_0$ in
+its first piece. The $n$ pieces now contain all original cells
+except $D$. A cut between successive pieces consists of the
+triangles obtained by coning the three sides~\eqref{eq:cut}.
+There is no adjacency between nonconsecutive pieces except
+through $D$, which is separate.
+
+\subsection{Where can new cells lie?}
+In the dual of the original cone, group the lost cells into
+connected components, using only adjacencies between lost cells.
+The union of the cells of each such component will be called
+its region.
+
+\begin{lemma}\label{lem:region}
+Every new cell lies in one region. Each triangle along the
+boundary of a region remains a whole triangle, with an incident
+cell on the inside. Every component contains at least two lost
+cells.
+\end{lemma}
+\begin{proof}
+A new cell cannot overlap a retained one in their interiors.
+Take points of its interior outside all original faces and
+connect them by a polygonal path in that interior, avoiding
+the original edges and vertices and crossing faces transversely.
+Such paths exist by choosing a generic intermediate point inside
+an open tetrahedron. Every face crossed connects lost cells,
+so all these points belong to one component. Taking closures
+gives the first assertion, and the new cells in a region fill it.
+
+A bounding triangle is a facet of the simplicial polytope
+or a face of a retained cell. In either case it cannot be
+subdivided. Regions of different components share no triangle.
+Finally every vertex of the polytope lying in a region must
+be a vertex of some original cell in it, by extremality. A
+single tetrahedron has no other filling on its four vertices.
+\end{proof}
+
+\begin{lemma}\label{lem:pair}
+A component of size two may be replaced in the recorded
+passage by ordinary visits with at most one omission, preserving
+the contacts used with its exterior.
+\end{lemma}
+\begin{proof}
+Let its lost cells be $qabc,qabd$. By Lemma~\ref{lem:region}
+there are only five available vertices. The owners of the
+three boundary triangles $abc,qac,qbc$ must be, respectively,
+\[
+                    abcd,\qquad qacd,\qquad qbcd .
+\]
+Indeed their other possible owners are lost. These three cells
+are the only remaining four-subsets. The first has exactly two
+dual neighbors because $abc,abd$ are facets. It cannot be an
+end of the passage, since neither $F_0$ nor $F_4$ is one of
+these facets. Thus the three cells occur consecutively, with
+$abcd$ in the middle.
+
+Each of the two used exterior contacts, possibly an end
+contact, belonged to one of the lost cells. If they belonged to different cells, record both
+ordinary visits in the corresponding order. Otherwise record just
+the visit to their common owner. This is a statement about
+recording the path. No new geometric filling is claimed for an
+omitted cell.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[pic,x=1cm,y=.74cm]
+\foreach \x in {0,5.5}{
+ \begin{scope}[xshift=\x cm]
+  \draw[gray] (0,2.2)--(0,0)--(2.8,0)--(2.8,2.2);
+  \draw[gray] (0,2.2)--(2.8,2.2);
+  \foreach \u/\v/\w in {0/2.2/qac,2.8/2.2/qbc,0/0/qad,2.8/0/qbd}
+    \node[tag] at (\u,\v) {$\w$};
+  \node at (1.4,2.85) {$qabc$};
+  \node at (1.4,-.66) {$qabd$};
+ \end{scope}
+}
+\draw[wire] (.37,2.2)--(2.43,2.2);
+\draw[wire] (5.87,2.2)--(6.9,2.2)--(6.9,0)--(7.93,0);
+\node[dot] at (1.4,2.2) {};
+\node[open] at (1.4,0) {};
+\node[dot] at (6.9,2.2) {};
+\node[dot] at (6.9,0) {};
+\end{tikzpicture}
+\caption{Recording the contacts of a changed pair.
+The two rows stand for the two original cells. On the left
+both used contacts were in the upper row, so the lower visit
+can be omitted. On the right use both visits.}
+\label{fig:pair}
+\end{figure}
+
+\subsection{Counting pieces affected by changes}
+Apply Lemma~\ref{lem:pair} to every two-cell component. The
+replacements are disjoint since distinct regions have no common
+triangle. We have a path with end contacts $F_0,F_4$ using
+ordinary visits in the restored parts, possibly with omissions.
+It uses the actual new cells in larger regions. It still visits $D$.
+
+Mark a piece if it contains a recorded omission or an original
+cell of a component of size at least three. Let $a$ be the
+number of marked pieces and $r$ the number of maximal intervals
+they form in the linear order~\eqref{eq:pieces}. We call the
+other $c=n-a$ pieces clean.
+
+\begin{lemma}\label{lem:expense}
+With $t=L(\mesh)$ we have $2(a+2r)\le 3t$.
+\end{lemma}
+\begin{proof}
+A two-cell component contributes at most one marked piece,
+so allocate it three units, one for length and two for an
+interval. For a larger component of size $s$, its pieces
+form a consecutive interval of some width $w$ since $D$
+survives. If $w\ge2$, at least two cells are needed in each
+strictly intermediate piece. A path in the original component
+must enter it from the left and leave on the right. No single
+cell of such a piece meets both cuts. Indeed the right contacts
+are in its last $X$ and the left contacts are in $H$.
+With the two end pieces this gives $s\ge2(w-1)$, valid also
+for $w=1$. Hence
+\[
+                   2(w+2)\le s+6\le3s
+\]
+as $s\ge3$. Allocate $w+2$ units to this component.
+Taking the union of the allocated intervals cannot increase
+their total lengths or their number. The allocations therefore
+cover $a+2r$, with total at most $3t/2$.
+\end{proof}
+
+\subsection{What the unmarked pieces force}
+Consider each maximal marked interval as a single region for the
+purpose of tracing the path, without assuming any routing property
+inside. Every cut still under consideration has a clean neighbor.
+Its interfaces are intact in the recorded path, by
+Lemma~\ref{lem:region} and the restoration rule. If a recorded
+omission lies next to the cut, its link is simply unused.
+
+At the left end of the strip count $F_0$ and the side facing
+$D$ as two used contacts. At the right end count $F_4$ and
+the other side facing $D$. This is legitimate even when an
+extreme piece is marked. The two interfaces of $D$ are used
+and preserved. When the first piece is clean, its $S_0,P_0$
+give exactly the left positions $12$ at the start of~\eqref{eq:pieces}.
+When the last piece is clean its right positions are $35$.
+
+\begin{lemma}\label{lem:increase}
+The number of clean pieces satisfies $c\le 2r+1$.
+\end{lemma}
+\begin{proof}
+Every cut under consideration has even load, meaning the
+number of links of the passage across it. Indeed, counting the
+two used contacts at the left end, a prefix of the strip has
+an even total number of used contacts because it is visited
+in paths. This also follows by summing degrees after removing
+$D$ and counting the links to $D$ as exterior contacts.
+There are only three available positions at a cut.
+
+A clean $A$ cannot have load zero at either of its two ends,
+by Lemma~\ref{lem:tables}. Both loads cannot vanish since a
+nonempty clean piece cannot contain a closed component. A
+clean $B$ has right load two, so the same lemma excludes
+zero on its left. Therefore each cut under consideration
+has load two.
+
+At most one clean piece is a turn. Indeed two turns would
+separate the right-hand path of the first, all visits strictly
+between them and the left-hand path of the second. These visits
+have no end and no used connection to their exterior. This
+would give a closed component, even if the turns are consecutive.
+
+Begin at level two and end at an artificial level zero.
+Use the actual levels at all intervening cuts. Each clean through
+piece contributes an increase of at least one by
+Corollary~\ref{cor:level}. This assertion never uses the
+artificial level in a through step, since the final $B$ cannot
+be clean and through. Each marked interval and each clean
+turn can decrease the level by at most two.
+If $b'$ is the number of clean turns, then
+\[
+                -2\ge(c-b')-2r-2b',\qquad b'\le1 .
+\]
+This proves the claim, also when the entire strip is marked.
+\end{proof}
+
+Combining Lemmas~\ref{lem:expense} and~\ref{lem:increase}
+gives
+\begin{equation}\label{eq:loss}
+              3k=n-1\le a+2r\le \tfrac32 L(\mesh).
+\end{equation}
+This is the claimed lower bound for all meshes retaining $D$.
+
+Each strict flip can remove at most two original cells.
+For a $3$-to-$2$ flip to remove three original cells they
+would have to occupy the full star of an interior edge
+already in the original cone. They surround that edge
+completely, so no additional cell could originally have been
+incident with it. But every interior edge of the cone joins
+$q$ to an interior site of the disk. Its valence is that site's
+degree, at least five. Thus the flip distance is at least $k$,
+even allowing intermediate changes to $D$.
+
+\subsection{Where equality can occur}
+
+The accounting above also localizes changes in every optimum.
+The pieces in the next statement are numbered $1,\ldots,n$,
+including $S_0,P_0$ in the first piece as in
+Section~\ref{sec:lower}.
+
+\begin{corollary}\label{cor:rigid}
+Every loss minimizer in part~(2) of Theorem~\ref{th:main} is
+obtained by $k$ strict flips on disjoint pairs of original cells.
+For every passage witnessing the minimum, the positions
+\[
+                       1,\ 4,\ 7,\ \ldots,\ 3k+1
+\]
+consist of one clean turn and $k$ pieces each containing a
+single recorded omission. All other pieces are clean and through.
+Every shortest flip sequence acts on the same pairs as its final
+mesh, in some order.
+\end{corollary}
+\begin{proof}
+Equality in~\eqref{eq:loss} forces equality in both counting
+lemmas. For $s>3$ the last inequality for the charge is strict.
+For $s=3$ equality is impossible since $2(w+2)$ is even.
+Thus every lost component has size two. By
+Lemma~\ref{lem:pair} it is replaced by exactly the three
+cells using $cd$. This is a strict flip. Indeed $cd$ lies in
+the old union and intersects $qab$. An intersection on the
+boundary of $qab$ would make at least one of the three new
+cells degenerate. The pairs have disjoint interiors and no
+shared triangular face, so the changes work in any order.
+
+Each pair must give an omission, and the resulting marks must
+be distinct and nonconsecutive. Otherwise the interval charge
+would fall short of $3k$. Equality in the level estimate requires
+one turn. It requires a fall from two to zero at each turn or
+mark and a rise by one at every other piece. Since the starting
+level is two and the final one zero, the stated positions follow.
+
+In $k$ moves every step must lose two original cells, with
+no restorations. Each removed pair shares a triangle and thus
+is a whole two-cell component of the final loss. Inductively
+all earlier changes have been confined to other components.
+A third cell removed along with this pair would have to be
+an earlier new cell sharing a face with it. This is impossible
+because distinct components share no triangle. Thus each
+step is the indicated strict $2$-to-$3$ flip.
+\end{proof}
+
+\section{Attaining the bounds}\label{sec:achieve}
+
+Table~\ref{tab:routes} gives the local choices needed below.
+Each row specifies a request on $A$ or $B$, the choice in the
+pentagon, the resulting request of $H$ and the requests in
+the remaining columns. Check the third column by
+\eqref{eq:hjoin} and the last columns by~\eqref{eq:xjoin},
+matching successive triples as in Section~\ref{sec:strip}.
+A blank final position means the piece is $B$.
+Only the two rows using $02$ in the pentagon involve a change.
+By Lemma~\ref{lem:pentagon} this change costs one strict flip.
+
+\begin{table}[htbp]
+\centering
+\caption{Choices of paths. The two rows with pentagon entry
+$02$ are used only for the passage retaining $D$.}
+\label{tab:routes}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+Whole piece & $Y$ & $H$ & first $X$ & second $X$\\
+\midrule
+$1234$   & $01$   & $12$     & $35$     & $0324$\\
+$0315$   & $1234$ & $0314$   & $0415$   & $1325$\\
+$0425$   & $0134$ & $0325$   & $0324$   & $0415$\\
+$1324$   & $02$   & $1425$   & $1325$   & $0324$\\
+$1325$   & $02$   & $1425$   & $1325$   &\\
+\midrule
+$031245$ & $0134$ & $0312$   & $0345$   & $031425$\\
+$012345$ & $04$   & $0125$   & $23$     & $0345$\\
+$012534$ & $0412$ & $0124$   & $1534$   & $031425$\\
+$0512$   & $0134$ & $0312$   & $05$     &\\
+$0123$   & $04$   & $0125$   & $23$     &\\
+$1235$   & $01$   & $12$     & $35$     &\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Passage with the original ends}
+For the passage from $F_0$ to $F_1$ use the successive requests
+\begin{equation}\label{eq:easy}
+                         (012345)^{n-1}\ (0123).
+\end{equation}
+Parentheses enclose one piece and exponents repeat that choice.
+Where two pieces meet, the pair in the first joins middle and
+bottom and the pair in the second joins top and middle. They
+therefore give a single connection between the continuing
+paths, without a cycle. After joining, the strip has request
+$0123$. Use $P_0,D$ between the upper left and upper right
+contacts. The remaining middle left contact leads through
+$S_0$ to $F_1$. The bottom left contact is $F_0$.
+This gives the first assertion of Theorem~\ref{th:main}.
+
+\subsection{The new exit with the cell retained}
+For the passage from $F_0$ to $F_4$ use
+\begin{equation}\label{eq:hard}
+   (1234)(0315)(0425)
+       \bigl((1324)(0315)(0425)\bigr)^{k-1}(1325).
+\end{equation}
+The first piece makes a turn, joining the middle and bottom
+on the left, and the top and middle on the right. The next two
+pieces raise the level from zero to two. Every $1324$ brings
+it back to zero by two through paths. The final $1325$ sends
+the middle and bottom to the top and bottom. Each interface
+therefore has compatible ends. All pieces after the turn have
+two through paths. The result pairs the two used contacts on
+the left and the two on the right. Join middle left to upper
+right through $S_0,P_0,D$, in that order. This gives one path
+between the bottom contacts, as required.
+
+There are exactly $k$ uses of $02$ in the pentagons, on
+distinct copies of $Y$. Their changes preserve every interface.
+They lose $2k$ old cells in total. With~\eqref{eq:loss} and
+the subsequent flip bound this proves part~(2) of
+Theorem~\ref{th:main}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[pic,x=1.17cm,y=.55cm]
+\draw[wire] (0,1)--(-.55,1)--(-.55,3.22)--(7.55,3.22)--(7.55,2)--(7,2);
+\draw[wire] (0,0) to[out=0,in=0] (0,1);
+\draw[dashwire] (1,1) to[out=180,in=180] (1,2);
+\draw[dashwire] (1,2)--(2,2)--(3,1)--(4,2)--(5,2)--(6,1)--(7,2);
+\draw[dashwire] (1,1)--(2,0)--(3,0)--(4,1)--(5,0)--(6,0)--(7,0);
+\draw[wire] (-.40,0)--(0,0) (7,0)--(7.40,0);
+\node[left] at (-.40,0) {$F_0$};
+\node[right] at (7.40,0) {$F_4$};
+\foreach \x in {0,...,7}{
+  \foreach \y in {0,1,2}\node[open] at (\x,\y) {};
+}
+\foreach \j/\y in {0/1234,1/0315,2/0425,3/1324,4/0315,5/0425,6/1325}{
+  \node[font=\scriptsize] at (\j+.5,-.86) {$\y$};
+}
+\foreach \j in {3,6}\draw[thick] (\j+.12,-1.25)--(\j+.88,-1.25);
+\foreach \x/\v in {2/S_0,3.5/P_0,5/D}
+  \node[tag] at (\x,3.22) {$\v$};
+\end{tikzpicture}
+\caption{Reading~\eqref{eq:hard} for $k=2$. Each word below
+the strip gives the pairing between the columns of dots above it.
+The underlined choices cost one flip each. The path is drawn
+in two styles to distinguish the two parts joined through $D$.}
+\label{fig:hard}
+\end{figure}
+
+\subsection{Counting the optimal meshes}
+
+The equality cases admit a local description for the prescribed
+ends $F_0,F_4$ and retained cell $D$. Put
+\[
+ J=\{1,4,\ldots,3k+1\},\qquad
+ I=\{2,3,7,9,11,13,14,15,17,23,25\}.
+\]
+Use the numbering of Table~\ref{tab:paths} in each copy of $Y$.
+For $j\in J$ let $d_j$ count the distinct free sides in the
+whole cone disk incident with at least one triangle of $I$ in
+the copy of $Y$ in piece $j$. The other triangle at such a side
+need not be in this copy.
+
+\begin{theorem}\label{th:count}
+In any convex realization the number of meshes attaining loss
+$2k$ for the required passage with $D$ retained is
+\begin{equation}\label{eq:number}
+              \sum_{i\in J}\ \prod_{j\in J\setminus\{i\}}d_j
+              \ \ge\ (k+1)3^k .
+\end{equation}
+Each is the endpoint of exactly $k!$ shortest flip sequences.
+\end{theorem}
+
+\begin{proof}
+In an equality case, an omitted visit occurs in each of
+$k$ pieces indexed by $J$. Restore the old order as in
+Lemma~\ref{lem:pair}. Only the missed triangles are now absent
+from the record. In particular the drawn paths within any
+piece cannot cross. There is already one clean turn, and a
+second turn anywhere is impossible by the proof of
+Lemma~\ref{lem:increase}. Every marked piece is therefore
+through. It uses middle and bottom on the left, with the two
+extra cells at the first piece treated just below. On the right
+it uses top and middle, or top and bottom for the final $B$. These choices force $1324$ in $A$ and $1325$ in
+$B$ by noncrossing.
+
+For the first piece there are two extra cells. The recorded
+omission cannot be $P_0$, since the visit to $D$ needs it.
+If it were $S_0$, the link from $D$ would go through $P_0$
+to the upper left contact of the first $A$. The required
+through entry on that $A$ would be $0324$, which is absent
+by Lemma~\ref{lem:tables}. Otherwise $S_0,P_0$ lead to the
+ordinary left positions as above.
+
+The possible omissions giving $1324$ in $A$ or $1325$ in $B$
+are exactly the triangles of $I$ in the pentagon. To reproduce
+this short calculation, first omit one triangle outside the
+pentagon, replacing its usual three choices by the empty
+matching in~\eqref{eq:hjoin} or~\eqref{eq:xjoin}.
+All eleven tests for $A$ and seven for $B$ fail. For an
+omission inside the pentagon, either target requires $02$
+there. This follows by using each nonempty noncrossing
+matching of five ports separately in~\eqref{eq:hjoin}.
+The unused-link enumeration with all three sides unused on
+the omitted triangle gives $02$
+exactly at the eleven indices in $I$. Equivalently, enumerate
+simple paths between the port owners $\mathtt{F}$ and
+$\mathtt{a}$ with exactly $26$ distinct triangles, and list
+the missing indices. The program \texttt{sharp.py} checks
+both targets.
+
+Every lost pair is related to its replacement by a strict
+flip. Its common side is thus free, since the segment piercing
+the common cone face projects to a diagonal crossing. This
+proves that the pair is counted by the corresponding $d_j$.
+
+Conversely choose any $i\in J$ for the clean turn.
+In~\eqref{eq:hard} use $1234$ at $i$ if that piece is $A$,
+or $1235$ if it is $B$. At every other position in $J$ use
+$1324$ in $A$ or $1325$ in $B$. The intervening pairs of
+steps are unchanged. The left and right positions agree
+throughout. A single turn connects all through paths into
+the two parts joined by $S_0,P_0,D$.
+For each through position in $J$ choose one of the $d_j$
+sides and omit an incident triangle of $I$. Use the $02$
+order on the remaining pentagon triangles with the indicated
+omission. Every chosen side is internal to the whole disk and
+its neighbor is visited. Since even the neighboring pieces
+of distinct marked positions are disjoint, the insertions
+act on disjoint pairs. None uses $D$, which shares no side
+with a pentagon triangle. Lemma~\ref{lem:insert} gives the
+required passage.
+
+The lost pairs recover the choices uniquely. Each is a
+separate component by Corollary~\ref{cor:rigid}, and only one
+position in $J$ can contain a pentagon triangle of the pair.
+If both cells of a pair could be omitted separately, the
+flip is still counted only once. This proves the formula,
+including the assertion about the $k!$ orders, since any
+order of the disjoint flips works.
+
+It remains to bound $d_j$ below. Work in a copy of $Y$ and
+direct each blocked side as in Lemma~\ref{lem:spoke}. By
+\eqref{eq:ring} the triangles of $I$ touch every spoke at
+\[
+                         g_2,\ r_3,\ r_4,\ g_4 .
+\]
+Each of these sites needs a free spoke. Their induced graph
+is a path in the displayed order. If there were only two free
+sides touching $I$, they would be $g_2r_3$ and $g_4r_4$.
+At $g_3,r_2,r_5$ all spokes except respectively $g_3p,r_2r_1,r_5r_6$
+touch $I$, so these three exceptional spokes would also have
+to be free. All seven sites now have four blocked spokes each.
+At degree five exactly two of the four must point inwards and
+these must be consecutive.
+
+Suppose $b\to r_2$. The second incoming spoke at $r_2$ must be
+from $r_3$ since $r_2r_1$ is free. Hence $r_2\to g_2$.
+As $g_2r_3$ is free, the second incoming spoke at $g_2$
+comes from $g_1$, forcing $g_2\to g_3$. At $g_3$ this forces
+$g_3\to r_4$ since $g_3p$ is free. At $r_4$ we obtain
+$r_3\to r_4$ since $r_4g_4$ is free. But at $r_3$ the
+two outgoing spokes to $r_2,r_4$ together with the free spoke
+to $g_2$ leave only the nonconsecutive spokes from $b,g_3$.
+This is impossible. Thus $r_2\to b$, and by reflection of
+these seven stars $r_5\to b$. These incoming spokes are
+nonconsecutive at $b$, which has degree at least five in the
+whole disk. This last contradiction proves $d_j\ge3$.
+\end{proof}
+
+\subsection{The same exit with the cell omitted}
+Temporarily omit $D$ and use
+\begin{equation}\label{eq:free}
+                 (031245)(012345)^{n-3}(012534)(0512).
+\end{equation}
+The first piece has a pair on the left and one continuing path
+to the upper right. It pairs middle and bottom on the right.
+Each repeated piece joins top to middle on the left and middle
+to bottom on the right, maintaining this description of the
+partial strip. The penultimate piece changes the continuing
+exit to bottom and the right pair to top and middle. The
+last piece pairs middle and bottom on the left and continues
+from upper left to lower right. Thus the product is $0512$.
+The left pair connects $F_0$ to $S_0$. From $S_0$ go through $P_0$ to the upper left contact and
+then follow the remaining path all the way to $F_4$.
+
+All visits here are ordinary. If either $pg_0$ or $pg_{m-1}$
+is free in projection, apply Lemma~\ref{lem:insert} to restore
+$D$'s volume by one flip, losing $D$ and its neighbor on that
+side. If both sides are free, these two solutions have only
+$D$ in common among their lost cells. Hence for every other
+individual cell, one solution retains that cell. The loss cannot
+be less than two. A loss of zero would give the original mesh
+and contradict part~(2), and a lone tetrahedron has no alternative
+filling on its vertices.
+
+\section{Making both sides free}\label{sec:lift}
+
+\begin{lemma}\label{lem:spring}
+For every $k$ the given sphere has a convex realization
+in which both exchanges in Section~\ref{sec:achieve} releasing
+$D$ are strict.
+\end{lemma}
+\begin{proof}
+Delete $q$. Fix the link in its cyclic order as a strictly convex
+pentagon in the plane. Give the two edges
+\[
+                    g_0g_1,\qquad g_{m-1}g_{m-2}
+\]
+a common weight $M$ and all other edges weight one. Both edges
+are present since the first and last replacements occur at
+$g_2$ and $g_{m-3}$. Use the weighted spring drawing of the
+disk, with each interior site at the weighted average of its
+neighbors. Its graph is four-connected by Lemma~\ref{lem:conn}.
+The spring embedding theorem~\cite{tutte,erickson} gives a
+straight triangulation of the pentagon for each $M>0$.
+
+As $M$ grows, $g_1$ tends to $g_0$ and $g_{m-2}$ tends to
+$g_{m-1}$. This follows at once from the weighted average
+equation at each moving site and boundedness of the polygon.
+Meanwhile $p$ stays a positive distance from the line
+$g_{m-1}g_0$. Indeed
+\[
+                         p,\ g_3,\ r_3,\ b
+\]
+is a path of unit edges. The first three vertices have only unit
+weights and $b$ has a fixed positive distance from this line.
+Distance to the line on the containing half-plane is affine.
+Successive averaging along the path bounds the distance of $p$
+below by that of $b$ divided by the product of the first three
+degrees in the disk. This bound may depend on $k$.
+
+For sufficiently large $M$ the distances of $g_1,g_{m-2}$ to
+the line are therefore smaller than that of $p$. In the pair
+of triangles on $pg_0$, the vertex $p$ lies strictly outside
+the triangle on $g_{m-1},g_0,g_1$. Hence this pair cannot have
+a reflex or straight corner at $p$. It cannot have one at $g_0$
+either, since $g_0$ is a strictly convex boundary corner.
+The same argument applies at $pg_{m-1}$.
+
+We include the lifting argument to specify exactly how the
+projection is obtained. It is the disk form of the
+Maxwell--Cremona construction~\cite{rote,maxwell}. On one
+triangle set an affine function equal to one. Pass from a
+triangle to its neighbor by adding the affine function zero on
+their common side $uv$ whose gradient is the vector from $u$
+to $v$ rotated by a right angle towards the new triangle and
+multiplied by the edge weight. This assignment is consistent.
+Around an interior site the gradient increments sum to zero
+by its averaging equation, and every increment vanishes at
+the common site. These circuits generate the cycle space of
+the plane graph dual to the triangles, since they bound all
+its bounded faces. Thus the local functions define a
+continuous height function $z$.
+
+The height is convex and has a strict fold at each interior
+edge. Indeed the slope along a line crossing such an edge
+increases strictly. General line segments follow by continuity.
+Each face plane lies strictly below the heights at all sites
+outside that face. To see strictness, join an interior point
+of its triangle to the site so as to leave through the interior
+of an edge. The first crossing increases the slope. In
+particular $z\ge1$ throughout, since the initial plane has
+height one.
+
+For each planar site $(x,y)$ take the point
+\[
+                         (x/z,\ y/z,\ 1/z)
+\]
+in three-space, and take $q$ to be the origin. An affine
+face function $\alpha x+\beta y+\gamma$ gives a supporting
+plane $\alpha X+\beta Y+\gamma Z=1$ in the new coordinates,
+with equality precisely on its three sites. Each pentagon side
+gives a supporting plane through $q$ with equality only at
+$q$ and its two endpoints. These triangles attain the
+Euler bound, so this is the desired polytope. Projection from
+$q$ onto $Z=1$ recovers the drawing, up to an overall scale
+if a strictly separating plane is preferred. The previously
+established free sides therefore give strict flips.
+\end{proof}
+
+Lemma~\ref{lem:spring} and~\eqref{eq:free} complete
+Theorem~\ref{th:main}.
+
+\section{Two realizations of the same sphere}\label{sec:near}
+
+What if $D$ is forbidden? We can reverse the effect of
+the retention requirement by changing the realization. Put
+\[
+                  d=m+n=5n+1=15k+6 .
+\]
+This is the degree of $p$. Each insertion removes one
+neighbor and adds two, since the corner identified with $p$
+in the inserted disk is $r_7$ of degree four.
+
+\begin{theorem}\label{th:near}
+For every $k$ the same sphere has a convex realization in
+which the following minima hold for the passage from $F_0$
+to $F_4$.
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Requirement & Loss & Flip distance\\
+\midrule
+Retain $D$ & $2k$ & $k$\\
+No retention condition & $2k$ & $k$\\
+Omit $D$ & $d$ & $d-2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Every mesh omitting $D$ loses all $d$ original cells
+containing the edge $qp$, even without prescribing a passage.
+\end{theorem}
+
+\subsection{Moving the pole towards the boundary}
+As before put $a=g_0$ and $u=g_{m-1}$. Write the link of
+$p$ as
+\[
+             x_0=a,\ x_1=g_1,\ldots,x_{d-2}=g_{m-2},\
+             x_{d-1}=u .
+\]
+We need two properties of the spring drawing in the projection
+from $q$.
+\begin{enumerate}
+\item The link polygon on the $x_i$ is strictly convex.
+\item For every planar site $z\notin\{a,u,p\}$ the projected
+point $p$ lies strictly inside $auz$.
+\end{enumerate}
+
+To obtain them, first delete $p$ as well as $q$. The remaining
+graph is three-connected by Lemma~\ref{lem:conn}. Take the
+same fixed outer pentagon as in the preceding construction.
+The link of $p$ bounds a face sharing the side $au$ with the
+outer face. In the unit-weight spring drawing this link is
+strictly convex.
+
+Now restore $p$. Give $pa,pu$ weight $\varepsilon>0$ and
+all other edges at $p$ weight $\varepsilon^2$, leaving all
+remaining weights one. As $\varepsilon$ tends to zero the
+positions other than $p$ converge to the preceding drawing,
+and $p$ tends to the midpoint of $au$. Indeed all positions
+lie in the fixed pentagon. At a subsequential limit the equations
+at the other interior sites give the unit-weight drawing,
+which is unique. Dividing the averaging equation at $p$
+by $\varepsilon$ gives the midpoint claim.
+
+Thus the link remains strictly convex for all sufficiently
+small positive $\varepsilon$. Every other site $z$ in the
+second condition has a limit strictly on the inner side of
+the line $au$. The side inequalities at $az,uz$ for $p$
+are strict at the limit, and the one at $au$ holds strictly
+for every positive $\varepsilon$ by the spring embedding.
+There are only finitely many sites, so both conditions hold
+simultaneously. Lift as in Section~\ref{sec:lift}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[pic,x=1.05cm,y=1.23cm]
+\coordinate (a) at (-3.3,0);
+\coordinate (u) at (3.3,0);
+\coordinate (p) at (0,.18);
+\coordinate (z) at (2.32,2.47);
+\coordinate (x) at (-1.2,1.61);
+\coordinate (y) at (.45,1.79);
+\fill[ocean!6] (a)--(z)--(u)--cycle;
+\draw[gray,densely dashed] (a)--(z)--(u);
+\draw (a)--(u)--(2.17,1.18)--(y)--(x)--(-2.56,.90)--cycle;
+\draw (a)--(p)--(u);
+\draw[wire] (p)--(x);
+\draw[dashwire] (a)--(y);
+\draw[gray] (p)--(y) (a)--(x);
+\foreach \name/\pos/\tag in {a/left/a,u/right/u,p/above right/p,z/above/z,
+ x/above/x_i,y/above/x_{i+1}}{
+ \node[dot,label={[font=\scriptsize,inner sep=1pt,fill=white]\pos:{$\tag$}}] at (\name) {};
+}
+\end{tikzpicture}
+\caption{A schematic projection for Theorem~\ref{th:near}.
+The shaded triangle contains $p$ strictly. Any replacement
+owner of $F_2=qau$ must cover the direction of $qp$.
+During removal of this edge the dashed diagonal from $a$
+crosses the solid spoke from $p$.}
+\label{fig:omit}
+\end{figure}
+
+\subsection{The cost of omitting the cell}
+Any mesh omitting $D$ has an owner $qauz$ of $F_2=qau$ with
+$z\ne p$. The second property puts an initial open
+segment of $qp$ strictly inside this owner. Indeed the direction
+of $qp$ is a strictly positive linear combination of the
+directions from $q$ to $a,u,z$. Thus $qp$ cannot be an edge
+of that mesh. All $d$ original cells containing it have been lost.
+
+To remove an interior edge by a strict flip it must first
+have valence three. A flip leaving the edge present changes
+its valence by at most one. This follows directly from the
+two lists of cells in Lemma~\ref{lem:insert} and their reversal.
+Hence at least $d-3$ flips precede its removal, and at least
+$d-2$ flips in total are necessary.
+
+\subsection{Removing the edge by flips}
+For $i=1,\ldots,d-3$ in order, flip the pair
+\[
+                 qpa x_i,\qquad qp x_i x_{i+1}.
+\]
+The first of these is either original or left by the preceding
+flip. The projected diagonal $a x_{i+1}$ crosses $px_i$
+strictly. Indeed $p$ is inside $a u x_{i+1}$, whereas $x_i$
+is strictly on the other side of the line $a x_{i+1}$ by
+convexity of the link. The crossing is in the link polygon,
+where this line cuts the polygon precisely along the diagonal.
+The side $px_i$ is an original polytope edge. Along the crossing
+ray its point is a last point. The other segment is strictly
+nearer, as a supporting plane through $px_i$ cannot also contain
+both $a,x_{i+1}$. Thus this is a strict flip even though the
+first tetrahedron may have been newly formed.
+
+There remain three cells at $qp$, with other vertices from
+$a,x_{d-2},u$. The segment $qp$ pierces the triangle
+$a x_{d-2} u$ in its relative interior. This follows from
+the second property, since the triangle lies in the polytope
+and its point on the ray $qp$ cannot be the extreme point $p$.
+Perform the inverse flip. Exactly the original star of $qp$
+has been replaced. Its new cells are the two cones from $p,q$
+over the fan
+\[
+             a x_t x_{t+1},\qquad 1\le t\le d-2 .
+\]
+
+\subsection{A passage through the changed mesh}
+We give the order explicitly. For the piece inserted at
+$g_i$ put $j=(i-2)/4$, starting at zero. Write $Q_s,R_s$ for
+the cones from $q,p$, respectively, over $a x_t x_{t+1}$
+with $t=1+5j+s$. Use $0\le s\le4$, except in the last piece
+where $0\le s\le3$. These indices partition the $d-2=5n-1$
+fan triangles. In fact the corresponding list of link sites from
+$x_{1+5j}$ onwards starts with
+\[
+    g_{i-1},\quad r_6^{\,Y},\quad g_6^{\,Y},\quad
+    g_{i+1},\quad g_{i+2},
+\]
+followed in a nonfinal piece by $g_{i+3}$. The superscript
+indicates the local numbering in that copy of $Y$.
+
+All $P$ cells from outside the inserted pentagons have gone.
+Within each $Y$ the cells removed are exactly the letters
+$\mathtt{X},\mathtt{Y},\mathtt{Z}$ of Table~\ref{tab:paths}.
+Write the remaining orders using three strings
+\begin{align*}
+ Z_1&=\texttt{TUVRNMHIJFEDCGKLQPOSWaAB},\\
+ Z_2&=\texttt{FEDCGHIJNMLKOPQRVUTSWaAB},\\
+ Z_3&=\texttt{FEDCGHIJNMLKOPQRVUTSW}.
+\end{align*}
+In the following lists abbreviate $B_{i-1},C_{i-1},B_i$ by
+$L,M,N$. Use primes for indices $i+1$ and double primes for
+$i+2$. Thus $S'$ means $S_{i+1}$, whereas $S_0$ always uses
+the original subscript zero.
+
+\begin{enumerate}
+\item In the first piece visit
+\[
+ \begin{aligned}
+    &L,\ M,\ S_0,\ Q_0,\ R_0,\ R_1,\ R_2,\ Q_2,\ Q_1,\ Z_1,\\
+    &N,\ B',\ C',\ S',\ Q_3,\ R_3,\ R_4,\ Q_4,\ S'',\ C'',\ B'' .
+ \end{aligned}
+\]
+\item In every intermediate piece visit
+\[
+ \begin{aligned}
+    &L,\ M,\ Z_2,\ N,\ B',\ C',\ S',\ Q_3,\ Q_2,\ Q_1,\ Q_0,\\
+    &R_0,\ R_1,\ R_2,\ R_3,\ R_4,\ Q_4,\ S'',\ C'',\ B'' .
+ \end{aligned}
+\]
+\item In the last piece visit
+\[
+ \begin{aligned}
+    &L,\ M,\ Z_3,\ Q_2,\ Q_1,\ Q_0,\ R_0,\ R_1,\ R_2,\\
+    &R_3,\ Q_3,\ S',\ C',\ \texttt{aAB},\ N,\ B' .
+ \end{aligned}
+\]
+\end{enumerate}
+
+Each string, with the final three letters restored for $Z_3$,
+uses all $24$ remaining cells of $Y$ once.
+Within a string one checks consecutive sides by~\eqref{eq:ring}.
+At the fan the letter $\mathtt{T}$ meets $Q_1$ and
+$\mathtt{W}$ meets $Q_2$ across the faces through $q$ on
+$r_6^{\,Y}g_6^{\,Y}$ and $g_6^{\,Y}g_{i+1}$,
+respectively. The contacts with $S',S''$ use the next two
+link edges. Consecutive $Q$'s or consecutive $R$'s share the
+cone over a fan diagonal, and $Q_s,R_s$ share a fan triangle.
+The letter $\mathtt{F}$ meets $M$, the letter $\mathtt{B}$
+meets $N$ and $\mathtt{a}$ meets $C'$ on the sides given by
+\eqref{eq:slot}. In the first row $S_0$ meets $Q_0$ at $qag_1$.
+From each nonfinal $B''$ go to the next $L$ across the
+triangle on $qb$ and the shared red vertex. The first $L$
+owns $F_0$ and the final $B'$ owns $F_4$.
+This gives a passage with loss $d$ after $d-2$ flips.
+Since $d>2k$ and $d-2>k$, Theorem~\ref{th:main} settles the
+other two rows of Theorem~\ref{th:near}.
+
+\section{Verification and limitations}\label{sec:verification}
+
+The supplementary programs~\cite{data} use the standard libraries
+of Python and Lean. The ordinary ten-entry table and the four local
+products can be checked in two ways. The first program matches
+unused sides and joins the resulting paths. A second calculation
+colors sites with two colors, using a side exactly when its two
+colors differ. For the pentagonal hole it replaces the colored
+boundary's used sides by each matching in~\eqref{eq:ten} with
+those ends. It rejects every closed component. A cover on a
+complete projected disk gives such a coloring by alternating
+colors across paths. The second calculation obtains the same
+four local table sizes and the two lists used for the level
+argument. It also tests the bound for strip lengths through $41$,
+allowing all pairings, including crossing ones, in a marked
+interval. These tests are separate from the proof of
+\eqref{eq:loss} for arbitrary lengths.
+
+For three explicit examples use the link of $q$ at
+\[
+          (0,-3),\ (-4,0),\ (-2,3),\ (2,3),\ (4,0)
+\]
+in the given order, with $M=100$ in the spring drawing.
+Start the lift with height one on $P_0$. Multiply the new
+three-dimensional coordinates by $10^{4+3k}$, then round to
+nearest integers, breaking ties to even. These integers specify
+the input for each example. The calculation checks the supporting
+planes again on those inputs. For each mesh it checks all strict
+exchanges, the cell volumes and their sum, the boundary, the
+pairs of cells on opposite sides of shared triangles, the number
+of retained tetrahedra, the entire order and the prescribed
+contacts. The last column below counts the cells in either
+of the two solutions obtained by releasing $D$.
+\begin{center}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$k$ & Vertices & Facets & Original & Keep $D$ & Release $D$\\
+\midrule
+1 & 80  & 156 & 151 & 152 & 152\\
+2 & 137 & 270 & 265 & 267 & 266\\
+3 & 194 & 384 & 379 & 382 & 380\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For the second realization use $\varepsilon=10^{-4}$ with
+the same outer pentagon and multiply by $10^{16+3k}$ before
+rounding. The three instances have $21$, $36$ and $51$ cells at $qp$.
+The program \texttt{erase.py} checks all link orientations
+and the triangle containments using determinants with $q$.
+The verified orders after deleting the edge have $168$, $297$ and $426$
+cells. In these tests the spring drawings only generate candidates.
+All geometric decisions refer to the stated integer inputs.
+
+The program \texttt{sharp.py} enumerates the local choices
+in~\eqref{eq:number} on both sets of inputs. For $k=2$ the
+first realization has $(d_1,d_4,d_7)=(24,23,25)$, giving
+$1{,}727$ loss minimizers with $D$ retained. The second gives
+$(25,25,25)$ and $1{,}875$ such meshes. The extended test
+builds all of these meshes and checks their passages. The
+program \texttt{check\_text.py} compares the path strings,
+the construction table, the fan orders and the example counts
+with the article.
+
+The file \texttt{RankCost.lean} uses Lean~4.19.0. It proves the
+two local implications about levels from the stated lists, the
+level inequality by induction on strips, the charge inequality
+by induction on component records, and the resulting loss and
+flip bounds for records satisfying the stated counting
+conditions. Its finite table tests are axiom-free. The remaining
+dependency reports use only propositional extensionality, classical
+choice and quotient soundness. Construction of the records from a
+passage, the geometric arguments and the extraction of the lists
+from the patches remain outside the formalization.
+
+The comparison concerns a particular cone and specified contacts.
+There is no requirement to use these contacts in Problem~29.
+Indeed every example already admits an ordinary traversal.
+The lower bound gives no obstruction to an unmarked traversal. The unrestricted question remains open here.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi selected the problem, directed the investigation
+and set its requirements for exact geometry, verification and
+publication. \mbox{OpenAI Codex} developed the construction, proofs,
+formalization, programs, figures and manuscript.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{five}
+N.~Abdul-Hadi,
+\source{five-connected.pdf}{Pulling and Hamiltonian tetrahedralizations
+of five-connected convex three-polytopes}, Open Mathematics,
+Problem~16, preprint (2026).
+
+\bibitem{marked}
+N.~Abdul-Hadi,
+\source{marked-contacts.pdf}{Marked contacts in Hamiltonian
+tetrahedralizations of convex three-polytopes}, Open Mathematics,
+Problem~16, preprint (2026).
+
+\bibitem{retain}
+N.~Abdul-Hadi,
+\source{retained-cones.pdf}{Retaining tetrahedra at a prescribed
+opening of a four-connected triangulated sphere}, Open Mathematics,
+Problem~16, preprint (2026).
+
+\bibitem{forest}
+N.~Abdul-Hadi,
+\source{blue-forests.pdf}{Hamiltonian tetrahedralizations of
+five-connected polytopes with a forest outside a two-step
+neighborhood}, Open Mathematics, Problem~16, preprint (2027).
+
+\bibitem{cross}
+N.~Abdul-Hadi,
+\source{bent-layers.pdf}{Crossings between layers in Hamiltonian
+tetrahedralizations}, Open Mathematics, Problem~16, preprint (2027).
+
+\bibitem{arkin}
+E.~M. Arkin, M.~Held, J.~S.~B. Mitchell and S.~S. Skiena,
+\href{https://doi.org/10.1007/BF01782475}{\emph{Hamiltonian
+triangulations for fast rendering}}, The Visual Computer
+\textbf{12} (1996), 429--444.
+
+\bibitem{chin}
+F.~Chin, Q.-H. Ding and C.~A. Wang,
+\href{https://www.aporc.org/LNOR/5/ISORA2005F16.pdf}{\emph{On
+Hamiltonian tetrahedralizations of convex polyhedra}},
+Operations Research and Its Applications, Lecture Notes in
+Operations Research \textbf{5} (2005), 206--216.
+
+\bibitem{erickson}
+J.~Erickson,
+\href{https://jeffe.cs.illinois.edu/teaching/comptop/2023/notes/12-spring-embedding.html}{\emph{Tutte's
+spring embedding theorem}}, Computational Topology, lecture notes,
+University of Illinois Urbana-Champaign (2023).
+
+\bibitem{maxwell}
+J.~Erickson,
+\href{https://jeffe.cs.illinois.edu/teaching/comptop/2023/notes/12a-Maxwell-Cremona.html}{\emph{Maxwell--Cremona correspondence}}, Computational Topology, lecture
+notes, University of Illinois Urbana-Champaign (2023).
+
+\bibitem{esc}
+F.~Escalona, R.~Fabila-Monroy and J.~Urrutia,
+\href{https://doi.org/10.1007/s40590-015-0080-8}{\emph{Hamiltonian
+tetrahedralizations with Steiner points}}, Bol. Soc. Mat. Mex.
+\textbf{23} (2017), 537--547.
+\href{https://arxiv.org/abs/1210.5484}{arXiv:1210.5484}.
+
+\bibitem{data}
+Open Mathematics,
+\href{https://github.com/nazeeh111/open-mathematics/tree/main/problems/16-hamiltonian-tetrahedralization/one-retained}{\emph{Retaining
+one tetrahedron in a Hamiltonian tetrahedralization}},
+verification materials, Problem~16 (2027).
+
+\bibitem{topp}
+The Open Problems Project,
+\href{https://topp.openproblem.net/p29}{\emph{Hamiltonian
+tetrahedralizations}}, Problem~29, accessed January 1, 2027.
+
+\bibitem{rote}
+G.~Rote,
+\href{https://doi.org/10.1007/978-3-642-25878-7_23}{\emph{Realizing
+planar graphs as convex polytopes}}, Graph Drawing, GD 2011,
+Lecture Notes in Computer Science \textbf{7034}, Springer,
+238--241.
+
+\bibitem{tutte}
+W.~T. Tutte,
+\href{https://doi.org/10.1112/plms/s3-13.1.743}{\emph{How to draw
+a graph}}, Proc. London Math. Soc. (3) \textbf{13} (1963),
+743--767.
+\end{thebibliography}
+
+\end{document}
