@@ -42,6 +42,8 @@ The best split on this tree guarantees **89.9726%**. To get the full four-offer 
 
 The [two-choice replay](two-choice-kernel/kernel/) checks 117 modules in the Lean kernel, ending with the statement in terms of observable decisions and the two infima. The proofs now cover every horizon for $k\le4$ and for $k\ge1500$. They also cover every capacity when the longer horizon is at least 24,245. The [new reduction](horizon-comparison/anc/Row18.lean) also covers every capacity at 18 passes and every $k\ge 8M+108$ when $M=T+1-k\ge18$. The selected reduction for weak and strict decrease leaves [11,296,390 pairs](horizon-comparison/review.md) requiring separate work in Lean. The coefficient $1/400$ has its own [formal range](uniform-lower-bound/review.md).
 
+The [independent Lean replays](horizon-comparison/review.md) include the 452 project modules for the article input and 834 for the formal reduction. The [random clock](horizon-comparison/clock.md) and [two-endpoint test](horizon-comparison/capacities.md) reduce a range of comparisons to one local table and two price calculations. The [worked example](horizon-comparison/credit.md) shows how forced decisions affect the price. These tests are conditional. The remaining set has not been discharged.
+
 To look up a case, run `python3 -I -B horizon-comparison/audit/cases.py 5 22` in this directory. Replace 5 with the number of slots and 22 with the shorter horizon. The program identifies a Lean theorem or checks the recorded cost bounds from the first and corrected second implementations. Run without numbers to check coverage of the entire reduction.
 
 ### How the comparison works

@@ -133,6 +133,11 @@ for each command. Run from this directory.
 (cd ../monotonicity/lean && lake exe cache get)
 python3 -I -B kernel/build.py Comparison.EncounterMin /path/to/paths-build
 python3 -I -B kernel/build.py First /path/to/single-build
+python3 -I -B kernel/build.py Comparison.FromClock /path/to/clock-build
+python3 -I -B kernel/build.py Comparison.Settlement /path/to/integer-build
+python3 -I -B kernel/build.py Comparison.ClockTest /path/to/endpoint-build
+python3 -I -B kernel/build.py Comparison.ShorterBudget /path/to/smaller-build
+python3 -I -B audit/credit.py
 python3 -I -B kernel/build.py Check /path/to/paper-build
 python3 -I -B kernel/build.py VerifiedScope /path/to/reduction-build
 python3 -I -B audit/cases.py
@@ -159,15 +164,42 @@ including seven generated unsafe axioms. It checked that no logical
 declaration depended on these. The complete reported logical axiom
 set was `propext`, `Quot.sound` and `Classical.choice`.
 
-The paper's 452 project sources compiled from an empty project build.
-The comparison with the extracted archive included every source and
-all 452 objects were bound to their sources. Separately, the expanded
-834-module reduction compiled with installed project dependencies.
-Its import inventory and all 40 named conclusions were checked in
-the resulting objects. These checks establish less than a clean
-kernel replay of those larger builds. Neither smaller replay proves
-the universal statement. The article and the extra formal results
-have different dependency trees.
+### Independent kernel replays completed 1 January 2027
+
+The two larger replays now pass. Their source lists differ. In
+particular, the article uses the application named `Check` from
+the uniform lower bound. The comparison on the reduced set uses
+`VerifiedScope`.
+
+| Target | Project modules | Distinct declarations | Additional proofs | Named conclusions |
+| --- | ---: | ---: | ---: | ---: |
+| [Article input](verified/article-replay.txt) | [452](verified/article-sources.txt) | 8,442 | 25 | 7 |
+| [Formal reduction](verified/reduction-replay.txt) | [834](verified/reduction-sources.txt) | 32,268 | 51 | 40 |
+
+Both builds started with empty project output and only the pinned
+external imports. Where the builds overlap, a later build can reuse
+the same freshly compiled object after checking its source and
+dependencies. The commands above build each target independently.
+For the article we checked every source against an extraction of
+the archive. We started replay while the last sources were still
+compiling. The replay loop waited for the next complete object to
+appear. It performed the same declaration checks. The repository
+driver waits for compilation to finish before replay. The text
+records omit the intermediate timestamps and build progress.
+
+The kernel accepted `direct_outer`, `direct_outer_private` and the
+two separate equivalences `Region.weak_problem` and
+`Region.strict_problem` in their respective builds. In each replay
+the complete logical axiom set was `propext`, `Quot.sound` and
+`Classical.choice`. The article run excluded 567,405 implementation
+entries, including 25 unsafe axioms. The reduction run excluded
+607,106, including 69 unsafe axioms. The dependency checks exclude
+any use of these entries in the logical results. The source and
+object bindings were checked again after replay.
+
+**Neither replay covers the two external cost estimates.** In
+particular the count 11,296,390 is the number remaining in the
+formal reduction for the two monotonicity questions.
 
 ### What the new local argument proves
 
@@ -180,10 +212,57 @@ satisfying the local tests and a bound on the total charge. Neither
 the four-corner lemma nor its application supplies such functions for
 the full family. The counts above do not subtract a conditional result.
 
+[The random clock](clock.md) gives a second reduction to a finite
+family of inequalities. It uses a lower witness to separate decisions
+at which the expected marginal value rises. On these decisions the
+sign of the time dependence allows averaging over a finite partition.
+[One theorem](anc/Comparison/NoSlack.lean) handles a non-strict
+inequality with zero slack. [Another](anc/Comparison/FromClock.lean)
+uses the strict stopped-loss estimate. These theorems have hypotheses
+about the functions in the comparison. Their proofs do not assert
+that the hypotheses hold at every pair. Their additional modules are
+outside the two replays in the table.
+
+### Integer tests and the interval in the number of places
+
+The [integer tests](integers.md) check entire intervals, including
+the direction and price inequalities at arbitrary real arguments.
+The [endpoint argument](capacities.md) shows why the same local
+table can be used throughout an interval of capacities.
+[The model statement](anc/Comparison/CapacityModel.lean) writes out
+the infimum, the actual offline expectation and the separate
+suprema over policies with private seeds.
+
+For a [worked price calculation](credit.md), the [Lean application](anc/Comparison/ClockTest.lean)
+establishes two implications from the same hypothesis. The price
+tests use two binomial sums to exclude part of the charge on
+forced decisions. Both were checked in Lean, and the arithmetic
+was independently recomputed using exact fractions. The theorem
+still requires `Integer.valid ... = true` for a full table, including
+all local inequalities and time joins. These implications do not
+change the count above.
+
+The target `Comparison.ClockTest` compiled against the pinned project
+dependencies. An inventory check read 286 project objects, comparing
+their direct imports with the source graph and locating all 84 named
+theorems. That check only identifies the proof to replay. The
+completed kernel replays in the preceding table cover different
+targets. The new files belong to the research checkout, outside
+the article archive.
+
+Two fresh internal readers independently examined the endpoint
+argument and the original, unsubtracted price calculation. Their
+arithmetic identified the limits of that calculation at 63 and 66
+places. The subsequent proof in [Credit](anc/Comparison/Credit.lean)
+uses a smaller price bound. The readers did not certify the full
+local table. One review packet included only part of the imported
+model. The commands above reconstruct the transitive sources from
+the checkout.
+
 ## Review and credit
 
 The [ORdős entry](https://github.com/ordos-problems/ordos-problems.github.io/blob/main/api/problems/kunit-prophet-iid-monotonicity-in-T.json)
-listed the problem as open when checked on 31 December 2026.
+listed the problem as open when checked on 1 January 2027.
 The public review of the two-choice result has narrower scope.
 Separate Codex readers examined the model, the deletion, the
 enclosures and the new signed comparison. These were internal checks.

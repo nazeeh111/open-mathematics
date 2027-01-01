@@ -13,7 +13,7 @@ PAPER = Path(__file__).resolve().parents[1]
 PROBLEM = PAPER.parent
 PROJECT = PROBLEM / "monotonicity" / "lean"
 KERNEL = PAPER / "kernel" / "Replay.lean"
-TARGETS = ("First", "Check", "Comparison.EncounterMin", "VerifiedScope")
+TARGETS = ("First", "Check", "Comparison.EncounterMin", "Comparison.FromClock", "Comparison.Settlement", "Comparison.ClockTest", "Comparison.ShorterBudget", "VerifiedScope")
 
 
 def files(name):

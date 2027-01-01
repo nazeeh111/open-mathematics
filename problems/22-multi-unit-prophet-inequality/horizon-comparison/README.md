@@ -52,6 +52,17 @@ whole reduction against the external computations.
 * [Four corners](rectangles.md) suffice to check a local bound on
   a whole rectangle of budgets. One more supporting line handles
   arbitrarily many passes. The note explains what is still needed.
+* [A random clock](clock.md) removes a rounding allowance in that
+  approach. It is enough to bound the cost when the expected value
+  of one extra offer increases.
+* [Checking a table](integers.md) explains how integer inequalities
+  control every real value between entries and every number of passes
+  beyond a fixed starting point.
+* [Two selection budgets](capacities.md) explain how to reuse one
+  passing table at every capacity between two endpoints.
+* [Which decisions should carry a charge?](credit.md) shows how
+  setting aside the forced decisions improves the endpoint test
+  for 63 and 66 places. The local table is a separate requirement.
 
 ## One piece of information matters
 

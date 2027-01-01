@@ -57,6 +57,15 @@ def plan (items : Array Item) : IO (Array Import) := do
     | "Check" => ["Prophet58.ReachComplete"]
     | "Comparison.EncounterMin" => ["Comparison.Encounter","Comparison.EncounterGoal",
         "Comparison.EncounterBirth"]
+    | "Comparison.ShorterBudget" => ["Comparison.FromClock","Comparison.Rising"]
+    | "Comparison.ClockTest" => ["Comparison.Settlement","Comparison.Redeem",
+        "Comparison.EndValues","Comparison.FastParcel","Comparison.Assemble",
+        "Comparison.FirstFrame","Comparison.OpenBound","Comparison.CapacityModel",
+        "Comparison.Credit","Comparison.CapacityRange"]
+    | "Comparison.Settlement" => ["Comparison.FromClock","Comparison.NoSlack",
+        "Comparison.Ticket","Comparison.Stripe","Comparison.StationPath","Comparison.LawClock"]
+    | "Comparison.FromClock" => ["Comparison.HalfTime","Comparison.LateStart",
+        "Comparison.Rising","Comparison.GeometricTime","Comparison.Evidence","Comparison.OneSide"]
     | "VerifiedScope" => ["First","ChannelFive","Narrow","LongFive",
         "Row18","Region","Comparison.EncounterMin","Comparison.CornerBook","Lag.Original",
         "Comparison.PriceLevels","Comparison.Timeline"]
@@ -82,6 +91,53 @@ def requireTheorems (name : Name) : List String :=
       ("Prophet58.Support.Reduction." ++ ·)
   | "LongFive" => ["Prophet58.Support.LongFive.private_shorter"]
   | "ChannelFive" => ["Prophet58.Support.Cruise.strongInterval"]
+  | "Comparison.ShorterBudget" => ["Prophet58.Encounter.Rising.trim","Prophet58.Encounter.Rising.short_gap"]
+  | "Comparison.Copositive" => ["Prophet58.Encounter.Wait.Square.exact"]
+  | "Comparison.CompleteCell" => ["Prophet58.Encounter.Wait.Integer.exact_test"]
+  | "Comparison.Drift" => ["Prophet58.Encounter.Wait.Integer.left_covers","Prophet58.Encounter.Wait.Integer.right_covers"]
+  | "Comparison.FastLine" => ["Prophet58.Encounter.Wait.Integer.scan.correct"]
+  | "Comparison.FastParcel" => ["Prophet58.Encounter.Wait.Integer.fastParcel.correct"]
+  | "Comparison.Assemble" => ["Prophet58.Encounter.Wait.Integer.assemble","Prophet58.Encounter.Wait.Integer.Account.quantitative"]
+  | "Comparison.FirstFrame" => ["Prophet58.Encounter.Wait.cover.with_front"]
+  | "Comparison.EarlyFrame" => ["Prophet58.Encounter.Wait.Opening.available"]
+  | "Comparison.MovingScale" => ["Prophet58.Encounter.Wait.Contact.extend_scale","Prophet58.Encounter.Wait.scale_size"]
+  | "Comparison.OpenBound" => ["Prophet58.Encounter.Wait.Opening.weak","Prophet58.Encounter.Wait.Opening.original"]
+  | "Comparison.Reprice" => ["Prophet58.Encounter.Wait.Integer.change_reference"]
+  | "Comparison.CapacityChord" => ["Prophet58.Capacity.capacity_bound","Prophet58.Capacity.concave_loss"]
+  | "Comparison.CapacityPrice" => ["Prophet58.Capacity.unit_chord","Prophet58.Capacity.price_identity"]
+  | "Comparison.CapacityRange" => ["Prophet58.Capacity.Span.interpolate","Prophet58.Capacity.Span.later"]
+  | "Comparison.CapacityTransfer" => ["Prophet58.Capacity.Table.gap","Prophet58.Capacity.Table.strict"]
+  | "Comparison.EndValues" => ["Prophet58.Capacity.ends"]
+  | "Comparison.Redeem" => ["Prophet58.Capacity.refunded","Prophet58.Capacity.Span.use_credit"]
+  | "Comparison.CapacityModel" => ["Prophet58.Capacity.Table.model","Prophet58.Capacity.Table.ordinary"]
+  | "Comparison.Credit" => ["tail_ok","near_paid","far_paid","quantitative"].map ("Prophet58.Capacity.Credit." ++ ·)
+  | "Comparison.ClockTest" => ["wide","range_test","stronger_test"].map ("Prophet58.Capacity.Credit." ++ ·)
+  | "Comparison.NoSlack" => ["Prophet58.Encounter.Wait.reachable.weak"]
+  | "Comparison.Triangle" => ["Prophet58.Encounter.Wait.Square.nonneg"]
+  | "Comparison.CrossSection" => ["Prophet58.Encounter.Wait.Cross.sound","Prophet58.Encounter.Wait.Station.of_both"]
+  | "Comparison.Unbounded" => ["Prophet58.Encounter.Wait.Station.all"]
+  | "Comparison.RootGuard" => ["Prophet58.Encounter.Wait.root_guard"]
+  | "Comparison.RootArithmetic" => ["Prophet58.Encounter.Wait.Integer.price_sound","Prophet58.Encounter.Wait.Integer.guard_sound"]
+  | "Comparison.Integral" => ["Prophet58.Encounter.Wait.Integer.scaled"]
+  | "Comparison.Denominators" => ["Prophet58.Encounter.Wait.Integer.Block.bound"]
+  | "Comparison.Ticket" => ["Prophet58.Encounter.Wait.Integer.Ticket.cross"]
+  | "Comparison.Chain" => ["Prophet58.Encounter.Wait.Integer.chain.image","Prophet58.Encounter.Wait.Integer.Image.rep"]
+  | "Comparison.Stripe" => ["Prophet58.Encounter.Wait.Integer.check_parent"]
+  | "Comparison.SecantWall" => ["Prophet58.Encounter.Wait.Integer.walls"]
+  | "Comparison.Parcel" => ["Prophet58.Encounter.Wait.Integer.Parcel.frame"]
+  | "Comparison.StationPath" => ["Prophet58.Encounter.Wait.Integer.walk_sound"]
+  | "Comparison.LawClock" => ["Prophet58.Encounter.Wait.Integer.weak","Prophet58.Encounter.Wait.Integer.original"]
+  | "Comparison.Settlement" => ["Prophet58.Encounter.Wait.Integer.Account.strict","Prophet58.Encounter.Wait.Integer.Account.gap"]
+  | "Comparison.Lift" => ["Prophet58.Encounter.Rising.move"]
+  | "Comparison.Rising" => ["Prophet58.Encounter.Rising.comparison"]
+  | "Comparison.GeometricTime" => ["Prophet58.Encounter.Wait.Clock.advance","Prophet58.Encounter.Wait.Clock.time"]
+  | "Comparison.FlowTime" => ["Prophet58.Encounter.Wait.Plan.comparison"]
+  | "Comparison.LateStart" => ["Prophet58.Encounter.Wait.Start.comparison"]
+  | "Comparison.OneSide" => ["Prophet58.Encounter.Wait.Contact.requirement"]
+  | "Comparison.Frame" => ["Prophet58.Encounter.Wait.Frame.from_price","Prophet58.Encounter.Wait.Frame.stop"]
+  | "Comparison.Traverse" => ["Prophet58.Encounter.Wait.cover.comparison"]
+  | "Comparison.HalfTime" => ["Prophet58.Encounter.Wait.Arc.pass"]
+  | "Comparison.FromClock" => ["Prophet58.Encounter.Wait.Line.original"]
   | "Comparison.Timeline" => ["Prophet58.Encounter.Timeline.cover"]
   | "Comparison.AllLater" => ["Prophet58.Encounter.Bill.unbounded"]
   | "Comparison.JointBill" => ["Prophet58.Encounter.rectangle","Prophet58.Encounter.Coverage.comparison"]
@@ -189,6 +245,7 @@ def check (items : Array Item) (imports : Array Import) : IO Unit := do
     state ← checkOne state item
     i := i + 1
     if i % 20 == 0 || item.name.toString.startsWith "Prophet58.BandData" ||
+        item.name.toString.startsWith "Prophet58.MomentData" ||
         !(requireTheorems item.name).isEmpty then
       progress s!"Checked {i}/{items.size} through {item.name}"
     for n in requireTheorems item.name do
@@ -217,8 +274,13 @@ def main (args : List String) : IO Unit := do
   let imports ← plan items
   match mode with
   | "inventory" =>
+    let mut found := 0
     for item in items do
-      let _ ← projectFile item
-    progress "All project objects have the expected direct imports"
+      let data ← projectFile item
+      for name in requireTheorems item.name do
+        unless data.constants.any (fun c => c.name == name.toName && c.isTheorem) do
+          failCheck s!"theorem missing in {item.name}: {name}"
+        found := found + 1
+    progress s!"Verified direct imports and owners of {found} named theorems"
   | "replay" => check items imports
   | _ => failCheck "unknown mode"
