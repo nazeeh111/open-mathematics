@@ -48,21 +48,21 @@ def expected():
         modules.add(name)
     must_see = {'ConsecutiveRanks','ArticleExamples','TwoRows','FlatChart','ExactVisits','PhysicalClassification',
                 'ClassificationTwo','MachineCompleteness','HeightLanguage','CyclicChart',
-                'RAMCubic','RAMSafety','RAMExact','MapClassification'}
+                'RAMCubic','RAMSafety','RAMExact','MapClassification','GroupedInput'}
     require(must_see <= modules, 'missing central theorem')
     return modules, base
 
 
 def manifest():
     modules, _ = expected()
-    extra = {'TwoRowCLI','RAMCheck','GridHardnessAudit','CheckGuardLRAT','KernelReplay',
+    extra = {'TwoRowCLI','RAMCheck','FormatCLI','GridHardnessAudit','CheckGuardLRAT','KernelReplay',
              'CompileCases','VerifyWitness','ExportSAT','CompileGrid','BoundaryQueries'}
     names = {'lean/'+m+'.lean' for m in modules | extra}
     names.update(['lean/lean-toolchain','lean/GridHardnessAxioms.txt',
                   'verify-grid.sh','verify-two-rows.sh','grid-hardness.tex',
                   'closure.py','page_shell.py','strip_join.py','changing_page.py',
                   'check_two_rows.py'])
-    for folder in ['reduction','boundary','two-row/checks','two-row/figures']:
+    for folder in ['reduction','boundary','two-row/checks','two-row/figures','two-row/joint']:
         for f in (ROOT/folder).iterdir():
             if f.suffix in {'.py','.json','.gz','.in','.js','.html','.cpp','.hpp','.cjs','.sh'} and f.is_file():
                 names.add(str(f.relative_to(ROOT)))
@@ -86,6 +86,8 @@ def audit(text):
             'missing finite-word comparison')
     require(lines.count("'Morgan.Chart.RAM.parser_range' does not depend on any axioms")==1,
             'missing closed range calculation')
+    require(lines.count('Checked both input layouts on 14637 maps and rejected 10 malformed commands.')==1,
+            'missing label permutation test')
     for name in ['TwoRows.recognition','TwoRows.work','TwoRows.schedule',
                  'TwoRows.classification','TwoRows.finite_decision',
                  'TwoRows.finite_classification','TwoRows.Examples.deleting_ray',
@@ -95,7 +97,10 @@ def audit(text):
                  'Morgan.Chart.RAM.Program.raw_steps','Morgan.Chart.RAM.recognition',
                  'Morgan.Chart.RAM.Program.write_address','Morgan.Chart.RAM.all_blocks',
                  'Morgan.Chart.RAM.block_counts','Morgan.Chart.RAM.count',
-                 'TwoRows.same_decision','TwoRows.column_bounds','TwoRows.dichotomy']:
+                 'TwoRows.same_decision','TwoRows.column_bounds','TwoRows.dichotomy',
+                 'MapFormats.ungroup','MapFormats.regroup','MapFormats.same_ranks',
+                 'MapFormats.record_iff','MapFormats.convert_iff','MapFormats.round_trip',
+                 'MapFormats.grouped_two','MapFormats.grouped_three']:
         row = next((s for s in lines if s.startswith("'"+name+"' depends on axioms: ")), '')
         require(row and set(row.split('[')[-1].strip(']').split(', ')) <=
                 {'propext','Classical.choice','Quot.sound'}, 'axiom list for '+name)

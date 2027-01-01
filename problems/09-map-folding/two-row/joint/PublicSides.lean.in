@@ -1,0 +1,99 @@
+import JointPredicate
+import GroupedInput
+
+/-!
+# Direct check against the public formal abstract
+
+JointPredicate contains only the geometric definitions from that file.
+See compare_joint.py for the checked source digest and the two notation
+and library compatibility declarations needed with Lean 4.19.
+-/
+namespace MapFormats.Public
+open ThreeRows.Rectangles MapFolding.Abstract
+
+variable {h n : Nat}
+
+def point (c : Cell h n) : Point := ⟨c.1.val,c.2.val⟩
+
+def page : Side → Nat
+  | .right => 0
+  | .left => 1
+  | .bottom => 2
+  | .top => 3
+
+theorem same_side {a b : Side} (e : page a=page b) : a=b := by
+  cases a <;> cases b <;> simp_all [page]
+
+def ends (a : List Bool) (e : Crease h n) : Point × Point × Nat :=
+  (point (lowerUpper a e).1, point (lowerUpper a e).2, page (side e))
+
+private theorem cast_succ {k : Nat} (i : Fin k) : i.castSucc.val=i.val := rfl
+
+private theorem swap (p : Nat) (t : Bool) :
+    (t == decide (p%2=0)) = ((p%2 == 0) == t) := by
+  by_cases h : p%2=0 <;> cases t <;> simp [h]
+
+theorem hor (a : List Bool) (r : Fin (h-1)) (c : Fin n) :
+    ends a (Crease.horizontal (m:=h) r c) =
+    let x : Point := ⟨r.val,c.val⟩
+    let y : Point := ⟨r.val+1,c.val⟩
+    let t := (groupedSheet h n a).south r.val c.val
+    (early x y t,late x y t,2+r.val%2) := by
+  cases h with
+  | zero => exact Fin.elim0 r
+  | succ h =>
+    have b : r.val+1<h+1 ∧ c.val<n := by omega
+    have t : page (side (Crease.horizontal (m:=h+1) r c))=2+r.val%2 := by
+      simp only [side]
+      split <;> simp only [page] <;> omega
+    rw [ends,t]
+    simp only [lowerUpper,adjacentCells,adjacentIndices,isMountain,cast_succ,
+      Fin.val_succ,groupedSheet,if_pos b,horizontal,swap,early,late]
+    split <;> rfl
+
+theorem ver (a : List Bool) (r : Fin h) (c : Fin (n-1)) :
+    ends a (Crease.vertical (n:=n) r c) =
+    let x : Point := ⟨r.val,c.val⟩
+    let y : Point := ⟨r.val,c.val+1⟩
+    let t := (groupedSheet h n a).east r.val c.val
+    (early x y t,late x y t,c.val%2) := by
+  cases n with
+  | zero => exact Fin.elim0 c
+  | succ n =>
+    have b : r.val<h ∧ c.val<n+1-1 := ⟨r.isLt,c.isLt⟩
+    have t : page (side (Crease.vertical (n:=n+1) r c))=c.val%2 := by
+      simp only [side]
+      split <;> simp only [page] <;> omega
+    rw [ends,t]
+    simp only [lowerUpper,adjacentCells,adjacentIndices,isMountain,cast_succ,
+      Fin.val_succ,groupedSheet,if_pos b,vertical,swap,early,late]
+    split <;> rfl
+
+theorem toEdge (a : List Bool) (e : Crease h n) :
+    Edge (groupedSheet h n a) (point (lowerUpper a e).1)
+      (point (lowerUpper a e).2) (page (side e)) := by
+  change Edge _ (ends a e).1 (ends a e).2.1 (ends a e).2.2
+  cases e with
+  | horizontal i j =>
+    rw [hor]
+    exact Edge.down (r:=i.val) (c:=j.val) (by change i.val+1<h;omega) j.isLt
+  | vertical i j =>
+    rw [ver]
+    exact Edge.across (r:=i.val) (c:=j.val) i.isLt (by change j.val+1<n;omega)
+
+theorem ofEdge {a : List Bool} {u v : Point} {p : Nat} (e : Edge (groupedSheet h n a) u v p) :
+    ∃ t : Crease h n, u=point (lowerUpper a t).1 ∧ v=point (lowerUpper a t).2 ∧ p=page (side t) := by
+  suffices ∃ t : Crease h n, (u,v,p)=ends a t by
+    obtain ⟨t,q⟩ := this
+    exact ⟨t,congrArg Prod.fst q,congrArg (fun x => x.2.1) q,congrArg (fun x => x.2.2) q⟩
+  cases e with
+  | @down i j r c =>
+    change i+1<h at r
+    refine ⟨.horizontal ⟨i,by omega⟩ ⟨j,c⟩,?_⟩
+    rw [hor]
+  | @across i j r c =>
+    change j+1<n at c
+    refine ⟨.vertical ⟨i,r⟩ ⟨j,by omega⟩,?_⟩
+    rw [ver]
+
+end MapFormats.Public
