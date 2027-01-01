@@ -6,6 +6,10 @@
 
 Two triangles can meet the same rim edge, one at each pole of the star. The formal proof checks the local diagonal choice, a distinctness test on four cells, the counting bound on the tree of pieces and an abstract bound for the number of flips. The geometry, the dissection hypothesis, the passage through the pieces and the construction of the infinite family are proved in the article. The five reported declarations used only propositional extensionality and quotient soundness, or no axioms.
 
+## Triangles beyond two layers
+
+[TriangleOrders.lean](../blue-cacti/TriangleOrders.lean) proves five finite statements by kernel computation in Lean 4.19.0 with zero trust. The statements verify orders of visits, incidences and boundary triangles in the two alignment cases and the five-sector construction. All five dependency reports are axiom-free. The [companion instructions](../blue-cacti/) separate this part from the orientation search, the sign of determinants, the block decomposition and the proof for arbitrary chains.
+
 ## Forests and crossings
 
 * [ForestPeriod.lean](../blue-forests/ForestPeriod.lean) checks the repeated strips. [ForestContexts.lean](../blue-forests/ForestContexts.lean), [ForestWide.lean](../blue-forests/ForestWide.lean) and [ForestMix.lean](../blue-forests/ForestMix.lean) verify the stated matching implications for surrounding strips and branching. The [scope and replay instructions](../blue-forests/LEAN.md) separate those implications from the geometry, extraction of the tree, simultaneous orientation calculation and opening cases. There are 32 dependency reports.

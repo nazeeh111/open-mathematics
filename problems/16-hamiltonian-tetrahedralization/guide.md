@@ -40,6 +40,18 @@ One construction begins with triangles on the surface. Pick a vertex $p$ and loo
 
 ## Which paper should I read?
 
+### What if the distant vertices form triangles?
+
+**[Hamiltonian tetrahedralizations with triangular cacti beyond two layers](blue-cacti.pdf)** · 26 pages · 9 figures
+
+A graph is five-connected if it has at least six vertices and deleting any four leaves it connected. Choose a starting vertex in the original edge graph. Set aside that vertex, all the other vertices on its facets and every neighbor of one of those vertices. If every simple cycle left has three sides, the polytope has a traversal. This includes trees and collections of triangles meeting at vertices.
+
+[Figure 1](blue-cacti.pdf#page=2) shows why this is stronger than the test for forests. The input has 42 vertices and four quadrilateral facets. [Figure 5](blue-cacti.pdf#page=11) shows a place where a direct change can fail because points line up. The proof supplies two paths even then. The cactus in the [earlier paper on cactus duals](cactus-meshes.pdf) was a condition on an existing mesh.
+
+[Corollary 10.1](blue-cacti.pdf#page=23) attaches such a region across a triangular section bounded by true edges. The change keeps all the host tetrahedra except the one at the section and uses its prescribed entry and exit faces.
+
+[LaTeX](blue-cacti.tex) · [arXiv source](blue-cacti-arxiv.tar.gz) · [Checks and Lean scope](blue-cacti/) · [Integer example](blue-cacti/example.py)
+
 ### Why keep track of two paths?
 
 **[Hamiltonian tetrahedralizations of five-connected polytopes with a forest outside a two-step neighborhood](blue-forests.pdf)** · 23 pages · 11 figures
@@ -494,7 +506,7 @@ One round of disjoint flips can leave an unbounded number of paths necessary at 
 
 ## What has been checked
 
-All sixty papers above are author preprints. Each source contains its bibliography and vector figures. Each arXiv archive contains the standalone source, so no checkout is needed to typeset the paper. The separate checks link to the code and data needed to reproduce the computations. The [four figures in this guide](figures/) have their own source and a small exact test.
+All sixty-one papers above are author preprints. Each source contains its bibliography and vector figures. Each arXiv archive contains the standalone source, so no checkout is needed to typeset the paper. The separate checks link to the code and data needed to reproduce the computations. The [four figures in this guide](figures/) have their own source and a small exact test.
 
 Each of these manuscripts was reviewed in a separate Codex context. The programs were run again on copies of the release inputs. Both a clean direct build and a clean build from the unpacked archive produced the same PDF for each paper. The review is internal. The [Lean 4 record](lean/README.md) identifies exactly which statements have formal proofs. The general existence question has no formal proof here.
 

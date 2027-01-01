@@ -24,7 +24,7 @@ cmp nonagon.tex "$out/nonagon.tex"
 )
 ~~~
 
-For this release, each source and each extracted archive was built separately using pdfLaTeX in TeX Live 2026. Both builds gave identical PDF bytes on that installation. The final logs had no warnings, missing characters or overfull or underfull boxes. Font embedding was checked and each page was inspected after rendering. Other installations can change PDF bytes. The [SHA-256 list](illustrated.sha256) covers the 60 PDFs, sources, archives, their companion directories, the guide figures and the new Lean sources and replay programs. From this directory run `shasum -a 256 -c illustrated.sha256`.
+For this release, each source and each extracted archive was built separately using pdfLaTeX in TeX Live 2026. Both builds gave identical PDF bytes on that installation. The final logs had no warnings, missing characters or overfull or underfull boxes. Font embedding was checked and each page was inspected after rendering. Other installations can change PDF bytes. The [SHA-256 list](illustrated.sha256) covers the 61 PDFs, sources, archives, their companion directories, the guide figures and the new Lean sources and replay programs. From this directory run `shasum -a 256 -c illustrated.sha256`.
 
 | Paper | Pages | Figures | Reproduction instructions |
 | --- | ---: | ---: | --- |
@@ -88,7 +88,8 @@ For this release, each source and each extracted archive was built separately us
 | [changing-centers](changing-centers.pdf) | 17 | 7 | [changing-centers](changing-centers/) |
 | [blue-forests](blue-forests.pdf) | 23 | 11 | [blue-forests](blue-forests/) |
 | [bent-layers](bent-layers.pdf) | 20 | 10 | [bent-layers](bent-layers/) |
-| **Total** | **1136** | **334** | |
+| [blue-cacti](blue-cacti.pdf) | 26 | 9 | [blue-cacti](blue-cacti/) |
+| **Total** | **1162** | **343** | |
 
 ## Which computations enter a proof?
 
@@ -193,6 +194,12 @@ The [changing-centers programs](changing-centers/) recover the 11,914 central qu
 The two [forest checks](blue-forests/) reconstruct the alternatives by matching products and by colorings. Both obtain 825 tables, 99,000 transitions, 229 minimal child tables and 203 minimal safe tables. The calculation accepts no unresolved branch at its depth limit. It includes 24 final cases requiring the two-omission test. A separate enumeration reproduced all 32,205 red bands. [The 17-vertex example](blue-forests/seventeen.py) distinguishes a failure for a fixed mesh from a cycle obtained after changing a diagonal of a quadrilateral facet.
 
 The [crossing programs](bent-layers/) verify the printed paths, the three-arm construction and [one integer realization](bent-layers/coordinates.py) on 862 vertices. The realization has 1,720 strict triangular facets. Its traversal uses 1,715 positive cells with 1,714 shared triangles in order. The six loads are 5, 5, 5, 5, 4, 4 up to permutation. The proof of the lower bound for all sizes uses the displacement argument in the paper. See the [Lean scope](lean/README.md#forests-and-crossings) for both papers.
+
+## Triangles beyond two layers
+
+The [primary checker](blue-cacti/check.py) repeats the needed pure-chain calculations from [the forest argument](blue-forests/). The [separate C++ program](blue-cacti/independent.cpp) verifies the new cases using vertex colorings and triangle incidences. The 35,136 tests on pairs of pure arms include eight in which the alignment argument is used. The calculation for one pure and one mixed arm reduces 424 products to 34 distinct records requiring an additional search. The two kinds of triangular opening give 53,157,376 and 54,867,424 combinations of tables. The [scope statement](blue-cacti/) distinguishes these finite checks from the geometric induction and the five axiom-free Lean results.
+
+The [42-site check](blue-cacti/example.py) covers all 111,930 deletions of four vertices, the supporting facets and the 75-cell mesh. The sum of the sixfold cell volumes is 703,944, and the minimum is 360. The order uses 74 shared triangular faces.
 
 ## Review and limits
 
