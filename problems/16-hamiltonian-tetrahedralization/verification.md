@@ -24,7 +24,7 @@ cmp nonagon.tex "$out/nonagon.tex"
 )
 ~~~
 
-For this release, each source and each extracted archive was built separately using pdfLaTeX in TeX Live 2026. Both builds gave identical PDF bytes on that installation. The final logs had no warnings, missing characters or overfull or underfull boxes. Font embedding was checked and each page was inspected after rendering. Other installations can change PDF bytes. The [SHA-256 list](illustrated.sha256) covers the 58 PDFs, sources, archives, their companion directories, the guide figures and the new Lean sources and replay programs. From this directory run `shasum -a 256 -c illustrated.sha256`.
+For this release, each source and each extracted archive was built separately using pdfLaTeX in TeX Live 2026. Both builds gave identical PDF bytes on that installation. The final logs had no warnings, missing characters or overfull or underfull boxes. Font embedding was checked and each page was inspected after rendering. Other installations can change PDF bytes. The [SHA-256 list](illustrated.sha256) covers the 60 PDFs, sources, archives, their companion directories, the guide figures and the new Lean sources and replay programs. From this directory run `shasum -a 256 -c illustrated.sha256`.
 
 | Paper | Pages | Figures | Reproduction instructions |
 | --- | ---: | ---: | --- |
@@ -86,7 +86,9 @@ For this release, each source and each extracted archive was built separately us
 | [radius-two](radius-two.pdf) | 23 | 10 | [radius-two](radius-two/) |
 | [deeper-layers](deeper-layers.pdf) | 24 | 10 | [deeper-layers](deeper-layers/) |
 | [changing-centers](changing-centers.pdf) | 17 | 7 | [changing-centers](changing-centers/) |
-| **Total** | **1093** | **313** | |
+| [blue-forests](blue-forests.pdf) | 23 | 11 | [blue-forests](blue-forests/) |
+| [bent-layers](bent-layers.pdf) | 20 | 10 | [bent-layers](bent-layers/) |
+| **Total** | **1136** | **334** | |
 
 ## Which computations enter a proof?
 
@@ -185,6 +187,12 @@ The [third-layer programs](deeper-layers/) rebuild the transfer tables using two
 The [icosahedron calculation](deeper-layers/icosahedron.py) excludes one of eight local requests with the outer cells fixed. It enumerates four signed candidates and shows how to supply the missing request by a change crossing the boundary. This example has no obstruction to an unrestricted traversal.
 
 The [changing-centers programs](changing-centers/) recover the 11,914 central quadrangle products. The ordered tree calculation stabilizes in eleven passes with 1, 1, 9 and 168 inclusion-minimal profiles. It verifies 532 final joins. Example chains reach 714 vertices. The [Lean record](lean/README.md#three-layers-and-changing-centers) specifies exactly which calculations have been formalized.
+
+## Forests and crossings
+
+The two [forest checks](blue-forests/) reconstruct the alternatives by matching products and by colorings. Both obtain 825 tables, 99,000 transitions, 229 minimal child tables and 203 minimal safe tables. The calculation accepts no unresolved branch at its depth limit. It includes 24 final cases requiring the two-omission test. A separate enumeration reproduced all 32,205 red bands. [The 17-vertex example](blue-forests/seventeen.py) distinguishes a failure for a fixed mesh from a cycle obtained after changing a diagonal of a quadrilateral facet.
+
+The [crossing programs](bent-layers/) verify the printed paths, the three-arm construction and [one integer realization](bent-layers/coordinates.py) on 862 vertices. The realization has 1,720 strict triangular facets. Its traversal uses 1,715 positive cells with 1,714 shared triangles in order. The six loads are 5, 5, 5, 5, 4, 4 up to permutation. The proof of the lower bound for all sizes uses the displacement argument in the paper. See the [Lean scope](lean/README.md#forests-and-crossings) for both papers.
 
 ## Review and limits
 

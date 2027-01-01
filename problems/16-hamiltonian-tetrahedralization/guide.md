@@ -40,6 +40,24 @@ One construction begins with triangles on the surface. Pick a vertex $p$ and loo
 
 ## Which paper should I read?
 
+### Why keep track of two paths?
+
+**[Hamiltonian tetrahedralizations of five-connected polytopes with a forest outside a two-step neighborhood](blue-forests.pdf)** · 23 pages · 11 figures
+
+Start at one vertex and mark every vertex at distance at most two, using actual edges. In a five-connected graph the remaining vertices can form branching trees. As long as they contain no cycle, the answer is yes. The proof also works if the first step can cross a facet and the second follows an edge. The graph radius can be arbitrarily large.
+
+[Figure 2](blue-forests.pdf#page=5) shows where a vertex of degree five can be found. There are ten ways to choose two of its incident faces. If the walk has to visit the region twice, the same four faces can be paired in two different noncrossing ways. The proof handles both. [Figure 3](blue-forests.pdf#page=6) shows how to visit a missed tetrahedron. The change also works when the two far triangles are coplanar. [Figure 10](blue-forests.pdf#page=19) shows a use of the prescribed faces. One can replace a single visit by a whole piece across a triangular section whose sides are true edges.
+
+[LaTeX](blue-forests.tex) · [arXiv source](blue-forests-arxiv.tar.gz) · [Checks](blue-forests/) · [What Lean proves](blue-forests/LEAN.md)
+
+**[Crossings between layers in Hamiltonian tetrahedralizations](bent-layers.pdf)** · 20 pages · 10 figures
+
+Look at [the two paths in the same mesh](bent-layers.pdf#page=2). With their ends on opposite sides, five crossings of each middle interface are necessary. With both ends free, four suffice. [Figure 7](bent-layers.pdf#page=11) shows how two disjoint paths carry the walk through a layer.
+
+Theorem 1.1 lets us choose the coning vertex too. For every integer $s\ge 2$ it gives a five-connected simplicial example on $36s+790$ vertices. There are six fixed boundaries between layers. In every traversable vertex cone, every traversal crosses some boundary at least $2s+1$ times and makes at least $8s+12$ crossings in total. One traversal attains both bounds. Other meshes need not have those six boundaries.
+
+[LaTeX](bent-layers.tex) · [arXiv source](bent-layers-arxiv.tar.gz) · [Checks](bent-layers/) · [862-vertex example](bent-layers/coordinates.py)
+
 ### Can we go beyond two steps?
 
 **[Hamiltonian tetrahedralizations with an independent third layer](deeper-layers.pdf)** · 24 pages · 10 figures
@@ -476,7 +494,7 @@ One round of disjoint flips can leave an unbounded number of paths necessary at 
 
 ## What has been checked
 
-All fifty-eight papers above are author preprints. Each source contains its bibliography and vector figures. Each arXiv archive contains the standalone source, so no checkout is needed to typeset the paper. The separate checks link to the code and data needed to reproduce the computations. The [four figures in this guide](figures/) have their own source and a small exact test.
+All sixty papers above are author preprints. Each source contains its bibliography and vector figures. Each arXiv archive contains the standalone source, so no checkout is needed to typeset the paper. The separate checks link to the code and data needed to reproduce the computations. The [four figures in this guide](figures/) have their own source and a small exact test.
 
 Each of these manuscripts was reviewed in a separate Codex context. The programs were run again on copies of the release inputs. Both a clean direct build and a clean build from the unpacked archive produced the same PDF for each paper. The review is internal. The [Lean 4 record](lean/README.md) identifies exactly which statements have formal proofs. The general existence question has no formal proof here.
 

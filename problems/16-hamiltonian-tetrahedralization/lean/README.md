@@ -6,6 +6,13 @@
 
 Two triangles can meet the same rim edge, one at each pole of the star. The formal proof checks the local diagonal choice, a distinctness test on four cells, the counting bound on the tree of pieces and an abstract bound for the number of flips. The geometry, the dissection hypothesis, the passage through the pieces and the construction of the infinite family are proved in the article. The five reported declarations used only propositional extensionality and quotient soundness, or no axioms.
 
+## Forests and crossings
+
+* [ForestPeriod.lean](../blue-forests/ForestPeriod.lean) checks the repeated strips. [ForestContexts.lean](../blue-forests/ForestContexts.lean), [ForestWide.lean](../blue-forests/ForestWide.lean) and [ForestMix.lean](../blue-forests/ForestMix.lean) verify the stated matching implications for surrounding strips and branching. The [scope and replay instructions](../blue-forests/LEAN.md) separate those implications from the geometry, extraction of the tree, simultaneous orientation calculation and opening cases. There are 32 dependency reports.
+* [BentLayers.lean](../bent-layers/BentLayers.lean) proves the displacement and load inequalities from component records with the stated parities. [Puncture.lean](../bent-layers/Puncture.lean) checks the two paths in the punctured disk. Extracting the records from the graph, the cap and sphere constructions and the geometric argument are in the paper. There are 11 dependency reports.
+
+Both checks use Lean 4.19.0 with zero trust. Their reported dependencies are contained in `propext`, `Classical.choice` and `Quot.sound`. They have no proof holes or additional axioms.
+
 ## Three layers and changing centers
 
 * [DeeperLayers.lean](../deeper-layers/DeeperLayers.lean) checks the 17 records, the 866 triangle products and induction over expressions assembled by the verified rules. A result for a patch supplying one of the records applies when that input is available. [Protected.lean](../deeper-layers/Protected.lean) checks two identities allowing longer repeated sequences. The 21 dependency reports contain at most `propext` and `Quot.sound`. See the [separate scope statement](../deeper-layers/VERIFICATION.md) for the computations outside Lean, including the geometric case analysis and the 290 representative words.

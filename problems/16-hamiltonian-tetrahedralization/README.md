@@ -11,6 +11,14 @@
 
 The general problem remains open. For an overview, see [simple polytopes](simple/), [two planes](two-plane-join.md), [maximum degree four](noncofacial.pdf) and the [computer-assisted theorem through 21 vertices](four-cycle-cuts.pdf). Degrees in the maximum-degree theorem count the original edges of the polytope.
 
+### When the distant vertices form a forest
+
+**[The forest theorem](blue-forests.pdf)** applies to the actual edges of a five-connected convex three-polytope. From some vertex, mark everything reachable in at most two steps. If the unmarked vertices induce no cycle, there is a traversal. Polygonal facets are allowed. [Corollary 8.1](blue-forests.pdf#page=19) explains how to attach such a piece across a triangular section with three true edges, preserving a traversal or cycle on the host.
+
+How many times might one have to cross a layer? **[Crossings between layers](bent-layers.pdf)** gives five-connected examples in which this number grows without bound even when the coning vertex and both ends can be chosen. The bound concerns meshes obtained from a single vertex cone.
+
+See the [guide](guide.md#why-keep-track-of-two-paths) for the diagrams, numerical bounds and checks.
+
 ### Beyond a single center of radius two
 
 Two further results apply to simplicial convex polytopes, with separate versions for polygonal facets.

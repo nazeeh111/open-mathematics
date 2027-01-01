@@ -1,0 +1,1740 @@
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass{amsart}
+\usepackage{amsmath,amssymb,booktabs,tikz}
+\usepackage[expansion=false]{microtype}
+\usetikzlibrary{arrows.meta,calc,positioning,decorations.pathreplacing}
+\usepackage[pdfusetitle,hidelinks]{hyperref}
+\hypersetup{pdftitle={Crossings between layers in Hamiltonian tetrahedralizations},
+            pdfauthor={Nazeeh Abdul-Hadi}}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\gapcost}{1+2\min\left\{\ceil{\frac{g}{3}},
+                         \ceil{\frac{h-1}{3}}\right\}}
+\newcommand{\prior}[2]{\href{https://github.com/nazeeh111/open-mathematics/blob/81338b279b3fc123d0bc83caee64ffdaa0515a5f/problems/16-hamiltonian-tetrahedralization/#1}{\emph{#2}}}
+\definecolor{sea}{RGB}{1,75,110}
+\definecolor{brick}{RGB}{157,54,19}
+\definecolor{pine}{RGB}{14,95,60}
+\tikzset{
+ pic/.style={font=\footnotesize,line join=round,line cap=round,line width=.46pt},
+ pt/.style={circle,inner sep=1.3pt,draw,fill=white},
+ dot/.style={circle,inner sep=1.4pt,fill=black},
+ blue/.style={sea,line width=1.15pt},
+ redpath/.style={brick,line width=1.12pt,densely dashed},
+ cut/.style={brick,dashed,line width=1pt},
+ dimedge/.style={black!43,line width=.42pt},
+ lab/.style={font=\scriptsize,fill=white,inner sep=.9pt},
+ go/.style={-{Stealth[length=4.1pt,width=3.8pt]}}}
+\title[Crossings between layers]{Crossings between layers in\\
+Hamiltonian tetrahedralizations}
+\author{Nazeeh Abdul-Hadi}
+\date{January 1, 2027}
+\subjclass[2020]{Primary 52B45, 05C45. Secondary 05C10, 52B10}
+\keywords{Hamiltonian path, tetrahedralization, convex polytope,
+plane triangulation, path cover}
+\begin{document}
+\begin{abstract}
+A traversal visits each tetrahedron once and crosses a shared
+triangle at each step. For each integer $s\ge2$ we construct
+a five-connected simplicial three-polytope on $36s+790$ vertices.
+Among all vertex cones and all their traversals, with ends
+free, at least one of six specified interfaces is crossed
+at least $2s+1$ times and the six together at least $8s+12$
+times. Both bounds are attained simultaneously in every
+convex realization.
+
+The obstruction is local to three triangulated annuli. We give
+an exact formula for crossings when the ends lie on opposite
+sides. With two paths through the same region, four crossings
+suffice. This gives a traversal for chains with varying widths
+and arbitrary rotations. Joining three such chains to disks
+that each require an endpoint gives the lower bounds even
+when the cone vertex can be chosen.
+\end{abstract}
+\maketitle
+
+\section{The role of the two ends}
+
+A \emph{mesh} of a convex three-polytope is a tetrahedralization on
+its own vertices. Its cells are tetrahedra of positive volume.
+They cover the polytope and meet face to face. In the \emph{dual},
+two cells are adjacent when they share a whole triangular face.
+A Hamiltonian path of this graph is a \emph{traversal}.
+Problem~29 of the Open Problems Project~\cite{topp} asks whether
+every convex three-polytope has a mesh with a traversal.
+
+A boundary triangle is a \emph{contact}, with its unique incident
+cell as \emph{owner}. To replace part of a traversal we may need
+a new traversal starting and ending at the owners of two prescribed
+contacts. We call this a \emph{passage}. We study a related choice
+that arises inside the replacement. How many times must the path
+move between consecutive layers?
+
+Choose a vertex as apex and join it to the triangles on
+the facets missing it. Such a mesh is a \emph{vertex cone},
+also called a pulling tetrahedralization. Within the regions
+we study, the cells come in rings. Consecutive rings are joined
+by a matching. An \emph{interface} is the set of links in one
+such matching. Its \emph{load} is the number used by the path.
+Every used link is a crossing of a particular triangle in space.
+The largest load measures how many separate contacts one must
+allow at a single step in a construction by layers.
+
+Our main result allows the choice of the apex and of both
+ends. The interfaces are specified by rim cycles on the
+surface, independently of these choices. A crossing at a
+rim edge $e$ uses the triangle joining the apex to $e$.
+We count only actual dual links across such triangles.
+
+\begin{theorem}\label{th:all}
+For each integer $s\ge2$ there is a five-connected
+triangulated sphere on $36s+790$ vertices with six specified
+rims. In every convex realization there is a vertex cone
+with a traversal. Over all choices of the apex and of a
+traversal of its cone,
+\begin{enumerate}
+\item the least possible maximum load of the six interfaces
+is $2s+1$,
+\item the least possible sum of their loads is $8s+12$.
+\end{enumerate}
+The same traversal attains both minima.
+\end{theorem}
+
+The restriction to cones matters. An arbitrary mesh may
+have different cells on both sides of a rim.
+Theorem~\ref{th:all} puts no lower bound on such a mesh.
+It establishes a limitation of building one path by joining
+paths in successive layers of a cone.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[pic,x=.48cm,y=.52cm]
+\foreach \shift/\typ/\titletext in {0/0/{Opposite caps},12/1/{Free ends}}{
+ \begin{scope}[xshift=\shift*.48cm]
+ \node at (4,1.1){\titletext};
+ \foreach \i/\nm/\len in {0/C/4,1/U/7,2/W/8,3/V/7,4/T/4}{
+   \draw[rounded corners=2.6pt,fill=black!4] ({4-\len/2},-1.55*\i-.34)
+       rectangle ({4+\len/2},-1.55*\i+.34);
+   \node at (4,-1.55*\i){$\nm$};}
+ \ifnum\typ=0
+  \foreach \i/\cnt in {0/1,1/5,2/5,3/1}{
+    \foreach \j in {1,...,\cnt}
+      \draw[blue] ({4+.93*(\j-(\cnt+1)/2)},-1.55*\i-.34)
+        -- ++(0,-.87);
+    \node at (8,-1.55*\i-.775){$\cnt$};}
+  \fill[brick] (3,0) circle (1.8pt) (3,-6.2) circle (1.8pt);
+ \else
+  \foreach \i/\cnt in {0/2,1/4,2/4,3/2}{
+    \foreach \j in {1,...,\cnt}
+      \draw[blue] ({4+.93*(\j-(\cnt+1)/2)},-1.55*\i-.34)
+        -- ++(0,-.87);
+    \node at (8,-1.55*\i-.775){$\cnt$};}
+   \fill[brick] (3,-6.2) circle (1.8pt) (5,-6.2) circle (1.8pt);
+ \fi
+ \end{scope}}
+\end{tikzpicture}
+\caption{Two paths in the same mesh. Each bar represents a ring.
+Only the numbers of used links between rings are shown.
+The dots locate the ends. On the left five links are necessary
+at each middle interface. On the right four suffice.
+See Example~\ref{sec:example} for the parameters
+$u=v=5$, $g=6$ and $h=7$.}
+\label{fig:loads}
+\end{figure}
+
+\subsection{The local results}
+Our basic region consists of three triangulated annuli with
+rim lengths $u,m,m,v$. Here $u,v\ge5$. The two shorter rims
+communicate with the long rims at two intervals of positions,
+as in Figure~\ref{fig:windows}. We specify their separation by
+positive integers $g,h$, where $m=u+v+g+h$. We call this region
+a \emph{block}. The central annulus has alternating triangles
+based on its two rims. The other two have long fans on opposite
+sides. Precise definitions follow in Section~\ref{sec:sphere}.
+
+\begin{theorem}[Opposite end contacts]\label{th:odd}
+For every $u,v\ge5$ and $g,h\ge1$ the one-block sphere with
+the end annuli of Section~\ref{sec:marked} has a five-connected
+edge graph. In every simplicial convex realization, cone from
+the last pole. For \emph{any} prescribed triangle at the first
+pole and \emph{any} prescribed triangle at the last pole a
+passage exists in this fixed mesh. The least possible load at
+each of the two interfaces of length $m$ is
+\begin{equation}\label{eq:cost}
+                         L(g,h)=\gapcost .
+\end{equation}
+A single passage attains both minima and crosses every other
+interface once.
+\end{theorem}
+
+For example, set $u=v=5$, $g=3s$ and $h=3s+1$ for a positive
+integer $s$. The sphere has $12s+74$ sites with the stated end
+annuli, and the answer in~\eqref{eq:cost} is $2s+1$.
+The end annuli permit free choice of the prescribed contacts.
+Only the three annuli of the block enter the lower bound.
+
+\begin{theorem}[Chains with free ends]\label{th:free}
+Join any positive number of blocks in order, matching the
+width at each join. The rotations at the joins are arbitrary.
+One may also insert any number of alternating annuli at the
+joins and at the two ends. Use at least one such annulus at the
+last end. Cap the two ends by poles.
+
+The sphere has a five-connected graph. In every simplicial
+convex realization the cone from the last pole has a traversal
+with maximum load at most four. If at least two blocks have
+$L(g,h)\ge5$, the smallest maximum load in this cone is four.
+\end{theorem}
+
+The same two paths through a block have an application to
+replacing one visit of a larger path. With one alternating
+annulus at each end, a strict stack at any triangular facet
+of either cap admits one fixed mesh serving \emph{all three}
+choices of two new contacts. We prove this in
+Corollary~\ref{cor:stack}. Section~\ref{sec:scope} specifies
+the hypotheses on polygonal facets. For Theorem~\ref{th:all}
+we arrange three copies of the block around a central
+triangle. Each has an outer disk requiring a path endpoint
+unless it contains the apex. This forces the ends into
+different disks, making the large loads unavoidable.
+
+\subsection{Prior work}
+Arkin, Held, Mitchell and Skiena~\cite{arkin} study Hamiltonian
+triangulations for rendering. Escalona, Fabila-Monroy and
+Urrutia~\cite{esc} investigate tetrahedralizations with
+additional points and give examples where every choice of
+a cone vertex fails. Here each cone admitting a traversal
+may still require many crossings at a single interface.
+
+Franzblau~\cite{franz} constructs Hamiltonian cycles of layered
+cubic planar graphs. In the class described there a fixed
+number of new matching edges is incident with each face of
+a given layer. Wirz, Schwerdtfeger and Avery~\cite{wirz} use
+finite states to count Hamiltonian cycles of cubic polyhedral
+graphs, including families with repeated layers. We use the
+matching between successive cycles to study the number of
+times a prescribed passage must cross it.
+
+For a cylinder of alternating annuli the closing theorem
+in~\cite{close} gives bounds on the length needed to join
+covers at its ends. Here we keep one alternating annulus
+between two fans and vary their relative positions.
+The independent third layer theorem~\cite{independent}
+uses changes to a cone mesh to provide prescribed pairs
+on patches. In the present setting the same cone mesh will
+serve every request in Theorem~\ref{th:odd}. The proof
+keeps track of how the path pairs its visits to each patch.
+
+The pentagonal disk and the square prism construction
+in~\cite{five} force many path components in certain
+vertex cones. We use a prism with one pentagon left open.
+Its remaining disks force just the endpoint constraint
+needed here. We give the two ways of routing the resulting
+cap, one with a free end and one after removing the star of
+a private vertex.
+
+\section{The surface and its dual rings}\label{sec:sphere}
+
+\subsection{Numbering a triangulated annulus}
+On a cycle $a_0,\dots,a_{n-1}$ number the edge
+$a_{j-1}a_j$ by $j$. All indices of a cycle are read
+modulo its length, starting at zero. To attach a new cycle
+$b_0,\dots,b_{M-1}$ give a list of nonnegative integers
+$c_0,\dots,c_{n-1}$ of sum $M$. For each $j$ put
+$z=\sum_{i<j}c_i$ and take the triangles
+\begin{equation}\label{eq:tri}
+ I_j=a_{j-1}a_jb_{z-1},\qquad
+ O_k=a_jb_{k-1}b_k\quad(z\le k<z+c_j).
+\end{equation}
+We use letters for the convex hull of the indicated sites.
+The letters $I$ and $O$ distinguish the old and new rim edges.
+Figure~\ref{fig:annulus} illustrates the construction.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[pic,x=.76cm,y=.78cm]
+\foreach \j in {0,...,13}{
+ \coordinate (b\j) at (\j,0);
+ \pgfmathtruncatemacro{\k}{mod(\j+12,13)}
+ \node[below=2pt,font=\scriptsize] at (b\j) {$b_{\k}$};}
+\foreach \j/\x in {0/0,1/1.8,2/3.6,3/5.4,4/7.2,5/13}{
+ \coordinate (a\j) at (\x,2.3);
+ \pgfmathtruncatemacro{\k}{mod(\j+4,5)}
+ \node[above=2pt] at (a\j) {$a_{\k}$};}
+\foreach \j in {0,...,4}{
+ \pgfmathtruncatemacro{\k}{\j+1}
+ \filldraw[fill=sea!12] (a\j)--(a\k)--(b\j)--cycle;}
+\foreach \j in {0,...,12}{
+ \pgfmathtruncatemacro{\k}{\j+1}
+ \pgfmathtruncatemacro{\t}{min(5,\k)}
+ \draw (b\j)--(b\k)--(a\t);}
+\foreach \j in {0,...,4}{
+ \pgfmathtruncatemacro{\k}{\j+1}
+ \node[font=\scriptsize] at (barycentric cs:a\j=1,a\k=1,b\j=1) {$I_{\j}$};}
+\foreach \j in {0,...,13}\node[dot] at (b\j) {};
+\foreach \j in {0,...,5}\node[dot] at (a\j) {};
+\foreach \j in {0,13}\draw[cut] (\j,0)--(\j,2.3);
+\end{tikzpicture}
+\caption{The annulus with gaps $(1,1,1,1,9)$. Identify
+the dashed sides to close the strip. Each shaded triangle is
+based on the old rim. The last one, $I_4$, is followed by
+the nine triangles from $O_4$ to $O_{12}$. The drawing gives
+the incidence pattern.}
+\label{fig:annulus}
+\end{figure}
+
+In the cases used here the triangles form an annulus.
+Their side adjacencies within it form a cycle, called a
+\emph{ring}. In cyclic order $I_j$ is followed by the
+$c_j$ consecutive $O$'s of~\eqref{eq:tri}. Between two such
+annuli the radial links are from $O_j$ of one to $I_j$ of
+the next, if the numbering at their common rim agrees.
+At a rotated join the subscripts differ by a fixed cyclic
+shift. The list consisting entirely of ones gives the
+\emph{alternating annulus}. Its rim lengths are equal.
+
+\subsection{Three annuli at a time}
+Take $u,v,g,h$ as in Theorem~\ref{th:odd} and put
+\begin{equation}\label{eq:param}
+       m=u+v+g+h,\qquad r=u-1+g .
+\end{equation}
+A block has the following rings, in order.
+\begin{center}
+\begin{tabular}{ccl}
+\toprule
+Ring & Rim sizes & Gaps in the cyclic list\\
+\midrule
+$U$ & $u,m$ & $u-1$ ones followed by $m-u+1$\\
+$W$ & $m,m$ & all ones\\
+$V$ & $m,v$ & ones at $r,\ldots,r+v-1$, zeros elsewhere\\
+\bottomrule
+\end{tabular}
+\end{center}
+The two interfaces inside the block have no rotation.
+We call them the \emph{wide interfaces}. A triangle $O_j$
+in $U$ has a neighbor of type $I$ in its ring precisely
+when $j\in A$. A triangle $I_j$ in $V$ has a neighbor of
+type $O$ in its ring precisely when $j\in B$. The two
+intervals, in cyclic order, are
+\begin{equation}\label{eq:windows}
+         A=\{-1,0,\ldots,u-1\},\qquad
+         B=\{r,r+1,\ldots,r+v\}.
+\end{equation}
+Thus $g$ measures the forward distance from the last index
+in $A$ to the first in $B$, and $h$ measures the distance
+from the last in $B$ back to the first in $A$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[pic]
+\foreach \j in {0,...,22}{
+  \coordinate (n\j) at ({165-360*\j/23}:1.85);
+  \pgfmathtruncatemacro{\k}{mod(\j+1,23)}
+  \draw[dimedge] (n\j)--({165-360*\k/23}:1.85);}
+\foreach \j in {22,0,1,2,3}{
+  \pgfmathtruncatemacro{\k}{mod(\j+1,23)}
+  \draw[blue] (n\j)--(n\k);}
+\foreach \j in {10,11,12,13,14}{
+  \pgfmathtruncatemacro{\k}{\j+1}
+  \draw[redpath] (n\j)--(n\k);}
+\foreach \j in {0,...,22}\node[pt] at (n\j){};
+\foreach \j in {22,4,10,15}{
+  \node at ({165-360*\j/23}:2.21){$\j$};}
+\node[sea] at (139:1.24) {$A$};
+\node[brick] at (-31:1.24) {$B$};
+\node at (55:1.12) {$g=6$};
+\node at (228:1.12) {$h=7$};
+\begin{scope}[xshift=3.3cm,yshift=.28cm,x=.67cm,y=.97cm]
+\foreach \j in {0,...,6}{
+ \draw[dimedge] (\j,1)--(\j,-1);
+ \ifnum\j>0\draw[dimedge] (\j,1)--(\j-1,-1);\fi}
+\draw[blue,go] (3,1)--(3,-.91);
+\draw[blue,go] (3,1)--(2.04,-.91);
+\foreach \j in {0,...,6}{
+ \node[pt] at (\j,1) {};
+ \node[pt] at (\j,-1) {};}
+\node[left=3pt] at (0,1){$U$};
+\node[left=3pt] at (0,-1){$V$};
+\node[above=3pt] at (3,1){$i$};
+\node[below=3pt] at (2,-1){$i-1$};
+\node[below=3pt] at (3,-1){$i$};
+\node[lab] at (4.8,0){$W$};
+\end{scope}
+\end{tikzpicture}
+\caption{The positions on the two wide interfaces. At left
+$m=23$ and $u=v=5$, with $22=-1$ modulo $23$.
+At right an omitted edge of the alternating ring $W$
+can send a position $i$ from the first interface to
+$i$ or $i-1$ on the second. The asymmetry accounts for
+$h-1$ in~\eqref{eq:cost}.}
+\label{fig:windows}
+\end{figure}
+
+To close a chain of blocks, cap each end rim by triangles to
+a single new site, called its pole. Denote the poles by $p$
+at the first end and $q$ at the last. The triangle dual of a
+cap is a ring with one site per rim edge. We number these
+triangles by their rim edges.
+
+\begin{lemma}\label{lem:sphere}
+The construction in Theorem~\ref{th:free} gives a simple
+triangulated sphere with a five-connected graph. These
+statements hold also without an alternating annulus at the
+last end.
+\end{lemma}
+
+\begin{proof}
+The first annulus of a block consists of fans based at
+the $u$ sites of the shorter rim, with the triangles on
+the shorter rim between them. Consecutive fans meet
+in exactly one site of the longer rim. None overlaps
+itself, since the longest spans $m-u+1\le m-4$ edges.
+Cutting at a transverse edge gives the strip
+in Figure~\ref{fig:annulus}. The third annulus has the
+same description after rotation and interchange of the
+rims. The alternating annuli and cap fans close the sphere
+without any identification within a rim.
+
+Every rim has length at least five. Every rim vertex has
+its two neighbors on the rim and at least one on each
+side. At a wide rim it has two on the side of $W$.
+At a shorter rim it has at least two on the side of
+an incident annulus. Both poles also have degree at least
+five.
+
+We check that every three-cycle is facial and there is no
+chordless four-cycle. Give the rims and the two poles
+successive levels. A cycle under consideration meets
+two or three consecutive levels. In the three-level case
+the extreme vertices would have two nonadjacent common
+neighbors on the middle rim. At least one extreme vertex
+has at most two neighbors there and they are consecutive.
+Indeed for a wide middle rim use the side of $W$, and for
+a short one use either noncap side.
+
+For two levels involving a pole the claims follow from the
+cap fan. In an annulus, the common neighbors of a rim edge
+on the other rim give precisely its incident triangle there.
+The neighbors on the opposite rim form a consecutive interval
+missing at least two sites. Such an interval cannot contain
+the two ends of a two-edge arc and miss its middle site.
+This excludes a chordless four-cycle with three sites
+on one rim.
+
+If a four-cycle uses two sites of each rim and no rim edge,
+two different fans would have two common sites. Otherwise
+take its rim edge on the shorter rim. The neighbor intervals
+of its ends on the longer rim meet in one site. A chordless
+four-cycle requires adjacent sites in the two differences of
+these intervals. The common site separates the differences
+on one side. On the other side the two fans together span
+at most $m-u+2\le m-3$ edges for $U$, and the analogous
+bound for $V$. For an alternating annulus they span two edges.
+In every case the other side also separates the differences.
+
+For completeness suppose a minimal separating set $D$
+has at most four sites. Each vertex of $D$ has neighbors
+in at least two components of its complement. Its link
+cycle must therefore have at least two vertices of $D$.
+If there are just two, they cannot be consecutive in that
+cycle. Thus the induced graph on $D$ has minimum degree
+two, and a vertex of degree two therein cannot belong to
+a triangle, since every triangle is facial. The only
+possibilities are a chordless four-cycle and a complete
+graph on four sites. The first has been excluded. In the
+second all four triangles would be faces, exhausting the
+sphere. This proves five-connectivity.
+\end{proof}
+
+By Steinitz's theorem~\cite{ziegler} the graph has a convex
+realization in dimension three. It has $3n-6$ edges on
+$n$ sites. Thus every realization is simplicial and its
+facet triples are precisely the specified triangles,
+since there are just $2n-4$ three-cycles.
+
+\subsection{The fixed cone}
+Cone from $q$ to every triangle off its cap. A ray from
+$q$ through the interior of the polytope ends on this
+far surface. The supporting plane of each far triangle
+strictly separates $q$ from every continuation of a ray
+past it. Thus the cones have positive volume, fill the
+polytope and meet in common faces. Their dual is exactly the
+triangle dual with the last cap removed. In fact two cones
+share a triangle precisely when their bases share an edge.
+All the following path arguments are in this graph.
+
+\section{Following the omitted edges}\label{sec:bound}
+
+For a ring with no endpoint of the traversal call a vertex
+\emph{active} if the traversal uses its radial link. Each ring
+vertex has two ring neighbors and at most one radial neighbor.
+The two path edges at it therefore omit exactly one incident
+ring edge if the vertex is active, and none otherwise.
+
+\begin{lemma}\label{lem:cut}
+In a ring containing no endpoint the omitted ring edges
+form a matching with the active vertices as its ends.
+The retained portions of the ring join the right end
+of each omitted edge to the left end of the next one
+in cyclic order, provided some edge is omitted.
+\end{lemma}
+\begin{proof}
+The degree count gives the matching. Deleting its edges from
+the cycle gives the stated paths.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[pic]
+\foreach \shift in {0,5.4}{
+ \begin{scope}[xshift=\shift cm]
+ \foreach \i in {0,...,13}{
+   \coordinate (p\i) at ({90-360*\i/14}:1.23);
+   \coordinate (r\i) at ({90-360*\i/14}:1.83);}
+ \foreach \i in {0,...,13}{
+  \pgfmathtruncatemacro{\j}{mod(\i+1,14)}
+  \ifdim\shift pt<1pt
+   \draw[blue] (p\i)--(p\j);
+  \else
+   \draw[dimedge] (p\i)--(p\j);
+  \fi}
+ \foreach \i in {0,4,9}{
+  \pgfmathtruncatemacro{\j}{\i+1}
+  \draw[white,line width=2.2pt] (p\i)--(p\j);
+  \draw[cut] (p\i)--(p\j);
+  \foreach \k in {\i,\j}{
+    \draw[blue] (p\k)--(r\k);
+    \node[pt] at (r\k) {};}}
+ \foreach \i in {0,...,13}\node[dot] at (p\i) {};
+ \end{scope}}
+\node at (0,0){path};
+\node at (5.4,0){matching};
+\end{tikzpicture}
+\caption{Six active vertices on a ring. The blue lines at
+left are the used links. At right the gray ring edges can
+be ignored. The three dashed edges match the six active
+vertices. These edges are absent from the traversal.}
+\label{fig:omitted}
+\end{figure}
+
+Consider an intact block with both ends of the traversal
+outside it and positive loads $\alpha,\beta$ at its two
+exterior interfaces. We do not require complete rings
+outside the block. The four loads have the same parity
+by the degree sum on each ring.
+
+In $W$ every omitted edge meets one $I$ and one $O$.
+Hence the two wide interfaces have the same load, say $t$.
+Make an auxiliary graph with a vertex for each of the
+$t$ used radial links on either side of $W$. Equivalently
+one row consists of the active $O$'s of $U$, the other
+of the active $I$'s of $V$.
+\begin{itemize}
+\item Match the rows by the omitted edges of $W$.
+This matches a first-row index $i$ to $i$ or $i-1$ in the
+second row.
+\item In $U$ every $I$ is between two $O$'s. Each of the
+$\alpha$ active $I$'s therefore pairs with an active
+$O$ whose position belongs to $A$. Leave these $\alpha$
+positions as ends of the auxiliary graph. The other
+$t-\alpha$ positions are matched in consecutive pairs
+by the omitted edges of $U$.
+\item In $V$ the roles are interchanged. This leaves
+$\beta$ ends on the second row, all in $B$, and matches
+the remaining positions there in consecutive pairs.
+\end{itemize}
+
+Thus the auxiliary graph is a disjoint union of cycles
+and chains. Every chain alternates between a step across
+the two rows and a step along one of them. We count its
+steps across the rows. These count distinct pairs in
+the matching supplied by $W$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[pic,x=1.18cm,y=1cm]
+\foreach \j in {0,...,6}{
+  \draw[dimedge] (\j,1)--(\j,-.5);
+  \ifnum\j>0\draw[dimedge] (\j,1)--(\j-1,-.5);\fi
+  \pgfmathtruncatemacro{\t}{\j+4}
+  \node[above=3pt] at (\j,1){$\t$};
+  \node[below=3pt] at (\j,-.5){$\t$};}
+\draw[dimedge] (0,1)--(6,1) (0,-.5)--(6,-.5);
+\foreach \i in {0,3,6}\draw[blue,go] (\i,1)--(\i,-.43);
+\foreach \i in {0,3}{
+ \draw[redpath,go] (\i,-.5)--(\i+.93,-.5);
+ \draw[blue,go] (\i+1,-.5)--(\i+1.96,.94);
+ \draw[redpath,go] (\i+2,1)--(\i+2.93,1);}
+\foreach \i in {0,2,3,5,6}\node[pt] at (\i,1) {};
+\foreach \i in {0,1,3,4,6}\node[pt] at (\i,-.5) {};
+\node[left=5pt] at (0,1){$A$};
+\node[right=5pt] at (6,-.5){$B$};
+\end{tikzpicture}
+\caption{A chain with five steps across the rows.
+It goes from $4$ on the first row to $10$ on the second.
+Each reverse crossing and its two neighboring dashed steps
+gain three positions. The arrows trace the auxiliary chain.}
+\label{fig:chain}
+\end{figure}
+
+\begin{lemma}[Displacement]\label{lem:displacement}
+If $\alpha$ is odd, then $t\ge L(g,h)$. If $\alpha$ is
+even, then $t\ge4$.
+\end{lemma}
+
+\begin{proof}
+If $\alpha$ is odd, at least one chain has one end in
+each row. Indeed chains with both ends in the first row
+account for an even number of those ends. Follow a chain
+from $A$ to $B$ with $2a+1$ steps across the rows.
+Lift positions modulo $m$ to integers, starting at
+$x\in[-1,u-1]$. Each forward crossing shifts by zero
+or minus one. Each reverse crossing shifts by zero or one.
+Each of the $2a$ intervening steps along a row shifts by
+one in absolute value. The displacement $d$ therefore satisfies
+\begin{equation}\label{eq:range}
+                         -3a-1\le d\le 3a.
+\end{equation}
+
+The end position is $y+zm$ for some $y\in[r,r+v]$
+and $z\in\mathbb Z$. If $z\ge0$, then $d\ge r-u+1=g$.
+If $z\le-1$, then $d\le r+v-m+1=-h$.
+Consequently
+\[
+  a\ge\min\left\{\ceil{g/3},\ceil{(h-1)/3}\right\}.
+\]
+The chain uses distinct matching edges, so $t\ge 2a+1$.
+
+If $\alpha$ is even, then $\alpha,\beta\ge2$ and
+$t\ge\max(\alpha,\beta)$. Equality $t=2$ would require both
+steps across the rows to go directly from $A$ to $B$.
+Since $A,B$ are disjoint and the shift can only be zero
+or minus one, there is at most one such step. It exists
+only when $h=1$, from $-1$ to $-2$.
+This excludes $t=2$ and proves the even bound.
+\end{proof}
+
+\section{Sharpness for opposite contacts}\label{sec:marked}
+
+We now construct a single path through the three rings.
+An opening in a ring will be specified by an ordered pair
+$(X,Y)$ of consecutive sites in cyclic order. It means to
+omit the edge $XY$. Use all other ring edges and the radial
+links incident to the ends of openings. At an exterior end of
+the block, such a link is reserved for joining to the outside.
+In each construction the listed ends agree across the interfaces.
+We must also verify that the pieces form the required paths.
+
+\begin{lemma}\label{lem:positive}
+Suppose $r\ge u-1$ and $r+v\le m-2$ in the description
+of $U,W,V$, allowing $r=u-1$ here. Put
+\[
+  a=\ceil{(r-u+1)/3},\qquad x=r-3a,\qquad x_i=x+3i
+       \quad(0\le i\le a).
+\]
+There is a spanning path from $I_x$ of $U$ to $O_0$ of
+$V$ with load $2a+1$ at both wide interfaces.
+\end{lemma}
+
+\begin{proof}
+We have $u-3\le x\le u-1$ and $x_a=r$. Use the following
+openings, indexed as indicated.
+\begin{equation}\label{eq:odd}
+\begin{array}{ccll}
+ U & E_0       & (I_x,O_x) &\\
+   & E_i       & (O_{x_i-1},O_{x_i}) & 1\le i\le a\\[2pt]
+ W & D_{2i}    & (I_{x_i},O_{x_i}) &0\le i\le a\\
+   & D_{2i+1}  & (O_{x_i+1},I_{x_i+2}) &0\le i<a\\[2pt]
+ V & F_i       & (I_{x_i},I_{x_i+1}) & 0\le i<a\\
+   & F_a       & (I_r,O_0).&
+\end{array}
+\end{equation}
+The two $O$'s of $E_i$ for $i>0$ occur consecutively
+in the long run, since $x_1-1=x+2\ge u-1$ when $a>0$.
+The two $I$'s of $F_i$ for $i<a$ precede the first $O$
+of $V$. The rules for $W$ use its alternating order.
+All openings on each ring are disjoint. Both sides of the first
+interface use $x_0,\ldots,x_a$ and the $x_i+2$ for $i<a$.
+At the second interface both use $x_0,\ldots,x_a$
+and the $x_i+1$ for $i<a$.
+
+Consider the segments left in $W$, using Lemma~\ref{lem:cut}.
+For $0\le i<a$ the segment from $D_{2i}$ to $D_{2i+1}$,
+together with its two radial links, rejoins the two ends
+of $F_i$. The next segment from $D_{2i+1}$ to $D_{2i+2}$
+rejoins the two ends of $E_{i+1}$. The final segment
+from $D_{2a}$ back to $D_0$ joins $I_r$ of $V$ to $O_x$
+of $U$. All openings except $E_0,F_a$ have been rejoined,
+and the two remaining rings opened at these edges are
+connected by that final segment. This gives exactly one
+path with the required ends, also for $a=0$.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[pic,x=1.02cm,y=.90cm]
+\foreach \x/\nm in {0/E_0,4/E_1,8/E_2}{
+ \node at (\x,2.43){$\nm$};
+ \draw[cut] (\x-.32,2)--(\x+.32,2);
+ \node[pt] at (\x-.32,2){};
+ \node[pt] at (\x+.32,2){};}
+\foreach \x/\nm in {0/F_0,4/F_1,8/F_2}{
+ \node at (\x,-2.43){$\nm$};
+ \draw[cut] (\x-.32,-2)--(\x+.32,-2);
+ \node[pt] at (\x-.32,-2){};
+ \node[pt] at (\x+.32,-2){};}
+\foreach \x in {0,4}{
+ \draw[dimedge] (\x+.32,2)--(\x+3.68,2)
+                 (\x+.32,-2)--(\x+3.68,-2);}
+\foreach \i in {0,...,4}{
+ \draw[cut] (2*\i-.32,0)--(2*\i+.32,0);
+ \node[lab] at (2*\i,.31){$D_{\i}$};}
+\foreach \k in {0,4}{
+ \draw[blue] (\k-.32,-2)--(\k+.32,0)--(\k+1.68,0)--(\k+.32,-2);
+ \draw[blue] (\k+3.68,2)--(\k+2.32,0)--(\k+3.68,0)--(\k+4.32,2);}
+\draw[pine,line width=1.2pt] (.32,2)--(-.32,0)--(-.92,0)
+    (8.32,0)--(8.92,0) (8.32,0)--(7.68,-2);
+\foreach \x in {-.92,8.92}\node[lab] at (\x,0){$\ast$};
+\foreach \i in {0,...,4}{
+ \node[pt] at (2*\i-.32,0){};
+ \node[pt] at (2*\i+.32,0){};}
+\foreach \x in {0,4,8}{
+ \foreach \y in {-2,2}{
+  \node[pt] at (\x-.32,\y){};
+  \node[pt] at (\x+.32,\y){};}}
+\end{tikzpicture}
+\caption{Rejoining openings when $a=2$. The rows are $U,W,V$.
+Blue segments of $W$ with their radial links close $F_0,E_1,F_1,E_2$
+in that order. The two stars are joined around the back of $W$.
+The uncut returns around $U$ and $V$ are suppressed.}
+\label{fig:joinodd}
+\end{figure}
+
+\begin{samepage}
+\begin{lemma}\label{lem:odd}
+Every block admits a spanning path between an $I$ of $U$
+and an $O$ of $V$ with load $L(g,h)$ at both wide interfaces.
+\end{lemma}
+\begin{proof}
+Lemma~\ref{lem:positive} gives the first choice in the
+minimum in~\eqref{eq:cost}. For the other choice reverse
+all three cyclic orders. Relabel an old subscript $j$
+by the following new subscript modulo the respective rim size.
+\[
+\begin{array}{ccc}
+     & I & O\\ \midrule
+ U & u-1-j & u-2-j\\
+ W & u-2-j & u-3-j\\
+ V & u-3-j & v-1-j
+\end{array}
+\]
+The two relabelings on each common rim agree. In the reversed
+order $U$ has its long run again after its last $I$, and $W$
+again starts each pair with $I$. The new position of the
+first $I$ followed by an $O$ in $V$ is
+\[
+                 r'=m+u-3-r-v=u-2+h .
+\]
+Thus $r'-u+1=h-1$ and $m-1-r'-v=g+1$. The boundary
+case $h=1$ is exactly the case $r'=u-1$ allowed in
+Lemma~\ref{lem:positive}. Applying it in this order
+gives the second choice.
+\end{proof}
+\end{samepage}
+
+\begin{proof}[Proof of Theorem~\ref{th:odd}]
+Place $u-1$ alternating annuli between the first cap
+and $U$, and $v-1$ between $V$ and the last cap.
+Lemma~\ref{lem:sphere} gives the connectivity.
+In the cone from $q$, the first prescribed owner belongs
+to the first cap ring. The other belongs to the final
+alternating ring, at the $O$ with the prescribed subscript.
+Thus every interface has odd load. Indeed it separates
+the two ends. Lemma~\ref{lem:displacement} gives the lower bound.
+
+Opening one edge of an alternating ring gives a path from
+$I_j$ to $O_j$ or $O_{j-1}$. Thus $w-1$ such rings of
+width $w$ join any two positions by using the required
+number of unit decrements. Open the first cap at an edge
+incident to the prescribed owner and traverse it from
+there. Use the initial rings to reach the entry of
+Lemma~\ref{lem:odd} and the final rings to join its exit to
+the last prescribed owner. This visits every cell once.
+\end{proof}
+
+\begin{example}\label{sec:example}
+Take $u=v=5$, $m=23$, $r=10$, so that $g=6$ and $h=7$.
+For Figure~\ref{fig:loads} omit the initial alternating
+annuli and use just one at the end. Open the first ring
+between positions $3,4$, starting at $3$. The block admits
+entry $4$ and exit $0$ by~\eqref{eq:odd} with $x=4$, $a=2$.
+Open the last ring at $(I_0,O_0)$ to finish at the owner
+of the last cap triangle numbered zero. These two particular
+contacts already force five crossings of both wide interfaces
+in the resulting mesh with $117$ cells.
+\end{example}
+
+\section{Two paths through a block}\label{sec:two}
+
+The lower bound in Lemma~\ref{lem:displacement} changes
+substantially when there are two ends on each side of a
+block. We now allow two paths through it. They must be
+disjoint, cover all the cells together and each go from the
+first end of the block to the other.
+
+\begin{lemma}\label{lem:even}
+Choose $0\le i\le u-2$ and $0\le j\le v-2$ independently.
+There are two paths as above, with end pairs
+\[
+   I_i\ \text{to}\ O_{j+1},\qquad
+   I_{i+1}\ \text{to}\ O_j.
+\]
+Together they have load four on each wide interface.
+\end{lemma}
+
+\begin{proof}
+Write $y=r+j$. Use these openings in order on the rings.
+\begin{equation}\label{eq:even}
+\begin{array}{cllll}
+ U &(I_i,O_i)&(I_{i+1},O_{i+1})&(O_y,O_{y+1})&\\
+ W &(I_i,O_i)&(I_{i+1},O_{i+1})&(I_y,O_y)&(I_{y+1},O_{y+1})\\
+ V &(I_i,I_{i+1})&(I_y,O_j)&(I_{y+1},O_{j+1})&
+\end{array}
+\end{equation}
+They are disjoint consecutive pairs because
+$i+1\le u-1<r\le y$ and $y+1\le r+v-1$.
+The four uncut segments of $W$ with their radial links
+run from the active $O$'s of $U$ to the active $I$'s of $V$.
+A subscript on the $U$ side goes to its predecessor in
+the cyclic list $i,i+1,y,y+1$.
+
+For clarity write the ring name before a vertex. Tracing
+from the two input positions gives
+\begin{align*}
+ U I_i &\to U O_{y+1}\to V I_y\to V I_{i+1}
+       \to U O_y\to U O_{i+1}\to V I_i\to V O_{j+1},\\
+ U I_{i+1}&\to U O_i\to V I_{y+1}\to V O_j.
+\end{align*}
+A step in the same ring traverses the whole intervening uncut
+segment. A step changing rings passes through $W$. These lists
+account for each segment once, as drawn in
+Figure~\ref{fig:two}.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[pic,x=1.29cm,y=1cm]
+\foreach \x/\lbl in {0/I_i,1/O_i,2/I_{i+1},3/O_{i+1},4/O_y,5/O_{y+1}}{
+ \node[above=3pt] at ({.94*\x+.15},1){$\lbl$};}
+\foreach \x/\lbl in {0/I_i,1/I_{i+1},2/I_y,3/O_j,4/I_{y+1},5/O_{j+1}}{
+ \node[below=3pt] at ({.94*\x+.15},-1){$\lbl$};}
+\foreach \x in {0,2,4}{
+ \draw[dimedge,densely dotted] (\x,1)--(\x+1,1) (\x,-1)--(\x+1,-1);}
+\draw[blue] (0,1) .. controls (-2.25,2.35) and (7.25,2.35) .. (5,1)
+  --(2,-1)--(1,-1)--(4,1)--(3,1)--(0,-1)
+   .. controls (-2.25,-2.35) and (7.25,-2.35) .. (5,-1);
+\draw[redpath] (2,1)--(1,1)--(-.56,.05)
+   (5.56,-.05)--(4,-1)--(3,-1);
+\node at (-.70,0){$\ast$};
+\node at (5.70,0){$\ast$};
+\foreach \x in {0,...,5}{
+  \node[pt] at (\x,1){};
+  \node[pt] at (\x,-1){};}
+\node[left=7pt] at (0,1){$U$};
+\node[left=7pt] at (0,-1){$V$};
+\node[right=3pt] at (5.8,0){$W$};
+\end{tikzpicture}
+\caption{The two paths after contracting the four segments
+of $W$ to links between the rows. Each row returns around
+the back of its ring. The stars continue the dashed path
+around the cylinder. The dotted horizontal segments mark
+openings.}
+\label{fig:two}
+\end{figure}
+
+\subsection{Choosing adjacent pairs at the joins}
+An alternating annulus allows two choices for entry at
+$I_l,I_{l+1}$. Open the ring at $(I_l,O_l)$ and
+$(I_{l+1},O_{l+1})$ to preserve the unordered pair of
+subscripts. Opening at $(O_{l-1},I_l)$ and $(O_l,I_{l+1})$
+instead shifts the pair back by one.
+Each choice gives two disjoint paths going through the annulus,
+with indices taken modulo the rim size.
+
+\begin{proof}[Proof of Theorem~\ref{th:free}]
+At each join of width $w$ there are $w$ choices of an adjacent
+pair. With fixed numbering Lemma~\ref{lem:even} excludes only
+the choice straddling zero at each end. Fix the numbering of
+any intervening alternating annuli and preserve the pair through
+them. The net rotation then gives at most two excluded choices
+at the join. Since $w\ge5$, a choice remains. Choices at the
+different joins are independent by Lemma~\ref{lem:even}.
+
+At the first cap open the ring between the two positions
+chosen for entry to the chain. Carry the pair through the
+whole chain. Concatenating two disjoint paths from one
+side to the other with another such pair again gives two
+paths from side to side. The first cap joins the two paths
+at one end. At the last alternating ring leave the two
+output vertices as the ends of the traversal, since the
+last cap has been removed. The load is four at each wide
+interface and two elsewhere. Lemma~\ref{lem:sphere} gives
+five-connectivity.
+
+The last alternating ring must contain an endpoint.
+Otherwise, with the last cap removed, every $O$ there
+uses both ring edges. These edges exhaust the cycle
+and leave no way in. Thus of two blocks at least one
+contains no endpoint. If both have $L(g,h)\ge5$,
+Lemma~\ref{lem:displacement} forces load at least
+four at both wide interfaces of that endpoint-free block.
+\end{proof}
+
+\subsection{A fixed mesh for three choices of contacts}
+
+A \emph{turn} at a triangle in the full surface dual specifies
+two of its three incident links.
+
+\begin{proposition}\label{prop:turns}
+With at least one alternating annulus at each end, the
+triangle dual has a Hamiltonian cycle realizing any one
+specified turn on each cap simultaneously.
+\end{proposition}
+\begin{proof}
+A turn on a cap can be obtained by opening the cap ring
+at a suitable pair of consecutive sites. If the radial link
+is required, open at the unwanted ring edge of the site.
+Otherwise open away from that site.
+
+At the first end, the alternating annulus can deliver the
+chosen pair to the first block unchanged or shifted back
+by one. At most one of these choices is excluded. At the
+last end use the same reasoning backwards. At the intermediate
+joins proceed as in Theorem~\ref{th:free}. The two paths
+through the chain are joined at both ends by the two opened
+cap rings, giving one cycle.
+\end{proof}
+
+\begin{samepage}
+\begin{corollary}\label{cor:stack}
+Let $F$ be a triangle of either cap of such a sphere,
+realized as a facet. Place a point $w$ strictly beyond
+$F$ and strictly inside every other facet halfspace.
+The resulting polytope has a single mesh admitting a
+passage between any two of the three new facets.
+\end{corollary}
+
+\begin{proof}
+The far triangles for the cone from $w$ are precisely
+the old triangles except $F$. For a chosen pair of
+new facets take the turn at $F$ crossing their two base
+edges. Deleting $F$ from the cycle in
+Proposition~\ref{prop:turns} gives a traversal between
+the required owners. The mesh is unchanged when we
+choose a different pair.
+\end{proof}
+\end{samepage}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[pic]
+\foreach \k/\a in {0/0,1/1,2/2}{
+ \begin{scope}[xshift=3.35*\k cm]
+ \foreach \i in {0,...,5}{
+  \coordinate (n\i) at ({90-60*\i}:1.03);
+  \coordinate (m\i) at ({90-60*\i}:1.42);}
+ \foreach \i in {0,...,5}{
+  \pgfmathtruncatemacro{\j}{mod(\i+1,6)}
+  \draw[dimedge] (n\i)--(m\i);
+  \ifnum\i=\a
+   \draw[cut] (n\i)--(n\j);
+   \draw[blue] (n\i)--(m\i) (n\j)--(m\j);
+  \else
+   \draw[blue] (n\i)--(n\j);
+  \fi}
+ \foreach \i in {0,...,5}\node[pt] at (n\i) {};
+ \node[circle,fill=brick,inner sep=2pt] at (n1){};
+ \end{scope}}
+\end{tikzpicture}
+\caption{A turn at a chosen triangle of a cap, represented
+by the solid dot. The three positions of the opening give
+the three possible turns. Just one alternating annulus
+allows the choice to avoid a forbidden pair in the next block.}
+\label{fig:turns}
+\end{figure}
+
+\section{A cap that requires an endpoint}\label{sec:cap}
+
+The two preceding constructions use different numbers of
+paths through a block. We now make that choice depend on the
+position of the apex. The device is a triangulated disk $\mathcal K$.
+A traversal of a cone containing all triangles of $\mathcal K$
+on its far surface must have an endpoint there. Removing five
+particular triangles from $\mathcal K$ makes a passage through it
+possible without using either endpoint.
+
+\subsection{A five-sided disk}
+We use the disk $\mathcal D$ of~\cite[Section 2]{five},
+obtained from the spherical dual of the cubic graph
+$\mathrm{NH44}$~\cite{aldred,mckay}. Its rim in order is
+$13,22,18,9,4$. Number the sides $e_0,\ldots,e_4$
+starting with $\{13,22\}$. Call sites $22$ and
+$4$ the black corners of this disk.
+
+A routing uses disjoint paths in the triangle dual covering
+the disk. Each path end is assigned an incident rim side,
+with all sides assigned in this way distinct. Write $ij$
+for a pair of sides and $ij/kl$ for two pairs.
+Table~\ref{tab:small} gives the local fact we need.
+We include the disk data and path orders in
+Appendix~\ref{sec:diskdata}.
+
+\begin{lemma}[{\cite[Section 2]{five}}]\label{lem:small}
+A routing of $\mathcal D$ leaves exactly one side unused.
+The unused side determines the matching as in
+Table~\ref{tab:small}. In particular, if both sides at a
+black corner are used, they are paired.
+\end{lemma}
+
+\begin{table}[htbp]
+\centering
+\caption{Routings of $\mathcal D$. The final column describes
+the punctured disk used below.}
+\label{tab:small}
+\begin{tabular}{lccccc@{\qquad}c}
+\toprule
+Disk &\multicolumn{5}{c}{Intact}&Star of $3$ removed\\
+\midrule
+Unused side &0&1&2&3&4&1\\
+Matching &$12/34$&$02/34$&$01/34$&$01/24$&$01/23$&$23/40$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}
+Draw the paths as disjoint arcs joining the assigned sides.
+In each triangle the arc connects interior points of distinct
+sides. Color the regions alternately across arcs. An edge of the disk has differently colored endpoints
+precisely when crossed. For $b$ assigned sides, $b=2$ or $4$,
+the number of crossed edges is
+\[
+                             N=41+b/2 .
+\]
+Indeed each of the $41$ triangles accounts for two crossings,
+with interior edges counted twice.
+
+Each color induces a forest. A monochromatic cycle would
+enclose triangles on the disk side, with no arc from the rim
+able to enter across that cycle. The forests together have
+$24-(64-N)=1+b/2$ components, equal to the number of
+regions. Each region contains a site, since the arc through
+each triangle leaves a site on either side. Hence there is
+one component per region.
+
+Take the color class $Y$ missing vertex $13$, and let $c$
+be its number of components. The disk degrees are all five
+or eight except for the degree four at $13$. Counting degrees
+in $Y$ gives
+\[
+                 N=\sum_{v\in Y}(\deg_{\mathcal D}v-2)+2c
+                         \equiv 2c\pmod3 .
+\]
+If $b=2$, there is one region of each color, so $c=1$.
+This would give $42\equiv2\pmod3$, a contradiction.
+Thus $b=4$. Now $1\le c\le2$ and $43\equiv 2c\pmod3$
+force $c=2$. The site $13$ lies
+in the middle region between the two arcs. Reading from
+this site along the rim, the first two used sides are
+therefore paired, as are the last two. This gives the
+first five entries of the matching row. The path orders
+in Appendix~\ref{sec:diskdata} prove existence.
+\end{proof}
+
+Call an interior site of a copy of $\mathcal D$ private.
+By Appendix~\ref{sec:diskdata}, every triangle is facial,
+every four-cycle has a chord, the rim has no chord and
+nonconsecutive rim sites have no common private neighbor.
+
+\subsection{Eleven copies}
+Take the pentagonal map in Figure~\ref{fig:cap}. This is
+the square prism instance of the map in~\cite[Section 5]{five}
+with one pentagonal face set aside. Table~\ref{tab:cap}
+specifies the map completely. Its omitted pentagon has
+sites $0,1,2,3,4$ in order. Insert $\mathcal D$ in each
+remaining pentagon. For every row of the table map the five
+local sites $13,22,18,9,4$ to the five listed sites in
+order. All private sites are new. Denote the resulting
+disk by $\mathcal K$, with sides $0,\ldots,4$ numbered from $01$
+in the order of the omitted pentagon.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[pic,x=.79cm,y=.78cm]
+\foreach \i/\x/\y in {
+0/0/5.2,
+1/4.95/1.61,
+2/3.06/-4.21,
+3/-3.06/-4.21,
+4/-4.95/1.61,
+5/-0.43/2.74,
+6/0.88/2.01,
+7/-0.08/1.69,
+8/-0.77/0.95,
+9/-1.58/1.97,
+10/1.97/0.13,
+11/-3.05/0.89,
+12/-2.72/-2.49,
+13/-2.68/-0.94,
+14/-1.79/0.89,
+15/-2.09/-0.08,
+16/-1.52/-0.92,
+17/-0.69/-1.87,
+18/-1.04/-0.02,
+19/-0.02/0.28}{
+ \coordinate (s\i) at (\x,\y);}
+\foreach \a/\b/\c/\d/\e in {
+0/1/2/3/4,
+5/6/7/8/9,
+10/1/0/5/6,
+11/4/3/12/13,
+11/9/8/14/15,
+11/4/0/5/9,
+16/13/12/3/17,
+18/15/14/8/19,
+11/13/16/18/15,
+10/17/3/2/1,
+10/19/8/7/6,
+10/17/16/18/19}{
+ \draw (s\a)--(s\b)--(s\c)--(s\d)--(s\e)--cycle;}
+\foreach \i in {0,...,19}
+ \node[circle,draw,fill=white,minimum size=11pt,inner sep=.4pt,
+       font=\scriptsize] at (s\i){$\i$};
+\foreach \i in {1,4,6,9,13,15,17,19}
+ \node[circle,draw,fill=black,minimum size=11pt,inner sep=.4pt,
+       font=\scriptsize,text=white] at (s\i){$\i$};
+\foreach \name/\x/\y in {
+A/-0.8/1.85,
+B/2.45/1.85,
+C/-3.65/0.05,
+D/-2.4/0.8,
+E/-1.5/3.05,
+F/-1.85/-1.9,
+G/-1.25/0.55,
+H/-2.25/-0.6,
+I/1.75/-2.35,
+J/0.6/1,
+K/-0.3/-0.65}{
+ \node[sea,font=\footnotesize] at (\x,\y){$\name$};}
+\begin{scope}[xshift=5.55cm,yshift=1.48cm,x=1cm,y=1cm]
+ \foreach \i in {0,...,4}\coordinate (z\i) at ({90-72*\i}:1.18);
+ \draw (z0)--(z1)--(z2)--(z3)--(z4)--cycle;
+ \foreach \i in {0,...,4}{
+    \pgfmathtruncatemacro{\j}{mod(\i+1,5)}
+    \node[lab] at ($(z\i)!.5!(z\j)$){$e_{\i}$};
+    \node[pt,minimum size=8pt] at (z\i) {};}
+ \foreach \i in {1,4}\node[circle,fill=black,minimum size=8pt] at (z\i){};
+ \node at (0,0){$\mathcal D$};
+ \node[align=center] at (0,-1.7){One copy in\\each labeled\\pentagon};
+ \node[align=center] at (0,-3.32){Six black sites\\lie off the\\outer rim.};
+\end{scope}
+\end{tikzpicture}
+\caption{The cap $\mathcal K$ before its eleven disks are inserted.
+The unbounded face is the pentagon $0,1,2,3,4$.
+Numbers label sites, and letters label the disks.
+Each row of Table~\ref{tab:cap} starts at the corner between
+$e_4$ and $e_0$ and takes the displayed order of the row,
+which may be clockwise or counterclockwise.}
+\label{fig:cap}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Rims of the eleven disks in $\mathcal K$ and instructions
+for using Table~\ref{tab:small}. A number in the last two
+columns gives the unused local side. In the terminal column
+the path at side 3 of disk $D$ ends there. The star removed
+in the through column belongs to the same disk.}
+\label{tab:cap}
+\begin{tabular}{c@{\qquad}rrrrr@{\qquad}cc}
+\toprule
+Disk &\multicolumn{5}{c}{Sites in local rim order}&Terminal&Through\\
+\midrule
+$A$&  5& 6& 7& 8& 9&0&3\\
+$B$& 10& 1& 0& 5& 6&3&4\\
+$C$& 11& 4& 3&12&13&4&4\\
+$D$& 11& 9& 8&14&15&0&punctured\\
+$E$& 11& 4& 0& 5& 9&4&1\\
+$F$& 16&13&12& 3&17&3&3\\
+$G$& 18&15&14& 8&19&1&4\\
+$H$& 11&13&16&18&15&0&0\\
+$I$& 10&17& 3& 2& 1&1&1\\
+$J$& 10&19& 8& 7& 6&0&4\\
+$K$& 10&17&16&18&19&4&3\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{lemma}\label{lem:force}
+If a larger triangulated disk contains $\mathcal K$, every
+spanning path of its triangle dual has an endpoint in
+$\mathcal K$.
+\end{lemma}
+\begin{proof}
+Otherwise each of the eleven copies has a routing given
+by the restriction of the path, with ends assigned to the
+sides used to leave the copy. Lemma~\ref{lem:small} gives
+one unused side per copy.
+
+Three copies meet at each of the six interior black sites
+$6,9,13,15,17,19$. If all three incident sides were used,
+each copy would pair its two at that site, forming a
+closed component. Thus each site needs a side unused by
+two copies. No side joins two black sites. This requires
+twelve unused sides counted with multiplicity, exceeding
+the eleven available.
+\end{proof}
+
+\begin{samepage}
+\begin{lemma}\label{lem:caproutes}
+The disk $\mathcal K$ admits two paths with pairs $01$ and $34$
+and a third with one free end and its other end at side
+$2$, all disjoint and covering the disk. After removing
+the triangles at private vertex $3$ of copy $D$, there
+are two disjoint paths covering the remaining triangles
+with pairs $01$ and $23$.
+\end{lemma}
+\end{samepage}
+\begin{proof}
+Apply the two instruction columns in Table~\ref{tab:cap}.
+The terminal use of copy $D$ retains both paths of type
+$12/34$ but makes no connection across side $3$.
+The punctured use takes the last column of
+Table~\ref{tab:small}. To check the joins, write $B_{10}$
+for the local path from side $1$ to side $0$ of copy $B$,
+and similarly for the others.
+
+In both constructions side $0$ reaches side $1$ by
+$B_{10}I_{43}$. In the terminal construction side $3$
+reaches side $4$ by $C_{10}E_{01}$. From side $2$ to
+the free end follow
+\[
+\begin{aligned}
+ &I_{20}\ K_{01}\ F_{42}\ C_{23}\ F_{10}\ H_{12}\ K_{23}\ G_{43}\ J_{12}\\
+ &A_{21}\ J_{34}\ B_{42}\ E_{23}\ A_{43}\ D_{12}\ G_{20}\ H_{34}\ D_{43}.
+\end{aligned}
+\]
+In the punctured construction the path from side $2$
+to side $3$ is
+\[
+\begin{aligned}
+ &I_{20}\ K_{01}\ F_{42}\ C_{23}\ F_{10}\ H_{12}\ K_{24}\ J_{01}\ G_{32}\ D_{23}\\
+ &G_{10}\ H_{34}\ D_{40}\ E_{43}\ A_{42}\ J_{23}\ A_{10}\ B_{32}\ E_{20}\ C_{01}.
+\end{aligned}
+\]
+Each list together with its shorter paths uses the two
+local paths in every copy exactly once. Consecutive
+symbols use the same side of the map at their join,
+as checked from the rim columns.
+\end{proof}
+
+\subsection{Reducing to one or two contacts}
+
+Attach an annulus with list $(0,2,0,1,2)$.
+Choose the old rim numbering so that $I_i$ meets side
+$i$ of $\mathcal K$. In particular $a_0=1$ and $a_4=0$.
+Its ring is
+\begin{equation}\label{eq:funnel}
+           I_0,I_1,O_0,O_1,I_2,I_3,O_2,I_4,O_3,O_4 .
+\end{equation}
+
+In the terminal case start at the free end and reach $I_2$
+through the cap. Continue along the following list.
+The double arrows denote the detours through $\mathcal K$.
+\[
+ I_2,\ O_1,\ O_0,\ I_1\ \Longrightarrow\ I_0,\
+ O_4,\ O_3,\ I_4\ \Longrightarrow\ I_3,\ O_2 .
+\]
+Thus the exit is $O_2$. In the punctured case the
+spanning path between $O_0$ and $O_1$ is
+\[
+ O_0,\ I_1\ \Longrightarrow\ I_0,\ O_4,\ O_3,\ I_4,\
+ O_2,\ I_3\ \Longrightarrow\ I_2,\ O_1 .
+\]
+Both orders follow from Lemma~\ref{lem:caproutes}
+and~\eqref{eq:funnel}.
+
+\section{Allowing every vertex as apex}\label{sec:all}
+
+We assemble three arms. Exactly one cap must be affected by
+the choice of an apex, and the other two must contain the two
+ends. This will prove Theorem~\ref{th:all}. We give the
+construction for several successive blocks at once.
+
+\begin{samepage}
+\begin{theorem}\label{th:many}
+Fix $k\ge1$ and integers $s_1,\ldots,s_k\ge2$.
+There is a five-connected triangulated sphere on
+$709+\sum_{j=1}^k(36s_j+81)$ sites with $6k$ specified rims.
+Over all vertex cones and all their traversals, the minimum
+largest load and the minimum total load of these rims are
+respectively
+\[
+             2\max_j s_j+1
+           \qquad\text{and}\qquad
+             \sum_{j=1}^k(8s_j+12).
+\]
+One traversal attains both bounds in every convex realization.
+\end{theorem}
+\end{samepage}
+
+\subsection{The three arms}
+Use a triangle $A_0A_1A_2$ and a site $H$ outside it on
+the sphere. Join $H$ to $A_i$ by the path $H X_i A_i$,
+for $i=0,1,2$, without crossings. The three remaining
+faces are pentagons
+\begin{equation}\label{eq:core}
+                  H,\ X_i,\ A_i,\ A_{i+1},\ X_{i+1},
+\end{equation}
+with subscripts modulo three. Keep the central triangle.
+The three pentagons will be filled identically.
+
+In each pentagon start at a copy of $\mathcal K$ and work towards
+its attachment to~\eqref{eq:core}. First attach
+the annulus~\eqref{eq:funnel}, then a chain of $k$ blocks
+with
+\[
+            u=v=5,\qquad g_j=3s_j,\qquad h_j=3s_j+1.
+\]
+The two wide rims of each block are the specified rims.
+At the first join, $O_l$ of~\eqref{eq:funnel} meets
+$I_{l+2}$ of the first block. At subsequent joins $O_l$
+of a block meets $I_{l+4}$ of the next. Complete the arm
+with one alternating annulus $T$ of width five without a
+rotation. Identify the side at $O_0$ of $T$ with
+$A_iA_{i+1}$ and continue in the order~\eqref{eq:core}.
+In particular the sides at $O_1$ and $O_4$ are respectively
+$A_{i+1}X_{i+1}$ and $X_i A_i$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[pic]
+\begin{scope}[xshift=-2.55cm,yshift=-.05cm]
+\coordinate (H) at (0,0);
+\foreach \i in {0,1,2}{
+ \coordinate (a\i) at ({90-120*\i}:2.4);
+ \coordinate (x\i) at ({90-120*\i}:.78);
+ \draw (H)--(x\i)--(a\i);}
+\draw (a0)--(a1)--(a2)--cycle;
+\foreach \i in {0,1,2}{
+ \node[pt] at (x\i){};
+ \node[pt] at (a\i){};}
+\node[above] at (a0){$A_0$};
+\node[below right] at (a1){$A_1$};
+\node[below left] at (a2){$A_2$};
+\node[above left] at (x0){$X_0$};
+\node[below=1pt] at (x1){$X_1$};
+\node[below=1pt] at (x2){$X_2$};
+\node[dot] at (H){};
+\node[right] at (.08,0){$H$};
+\node at (.73,.51){$0$};
+\node at (0,-.89){$1$};
+\node at (-.73,.51){$2$};
+\node[below] at (0,-1.67){central triangle outside};
+\end{scope}
+\begin{scope}[xshift=2.92cm]
+\coordinate (c) at (0,0);
+\foreach \i in {0,1,2}{
+ \coordinate (k\i) at ({90-120*\i}:1.82);
+ \draw[dimedge] (c)--(k\i);}
+\draw[blue] (k1)--(c)--(k2);
+\draw[blue] (k2) .. controls (-1.92,1.17) and (-1.15,2.13) .. (k0);
+\node[pt,minimum size=14pt] at (c){$\Delta$};
+\foreach \i in {0,1,2}{
+ \node[circle,draw,fill=white,inner sep=1.2pt] at (k\i){$\i$};}
+\node[above=4pt,brick] at (k0){end};
+\node[below=4pt,brick] at (k1){end};
+\node[below=4pt] at (k2){apex};
+\end{scope}
+\end{tikzpicture}
+\caption{The junction of the three arms. At left the three
+pentagons on the sphere are drawn with the central triangle
+as the outer face. At right each arm is contracted to a node.
+With the apex in arm $2$, the path uses the central triangle
+$\Delta$ between arms $1$ and $2$, and the common side
+$A_0X_0$ between arms $2$ and $0$.}
+\label{fig:core}
+\end{figure}
+
+\begin{lemma}\label{lem:structure}
+This is a five-connected triangulated sphere with the
+number of sites in Theorem~\ref{th:many}.
+\end{lemma}
+
+\begin{proof}
+The map of Figure~\ref{fig:cap} has $20$ sites, $30$ edges
+and girth five. One way to check the girth is to read
+the cyclic rows of Table~\ref{tab:cap} and the omitted
+row $0,1,2,3,4$. No two adjacent sites have a common
+neighbor, and any two distinct sites have at most one.
+Each inserted disk has $19$ private sites. Hence $\mathcal K$ has
+$20+11\cdot19=229$ sites.
+
+We record a short-cycle check useful at the joins.
+Inserting $\mathcal D$ into the map introduces no nonfacial
+triangle or chordless four-cycle. Indeed a path through its
+private sites from one rim site to another has length at
+least two. If the length is two then the ends are consecutive,
+so a four-cycle using the path has a chord. A three-edge
+path closed by an edge outside the private sites must close by
+a rim edge, since the map has girth five. This reduces the
+test to the local facts for $\mathcal D$. Also, no site
+of $\mathcal K$ off its outer rim sees two nonconsecutive sites
+of that rim. For a map vertex this follows from girth.
+For a private site its two neighbors would be consecutive
+on its own pentagon and hence adjacent on the outer rim.
+
+For~\eqref{eq:funnel} the neighbors on the new rim of
+$a_0,\ldots,a_4$, written by subscript, are respectively
+\[
+                \{4\},\quad\{4,0,1\},\quad\{1\},
+                  \quad\{1,2\},\quad\{2,3,4\}.
+\]
+The intervals have at most three consecutive entries on
+either side. They give only facial triangles and no
+chordless four-cycle, by the same test as in
+Lemma~\ref{lem:sphere}. A site on the rim of $\mathcal K$ had
+at least two map neighbors and at least two private
+neighbors. It gains a further neighbor here. The new
+rim has at least two neighbors per site in the following
+block. At this rim and at every further join the
+three-level check of Lemma~\ref{lem:sphere} applies.
+At the join to $\mathcal K$ use the preceding observation about
+nonconsecutive sites of its rim.
+
+Finally the central map has just its one triangle and
+no four-cycle. On the side of an arm every site of its
+outer rim gains two neighbors from the last alternating
+annulus. Each $X_i$ is incident with two arms. Thus all
+degrees are at least five. Excursions into an arm
+between sites of its outer rim satisfy the same
+two-edge and three-edge checks as above, using the
+last alternating annulus and the absence of rim chords
+in the central map. All gluings use chordless rims
+and distinct private sites. The connectivity argument
+of Lemma~\ref{lem:sphere} therefore applies to the
+whole triangulated sphere.
+
+Outside the seven central sites each arm contributes
+$229+5$ sites before the blocks, then $2(6s_j+11)+5$
+sites per block. Its last alternating annulus adds only
+sites already counted in the center. This gives the
+claimed number.
+\end{proof}
+
+\subsection{The lower bounds}
+For any successful apex, deleting its incident triangles
+leaves a disk whose triangle dual has a spanning path.
+The three copies of $\mathcal K$ are pairwise disjoint. Every copy
+missing the apex must contain an endpoint by
+Lemma~\ref{lem:force}. Thus the apex must belong to one
+of the copies. Each of the other two contains exactly
+one endpoint. In particular the apex misses all the blocks,
+including those of its own arm.
+
+Each block rim separates surviving triangles. Even if the
+apex belongs to the rim of $\mathcal K$, it misses at least
+one of the eleven disks by Table~\ref{tab:cap}. Hence there
+are still triangles on the cap side of the first block.
+The central triangle survives on the other side. Every load
+is therefore positive, even if the annulus~\eqref{eq:funnel}
+has lost triangles. Each wide interface retains all its links.
+In the two arms with endpoints,
+all the cuts through each block separate the two ends of
+the path. The loads are odd and hence at least $2s_j+1$
+on both wide interfaces of block $j$. On the third arm the
+two ends are on the same side of every such cut. Its loads
+are even and positive, hence at least four on the two wide
+interfaces. For each $j$ this accounts for at least
+\[
+                       4(2s_j+1)+2\cdot4=8s_j+12
+\]
+crossings. The largest load is at least $2\max_j s_j+1$.
+
+\subsection{One path attaining both minima}
+Choose private vertex $3$ in disk $D$ of arm $2$ as the
+apex. The missing triangles are precisely its five incident
+triangles in that copy. We describe a path in the triangle
+dual after this deletion.
+
+\begin{enumerate}
+\item In arms $0$ and $1$ use the terminal construction
+at~\eqref{eq:funnel}. Its exit $O_2$ meets $I_4$ of the
+first block. Each block has $x=4$ in
+Lemma~\ref{lem:positive}. Its passage exits at $O_0$,
+which meets $I_4$ of the next block. At the last annulus
+$T$ enter at $I_0$. Exit at $O_4$ in arm $0$ and at
+$O_0$ in arm $1$.
+\item In arm $2$ the punctured construction
+at~\eqref{eq:funnel} has ends $O_0,O_1$, meeting
+$I_2,I_3$ of the first block. Use Lemma~\ref{lem:even}
+in each block. Exit each nonfinal block at $O_1,O_2$,
+meeting $I_0,I_1$ of the next. Exit the last at $O_0,O_1$.
+These two paths through the sequence, joined at their
+first ends by the punctured construction, now give
+a single path. Through $T$ preserve the pair $0,1$.
+\item Arm $2$ therefore supplies a path between
+$A_2A_0$ and $A_0X_0$. The latter side gives exactly
+the exit of arm $0$. The former enters the central
+triangle, from which $A_1A_2$ gives the exit of arm $1$.
+This joins all three paths and the central triangle
+as in Figure~\ref{fig:core}.
+\end{enumerate}
+
+All cells of the cone have now been visited once.
+The wide loads in the first two arms are $2s_j+1$,
+and in the last they are four. This proves
+Theorem~\ref{th:many}. Theorem~\ref{th:all} follows
+by taking $k=1$.
+
+\begin{example}
+With $k=1$ and $s=2$ there are $862$ sites and $1715$
+cells in the constructed cone. The loads in order by arm
+are $5,5,5,5,4,4$. At $s=30$ there are $1870$ sites,
+$3731$ cells and loads $61,61,61,61,4,4$. Choosing
+the apex in another arm gives the corresponding permutation.
+\end{example}
+
+\section{Scope and verification}\label{sec:scope}
+
+\subsection{Polygonal facets}
+Suppose the stated sphere triangulates the boundary of a
+convex polytope on its given vertices. For a specified apex
+require a fan from it on every incident facet. Deleting its
+star then leaves exactly the triangles of the facets missing
+the apex. The ray argument gives positive volumes and all
+the same adjacencies, even with coplanarities elsewhere.
+
+In the three-arm construction the lower bounds apply to
+every such apex. For equality it suffices that one of the
+indicated private sites meet the fan condition. In
+Corollary~\ref{cor:stack} only the opening needs to be a
+true triangular facet. The strictly stacked point misses
+every other facet plane.
+
+\subsection{Limitations}
+The six rims in Theorem~\ref{th:all} are fixed before the
+apex is chosen. Every successful apex misses the blocks,
+so its triangles at these rims are unambiguous. Other
+meshes need not have these interfaces. The chain theorem
+requires specific fan intervals and an alternating middle
+ring. It does not cover arbitrary triangulated annuli.
+Problem~29 remains open.
+
+\subsection{Checks}
+The supplementary programs~\cite{code} reconstruct the
+oriented sphere and its dual, apply the openings and
+verify $175$ prescribed passages, $348$ free traversals
+and $1050$ cycles with specified cap openings. An independent
+shortest-path calculation relaxes disjointness to test
+the displacement bound. The three-arm tests verify links,
+short cycles and full traversals for an apex in each arm
+on six spheres, including both preceding examples.
+
+For the $862$-site example a barycentric drawing with
+the central triangle outside and a lifting with unit
+interior stresses give candidate coordinates. Scale by
+$10^{60}$ and round. For each of the $1720$ triangles,
+determinants on the resulting integers against all other
+sites have one strict sign. These are all the facets since
+they use every site and attain the bound $2n-4$. The check
+verifies volumes, the boundary, all $1714$ shared faces
+in the walk and the six loads. The theorems require no
+change of coordinates.
+
+Lean~4.19.0 with the standard library proves the displacement
+bounds by induction on returns, including the integer lift
+and the arithmetic of~\eqref{eq:cost}. It also proves that
+the extremes of~\eqref{eq:range} occur in the abstract step
+model and checks both paths through the punctured disk of
+Appendix~\ref{sec:diskdata}. The extraction of chains, assembly
+of the surface and correspondence with positive tetrahedra
+are proved in the paper.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi selected the problem, developed the
+research framework, directed the investigation and specified
+the requirements for exact geometry, verification and
+publication. OpenAI Codex developed the proofs, computer
+checks, formalization, diagrams and manuscript. The disk
+and the prism construction from~\cite{five} are reused
+with the additional punctured routing and cap assembly
+proved here.
+
+\appendix
+\section{Data for the five-sided disk}\label{sec:diskdata}
+
+The data below specify the disk without a graph catalogue.
+They use the numbering of~\cite{five}. The original source
+is record $792$ in McKay's file of $44$-vertex graphs
+without triangular faces~\cite{mckay}. The adaptation takes
+the spherical dual, numbers its triangles starting at zero
+in file order and removes triangles $15,24,33$.
+Encode triangle indices $0,\ldots,25$ by \texttt{A} through
+\texttt{Z} and $26,\ldots,43$ by \texttt{a} through \texttt{r}.
+Apply the same rule to the vertex indices $0,\ldots,23$.
+Each entry in Table~\ref{tab:faces} is the triple of vertices
+of the indicated triangle. Dashes are the three removed
+triangles.
+
+\begin{table}[htbp]
+\centering
+\caption{The $41$ triangles of $\mathcal D$.}
+\label{tab:faces}
+\begin{tabular}{cc@{\quad}cc@{\quad}cc@{\quad}cc}
+\toprule
+Name & Sites & Name & Sites & Name & Sites & Name & Sites\\
+\midrule
+\texttt{A}&\texttt{ABC} & \texttt{L}&\texttt{DKH} & \texttt{W}&\texttt{IMR} & \texttt{h}&---\\
+\texttt{B}&\texttt{ADB} & \texttt{M}&\texttt{BHL} & \texttt{X}&\texttt{IRN} & \texttt{i}&\texttt{TOS}\\
+\texttt{C}&\texttt{CBE} & \texttt{N}&\texttt{BMI} & \texttt{Y}&--- & \texttt{j}&\texttt{GTU}\\
+\texttt{D}&\texttt{ACF} & \texttt{O}&\texttt{EIN} & \texttt{Z}&\texttt{JSO} & \texttt{k}&\texttt{PUV}\\
+\texttt{E}&\texttt{AGD} & \texttt{P}&--- & \texttt{a}&\texttt{GOT} & \texttt{l}&\texttt{PVQ}\\
+\texttt{F}&\texttt{BDH} & \texttt{Q}&\texttt{FJO} & \texttt{b}&\texttt{GUP} & \texttt{m}&\texttt{RVW}\\
+\texttt{G}&\texttt{BIE} & \texttt{R}&\texttt{GFO} & \texttt{c}&\texttt{KPQ} & \texttt{n}&\texttt{SWX}\\
+\texttt{H}&\texttt{CEJ} & \texttt{S}&\texttt{GPK} & \texttt{d}&\texttt{LQV} & \texttt{o}&\texttt{TSX}\\
+\texttt{I}&\texttt{CJF} & \texttt{T}&\texttt{HKQ} & \texttt{e}&\texttt{MLV} & \texttt{p}&\texttt{UTX}\\
+\texttt{J}&\texttt{AFG} & \texttt{U}&\texttt{LHQ} & \texttt{f}&\texttt{MVR} & \texttt{q}&\texttt{UXV}\\
+\texttt{K}&\texttt{DGK} & \texttt{V}&\texttt{BLM} & \texttt{g}&\texttt{NRW} & \texttt{r}&\texttt{VXW}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The triples give connected cycle links in the interior
+and path links on the rim. There are $64$ edges, of which
+the five rim sides occur once and all others twice.
+With $24$ vertices the connected surface has Euler
+characteristic one and one boundary component. The rim
+degrees are $4,5,5,5,5$ in order. To check the short cycles,
+form neighbor lists from the triples. For adjacent sites
+their common neighbors are precisely the opposite sites
+in the incident triangles. For nonadjacent sites any
+two common neighbors are adjacent. No two nonconsecutive
+rim sites have a common interior neighbor.
+
+The rim side owners in order are
+$\texttt{g},\texttt{n},\texttt{Z},\texttt{H},\texttt{O}$.
+Each row below gives the two paths, in the order of pairs
+in Table~\ref{tab:small}. Consecutive letters share two
+vertex labels in Table~\ref{tab:faces}. Reading the two
+strings together uses each retained letter exactly once.
+
+\begin{center}
+\begin{tabular}{cl}
+\toprule
+Unused side&Triangle orders\\
+\midrule
+0&\texttt{nrqpoiajbkldeVMUTcSKLFBEJRQZ}\\
+ &\texttt{HIDACGNWfmgXO}\\[2pt]
+1&\texttt{gXWfmrnoiZ}\\
+ &\texttt{HCABEJDIQRajpqkbSKLFMUTcldeVNGO}\\[2pt]
+2&\texttt{gXWfmrn}\\
+ &\texttt{HCABEKSbjaRJDIQZiopqklcTLFMUdeVNGO}\\[2pt]
+3&\texttt{gXWNVMFBADJEKLTUdefmrqklcSbjpon}\\
+ &\texttt{ZiaRQIHCGO}\\[2pt]
+4&\texttt{gXOGNWfmrqpjbkldeVMUTcSKLFBEJRaion}\\
+ &\texttt{ZQIDACH}\\[2pt]
+\midrule
+Punctured&\texttt{ZQIH}\\
+ &\texttt{OGCADJRaionrmfedlkqpjbScTUMVNWXg}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The last two strings omit precisely the further triangles
+$\texttt{B},\texttt{E},\texttt{F},\texttt{K},\texttt{L}$
+at private vertex $3$. They give the pairs $23/40$.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{close}
+N.~Abdul-Hadi,
+\prior{closing-strips.pdf}{Closing hexagonal strips between
+triangulated polygons and Hamiltonian tetrahedralizations},
+Open Mathematics, Problem~16, preprint (2026).
+
+\bibitem{independent}
+N.~Abdul-Hadi,
+\prior{deeper-layers.pdf}{Hamiltonian tetrahedralizations with
+an independent third layer}, Open Mathematics, Problem~16,
+preprint (2026).
+
+\bibitem{five}
+N.~Abdul-Hadi,
+\prior{five-connected.pdf}{Pulling and Hamiltonian
+tetrahedralizations of five-connected convex three-polytopes},
+Open Mathematics, Problem~16, preprint (2026). See also the
+\prior{pentagons/patch.json}{numbered disk and paths}.
+
+\bibitem{aldred}
+R.~E.~L. Aldred, S.~Bau, D.~A. Holton and B.~D. McKay,
+\href{https://doi.org/10.1137/S0895480198348665}{\emph{Nonhamiltonian
+$3$-connected cubic planar graphs}}, SIAM J. Discrete Math.
+\textbf{13} (2000), 25--32.
+
+\bibitem{arkin}
+E.~M. Arkin, M.~Held, J.~S.~B. Mitchell and S.~S. Skiena,
+\href{https://doi.org/10.1007/BF01782475}{\emph{Hamiltonian
+triangulations for fast rendering}}, The Visual Computer
+\textbf{12} (1996), 429--444.
+
+\bibitem{esc}
+F.~Escalona, R.~Fabila-Monroy and J.~Urrutia,
+\href{https://doi.org/10.1007/s40590-015-0080-8}{\emph{Hamiltonian
+tetrahedralizations with Steiner points}}, Bol. Soc. Mat. Mex.
+\textbf{23} (2017), 537--547.
+
+\bibitem{franz}
+D.~S. Franzblau,
+\href{https://doi.org/10.1007/s003730200019}{\emph{Construction of
+Hamiltonian cycles in layered cubic planar graphs}},
+Graphs Combin. \textbf{18} (2002), 259--270.
+
+\bibitem{mckay}
+B.~D. McKay,
+\href{https://users.cecs.anu.edu.au/~bdm/data/planegraphs.html}{\emph{Combinatorial
+data, plane graphs}}, non-Hamiltonian cubic polyhedral graphs,
+\href{https://users.cecs.anu.edu.au/~bdm/data/nonham44m4.pc}{\texttt{nonham44m4.pc}},
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+Record and changes as specified in Appendix~\ref{sec:diskdata}.
+
+\bibitem{code}
+Open Mathematics, \href{https://github.com/nazeeh111/open-mathematics/tree/main/problems/16-hamiltonian-tetrahedralization/bent-layers}{\emph{Crossings
+between layers in Hamiltonian tetrahedralizations}},
+verification materials, Problem~16 (2027).
+
+\bibitem{topp}
+The Open Problems Project,
+\href{https://topp.openproblem.net/p29}{\emph{Hamiltonian
+tetrahedralizations}}, Problem~29, accessed January 1, 2027.
+
+\bibitem{wirz}
+L.~N. Wirz, P.~Schwerdtfeger and J.~Avery,
+\href{https://doi.org/10.1002/cmm4.1142}{\emph{Calculating the number
+of Hamilton cycles in layered polyhedral graphs}},
+Comput. Math. Methods \textbf{3} (2021), no.~4, e1142.
+
+\bibitem{ziegler}
+G.~M. Ziegler,
+\href{https://doi.org/10.1007/978-1-4613-8431-1}{\emph{Lectures
+on Polytopes}}, Graduate Texts in Mathematics \textbf{152},
+Springer, 1995.
+\end{thebibliography}
+
+\end{document}
