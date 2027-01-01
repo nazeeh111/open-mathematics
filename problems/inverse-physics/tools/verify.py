@@ -112,7 +112,7 @@ def check_math():
     require(lo <= F(1, 25) <= hi and hi - lo < F(1, 1000), "spread witness")
     end = record("enclosure")["steps"][-1]
     require(end["unprocessed"] == 0 and set(end["parameter_hulls"]) == {"two"}, "box hulls")
-    for label in ("barrier", "noisy_wave", "mask", "separation", "order"):
+    for label in ("barrier", "noisy_wave", "mask", "separation", "order", "shift"):
         data = subprocess.run(
             [sys.executable, "-B", str(ROOT / "proofs" / (label + ".py"))],
             check=True,
@@ -398,6 +398,50 @@ def finite_data_checks():
     print("Path failures, new boundary solver records, switched powers and separated modes checked")
 
 
+def storage_checks():
+    from inverse_physics.thermal import flux_box, rod_instrument, rod_slopes
+
+    data = json.loads((ROOT / "benchmarks" / "thermal.json").read_text())
+    require(
+        data["strip_checks"] == 870 and data["n"] == 15 and data["step"] == "1/128", "rod count"
+    )
+    for key in ("centered", "skew"):
+        group = data[key]
+        known = key == "centered"
+        require(
+            group["errors"][-1] < 4.6e-11 and group["smallest_strip_margin"] > 1e-6,
+            "independent rod solvers",
+        )
+        require(len(group["data"]) == 15, "one trial per slot")
+        for slot, row in enumerate(group["data"], 1):
+            require(len(row["flux"]) == 29 and row["slot"] == slot, "sensor grid")
+            for i, reading in enumerate(row["flux"], 1):
+                b = flux_box(15, slot, F(i, 30), F(1, 128), median_known=known)
+                require(b.contains(reading), "pre-measurement flux intervals")
+        for ratio, entry in group["decisions"].items():
+            require(
+                entry["histories"] == 30
+                and entry["worst"] == (3 if known and ratio == "1/8" else 4),
+                "rod replays",
+            )
+    for item in data["exact_seven"]:
+        known = item["median_known"]
+        m = rod_slopes(median_known=known)
+        for w in item["widths"]:
+            j = w["shots"]
+            for kind in ("adaptive", "fixed"):
+                require(str(m.width(j, fixed=kind == "fixed")) == w[kind], "slope threshold")
+        for c in item["counts"]:
+            lab = rod_instrument(ratio=c["ratio"], median_known=known)
+            require(
+                lab.adaptive().encode() == c["adaptive"] and lab.fixed().encode() == c["fixed"],
+                "exact rod budgets",
+            )
+    example = json.loads((ROOT / "examples/rod.json").read_text())
+    require(rod_instrument(median_known=True).encode() == example, "seven-slot table")
+    print("870 flux intervals, 7-slot control thresholds and finite experiment plans checked")
+
+
 def documents():
     for p in [ROOT / "README.md", ROOT / "THIRD_PARTY.md", *(ROOT / "docs").glob("*.md")]:
         for url in re.findall(r"\]\(([^)]+)\)", p.read_text()):
@@ -415,7 +459,9 @@ def documents():
         "one-current",
         "contact-scan",
         "schiffer",
+        "one-sided",
         "one-tone",
+        "second-look",
         "two-drives",
     ):
         pdf = (ROOT / "paper" / (paper + ".pdf")).read_bytes()
@@ -432,6 +478,7 @@ if __name__ == "__main__":
     added_evidence()
     scattering_checks()
     finite_data_checks()
+    storage_checks()
     documents()
     print(
         "Verification complete. Full numerical regeneration, browser layout and review of PDE proofs are separate checks."

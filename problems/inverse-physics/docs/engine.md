@@ -2,6 +2,44 @@
 
 The engine separates the useful physical claim from the numerical model. A **world** contains everything fixed throughout the interrogation, including persistent calibration, boundary geometry and instrument parameters. A **report** is what the user will accept. Two different worlds can accept the same report. A **test** maps each world to the set of measurements it permits.
 
+## How small a change will suffice?
+
+[Excursion](../inverse_physics/excursion.py) accepts exact baseline vectors and scalar response slopes for a finite set of actions. It returns the critical **noise diameter** for any number of additional shots. Suppose a small change h gives an action response equal to a known baseline term plus h times the supplied slope, up to a uniform remainder smaller than order h. If the baseline error is negligible compared with h, divide the new absolute error by h and double it. Below the reported width the decision is possible for sufficiently small h. Above it an adversary can defeat it. Equality can depend on the remainder. Zero width gives no positive margin on this scale.
+
+~~~python
+from inverse_physics.excursion import Excursion
+
+model = Excursion(
+    reports={x: x for x in "abcd"},
+    baseline=dict(a=0, b=0, c=1, d=1),
+    slopes={"u": dict(a=0, b=1, c=0, d=0), "v": dict(a=0, b=0, c=0, d=2)},
+)
+assert model.width(1) == model.width(2, fixed=True) == 1
+assert model.width(1, fixed=True) == 0
+lab, state = model.policy("1/4", observed_baseline=1)
+assert lab.adaptive(state).tests == ("v",)
+state = lab.observe("v", (1, "7/4"), state)
+assert lab.names(state) == ("d",)
+~~~
+
+For baseline 0 use action u. For baseline 1 use v. Choosing either test before seeing the baseline leaves two possible worlds together. The executable slope model repeats the exact baseline coordinates before the scalar in every response vector. The finite-step test below includes the physical remainder directly.
+
+### Measure heat flow along a rod
+
+[The rod model](../inverse_physics/thermal.py) uses the unit-length rod of [the proof](../paper/thermal.tex). A hidden slot contains one extra unit of heat capacity. The left end is heated exponentially, the right end insulated. A sensor reads one flux. The rate h sets the size of the new signal. The absolute noise allowance is the specified ratio times h.
+
+~~~python
+from inverse_physics.thermal import rod_instrument, rod_slopes
+
+lab = rod_instrument(7, step="1/128", ratio="1/8", median_known=True)
+assert lab.adaptive().tests == ("mid4",)
+assert lab.fixed().tests == ("mid2", "mid4", "mid6")
+assert rod_slopes(7).width(2) * 2 == 1
+print(lab.predict("mid4"))
+~~~
+
+Here mid4 measures through the center of slot 4, where the known profile has half its extra capacity on each side. The predicted boxes include measurement error and a rigorous allowance for departures from linear response. With unknown profiles, use the gap menu by leaving median_known false. The counts for this menu attain the lower bounds against all continuously placed sensors in the stated small-step regimes. Outside those regimes the program still uses safe intervals but the counts only optimize the finite box model.
+
 ## Resettable experiments
 
 ~~~python

@@ -5,7 +5,7 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 PAPER = Path(__file__).resolve().parents[1] / "paper"
-ARTICLES = ("schiffer", "one-tone", "two-drives", "one-current", "contact-scan")
+ARTICLES = ("schiffer", "one-sided", "one-tone", "second-look", "two-drives", "one-current", "contact-scan")
 
 
 def dependencies(name):

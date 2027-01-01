@@ -641,6 +641,76 @@ def two_drives():
     writer.save()
 
 
+def one_sided():
+    start("displaced", 199)
+    for center, n, x, c, L in [(111, 2, 9 / 8, 17 / 8, 61 / 16), (337, 3, 15 / 8, 1, 71 / 16)]:
+        scale = 73 / L
+        y = 96
+        base = center - scale * c
+        text(center, 186, ("Plane" if n == 2 else "Space") + "   /   k = 1", 10, ink, "mid", True)
+        dot(center, y, 73, "#f1f6f4", green, 1.2)
+        stroke([(center - 100, y), (center + 91, y)], gray, 0.65, [2, 3])
+        dot(base, y, x * scale, "#f9e9d9", copper, 1)
+        dot(base, y, 1.85, copper)
+        dot(center, y, 1.85, green)
+        stroke([(center - 102, y + 32), (center - 78, y + 32)], ink, 1)
+        stroke([(center - 83, y + 35), (center - 78, y + 32), (center - 83, y + 29)], ink, 1)
+        text(center - 91, y + 39, "p", 9, ink, "mid", True)
+        stroke([(center, y), (center + 43.8, y + 58.4)], green, 0.85)
+        text(center + 22, y + 41, "61/16" if n == 2 else "71/16", 9, green, "right", True)
+        stroke([(base, y), (base - 0.6 * x * scale, y - 0.8 * x * scale)], copper, 0.85)
+        text(base + 4, y - 14, "9/8" if n == 2 else "15/8", 9, copper, "mid", True)
+        text(center, 5, "Forward shift   17/8" if n == 2 else "Forward shift   1", 9, gray, "mid")
+    writer.save()
+
+
+def heat_budget():
+    start("heat-budget", 185)
+    data = json.loads((ROOT / "benchmarks/thermal.json").read_text())
+    vals = [128 * row["flux"][14] for row in data["centered"]["data"]]
+    text(8, 170, "One probe through slot 8", 11, ink, bold=True)
+    text(8, 155, "Predicted flux / h   ·   error allowance 1/8", 8.6, gray)
+
+    def x(z):
+        return 18 + z * 117
+
+    for i in range(5):
+        stroke([(x(i / 2), 31), (x(i / 2), 135)], line, 0.55)
+        text(x(i / 2), 19, str(i / 2).removesuffix(".0"), 8.4, gray, "mid")
+    for y, label, p, color in [
+        (122, "Left", 0.5, copper),
+        (83, "Slot 8", 1, green),
+        (44, "Right", 1.5, copper),
+    ]:
+        stroke([(x(p - 0.125 - 4 / 128), y), (x(p + 0.125), y)], color, 6.5)
+        text(x(p + 0.125) + 9, y, label, 8.7, color, bold=True)
+    for j, val in enumerate(vals, 1):
+        y = 122 if j < 8 else 44 if j > 8 else 83
+        dot(x(val), y + (j - 4 if j < 8 else j - 12 if j > 8 else 0) * 3.9, 1.55, ink)
+    stroke([(267, 10), (267, 174)], line, 1)
+    text(284, 170, "Readings to locate one slot", 11, ink, bold=True)
+    text(284, 155, "Worst case   ·   15 positions", 8.6, gray)
+    for i, label in enumerate(("Error / h", "Adaptive", "Fixed")):
+        text([284, 379, 438][i], 128, label, 8.5, gray, "right" if i else "left", True)
+    stroke([(284, 119), (440, 119)], ink, 0.8)
+    for i, row in enumerate([("1/8", "3", "7"), ("1/3", "4", "14"), ("1/2", "No guarantee", "")]):
+        for j, txt in enumerate(row):
+            text(
+                [284, 379 if i < 2 else 438, 438][j],
+                105 - i * 22,
+                txt,
+                9.2,
+                green if j == 1 and i < 2 else ink,
+                "right" if j else "left",
+                j == 1,
+            )
+    stroke([(284, 50), (440, 50)], line, 0.8)
+    text(284, 36, "With unknown profiles, 4 adaptive", 8.45, gray)
+    text(284, 24, "or 14 fixed readings suffice at both", 8.45, gray)
+    text(284, 12, "of the lower noise levels.", 8.45, gray)
+    writer.save()
+
+
 if __name__ == "__main__":
     for fun in (
         rates,
@@ -655,5 +725,7 @@ if __name__ == "__main__":
         acoustic,
         pressure_paths,
         two_drives,
+        one_sided,
+        heat_budget,
     ):
         fun()
