@@ -23,7 +23,7 @@ def parse (s : String) : IO Item := do
   match s.splitOn "\t" with
   | [nm, path, parents] =>
     unless nm.startsWith "Prophet58." || nm.startsWith "Comparison." ||
-        nm.startsWith "Lag." || ["Point", "First", "Check", "Examples", "Starter",
+        nm.startsWith "Lag." || nm.startsWith "ClockSixtyFive" || ["Point", "First", "Check", "Examples", "Starter",
           "Middle", "Window", "Cruise", "ChannelFive", "LongFive", "Narrow",
           "Pass18From5", "Pass18From10", "Pass18From21", "Pass18From44", "Pass18From101",
           "Row18", "Region", "VerifiedScope"].contains nm do
@@ -53,6 +53,11 @@ def plan (items : Array Item) : IO (Array Import) := do
     seen := seen.insert item.name
   let some target := items.back? | failCheck "no project modules"
   let expect := match target.name.toString with
+    | "ClockSixtyFiveScope" => ["Row18","Region","ClockSixtyFiveComparison",
+        "Comparison.Earlier","Comparison.Assemble","Comparison.FastParcel","Comparison.Settlement"]
+    | "ClockSixtyFiveComparison" => ["Comparison.Earlier","ClockSixtyFiveProfiles",
+        "ClockSixtyFiveStart","ClockSixtyFiveBand00","ClockSixtyFiveQuick25",
+        "Comparison.Assemble","Comparison.FastParcel","Comparison.Settlement"]
     | "First" => ["Point","Comparison.Evidence"]
     | "Check" => ["Prophet58.ReachComplete"]
     | "Comparison.EncounterMin" => ["Comparison.Encounter","Comparison.EncounterGoal",
@@ -82,6 +87,13 @@ def plan (items : Array Item) : IO (Array Import) := do
 
 def requireTheorems (name : Name) : List String :=
   match name.toString with
+  | "ClockSixtyFiveScope" => ["in_window","size","comparison","weak_problem","strict_problem",
+      "outside_seeds"].map ("Prophet58.Support.ClockScope." ++ ·)
+  | "ClockSixtyFiveComparison" => ["checked","all_later","stronger","earlier"].map
+      ("Prophet58.Encounter.Wait.Integer.ClockSixtyFive." ++ ·)
+  | "ClockSixtyFiveStart" => ["Prophet58.Encounter.Wait.Integer.ClockSixtyFive.initial_ok"]
+  | "Prophet58.MomentComplete" => ["Prophet58.Moment.verified_bound",
+      "Prophet58.IID.moment_loss","Prophet58.IID.moment_seeded"]
   | "Check" => ["direct_outer","direct_outer_private","direct_two_scaled"].map
       ("Prophet58.IID." ++ ·)
   | "Prophet58.ReachComplete" => ["Prophet58.IID.outer_gap","Prophet58.IID.outer_seeded"]
@@ -265,6 +277,7 @@ def check (items : Array Item) (imports : Array Import) : IO Unit := do
     i := i + 1
     if i % 20 == 0 || item.name.toString.startsWith "Prophet58.BandData" ||
         item.name.toString.startsWith "Prophet58.MomentData" ||
+        item.name.toString.startsWith "ClockSixtyFive" ||
         !(requireTheorems item.name).isEmpty then
       progress s!"Checked {i}/{items.size} through {item.name}"
     for n in requireTheorems item.name do

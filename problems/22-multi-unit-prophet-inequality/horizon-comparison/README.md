@@ -33,12 +33,47 @@ extra draw even when the worst guarantee goes down.
    in the previous second calculation. The archive here contains the
    repaired code. All 21,118 rows have been recomputed.
 
-The [formal reduction](anc/Row18.lean) leaves 11,296,390 comparisons
+The [formal reduction](anc/ClockSixtyFiveScope.lean) leaves 11,295,090 comparisons
 for weak and strict monotonicity. The stronger bound has a different
 formal range. To locate the proof used for five places and 22 versus
 23 offers, run `python3 -I -B audit/cases.py 5 22` from this directory.
 The same command without the two numbers checks coverage of the
 whole reduction against the external computations.
+
+## How many reward values do we need?
+
+Suppose there are 100 draws and 90 places. How many different rewards
+are needed to put the best online rule below the unrestricted
+guarantee at 99 draws? [Corollary 9.2](comparison.pdf#page=23)
+shows that 267 values suffice. For $n$ draws and $k<n$ places the
+bound is
+
+$$
+ 1+\left\lceil 80\sqrt{(n-1)(n-k)/k}\right\rceil .
+$$
+
+The grid fixes the probabilities before the rewards are chosen.
+Averaging rewards between consecutive ranks on this grid cannot
+help the online player. The key is to control how much this costs
+the prophet, especially for very rare rewards. [Theorem 9.1](comparison.pdf#page=21)
+gives the order of the worst interpolation error for every $k,n$.
+It does not assert that every witness needs this many values.
+
+[Section 9.2](comparison.pdf#page=24) also gives finite certificates
+for the worst guarantee across **all** horizons. To try three
+choices, run
+
+```sh
+python3 -I -B anc/layers.py 3 16 1/50 --prefix
+```
+
+The program checks a law and a mixture of policies with rational
+arithmetic. The last number limits the error between grid points.
+There is a separate allowance for horizons beyond 16. The
+`--prefix` option checks the earlier horizons too, so the last
+line does not depend on the monotonicity theorem. See the
+[verification notes](review.md#rational-bounds-for-every-horizon) for
+precision and runtime.
 
 ## How a restriction can reverse the answer
 
@@ -90,9 +125,11 @@ question about all laws unchanged.
   beyond a fixed starting point.
 * [Two selection budgets](capacities.md) explain how to reuse one
   passing table at every capacity between two endpoints.
-* [Which decisions should carry a charge?](credit.md) shows how
-  setting aside the forced decisions improves the endpoint test
-  for 63 and 66 places. The local table is a separate requirement.
+* [Which decisions should carry a charge?](credit.md) explains how
+  excluding forced decisions from the price gives the $1/400$ bound
+  for 63 through 66 places and at least 6,200 passes. The
+  [complete example](anc/ClockSixtyFiveComparison.lean) checks the
+  local inequalities as well as the two endpoint prices.
 
 ## One piece of information matters
 

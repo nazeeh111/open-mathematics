@@ -12,7 +12,8 @@ def collect(here):
     sources = common['collect'](costs, problem / 'monotonicity' / 'lean')
     del sources['reach.tex']
     sources['comparison.tex'] = (here / 'comparison.tex').read_bytes()
-    sources['anc/spacing.py'] = (here / 'anc' / 'spacing.py').read_bytes()
+    for name in ('spacing.py', 'layers.py'):
+        sources['anc/'+name] = (here / 'anc' / name).read_bytes()
     for name in ('affine.py','derivative.py','prove.py','edges.py'):
         sources['anc/'+name] = (problem/'stopped-moment'/'anc'/name).read_bytes()
     for name in ('anc/alternate/rect.cpp', 'anc/alternate/edge.py'):

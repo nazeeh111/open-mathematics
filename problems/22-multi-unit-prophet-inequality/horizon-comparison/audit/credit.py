@@ -1,4 +1,4 @@
-"""Reproduce the conditional price example with integer and rational arithmetic."""
+"""Reproduce the endpoint prices for the clock table with integer and rational arithmetic."""
 from fractions import Fraction as Fr
 from math import comb, isqrt
 

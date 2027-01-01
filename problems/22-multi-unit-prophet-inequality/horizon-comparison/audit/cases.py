@@ -52,12 +52,20 @@ def formal(k, m, bound):
         return "horizon-comparison/anc/ChannelFive.lean (strongInterval, coefficient 1/400)"
     if k == 5 and m >= 2000:
         return "horizon-comparison/anc/LongFive.lean (margin, coefficient 1/4167)"
+    if 59 <= k <= 68:
+        table = "horizon-comparison/anc/ClockSixtyFiveComparison.lean"
+        if 63 <= k <= 66 and m >= 6200:
+            return table + " (stronger, coefficient 1/400)"
+        if 61 <= k <= 66 and m >= 6100:
+            return table + " (earlier, coefficient 1/2000)"
+        if m >= 6200:
+            return table + " (all_later, coefficient 1/14000)"
     return OLD["formal"](k, m, bound)
 
 
 def masks(bound):
     """Independent enumeration of the logical intervals in Skew.remaining."""
-    before, after = {}, {}
+    before, row18, after = {}, {}, {}
     for k in range(5, 1500):
         last = min(125000, bound[k])-1
         if k > 625:
@@ -73,9 +81,15 @@ def masks(bound):
         bits &= ~interval(19, (k-108)//8)
         if k == 5:
             bits &= ~interval(2000, 5899)
+        row18[k] = bits
+        if 59 <= k <= 68:
+            start = 6100 if 61 <= k <= 66 else 6200
+            bits &= ~interval(start, last)
         after[k] = bits
-    for a, count in ((before, 11321285), (after, 11296390)):
+    for a, count in ((before, 11321285), (row18, 11296390), (after, 11295090)):
         assert sum(v.bit_count() for v in a.values()) == count
+    removed = {k: row18[k] ^ after[k] for k in before if row18[k] != after[k]}
+    assert removed == {k: interval(6100 if k <= 66 else 6200, 6399) for k in range(64, 69)}
     return after
 
 
@@ -140,13 +154,14 @@ def cover(left, query):
         title = "rectangles.txt and rows.txt" if family == "rectangle" else "bands.txt and regions.txt"
         print(f"External arithmetic in the paper, {family} row {i} of {title}.")
         return
-    assert sum(sizes.values()) == 11296390
+    assert sum(sizes.values()) == 11295090
     assert used["strip"] == set(range(12,40)) and used["region"] == {41}
     for family in ("rectangle","strip","region"):
         print(f"{family:10} {sizes[family]:10,} pairs {len(used[family]):7,} contributing rows")
     print("Original Lean reduction   11,321,285")
-    print("Newly discharged             24,895")
-    print("Remaining in Lean         11,296,390")
+    print("After Row18               11,296,390")
+    print("Newly covered by the clock     1,300")
+    print("Remaining in Lean         11,295,090")
     print("Counts concern weak and strict decrease. The 1/400 bound has its own formal range.")
 
 

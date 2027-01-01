@@ -28,7 +28,7 @@
 \newcommand{\low}{\underline c}
 \newcommand{\B}{\mathcal B}
 \newcommand{\charge}{\mathcal E}
-\newcommand{\repo}[2]{\href{https://github.com/nazeeh111/open-mathematics/blob/2a1a90ed6ad6eebfc704127f6661d81130075b89/problems/22-multi-unit-prophet-inequality/#1}{#2}}
+\newcommand{\repo}[2]{\href{https://github.com/nazeeh111/open-mathematics/blob/af2c95546fef714051601cb5afc1bf58f246d92b/problems/22-multi-unit-prophet-inequality/#1}{#2}}
 \title[One fewer draw in the i.i.d.\ prophet inequality]{One fewer draw in the multi-unit i.i.d.\ prophet inequality}
 \author{Nazeeh Abdul-Hadi}
 \date{December 31, 2026, revised January 1, 2027}
@@ -46,7 +46,9 @@ We bound the cost of reaching the end with that pass still due.
 The proof uses Lean for specified subtheorems and separate integer computations for two cost estimates.
 We also exhibit a class of laws for which the comparison reverses even after
 optimizing separately. With nine places the restricted guarantee increases
-from 23 to 24 draws.
+from 23 to 24 draws. A finite grid of tail probabilities gives rational
+certificates for the all-horizon guarantee and a support bound uniform
+in both budgets.
 \end{abstract}
 \maketitle
 \enlargethispage{3pt}
@@ -115,15 +117,16 @@ finite-horizon characterization and in Section~1.2 ask about the
 infimum and the limit. Their dynamic program relative to the prophet
 is the relevant entry of the theorem. Fang~\cite[Theorem~1]{fang}
 proves strict separation from the limit and the first correction for
-two choices. The fixed-budget limiting problem and the behavior of
-extremal laws are also studied in~\cite{edge}. A separate note by
-V\'azquez Velasco~\cite{velasco} treats eventual adjacent comparisons
-for fixed capacities from two through ten.
+two choices. The Evidence Press candidate~\cite[Theorem~2]{ep}
+gives a fixed-capacity limit and a continuum game for it.
+The limiting extremizers are studied in~\cite{edge}. A separate
+note by V\'azquez Velasco~\cite{velasco} treats eventual adjacent
+comparisons for fixed capacities from two through ten.
 
 This paper consolidates the proof in~\cite{all,dual,moment,reach}.
 The earlier universal coefficient was $1/1000$.
 The coefficient in~\eqref{ineq} is a lower bound.
-We do not claim it is optimal. The accompanying files distinguish
+We do not claim it is optimal. Section~\ref{finitegrid} gives a quantitative finite approximation for every capacity. The accompanying files distinguish
 a computer-assisted mathematical proof, its formalized parts and
 the status of independent review.
 
@@ -1048,6 +1051,339 @@ and $1/8$, whose ratio is only $32/5$. The Bellman and binomial
 calculations of Theorem~\ref{restricted} give a 24-draw ratio below
 $971/1000$, strictly less than the 23-draw witness ratio.
 
+\section{Finite witnesses and the all-horizon guarantee}\label{finitegrid}
+
+How much freedom in the distribution is needed to see a decrease?
+Section~\ref{spacing} shows that a fixed restriction can change the
+answer. We now choose the layer probabilities in advance, depending
+only on the two budgets and the desired precision. The same grid
+works for \emph{every} reward law. We also give a bound on all
+later horizons from a single finite horizon. The two arguments are
+independent of the external cost calculations.
+
+Use $n$ for the number of draws in the game being approximated and put
+\[
+ 1\le k<n,\qquad a=k/n,\qquad
+ D=\sqrt{k(n-k)/n},\qquad \sigma=D/k .
+\]
+For a grid $\mathcal G$ of $s$ nonempty intervals partitioning $[0,1]$,
+write $I$ for linear interpolation at its knots, $B=\B_{k,n}$ and
+\[
+ \delta(\mathcal G)=\sup_{0<q\le1}\frac{B(q)-I B(q)}{B(q)} .
+\]
+Let $v(\mathcal G)$ be the worst ratio when every layer probability
+belongs to the grid. Equivalently, the upper quantile is constant
+on each open cell, up to null sets. Such laws have at most $s$ values.
+
+\begin{theorem}\label{mesh}
+Every grid satisfies
+\[
+ \delta(\mathcal G)\ge\frac{\sigma}{192s^2},\qquad
+ (1-\delta(\mathcal G))v(\mathcal G)\le v_{k,n}\le v(\mathcal G).
+\]
+For each $s\ge2$ there is a rational grid with $s$ cells and
+$\delta(\mathcal G)<16\sigma/(s-1)^2$.
+The order of the interpolation error is therefore uniform in both
+budgets. The lower bound on this error need not be a lower bound on
+$v(\mathcal G)-v_{k,n}$.
+\end{theorem}
+
+\begin{proof}
+Average the upper quantile of any law on each cell. Its integrated
+quantile becomes $IJ\le J$, so its online value cannot increase
+by~\eqref{bellman}. The prophet's expectation becomes
+$\int_0^\infty I B(\PP\{X>t\})\dd t$. Indeed averaging the indicator
+of the best fraction $q$ of ranks interpolates the integrated
+quantile $\min(q,\cdot)$ at the knots. Integrating against the beta
+density in~\eqref{layer} gives $IB(q)$, and Tonelli gives the
+assertion for the whole quantile. Thus the prophet retains at least
+a fraction $1-\delta(\mathcal G)$ of its value. This proves the
+comparison of infima.
+
+There is an operational interpretation of the error. Use the
+randomized rule from the minimizing allocation in the proof of
+Proposition~\ref{cal}, \emph{before} replacing cutoffs by means or
+forcing a final suffix. Round each sampled cutoff to either endpoint
+of its cell with probabilities preserving its mean. Transitions and
+visits are unchanged. Its coverage is exactly $v_{k,n}IB(q)$,
+since the sum of its unrounded label measures is
+$nv_{k,n}\Be(k,n-k)$. In particular it meets the unrestricted
+target at every knot. The error between knots is real even for
+feasible online rules.
+
+\smallskip\noindent\emph{The scale of the curvature.}
+Write $Y=P/a$ for $P\sim\Be(k,n-k)$, and put
+$b(x)=B(ax)/k=\E\min(x,Y)$ on $[0,1/a]$.
+We have $\E Y=1$, $\operatorname{Var}Y=n\sigma^2/(n+1)$ and
+$0<\sigma<1$. Thus $b(1)=1-\E|Y-1|/2\ge1/2$, so
+$b(x)\ge\min(x,1)/2$. The density $f$ of $Y$ equals $-b''$ in
+the interior. At the center,
+\[
+ f(1)=k\PP\{\Bin(n,a)=k\}\ge1/(8\sigma).
+\]
+Indeed $k$ is a mode and the interval of radius $2D$ about it
+has probability at least $3/4$ and at most $4D+1$ integers.
+Use $D\ge1/\sqrt2$. For $|z|\le1/2$, put $m=n-k$. Then
+\begin{align*}
+ \log\frac{f(1+\sigma z)}{f(1)}
+ &=(k-1)\log(1+Dz/k)+(m-1)\log(1-Dz/m)\\
+ &\ge Dz(1/m-1/k)-z^2\ge-3/4 .
+\end{align*}
+Here $D^2(1/k+1/m)=1$ and $\log(1+u)\ge u-u^2$ for
+$|u|\le1/2$. The central interval of length $\sigma$ thus has
+$f\ge1/(24\sigma)$. One cell in the $x$ coordinate intersects
+this interval in length at least $\sigma/s$. At the midpoint of
+that intersection the error is at least $(\sigma/s)^2/(192\sigma)$
+by comparison with a quadratic of second derivative $-1/(24\sigma)$.
+The chord on the full cell lies below the chord on the intersection.
+Use $b\le1$ for the relative error.
+
+\smallskip\noindent\emph{A grid that resolves both tails.}
+For $A\le y\le B'$ write
+$Q_{A,B'}(y)=(y-A)(B'-y)/(B'-A)$ when $A<B'$.
+On this cell the chord error of $\min(x,y)$ divided by $\min(x,1)$
+peaks at $x=y$, with value $Q_{A,B'}(y)/\min(y,1)$ for $y>0$.
+This follows by checking the linear pieces on either side of $y$.
+An outside hinge has no error.
+
+Use coordinates
+\[
+ r=\sqrt y,\qquad z(y)=\frac{r-1}{\sigma+|r-1|},
+ \qquad w(y)=\max(r,1/r)\quad(y>0).
+\]
+Split at $y=1$. If $u=\sqrt A$ and $v=\sqrt{B'}$, the two changes
+of variable give
+\begin{align*}
+ Q_{A,B'}(y)
+ &=\frac{(r+u)(v+r)}{v+u}\,Q_{u,v}(r)
+ \ \le\ 2r\,Q_{u,v}(r),\\
+ Q_{u,v}(r)
+ &=\frac{(\sigma+|r-1|)^2}{\sigma}
+       Q_{z(A),z(B')}(z(y)).
+\end{align*}
+The inequality uses $(r-u)(r-v)\le0$. The identity follows by
+subtraction since the second change is fractional linear on each
+side of one. The last $Q$ is at most $\Delta z/4$, where $\Delta z$
+is the length of the transformed cell. Integrating the hinge errors
+and using $b(x)\ge\min(x,1)/2$ bounds the relative error on a cell
+$J_0$ by
+\begin{equation}\label{product}
+ \sigma\,\Delta z\,\nu(J_0),\qquad
+ \dd\nu(y)=w(y)\left(1+\frac{|\sqrt y-1|}{\sigma}\right)^2 f(y)\dd y .
+\end{equation}
+
+We claim that $\nu$ has total mass less than eight. For $0<y<1$,
+$\PP(Y\le y)=\PP(\Bin(n-1,ay)\ge k)\le y$.
+Thus the expectation of a nonnegative decreasing function supported
+in $[0,1]$ is bounded by its integral over that interval.
+In particular
+\[
+ \E w(Y)\le\E\sqrt Y+\int_0^1(y^{-1/2}-\sqrt y)\dd y\le7/3 .
+\]
+For $y\ge1$ we have $w(y)/(\sqrt y+1)^2\le1/4$,
+so the contribution to $\E w(Y)(\sqrt Y-1)^2$ is at most
+$\sigma^2/4$. Below one the quotient is at most $1/(4y)$.
+For $k\ge2$ the beta integral gives
+$\E[(Y-1)^2/Y]=k\sigma^2/(k-1)\le2\sigma^2$.
+For $k=1$ the contribution below one is at most
+$\int_0^1(1-\sqrt y)^2/\sqrt y\dd y=2/3\le4\sigma^2/3$.
+Consequently
+\[
+ \nu([0,1/a])\le 2(7/3+1/4+4/3)=47/6<8 .
+\]
+Divide the nonatomic measure $\dd z/2+\dd\nu/8$ into $s-1$
+equal parts and insert the knot one. Its total mass is less than
+two. On each resulting cell the arithmetic-geometric mean
+inequality gives $\Delta z\,\nu(J_0)<16/(s-1)^2$.
+By continuity we can move the interior knots to rational positions,
+keeping one fixed and preserving the strict inequalities. Subdivide
+if necessary and multiply the knots by $a$. This proves the upper
+bound. The construction is effective. In the coordinate $r$ the
+measure $\dd\nu$ has polynomial density on either side of one, with
+algebraic coefficients. Rational intervals and bisection suffice.
+\end{proof}
+
+
+\begin{corollary}\label{witness}
+For $1\le k<n$ there is a rational law whose ratio at $n$ draws is
+strictly below $v_{k,n-1}$, with at most
+\[
+  1+\left\lceil80\sqrt{(n-1)(n-k)/k}\right\rceil
+\]
+reward values. The grid of layer probabilities can be fixed before
+choosing the rewards.
+\end{corollary}
+\begin{proof}
+With this many cells, Theorem~\ref{mesh} gives
+$v(\mathcal G)-v_{k,n}\le\delta(\mathcal G)
+<D/[400(n-k)(n-1)]$. Apply Theorem~\ref{main}.
+For rational attainment, let $q_i$ run through the positive knots.
+Choose reward increments $h_i\ge0$ with $\sum_i h_i B(q_i)=1$.
+These give the quantile $\sum_i h_i\one_{\{u\le q_i\}}$.
+Minimize $V_{nk}$ subject to the zero boundary conditions
+of~\eqref{bellman} and the inequalities
+\[
+ V_{tj}\ge\sum_i h_i\min(q,q_i)+qV_{t-1,j-1}+(1-q)V_{t-1,j}
+\]
+for $1\le t\le n$, $1\le j\le k$ and all knots $q$, including zero.
+Between knots the right side is affine, so induction gives exactly
+$v(\mathcal G)$ as optimum. This feasible rational linear program
+has a finite minimum and a rational minimizer.
+\end{proof}
+
+At fixed $k$ the order in $n$ agrees with~\cite{lists}. The point here is uniform
+control, including when $n-k$ is small. Only the last comparison
+with the preceding horizon requires the computer-assisted bound.
+
+\subsection{A comparison with every later horizon}
+We finish with an upper bound on the decrease. The uniform
+estimate in~\cite{upper} has better dependence on large $k$.
+Here a block construction gives a short proof and identifies
+exactly which layers cost the most.
+
+\begin{theorem}\label{block}
+Let $N>n>k$, $m=N/n=d+\theta$, where $d=\lfloor m\rfloor$.
+For $P\sim\Be(k,n-k)$ define $Q\in(0,1)$ by
+\[
+  1-P=(1-Q)^d(1-\theta Q),\qquad
+  A_{n,N}=\E[P/(mQ)] .
+\]
+Then
+\[
+ v_{k,N}\ge A_{n,N}v_{k,n},\qquad
+ A_{n,N}\ge 1-k(1/n-1/N).
+\]
+\end{theorem}
+\begin{proof}
+Fix a law for the longer game. On an independent stream of its
+draws use $n$ blocks. Choose all lengths independently of the draws,
+the policy randomness and each other, even for unused blocks.
+Each length is $d+1$ with probability $\theta$ and $d$ otherwise.
+Use the randomized allocation
+at $n$ draws from the proof of Proposition~\ref{cal}, again before
+forcing any suffix. At each live step with label $p$, use
+$q=Q(p)$ regardless of the realized block length. Take the first
+rank at most $q$ in the block, skipping the rest of the block. The probability of a take is precisely $p$.
+All visit probabilities are therefore preserved. For the best
+fraction $u$ of ranks the new rule covers
+\[
+ n v_{k,n}\E[P\min(1,u/Q)].
+\]
+Indeed, conditional on a hit the first qualifying rank is uniform on
+$[0,q]$. Among independent positive integer block lengths of mean
+$m$, with one such cutoff chosen before seeing the length and giving
+take probability $p$ for each label, this expression is pointwise
+best. Convexity in $l$ of $(1-q)^l$ shows that the two neighboring
+lengths minimize the miss probability at fixed $q$, so they require
+the smallest cutoff.
+
+The random count does not give the rule extra expected reward
+relative to the optimal $N$-draw rule. Conditional on the block
+lengths it earns at most $V_{k,L}$ for their sum $L$, in the notation
+of Section~1. This value is concave in the integer horizon.
+Indeed let $b_{t,j}$ be the marginal value of slot $j$ at horizon
+$t$, and $C(x)=\E(X-x)_+$. The horizon increment at $j\ge1$
+is $C(b_{t,j})$, and
+\[
+ b_{t+1,j}=b_{t,j}+C(b_{t,j})-C(b_{t,j-1}),\qquad b_{t,0}=\infty .
+\]
+Starting from zero finite marginals, decreasing order in $j$ implies
+$b_{t+1,j+1}\le b_{t,j}\le b_{t+1,j}$ since $C$ decreases weakly
+and $x+C(x)$ increases weakly. This proves the order by induction
+and the concavity. Now use $\E L=N$.
+
+Divide the coverage by $Nv_{k,n}$. Its derivative in $u$ is the
+upper tail of the law of $Q$ weighted by $c=P/(mQ)$.
+The derivative of $\B_{k,N}(u)/N$ is the tail of $\Be(k,N-k)$.
+We show that the first measure dominates $A_{n,N}$ times the
+second in upper tails. Write $r=1-q$, $H=1-\theta+\theta r$.
+Using $\dd p/\dd q=r^{d-1}(dH+\theta r)$, the ratio of the
+weighted density to the beta density is proportional to
+\[
+ \left(\sum_{i=0}^{d-1}r^{-i}+\theta r\right)^k
+ H^{n-k-1}(dH+\theta r)r^{-\theta n}.
+\]
+As a function of $-\log r$ this is a positive sum of exponentials
+and hence convex. At $q=0$ the limiting ratio, with its constant
+restored, is
+\[
+ \prod_{i=1}^k\frac{m(n-i)}{N-i}
+ \le 1-\frac{(m-1)k}{N-k}
+ <1-\frac{(m-1)k}{N}\le A_{n,N}.
+\]
+The last inequality uses $c\ge1-(1-1/m)P$. Equivalently
+$(1-p)/r\le1/(1+(m-1)q)$, which follows from
+$r^{d-1}(1-\theta q)\le\exp(-(m-1)q)$.
+Thus the ratio crosses its mean $A_{n,N}$ just once, from below.
+This proves the tail comparison. Integrating first in $u$ and then
+over reward levels proves the theorem. The infimum of the ratio of
+coverage to $v_{k,n}\B_{k,N}(u)$ is exactly $A_{n,N}$, approached
+as $u\downarrow0$.
+\end{proof}
+
+\subsection{Certified approximation}
+Theorem~\ref{block} alone gives existence of the limit $v_\infty$
+for fixed $k$. Indeed $v_{k,n}\le1$, so $v_{k,n}-k/n$ increases
+weakly and is bounded. For all $N>n$ we have
+$-\log(1-P)\ge mQ$.
+Along integer multiples of $n$, dominated convergence gives
+\[
+ A_{n,\infty}=\E\frac{P}{-\log(1-P)}
+   =\int_0^1\prod_{i=1}^k\frac{n-i}{n-i+t}\dd t .
+\]
+Indeed for integer $m$ we have $Q=1-(1-P)^{1/m}$ and $c\le1$.
+Integrate $(1-P)^t$ and use the beta integral. By convexity the
+integral is at least the integrand at $t=1/2$, denoted by $R_n$.
+This gives $A_{n,N}\ge A_{n,\infty}\ge R_n>1-k/n$, the last
+comparison using $t=1$. For the rational
+linear program above, write $z=v(\mathcal G)$ and take
+$\epsilon\ge\delta(\mathcal G)$ with $\epsilon<1$. We obtain
+\[
+ R_n(1-\epsilon)z
+ \le A_{n,\infty}(1-\epsilon)z\le v_\infty=\beta_k\le z .
+\]
+The equality uses Corollary~\ref{limit}. The interval between the
+outer bounds has width at most
+\[
+ \epsilon+1-R_n\le\epsilon+
+ \sum_{i=1}^k\frac{1}{2(n-i)+1}
+ \le\epsilon+\frac{k}{2(n-k)+1}.
+\]
+This gives arbitrary precision for each $k$ using rational
+certificates, with an ordinary finite law for the upper bound.
+
+The dual linear program gives policies too. Its multipliers on
+Bellman inequalities give a unit flow from the root. A unit using
+action $q$ sends fractions $q,1-q$ to the take and pass successors,
+respectively. The coefficients of each free continuation value
+equate incoming and outgoing mass, with one unit supplied at the
+root. The free multiplier of the normalization equals $z$ by
+linear programming duality. Thus the constraints dual to $h_i$
+give coverage at least $zB(q_i)$ at each knot. Normalize the
+outgoing flows at visited states to get a randomized rule.
+Its coverage is affine between knots and therefore at least
+$(1-\epsilon)zB(q)$ everywhere.
+
+Even without monotonicity, the all-horizon infimum can be enclosed
+by also solving the programs at the earlier horizons. For $N\ge n$
+the first lower bound above applies by Theorem~\ref{block}.
+For $k<N<n$ use $(1-\epsilon)z_N$ from the corresponding grid and
+at $N=k$ use one. Take the minimum of the lower endpoints and the
+minimum of the upper endpoints, including $z$ at $n$. The same width
+bound holds. This last procedure needs no monotonicity assumption.
+
+For an executable version see \texttt{anc/layers.py}. It uses a
+simpler grid with its own error check. Bisect until the chord on
+each cell is at least $1-\epsilon$ times the lesser of the two
+endpoint tangents at their intersection. This suffices by linearity
+on each side. It terminates since $B(q)\ge q$ and $B'$ is uniformly
+continuous. On a cell starting at $l$, the difference between the
+left tangent and the chord is bounded by $(q-l)$ times the
+oscillation of $B'$ on the cell. The program verifies a finite law
+by Bellman maximization and a matching mixture by forward propagation.
+The grid size assertion of Theorem~\ref{mesh} concerns its own
+construction.
+
 \appendix
 \section{Lower bounding the stopped loss}\label{stopped}
 We include the stopping and arithmetic arguments so that the loss
@@ -1528,5 +1864,11 @@ J. Stolfi and L. H. de Figueiredo, \emph{An introduction to affine arithmetic}, 
 \bibitem{velasco}
 A. V\'azquez Velasco, checkpoint on adjacent horizons,
 \href{https://github.com/aadrianvv/kiwi-math-slopdrop/blob/0935a94b09d2933f408bdc0b854e8acc02c5f527/partials/r389-adjacent-prophet/PROOF.md}{research note r389}, revision 0935a94, 2026.
+\bibitem{lists}
+N. Abdul-Hadi, \emph{Finite support and uniform lists in i.i.d.\ prophet inequalities}, \repo{list-length/list.pdf}{preprint}, 2026.
+\bibitem{upper}
+N. Abdul-Hadi, \emph{Uniform bounds for adjacent differences of i.i.d.\ prophet ratios}, \repo{uniform-differences/bounds.pdf}{preprint}, 2026.
+\bibitem{ep}
+Anonymous, \emph{Asymptotic i.i.d.\ prophet inequalities: fixed-capacity limits and certified two-unit bounds}, \href{https://github.com/ipitchford/iid-multiunit-prophet-limits/blob/30789207c579d1a873e507fc7b22820056815093/paper.md}{candidate manuscript}, \href{https://evidencepress.org/releases/iid-multiunit-prophet-limits/}{Evidence Press}, 2026.
 \end{thebibliography}
 \end{document}

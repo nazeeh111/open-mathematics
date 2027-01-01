@@ -14,7 +14,8 @@ PROBLEM = PAPER.parent
 PROJECT = PROBLEM / "monotonicity" / "lean"
 KERNEL = PAPER / "kernel" / "Replay.lean"
 TARGETS = ("First", "Check", "Comparison.EncounterMin", "Comparison.FromClock", "Comparison.Settlement", "Comparison.ClockTest", "Comparison.ShorterBudget",
-           "Comparison.Earlier", "Comparison.RaceSupport", "VerifiedScope")
+           "Comparison.Earlier", "Comparison.RaceSupport", "ClockSixtyFiveComparison",
+           "ClockSixtyFiveScope", "VerifiedScope")
 
 
 def files(name):

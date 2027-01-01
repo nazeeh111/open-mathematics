@@ -56,7 +56,9 @@ The best split on this tree guarantees **89.9726%**. To get the full four-offer 
 
 ### What Lean checks
 
-The [two-choice replay](two-choice-kernel/kernel/) checks 117 modules in the Lean kernel, ending with the statement in terms of observable decisions and the two infima. The proofs now cover every horizon for $k\le4$ and for $k\ge1500$. They also cover every capacity when the longer horizon is at least 24,245. The [new reduction](horizon-comparison/anc/Row18.lean) also covers every capacity at 18 passes and every $k\ge 8M+108$ when $M=T+1-k\ge18$. The selected reduction for weak and strict decrease leaves [11,296,390 pairs](horizon-comparison/review.md) requiring separate work in Lean. The coefficient $1/400$ has its own [formal range](uniform-lower-bound/review.md).
+The [two-choice replay](two-choice-kernel/kernel/) checks 117 modules in the Lean kernel, ending with the statement in terms of observable decisions and the two infima. The proofs now cover every horizon for $k\le4$ and for $k\ge1500$. They also cover every capacity when the longer horizon is at least 24,245. The [earlier reduction](horizon-comparison/anc/Row18.lean) also covers every capacity at 18 passes and every $k\ge 8M+108$ when $M=T+1-k\ge18$. The [current reduction](horizon-comparison/anc/ClockSixtyFiveScope.lean) leaves **11,295,090 pairs** for weak and strict decrease. The coefficient $1/400$ has its own [formal range](horizon-comparison/review.md#the-quantitative-bound).
+
+[One verified table](horizon-comparison/credit.md) proves strict decrease for 59 through 68 places and at least 6,200 passes. It also covers 61 through 66 places starting at 6,100 passes. With 63 through 66 places and at least 6,200 passes it proves the full $1/400$ bound.
 
 The [kernel replay records](horizon-comparison/review.md) cover the article input, the formal reduction and the [ordered comparison](horizon-comparison/order.md). This last argument accounts for how a larger selection budget changes the probability of taking an offer. The local estimates needed to apply it everywhere remain open. [Exact remaining work](horizon-comparison/review.md#what-would-close-the-formal-gap)
 
@@ -116,6 +118,15 @@ For every capacity the all-horizon infimum equals the limit $\beta_k$, and
 $$
 v_{k,T}>\beta_k+\frac{\sqrt{k}}{200T(1+\sqrt{1-k/(T+1)})}.
 $$
+
+[Section 9](horizon-comparison/comparison.pdf#page=20) shows that
+$1+\lceil80\sqrt{(n-1)(n-k)/k}\rceil$ reward values suffice to put
+the optimal ratio at $n>k$ draws below the unrestricted guarantee at
+$n-1$. The interpolation estimate holds uniformly in both budgets.
+A [rational solver](horizon-comparison/anc/layers.py) gives bounds
+on the all-horizon infimum to any prescribed accuracy. Its
+[finite-prefix option](horizon-comparison/review.md#rational-bounds-for-every-horizon)
+works independently of monotonicity.
 
 <details>
 <summary>Finite witnesses, upper bounds and leading constants</summary>

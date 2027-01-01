@@ -6,13 +6,13 @@ charge is due there. The [clock's price](capacities.md) depends on a
 power of the odds of a take. The forced visits have the highest labels,
 so excluding them can make an appreciable difference to that price.
 
-This example proves an implication. The [Lean statements](anc/Comparison/ClockTest.lean)
-and [the earlier starting point](anc/Comparison/Earlier.lean) use
-the same hypothesis in all three rows. A complete table for the
-given grid must pass [the integer test](anc/Comparison/LawClock.lean),
-including every local comparison and the entire walk in time.
+[One table](anc/ClockSixtyFiveComparison.lean) proves all three
+rows below. Lean checks each local inequality, the joins in time
+and the endpoint prices. The conclusions allow different laws and
+independent private seeds at the two horizons. In the middle row we
+obtain the full numerical bound by excluding the forced decisions.
 
-| Places $K$ | Passes $M$ | Coefficient if the local test passes |
+| Places $K$ | Passes $M$ | Proved coefficient |
 | --- | --- | --- |
 | 59 to 68 | At least 6,200 | $1/14{,}000$ |
 | 63 to 66 | At least 6,200 | $1/400$ |
@@ -21,6 +21,24 @@ including every local comparison and the entire walk in time.
 Here $T=K+M-1$. A coefficient $s$ means that the drop between the
 two separately optimized guarantees exceeds
 $s\sqrt{K/((T+1)(T+1-K))}/T$.
+
+## How to read the table
+
+The [profiles](anc/ClockSixtyFiveProfiles.lean) use 65 places and
+6,200 passes as reference values. After the [linear start](anc/ClockSixtyFiveStart.lean),
+each of 26 intervals in time uses three quadratic profiles. For
+example [the first interval](anc/ClockSixtyFiveBand00.lean)
+gives three proofs starting at time $4/21800$. The
+[assembly](anc/ClockSixtyFiveComparison.lean) joins all 78 proofs,
+checks the sum of the fees and ends at time one. Its theorem
+`checked` supplies the local hypothesis in both the
+[capacity comparison](anc/Comparison/ClockTest.lean) and
+[earlier start](anc/Comparison/Earlier.lean).
+
+Read [the integer test](integers.md) for the proof that each finite
+check controls a continuum of real arguments. The example discharges
+1,300 previously outstanding pairs in the [formal reduction](anc/ClockSixtyFiveScope.lean).
+The other pairs it covers already had a proof of strict decrease.
 
 ## The obstruction without the subtraction
 
