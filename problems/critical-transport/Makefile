@@ -7,24 +7,27 @@ export VECLIB_MAXIMUM_THREADS=1
 export OMP_NUM_THREADS=1
 export PYTHONDONTWRITEBYTECODE=1
 export PYTHONUNBUFFERED=1
-PROGRAMS = bridge_strip flow seam rim avoid_all ward_search words frontier triangle parity strip patch field loops spherical
-.PHONY: all check test stored audit lab paper signs patterns sides integer dynamics
+PROGRAMS = arch_paths bridge_strip flow seam rim avoid_all ward_search words frontier triangle parity strip patch field loops spherical
+.PHONY: all check test stored audit lab paper signs patterns sides integer dynamics layers bridges
 all: $(addprefix build/,$(PROGRAMS))
 build/%: src/%.cpp
 	mkdir -p build
 	$(CXX) $(CXXFLAGS) $< -o $@
 build/rim: src/loops.cpp
+build/arch_paths build/bridge_strip: src/strip_columns.hpp src/basis.hpp
 build/words: src/sides.hpp
-build/bridge_strip build/seam build/rim build/avoid_all build/words build/frontier build/triangle build/strip build/field build/loops: src/basis.hpp
+build/seam build/rim build/avoid_all build/words build/frontier build/triangle build/strip build/field build/loops: src/basis.hpp
 audit: all
 	$(PYTHON) -B src/audit.py --quick --high
 	node lab/test.mjs
+	node lab/test_seams.mjs
 stored:
 	$(PYTHON) -B src/audit.py
 check: all
 	$(PYTHON) -B src/audit.py --quick
 test: check
 	node lab/test.mjs
+	node lab/test_seams.mjs
 signs:
 	$(PYTHON) -B src/ward_exact.py | diff - results/ward_bounds.csv
 	$(PYTHON) -B src/ward_four.py | diff - results/ward_four.json
@@ -44,12 +47,29 @@ patterns:
 	$(PYTHON) -B src/check_words.py
 lab:
 	$(PYTHON) -B src/lab.py
+	$(PYTHON) -B src/seams.py
 	node lab/test.mjs
+	node lab/test_seams.mjs
+layers:
+	$(PYTHON) -B src/layer_walk.py | diff - results/layer_readings.csv
+	$(PYTHON) -B src/layer_predict.py | diff - results/layer_predictions.csv
+	$(PYTHON) -B src/layer_certificate.py | diff - results/layer_bounds.csv
+	$(PYTHON) -B src/layer_check.py
+	$(PYTHON) -B src/layer_scale.py | diff - results/layer_scale.csv
+	$(PYTHON) -B src/forty_eight.py
+bridges: build/bridge_strip
+	$(PYTHON) -B src/check_strip.py
+	$(PYTHON) -B src/strip_check_paths.py
+	$(PYTHON) -B src/strip_bounds.py | diff - results/strip_bounds.csv
+	$(PYTHON) -B src/strip_score.py | diff - results/strip_scores.csv
+	$(PYTHON) -B src/renewal.py | diff - results/renewal.csv
 paper: lab
 	$(PDF_PYTHON) -B src/figures.py
 	$(PDF_PYTHON) -B src/cover.py
-	sh src/typeset.sh continuum onearc ordered slopes laws length order stability signs main
-	$(PDF_PYTHON) -B src/pdfcheck.py figures continuum onearc ordered slopes laws length order stability signs main
+	sh src/typeset.sh layers ratio continuum onearc ordered slopes laws length order stability signs main
+	$(PDF_PYTHON) -B src/pdfcheck.py figures layers ratio continuum onearc ordered slopes laws length order stability signs main
+	cp tmp/pdfs/layers.pdf output/pdf/layered-magnets.pdf
+	cp tmp/pdfs/ratio.pdf output/pdf/lattice-bridges.pdf
 	cp tmp/pdfs/continuum.pdf output/pdf/nesting-fields.pdf
 	cp tmp/pdfs/onearc.pdf output/pdf/common-loops.pdf
 	cp tmp/pdfs/laws.pdf output/pdf/critical-laws.pdf

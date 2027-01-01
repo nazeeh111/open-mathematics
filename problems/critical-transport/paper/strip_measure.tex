@@ -1,0 +1,72 @@
+\section{Counting with no horizontal cutoff}\label{sec:measurestrip}
+Here are the finite-size method and the testing record. Each row $h=1,\ldots,16$ of the data refers to an \emph{infinite} strip. The calculation is exponential in height, and replaces a sum over arbitrary lengths by positive transfers with geometric error bounds.
+
+\subsection{What was predicted}
+The \href{https://github.com/nazeeh111/open-mathematics/blob/05bfd72775131193b55faf504ecaba38e42ce263/problems/critical-transport/STRIP.md}{public forecast at commit 05bfd72} gives the scoring rules before the new bridge computation. Use a simple walk killed on attempting to leave through either boundary. From a specified upper site let $G_h(t)$ denote the probability of the specified bottom exit at offset $t$. Let $S_h(t)$ denote the corresponding free spin correlation. It is $\sqrt3$ times the exit probability after replacing a missing top step by staying with probability $2/3$ or moving to the next top port on either side with probability $1/6$ each. The positive strip identity and its spin check are given in the companion paper on layered magnets. The forecast has an equivalent direct definition using the two walk problems alone.
+
+For the primary rule the weight at offset $t$ is proportional to $G_h(t)^{1/4}S_h(t)^{3/4}$. The two controls use $G_h(t)^{5/8}$ and $S_h(t)^{5/4}$. For each rule take a single multiplier, independent of $h$ and $t$, so that its sum at $h=1$ equals the elementary geometric series $2x^2/(1-x^2)=2(\sqrt2-1)$. This single normalization is a polymer input for total masses and the irreducible subtraction. The whole-bridge slope law at any given height does not use it. No other bridge counts entered the prediction. The discrete Fourier sum used 4,096 points with a height-dependent cutoff on offsets as specified in the protocol. Doubling the Fourier grid changed the calculated moment predictions by less than $2\cdot10^{-11}$ in relative terms. This is a numerical check. The scores below are against the actual published decimal values.
+
+\subsection{Column transfer}
+Let $E$ be the even sector along a vertical cut. An edge can be empty or occupied. Occupied edges are paired by nonintersecting arcs on the completed side. The odd sector $O$ also has a single unmatched end at depth zero, the strand connected to a boundary port. Unpaired ends cannot lie under a matched arc, since the external port is accessible from the exterior. Each sector has a basis of Motzkin words with the corresponding unmatched symbol. A sweep between two cuts processes a column of $h$ vertices. Its vertical bonds are disjoint. At each vertical bond the choices are as follows.
+\begin{itemize}
+\item If absent, the two horizontal occupancies continue and the weight is $x$ for each occupied site.
+\item If present, toggle both occupancies at weight $x^2$. This creates a pair, moves an end, or joins the two incoming ends. Joining already paired ends creates a closed loop and is discarded.
+\end{itemize}
+An isolated site in the column continues its occupancy. At a marked port flip its occupancy at weight $x$, putting in a through end or passing the through status to the old partner. These local rules enforce degree zero or two, counting exterior half-edges. To join two odd partial configurations require the same cut occupancy and trace from the first unmatched end. Accept exactly when this reaches the opposite one and uses all occupied cut edges. A leftover component would be a cycle. Thus one obtains every admissible walk once and counts no disjoint loops. A fully occupied edge is weighted through its two vertices, with no additional edge weight.
+
+For offset $t>0$ process from the bottom source in column zero towards the top target. Its right region is obtained by rotating the bottom construction by a half turn about the midpoint between the two ports. At odd $h$ the first allowed positive offset is one. At even $h$ first process an extra interior column for offset two. Later offsets are obtained by a fixed pair of alternating columns. At zero offset, possible only for even $h$, split the column between its marked upper singleton and the other gates, which commute. Negative offsets have exactly the reflected weight.
+
+\subsection{Bounding both infinite directions}
+Write $F$ for the two-column transfer on the even sector to the left of column zero, and $e$ for the empty configuration. The empty component of $F^a e$ stays one. Nonempty states cannot transfer to empty, since closing the last component creates a loop. All entries are nonnegative. For $A=8(h+1)$ set
+\[
+             y=F^A e-e,\qquad F^A y\le \rho y.
+\]
+The tested inequality is componentwise, including the zero entries. Successive differences of $F^{jA}e$ are $F^{(j-1)A}y$. Hence the true left environment lies between $F^A e$ and $(1-\rho)^{-1} F^A e$. The convergence represents arbitrary finite extensions because every finite walk lies inside some extension. The same estimate applies on the right, costing at most $(1-\rho)^{-2}$ in the two-sided sum.
+
+For the truncated environments at positive offsets write $v_j$ for the odd vector before its final contraction at $t=t_0+2j$ with $t_0=1$ or $2$. It has the form $v_j=P^j v_0$ with positive transfer in the sense of nonnegative entries. The final linear functional is nonnegative and the same for all these offsets. Set $L=h+2$, $b=22(h+1)$ and check
+\[
+                            v_{L+b}\le \sigma v_L .
+\]
+For each moment $t^{2r}$, $0\le r\le2$, the successive block contributions from $j\ge L$ are bounded by the geometric factor $\sigma(1+b/L)^{2r}$, since $t\ge2L$. The program sums through $j=L+b-1$. Thus for the full measured sum before renewal subtraction an upper multiplicative correction is
+\begin{equation}\label{eq:striperror}
+               (1-\rho)^{-2}\big(1-\sigma(1+b/L)^{2r}\big)^{-1}.
+\end{equation}
+Truncation gives a lower bound. The measured upper bounds on $\rho,\sigma$ are both below $10^{-20}$ through sixteen rows, after accounting for the arithmetic model below.
+
+\subsection{Arithmetic and the subtraction}
+The following numerical enclosures assume binary64 round-to-nearest arithmetic, no unsafe reassociation, no fused contraction and the stated C++ operation order. The positive part is in \file{bridge_strip.cpp}. The back end \file{strip_bounds.py} uses exact rationals. To separate the two sources of error, let $f$ be the maximum number of incoming toggles in a gate, $p$ the largest number of matching occupancy partners in a closure, $n$ the number of odd states and $D=L+b$. The arithmetic allowance is $\varepsilon=M2^{-51}$ with
+\[
+ M=(6A+4D+10)h(6+f)+p+\lceil n/64\rceil+D+160.
+\]
+Here is a derivation. Use unit roundoff $u=2^{-53}$. The constant $x$ is checked within relative error $u$ by squaring rationals. The square $x^2$ costs at most three factors $1\pm u$, including the two inputs. The multiplication by a state and at most $f$ additions cost at most $1+f$ more factors. Positive addition propagates the larger prior relative error. Thus $6+f$ factors per gate suffice. There are at most $h$ such operations along any column. A quotient for $\rho$ uses at most $6A$ columns counting both operands. For $\sigma$ the two operands combined require at most $4A+4D+6$ columns. The two sides in a measured contraction cost no more. A closure sum has at most $p$ terms. Inner products use blocks of 64 and then at most $\lceil n/64\rceil$ block totals. Taking moments adds at most $D$ summands along with fixed powers and the zero offset, included in the slack of 160. Ratios use one final division. For a product of this many perturbation factors or their inverses $(1-u)^{-M}-1\le M2^{-51}$ at the sizes used. This controls the ratio in either direction between the computed and exact positive quantities.
+
+The program checks that each nonzero stored column component lies strictly between $2^{-390}$ and $2^{200}$. Local gates multiply by weights at least $1/4$ on occupied alternatives and take at most $1+f$ inputs per output. At most sixteen disjoint-site updates intervene between column checks. An additional singleton or partial-column update in forming the source also has this margin. Even two factors in a contraction remain in the normal range, and all sums, moment powers and divisions have room within the binary64 exponent range. Zero entries are structural. The word order is fixed, and the printed 17 significant digits are read back as binary64 before rational conversion. Inflate both computed componentwise maxima by $1+\varepsilon$ before applying \eqref{eq:striperror}. Enclose each sum from below by $(1-\varepsilon)$ times the computed value and from above by $(1+\varepsilon)$ times the value with the two tail corrections.
+
+For the subtraction use the ring of moment triples $(m_0,m_2,m_4)$ whose multiplication is the binomial formula for the sum of two independent displacements. For example the fourth component is
+$m_4 n_0+6m_2 n_2+m_0 n_4$ by symmetry. Form power series in height truncated at the largest measured row, with constant term $(1,0,0)$ for all bridges. If $Z$ is the central series and $D_*=Z^{-1}$, the single-piece series is $1-D_*$. For an input coefficientwise error bounded by $E$, with zero constant term, set $P_*=|D_*|$ componentwise. The inverse error is bounded by
+\[
+                 P_*\sum_{j\ge1}(EP_*)^j .
+\]
+This follows by expanding the perturbed inverse and applying coefficientwise absolute values with the positive binomial coefficients. Each output uses only finitely many terms. This avoids repeatedly inflating already correlated errors in a direct sequence of subtractions. Divide the resulting moments by the mass and by $(3h^2)^r$ for slope moment $2r$. All required denominators are strictly positive on their enclosures.
+
+\subsection{The score}
+Direct enumeration of 86,029 paths across 54 small finite rectangles agrees with the column transfer, including three unreachable cases. The maximum relative discrepancy on the positive cases was below $6\cdot10^{-16}$. At height 16 the two bases have 853,467 and 1,503,312 states respectively. Across all heights, the worst relative width of the final six enclosures was below $6.1\cdot10^{-7}$ before decimal display. These are bounds on the computed finite-height quantities under the stated arithmetic assumptions. They do not bound a continuum approximation.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+At twelve rows & Primary forecast & Measured & Walk control & Spin control\\
+\midrule
+Bridge mass & .493450 & .508942 & .503866 & .485157\\
+Bridge second moment & .766337 & .785039 & .768035 & .765206\\
+Bridge fourth moment & 2.79122 & 2.93068 & 2.79986 & 2.78547\\
+Single-piece mass & .00233422 & .00217744 & .00223812 & .00241401\\
+Single-piece second moment & 5.03179 & 5.31691 & 5.17406 & 4.92176\\
+Single-piece fourth moment & 52.0151 & 57.1747 & 54.1454 & 50.3703\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The primary target was less than $5\%$ for the worse of the two relative second-moment errors. The result was in $[5.36239,5.36242]\%$. It failed. The walk control at $2.6867\%$ did better than both the primary and the spin control at $7.4320\%$. Across all four predicted moments the worst primary discrepancy was about $9.0244\%$. At the optional height sixteen the primary second-moment discrepancy fell to $4.3596\%$ or less, without changing the score at twelve. For the single piece, the mass error can be larger than the whole-bridge error because the masses of several possible cuts are subtracted.
+
+For comparison, the observed ratio of the exact-height second moments rose from about $4.1675$ at height two to $6.7728$ at twelve and $6.9090$ at sixteen. The precise measurements, with bounds on both sides, are in \file{strip_bounds.csv}. This trend by itself establishes neither of the limiting hypotheses in Corollary~\ref{cor:seven}.

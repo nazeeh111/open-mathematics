@@ -37,6 +37,8 @@ Draw four points in a square. Keep the first two if both others lie inside the q
 
 [Try the offline lab](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/critical-transport/Lab.html) · [See the forecast before the count](problems/critical-transport/FORECAST.md) · [Read the study](problems/critical-transport/output/pdf/critical-transport.pdf) · [Reproduce the results](problems/critical-transport/verification.md)
 
+[**Reorder 48 seams**](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/critical-transport/Seams.html) in a magnet with 16,777,217 rows. Its total correlation stays fixed while the width of the response grows by a factor of **3,344.37**. A [short exact calculation](problems/critical-transport/src/forty_eight.py) and [the layered Ising paper](problems/critical-transport/output/pdf/layered-magnets.pdf) explain why.
+
 
 [01 · A 21-point representation of relation algebra 61₆₅](problems/01-relation-algebra-61-65/) gives an explicit Heawood-line-graph description of a 21-point representation; a representation on the same group of order 21 was found earlier by Peter Jipsen (communicated by R. Maddux). All 7,056 product cases pass the repository's checker and a second, separately written checker (neither is a third-party check). The existence of a representation on fewer than 27 points is Lean-verified in Lean 4 (RA6165.smaller_than_27, standard axioms only); the identification of the table with Atkins' 61₆₅ rests on the repository's mapping, which its checker cross-checks. The minimal number of points is not determined.
 

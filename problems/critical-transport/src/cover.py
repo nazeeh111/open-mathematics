@@ -92,6 +92,47 @@ def reversal():
     text(989,30,f'{gap:.4f} points',20,sea,True,'right')
     render('reversal')
 
+def seam_cover():
+    from forty_eight import variance
+    begin('sorted-seams',1024,438)
+    h=4**12+1
+    v=variance(h,0)
+    target=sqrt(float(variance(h,24)/v))
+    text(30,401,'SAME MAGNETIC COUPLINGS',14,sea,True)
+    text(30,357,'Change the order of 48 seams',25,ink,True)
+    text(30,323,'16,777,217 rows     /     24 strong + 24 weak seams in view',15,gray)
+    for j in (0,1):
+        y=247-110*j
+        text(30,y+23,['Alternating','Strong, then weak'][j],17,ink,True)
+        text(484,y+23,['1 ×',f'{target:,.2f} ×'][j],18,[gray,rust][j],True,'right')
+        for k in range(48):
+            X=34+k*9.46
+            strong=k%2==0 if j==0 else k<24
+            line(X,y-31,X,y+8 if strong else y-8,sea if strong else '#AF7C2B',6.6)
+    line(30,71,484,71,'#CBDBD5',1)
+    text(30,34,'Total correlation in both orders',17,gray)
+    text(484,34,'√5',23,sea,True,'right')
+    line(524,31,524,405,'#CBDBD5',1.2)
+    text(559,401,'WIDTH RELATIVE TO ALTERNATING',14,sea,True)
+    text(559,357,f'{target:,.2f} times as wide',25,ink,True)
+    text(559,323,'Standard deviation on a logarithmic scale',15,gray)
+    X=lambda j:631+j*7.25
+    Y=lambda y:83+49*log10(y)
+    for j in range(5):
+        val=10**j
+        line(X(0),Y(val),X(48),Y(val),'#D3DDD9',1.1)
+        text(616,Y(val)-5,f'{val:,}×',13,gray,align='right')
+    line(X(24),Y(1),X(24),Y(10000),gray,1.2,True)
+    text(X(24)-11,251,'Threshold',14,gray,align='right')
+    pts=[(X(2*j),Y(sqrt(float(variance(h,j)/v)))) for j in range(25)]
+    shape(pts,rust,3.7)
+    for j in range(0,25,6):
+        dot(*pts[j],5.6,rust,'#FCFCF9',1.6)
+        text(pts[j][0],57,2*j,15,ink,align='center')
+    text(804,21,'Seams sorted in the central block',15,gray,align='center')
+    render('sorted-seams')
+
 if __name__=='__main__':
     words()
     reversal()
+    seam_cover()

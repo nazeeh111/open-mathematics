@@ -21,7 +21,7 @@ def verify_hashes():
             sig,p=row.split(None,1)
             assert hashlib.sha256(Path(p).read_bytes()).hexdigest()==sig,(p,sig)
             n+=1
-    assert n>=81
+    assert n>=92
     print(n,'entries across',len(list(R.glob('*.sha256'))),'protocol and forecast lists verified')
 def jobs(name):
     for row in (Path('notes')/(name+'.jobs')).read_text().splitlines():
@@ -30,7 +30,8 @@ def jobs(name):
 def approx(a,b,rel=5.e-10,ab=1.e-13):
     assert isclose(float(a),float(b),rel_tol=rel,abs_tol=ab),(a,b)
 def coverage(high):
-    for name,n in {'bridge_slope':17,'flow':72,'flow_forecasts':9,'flow_scores':72,'flow_correction':36,'coupled':3,
+    for name,n in {'layer_readings':11,'layer_predictions':36,'layer_measurements':36,'layer_bounds':36,'layer_scores':36,'layer_scale':53,
+        'strip_raw':16,'strip_bounds':16,'strip_forecasts':48,'strip_scores':48,'renewal':16,'bridge_slope':17,'flow':72,'flow_forecasts':9,'flow_scores':72,'flow_correction':36,'coupled':3,
         'doubling_forecasts':468,'doubling_scores':6,'doubling_precision':3,'ward_candidates':11,'ward_bounds':11,'word_forecasts':3072,'word_positive':256,'word_certificate':2304,
         'side_correlations':6912,'side_forecasts':6912,'side_laws':108,'side_scores':27,'sides':6912,
         'seam':17476,'seam_bounds':152,'side_growth':32,'word_scores':48,'words':3072,'rim_positive':160,'rim_forecasts':950,'rim_scores':50,'outer':45,'forecasts':42,'polymer':42,'loops':168,'holdout':112,'holdout_forecasts':49,'certificates':98,'cycle_counts':561,
@@ -219,5 +220,11 @@ def quick():
 if __name__=='__main__':
     if not __debug__:raise RuntimeError('Run without Python optimization')
     verify_hashes();coverage('--high' in sys.argv);archived()
+    run([sys.executable,'-B','src/layer_check.py'])
+    run([sys.executable,'-B','src/forty_eight.py'])
+    for name in ('strip_bounds','strip_score','renewal'):
+        key=name if name!='strip_score' else 'strip_scores'
+        assert py(name)==(R/(key+'.csv')).read_text(),name
+    print('Layered spin intervals, the 48-seam example and all 16 bridge heights checked')
     if '--quick' in sys.argv:quick()
     print('Audit passed')

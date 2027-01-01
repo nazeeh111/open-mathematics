@@ -1,5 +1,5 @@
 """Build a new local replay directory, or resume completed atomic stages.
-Run as python src/replay.py DIRECTORY [--through core|signs|words|sides|exact|large|precision].
+Run as python src/replay.py DIRECTORY [--through strips|core|signs|words|sides|exact|large|precision].
 The directory name must be one plain filename. Replays stay under ./replays.
 """
 from pathlib import Path
@@ -63,6 +63,24 @@ def launch(args):
         stamp.write_text(json.dumps(dict(cmd=cmd,stdin=stdin,seconds=time.monotonic()-start,output={f:digest(target(f)) for f in files}),indent=2))
     def csv(name,script=None,*params):stage(name,[script or name,*params],name+'.csv')
     def obj(name,script=None):stage(name,[script or name],name+'.json')
+    # The new strip work has its own independent sequence.
+    if args.through=='strips':
+        csv('layer_readings','layer_walk')
+        csv('layer_predictions','layer_predict')
+        csv('layer_measurements','layer_measure')
+        csv('layer_scores','layer_score')
+        csv('layer_bounds','layer_certificate')
+        stage('layer_validation',['layer_check'])
+        csv('layer_scale')
+        stage('forty_eight',['forty_eight'])
+        csv('strip_forecasts','strip_forecast')
+        stage('spin_check',['check_strip'])
+        stage('finite_path_check',['strip_check_paths'])
+        stage('strip_transfer',['build/bridge_strip','1','16'],'strip_raw.csv')
+        csv('strip_bounds')
+        csv('strip_scores','strip_score')
+        csv('renewal')
+        return
     # These stages do not use any archived numerical output.
     obj('sensors')
     csv('sensor_forecasts','sensor_predict')
@@ -154,6 +172,6 @@ if __name__=='__main__':
     if not __debug__: raise RuntimeError("run without -O")
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('name')
-    parser.add_argument('--through',choices=['core','signs','words','sides','exact','large','precision'],default='core')
+    parser.add_argument('--through',choices=['strips','core','signs','words','sides','exact','large','precision'],default='core')
     parser.add_argument('--resume',action='store_true')
     launch(parser.parse_args())

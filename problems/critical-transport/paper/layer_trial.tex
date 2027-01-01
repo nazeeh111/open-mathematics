@@ -1,0 +1,88 @@
+\section{Forecasts and independent checks}\label{sec:layertrial}
+
+\subsection{Eleven walk readings, seventy-two magnetic responses}
+A finite numerical challenge uses a row walk with upwards, downwards and stationary-in-height rates
+\[
+ (8,0,9),\ (5,6,3),\ (7,4,10),\ (3,9,4),\ (8,11,2),\ (6,5,9).
+\]
+Stop on entering the seventh row, or remove the last row and stop on entering the sixth. At height $n=5,6$ measure the expected cosine of the displacement times $k$, at $\cos k=l/(n+1)$ for $1\le l\le n$. These are exact synthetic measurements. A direct linear solve on the walk gives eleven rational numbers. Only these numbers and their frequency and height labels enter the reconstruction.
+
+Writing the three rates as $(u,d,w)$, the correspondence of Theorem~\ref{thm:layerwalk} uses $D_i=(d+2w)/u$ and, except at the first row, $v_{i-1}^2=d/(d+2w)$. The algorithm of Theorem~\ref{thm:peeling} returns exactly
+\[
+ D=(9/4,12/5,24/7,17/3,15/8,23/6),\qquad
+ (v_i^2)=(1/2,1/6,9/17,11/15,5/23).
+\]
+The known correspondence specifies the physical system to test. These are noiseless readings of a model, with no parameters inferred by regression.
+
+The \href{https://github.com/nazeeh111/open-mathematics/blob/a316cd7a59a327d314508e7ae4f5e4b245193c4d/problems/critical-transport/LAYERS.md}{public prediction in commit a316cd7} changes the magnet in three ways. Reorder the rows into order $4,1,6,2,5,3$ and the seams into order $3,4,2,5,1$. Separately, start from the original strip and halve $v_3$. Finally, again from the original, duplicate row four with a copy of seam two between the repeated layers. For each of these three and the original, predict $S_h(t)$ and the covariance \eqref{eq:layerminor} at the first nine nonnegative offsets of the correct parity. We used a Fourier sum over 4,096 points. A grid of twice this size changed the answers by less than $10^{-15}$. The independent calculations below were performed after publishing the forecasts.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Closest offset, predicted}
+ & \multicolumn{2}{c}{Maximum absolute error bound}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Magnet & Spin & Covariance & Spin & Covariance\\
+\midrule
+Original & .167228844 & .001707326 & $4.467\,10^{-15}$ & $2.377\,10^{-17}$\\
+Reordered & .182024977 & .002131398 & $3.218\,10^{-15}$ & $4.275\,10^{-17}$\\
+Weaker seam & .102817395 & .000769584 & $9.181\,10^{-16}$ & $7.598\,10^{-18}$\\
+Added row & .136673987 & .000787676 & $4.509\,10^{-15}$ & $6.499\,10^{-18}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The bounds apply to the original decimals in \file{layer_predictions.csv}, before rounding them for display. Each compares nine forecasts to the spin model. All 72 met the $10^{-10}$ absolute target. A separate floating-point spin transfer gives maximum discrepancies below $5.20\cdot10^{-15}$ and $6.81\cdot10^{-16}$ respectively. The next calculation bounds the true answers more tightly than that numerical cross-check.
+
+\subsection{An integer certificate on an infinite strip}
+We detail a check independent of the transmission formula. At even column state $s\in\{-1,1\}^h$ and odd column state $t$, the transfer matrix $T$ is the product of the Boltzmann factors of all horizontal pairs and half the interactions of the two adjacent columns. Remove common positive scalar factors so that aligned spins always give factor one. A horizontal mismatch in row $j$ contributes
+\[
+ e^{-2J_j}=\sqrt{1+D_j}-\sqrt{D_j}.
+\]
+A mismatched vertical pair in either column contributes $e^{-K_j}=\sqrt{(1-v_j)/(1+v_j)}$. The even column takes seams of even index $j$, the odd column the odd ones. Subsequent transfer is by $T^{\mathsf T}$. Thus a block from column zero to column 20 has the same positive Perron vector of $TT^{\mathsf T}$ at either end. This follows by extending an even number of columns to both sides and applying the positive matrix theorem. The simple leading eigenvalue also gives the same limit from odd extensions.
+
+In \file{layer_certificate.py} let $Z=2^{168}$. Rounding each positive square root down by an integer square root at scale $Z$ and adding one for its upper bound encloses both factors. Use monotonicity of $(1-v)/(1+v)$ before the last square root. Each product rounds outwards. This gives strictly positive integer matrices $A,B$ with $A\le ZT\le B$ entry by entry. Obtain a positive candidate vector $x$ by repeated multiplication by $AA^{\mathsf T}$ with integer rescaling. Only the following certificate on that vector matters.
+
+Let $M=Z^2TT^{\mathsf T}$, and put
+\[
+ r=\min_i\frac{(AA^{\mathsf T}x)_i}{x_i},\qquad
+ R=\max_i\frac{(BB^{\mathsf T}x)_i}{x_i},\qquad
+ c_0=(\min A/\max B)^2,\qquad \delta=(R/r-1)/c_0 .
+\]
+Normalize the true positive eigenvector $p$ of $M$ so $\max_i p_i/x_i=1$. We claim $(1-\delta)x\le p\le x$. Indeed its eigenvalue $\lambda$ lies in $[r,R]$ by testing at the minimum and maximum ratios. Write $z_i=p_i/x_i$ and let $U_{ij}=M_{ij}x_j/(Mx)_i$. Each row is a probability vector dominating $c_0x_j/\sum_l x_l$. Consequently $\osc(Uz)\le(1-c_0)\osc(z)$. Also
+$z_i=((Mx)_i/(\lambda x_i))(Uz)_i$.
+Since $0\le Uz\le1$, the spread can increase by at most $(R-r)/\lambda\le R/r-1$ in this multiplication. Rearrangement proves the claim.
+
+Compute the block law with endpoints $x$ and matrix $A$ instead. If $\epsilon=\max_{ij}(B_{ij}-A_{ij})/\min A$, every unnormalized true path weight with the scaled matrix lies between $(1-\delta)^2$ and $(1+\epsilon)^{20}$ times its integer counterpart. The normalized likelihood ratio is between $1/(1+e)$ and $1+e$ where
+\[
+                    e=\frac{(1+\epsilon)^{20}}{(1-\delta)^2}-1 .
+\]
+The program checks $\delta<10^{-26}$ and $e<10^{-24}$. Expectations of functions bounded in absolute value by one have error at most $e$. Compute each spin moment by inserting the spin signs at the required columns in these exact integer products. The covariance uses the four actual spin insertions and two two-spin means on the individual edges, so its error is at most $3e$. Finally round outwards to a grid of $10^{-21}$ and compare as rational numbers in \file{layer_check.py}. The largest absolute error is at most $4508431/10^{21}$. The proof uses neither a floating-point Perron solver nor the two-point determinant for the four-spin check.
+
+\subsection{A short calculation on sixteen million rows}\label{sec:48}
+At $h=4^{12}+1=16{,}777{,}217$, sort the central block of 48 seams as in Theorem~\ref{thm:layerthreshold}, starting after $2\lfloor(h-1-48)/4\rfloor$ seams. The total correlation stays $\sqrt5$. The width, measured as the standard deviation of the normalized profile in column units, grows by a factor between 3,344 and 3,345.
+
+Here is a direct computation. Let $q$ be the variance of the displacement from a row to the next higher one, less one, divided by ten. The first row gives $q=1$. First-step conditioning with $D=5$ gives the update $q\leftarrow1+\rho q$. Successive level increments are independent. Thus the total variance is $h+10\sum q$, counting all rows including the first. One unchanged pair of seams raises $q$ by $5/4$ and adds $9/4+5q$ to the sum, with $q$ taken before the pair. Group $n$ unchanged pairs by adding
+\[
+               n(9/4+5q)+25n(n-1)/8 .
+\]
+In the sorted block do 24 individual updates with $\rho=4$ and 24 with $\rho=1/4$. The resulting variances in the two orders are exactly
+\[
+ 2199023618359307,\qquad
+ \frac{3461522525299147851446981638437266821}{140737488355328}.
+\]
+Squaring the proposed ratio bounds gives the integer comparison in \file{forty_eight.py}. This concerns a strip with infinitely many columns and a finite specified number of rows. Its size does not require enumerating columns of spins.
+
+A second program, \file{layer_scale.py}, groups repeated words in the two-by-two recursion on $(P_j,P_j-P_{j-1})$, retaining the first three polynomial coefficients with exact fractions. It also checks the results by ordinary row iteration at the smaller sizes. For $h=4^N+1$ with $N$ even and a centered block, the predictions for $C_h$ from Section~\ref{sec:negative} and Theorem~\ref{thm:layerthreshold} are
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Block length & $N=4$ & $N=12$ & Limit\\
+\midrule
+Unchanged & .16667201 & .16666667 & $1/6$\\
+$N$ & .16674637 & .16666667 & $1/6$\\
+$2N$ & .17998587 & .18000001 & $9/50$\\
+$4N$ & .24907783 & .24999999 & $1/4$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the middle threshold, the limiting denominator is $\cosh(\eta q)+(125/48)q^2\sinh(\eta q)/(\eta q)$. Its coefficients through degree four give $9/50$ by the same ordered integrals proving Theorem~\ref{thm:volterralayer}. For two, three and four prescribed terms in Theorem~\ref{thm:blockcost}, the lists of weights in the computation are $125$ times $(1,1),(1,2,4),(1,4,2,1)$. The limits of the statistic are $1/8$, $3/28$ and $11/128$ respectively. The file \file{layer_scale.csv} includes finite results, also at heights represented by powers without materializing the rows. The scale exponent column converges slowly because the chosen construction uses an explicit subpower factor in its width.
