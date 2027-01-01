@@ -48,7 +48,8 @@ def expected():
         modules.add(name)
     must_see = {'ConsecutiveRanks','ArticleExamples','TwoRows','FlatChart','ExactVisits','PhysicalClassification',
                 'ClassificationTwo','MachineCompleteness','HeightLanguage','CyclicChart',
-                'RAMCubic','RAMSafety','RAMExact','MapClassification','GroupedInput'}
+                'RAMCubic','RAMSafety','RAMExact','MapClassification','GroupedInput',
+                'MapFrame','FramedMap','FrameCompiler','FrameDichotomy'}
     require(must_see <= modules, 'missing central theorem')
     return modules, base
 
@@ -88,6 +89,8 @@ def audit(text):
             'missing closed range calculation')
     require(lines.count('Checked both input layouts on 14637 maps and rejected 10 malformed commands.')==1,
             'missing label permutation test')
+    require(lines.count('Checked 71507 framed commands, including all 16383 short strings.')==1,
+            'missing framing test')
     for name in ['TwoRows.recognition','TwoRows.work','TwoRows.schedule',
                  'TwoRows.classification','TwoRows.finite_decision',
                  'TwoRows.finite_classification','TwoRows.Examples.deleting_ray',
@@ -100,7 +103,10 @@ def audit(text):
                  'TwoRows.same_decision','TwoRows.column_bounds','TwoRows.dichotomy',
                  'MapFormats.ungroup','MapFormats.regroup','MapFormats.same_ranks',
                  'MapFormats.record_iff','MapFormats.convert_iff','MapFormats.round_trip',
-                 'MapFormats.grouped_two','MapFormats.grouped_three']:
+                 'MapFormats.grouped_two','MapFormats.grouped_three','MapFormats.read_write',
+                 'MapFormats.write_iff','MapFormats.read_iff','MapFormats.conversions',
+                 'MapFormats.interreduce','MapFormats.framed_two','MapFormats.framed_three',
+                 'MapFormats.framed_collapse','MapFormats.both_encodings']:
         row = next((s for s in lines if s.startswith("'"+name+"' depends on axioms: ")), '')
         require(row and set(row.split('[')[-1].strip(']').split(', ')) <=
                 {'propext','Classical.choice','Quot.sound'}, 'axiom list for '+name)

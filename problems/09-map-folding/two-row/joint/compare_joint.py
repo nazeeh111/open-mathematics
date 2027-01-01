@@ -53,7 +53,7 @@ def main():
     env = dict(os.environ, LEAN_PATH=os.pathsep.join((str(out), search)))
     lean = ['lean', '-j1', '-s', '131072']
     out.mkdir(parents=True)
-    for name in ['JointPredicate', 'PublicSides', 'PublicStacks']:
+    for name in ['JointPredicate','PublicSides','PublicStacks','SharedCode','PublicCode']:
         target = out/(name+'.lean')
         if name=='JointPredicate':
             target.write_text(source, encoding='utf-8')
@@ -63,7 +63,7 @@ def main():
         subprocess.run([*lean, '-DwarningAsError=true', '-o', name+'.olean', target.name],
                        cwd=out, env=env, check=True)
     if args.replay:
-        subprocess.run([*lean, '--run', str(ROOT/'lean'/'KernelReplay.lean'), 'PublicStacks'],
+        subprocess.run([*lean, '--run', str(ROOT/'lean'/'KernelReplay.lean'), 'PublicCode'],
                        cwd=out, env=env, check=True)
 
 

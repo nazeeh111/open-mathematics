@@ -1,0 +1,86 @@
+import SharedCode
+import MapFolding.HornCorrectness
+
+/-!
+# The native joint encoder and the Horn decision
+
+Compile after building the unmodified public Lean 4.37 library. This
+file checks both the bits and the predicate. No relation between
+individual Horn facts and interval entries is used.
+-/
+namespace MapFormats.Public
+open MapFolding MapFolding.Abstract MapFolding.GluingCandidate
+
+theorem exact_code (n : Nat) (a : List Bool) : frame n a=encMap (n,a) := rfl
+
+theorem native_input (h n : Nat) (a : List Bool) :
+    onBits h (encMap (n,a)).toArray ↔ Folds h n a := by
+  constructor
+  · rintro ⟨k,b,e,ok⟩
+    have eq : encMap (k,b)=encMap (n,a) := by
+      simpa [wire,exact_code] using congrArg Array.toList e
+    obtain ⟨rfl,rfl⟩ := Prod.mk.inj (encMap.injective eq)
+    exact ok
+  exact fun ok => ⟨n,a,rfl,ok⟩
+
+private def renameEdge {n : Nat} : Common.Segment 2 (n+1) → Abstract.Crease 2 (n+1)
+  | .horizontal i j => .horizontal i j
+  | .vertical i j => .vertical i j
+
+private def renameSide : Common.Side → Abstract.Side
+  | .left => .left
+  | .right => .right
+  | .top => .top
+  | .bottom => .bottom
+
+private theorem two_row_grid (n : Nat) (a : List Bool) :
+    Folds 2 (n+1) a ↔ Common.language 2 (n+1,a) := by
+  refine AbstractBridge.folds_iff (m:=2) (n:=n+1) a (Abstract.lowerUpper (m:=2) (n:=n+1) a)
+    Abstract.side renameEdge renameSide ?_ ?_ ?_ ?_
+  · intro s
+    cases s with
+    | horizontal i j => exact ⟨.horizontal i j,rfl⟩
+    | vertical i j => exact ⟨.vertical i j,rfl⟩
+  · intro s t h
+    cases s <;> cases t <;> first | rfl | cases h
+  · intro s
+    cases s <;> simp only [renameEdge,Abstract.side,Common.Segment.side] <;> split <;> rfl
+  intro s
+  cases s <;> rfl
+
+def mapOf (n : Nat) (a : List Bool) : MapFolding.Assignment (n+1) :=
+  Common.toTwoRows (Common.readGrid 2 (n+1,a))
+
+theorem stack_input (n : Nat) (a : List Bool) :
+    onBits 2 (encMap (n+1,a)).toArray ↔
+      a.length=Common.labelCount 2 (n+1) ∧ MapFolding.FlatFoldable (mapOf n a) := by
+  rw [native_input,two_row_grid,mapOf,Common.twoRows_iff,Common.of_to_twoRows]
+  exact ⟨fun t => t.2.2,fun t => ⟨by decide,Nat.succ_pos n,t⟩⟩
+
+theorem horn_input (n : Nat) (a : List Bool) :
+    onBits 2 (encMap (n+1,a)).toArray ↔
+      a.length=Common.labelCount 2 (n+1) ∧
+        ∃ w, (mapOf n a).junctions=some w ∧ HornAccepts (Preprocess.core w) := by
+  rw [stack_input,flatFoldable_iff_horn]
+
+/-- An alternative implementation for testing the joins. The uncached
+    search tries the same openings without allocating the dense cache. -/
+theorem uncached_input (n : Nat) (a : List Bool) :
+    onBits 2 (encMap (n+1,a)).toArray ↔
+      a.length=Common.labelCount 2 (n+1) ∧
+        ∃ w, (mapOf n a).junctions=some w ∧ solveWord (Preprocess.core w)=true := by
+  simp only [horn_input,← solveWordCached_iff_horn,solveWordCached_eq]
+
+theorem fast_input (n : Nat) (a : List Bool) :
+    (onBits 2 (encMap (n+1,a)).toArray ↔
+      a.length=Common.labelCount 2 (n+1) ∧ (solveAssignmentFastWork (mapOf n a)).ret=true) ∧
+    (solveAssignmentFastWork (mapOf n a)).time ≤ 4000000065*(n+1)^9 := by
+  obtain ⟨eq,cost⟩ := solveAssignmentFastWork_correct (mapOf n a)
+  exact ⟨(stack_input n a).trans (and_congr Iff.rfl eq.symm),cost⟩
+
+#print axioms exact_code
+#print axioms native_input
+#print axioms horn_input
+#print axioms uncached_input
+#print axioms fast_input
+end MapFormats.Public

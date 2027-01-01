@@ -103,29 +103,14 @@ jobs:
           echo "$RUNNER_TEMP/lean-4.37.0-rc2-linux/bin" >> "$GITHUB_PATH"
           test "$(cat "$repo/lean-toolchain")" = leanprover/lean4:v4.37.0-rc2
           lean --version
-          python3 -B two-row/joint/public_dependencies.py "$repo" --prepare > "$RUNNER_TEMP/mathroots.txt"
-          cd "$repo"
-          mapfile -t roots < "$RUNNER_TEMP/mathroots.txt"
-          test "${#roots[@]}" -eq 245
           df -h "$RUNNER_TEMP"
-          lake exe cache get "${roots[@]}"
-          df -h "$RUNNER_TEMP"
-          python3 -B checks/build.py +MapFolding.Abstract:olean +MapFolding.FastCorrectness:olean +MapFolding.FastCost:olean +MapFolding.NenwsGluing:olean +MapFolding.HornCorrectness:olean +MapFolding.Horn:olean
-          python3 -B checks/classification.py
-          git diff --exit-code
-      - name: Compare all two-row answers through five columns and replay the joint theorems
+          free -h
+          python3 -B two-row/joint/reproduce.py "$repo" "$RUNNER_TEMP/reproduced" --prepare
+      - name: Check the native encoder and run the Horn joins on six columns
         run: |
           set -euo pipefail
-          root="$PWD"
           unset LEAN_PATH ELAN_TOOLCHAIN
           export LEAN_NUM_THREADS=1
-          cd "$RUNNER_TEMP/joint"
-          lean --version
-          lake env lean -j1 -M2048 --run checks/WorkedExample.lean
-          lake env lean -j1 -M2048 --run checks/Small.lean > "$RUNNER_TEMP/small.txt"
-          python3 -B checks/check_small.py < "$RUNNER_TEMP/small.txt"
-          python3 -B "$root/two-row/joint/compare_solver.py" < "$RUNNER_TEMP/small.txt"
-          lake env lean -j1 -M2048 --run checks/Replay.lean MapFolding.Abstract MapFolding.FastCorrectness MapFolding.FastCost MapFolding.HornCorrectness MapFolding.NenwsGluing
-          git diff --exit-code
-          cd "$root"
+          python3 -B two-row/joint/compare_native.py "$RUNNER_TEMP/joint" "$RUNNER_TEMP/native"
+          git -C "$RUNNER_TEMP/joint" diff --exit-code HEAD
           sha256sum -c --quiet "$RUNNER_TEMP/sources.sha256"

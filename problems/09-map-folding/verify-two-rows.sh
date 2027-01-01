@@ -87,7 +87,8 @@ MeasuredScans MeasuredRows MeasuredDecision ExactVisits
 ConsecutiveRanks TwoRows FlatChart ArticleExamples
 RAMCode RAMRange RAMWidth RAMInput RAMSlice RAMRules RAMPasses RAMProgram
 RAMBounded RAMCorrect RAMSteps RAMSchedule RAMCubic RAMSafety RAMExact MapClassification
-LabelPositions LabelOrder GroupedInput'
+LabelPositions LabelOrder GroupedInput
+MapFrame FramePositions FramedMap WordPrograms FrameCode FrameCompiler FrameDichotomy'
 mkdir "$out/additions"
 for name in $modules KernelReplay; do
     cp "lean/$name.lean" "$out/additions/"
@@ -115,4 +116,5 @@ python3 "$root/two-row/checks/compare_lean.py" --width 6
 python3 "$root/two-row/checks/compare_ram.py"
 # Check the explicit label permutation and the complement in each direction.
 python3 "$root/two-row/checks/compare_formats.py"
+python3 "$root/two-row/checks/compare_frames.py"
 lean -j 1 -s 131072 --run KernelReplay.lean "$@" $modules
