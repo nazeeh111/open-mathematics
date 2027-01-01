@@ -4,7 +4,7 @@ Run these commands in this directory with Lean 4.19.0 and Lake. The compiled
 cache is optional and avoids building the Mathlib imports locally.
 
 ```sh
-lake exe cache get Mathlib.Algebra.BigOperators.Fin Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.Algebra.Group.Basic Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Algebra.Order.Floor.Ring Mathlib.Data.Finset.Prod Mathlib.Data.Finset.Lattice.Fold Mathlib.Data.Fintype.BigOperators Mathlib.Data.Fintype.EquivFin Mathlib.Data.Fintype.Prod Mathlib.Data.Fintype.Sum Mathlib.Data.Fintype.Sigma Mathlib.Algebra.BigOperators.Group.Finset.Sigma Mathlib.Order.WellQuasiOrder Mathlib.Data.Int.Basic Mathlib.Data.Int.GCD Mathlib.Data.Nat.GCD.Basic Mathlib.Data.Nat.ModEq Mathlib.Data.Real.Archimedean Mathlib.Data.ZMod.Basic Mathlib.Tactic.Linarith Mathlib.Tactic.LinearCombination Mathlib.Tactic.NormNum Mathlib.Tactic.Ring
+lake exe cache get Mathlib.Algebra.BigOperators.Fin Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.Algebra.Group.Basic Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Algebra.Order.Floor.Ring Mathlib.Data.Finset.Prod Mathlib.Data.Finset.Lattice.Fold Mathlib.Data.Fintype.BigOperators Mathlib.Data.Fintype.EquivFin Mathlib.Data.Fintype.Prod Mathlib.Data.Fintype.Sum Mathlib.Data.Fintype.Sigma Mathlib.Algebra.BigOperators.Group.Finset.Sigma Mathlib.Order.WellQuasiOrder Mathlib.Data.Int.Basic Mathlib.Data.Int.GCD Mathlib.Data.Int.ModEq Mathlib.Data.List.Basic Mathlib.Data.Nat.GCD.Basic Mathlib.Data.Nat.ModEq Mathlib.Data.Real.Archimedean Mathlib.Data.ZMod.Basic Mathlib.Tactic.Linarith Mathlib.Tactic.LinearCombination Mathlib.Tactic.NormNum Mathlib.Tactic.Ring
 lake build
 ```
 
@@ -13,7 +13,7 @@ fails to launch with a `__DATA_CONST` error, run the cache tool through Lean:
 
 ```sh
 lake build +Cache.Main
-lake env lean --run .lake/packages/mathlib/Cache/Main.lean get Mathlib.Algebra.BigOperators.Fin Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.Algebra.Group.Basic Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Algebra.Order.Floor.Ring Mathlib.Data.Finset.Prod Mathlib.Data.Finset.Lattice.Fold Mathlib.Data.Fintype.BigOperators Mathlib.Data.Fintype.EquivFin Mathlib.Data.Fintype.Prod Mathlib.Data.Fintype.Sum Mathlib.Data.Fintype.Sigma Mathlib.Algebra.BigOperators.Group.Finset.Sigma Mathlib.Order.WellQuasiOrder Mathlib.Data.Int.Basic Mathlib.Data.Int.GCD Mathlib.Data.Nat.GCD.Basic Mathlib.Data.Nat.ModEq Mathlib.Data.Real.Archimedean Mathlib.Data.ZMod.Basic Mathlib.Tactic.Linarith Mathlib.Tactic.LinearCombination Mathlib.Tactic.NormNum Mathlib.Tactic.Ring
+lake env lean --run .lake/packages/mathlib/Cache/Main.lean get Mathlib.Algebra.BigOperators.Fin Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.Algebra.Group.Basic Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Algebra.Order.Floor.Ring Mathlib.Data.Finset.Prod Mathlib.Data.Finset.Lattice.Fold Mathlib.Data.Fintype.BigOperators Mathlib.Data.Fintype.EquivFin Mathlib.Data.Fintype.Prod Mathlib.Data.Fintype.Sum Mathlib.Data.Fintype.Sigma Mathlib.Algebra.BigOperators.Group.Finset.Sigma Mathlib.Order.WellQuasiOrder Mathlib.Data.Int.Basic Mathlib.Data.Int.GCD Mathlib.Data.Int.ModEq Mathlib.Data.List.Basic Mathlib.Data.Nat.GCD.Basic Mathlib.Data.Nat.ModEq Mathlib.Data.Real.Archimedean Mathlib.Data.ZMod.Basic Mathlib.Tactic.Linarith Mathlib.Tactic.LinearCombination Mathlib.Tactic.NormNum Mathlib.Tactic.Ring
 lake build
 ```
 
@@ -51,6 +51,47 @@ coordinates give a real packing.
 The generic equivalence and thin-pallet lemma can also be checked
 independently using `lean PalletLoading.lean` with the bundled `Std`
 library.
+
+## Orders and vertical cuts
+
+[What a vertical cut tells us about pallet loading](../phase-strands.pdf) uses two separate reductions. One limits how often the starting residue of a tile changes along a vertical section. The other replaces a graph with one layer per column by calculations at the ends of a strip. The formal proofs concern these steps.
+
+### How many runs can a cut have?
+
+In a height-$H$ column, read the tiles from bottom to top and separate the two orientations. A letter in each list is the left edge modulo the tile width. A *run* consists of consecutive copies of the same letter. For tile lengths $a,b$ put $q=\lfloor H/(ab)\rfloor$.
+
+| Lean file | What is proved in `PalletLoading.Phase` |
+|---|---|
+| [PhaseNormal](PhaseNormal.lean) | `Edits.normal` replaces any sequence of substitutions starting from the empty word by insertions at no greater cost. Replacing a repeated letter costs one if its count changes modulo the width, zero otherwise. `Edits.reverse` reverses a path with the same cost. |
+| [PhaseRuns](PhaseRuns.lean) | `phase_runs` bounds the runs in a length-$m$ word reached from a constant word at cost $k$ by $2(k+\lfloor m/b\rfloor+1)-1$ for modulus $b$. `sharpened` and `both_walls` use information at one or both ends. |
+| [PhaseSweep](PhaseSweep.lean) | `Cut.edits` and `Sweep.edits` charge substitutions to adjacent vacant cells. `prefix_bound` gives $2q+8D+2$ runs in the two lists together for a prefix with $D$ vacancies. For a complete sweep with $K$ vacancies, `interior_bound` gives $2q+4K+2$ at each column. |
+| [PhasePartial](PhasePartial.lean) | `partial_bound` gives $2q+8K+8$ runs for the mixed list obtained while filling the next column. It assumes the local expenditure bounds and a height of at most $H+\max(a,b)$, allowing one tile to extend past the current level. |
+| [PhaseRunExamples](PhaseRunExamples.lean) | The five-by-five example checks all four cuts, the two half sweeps and a partial column. The insertion example attains five runs. |
+
+The cut data give the persisting letters, the counts and vacancy totals in each gap, and equality of heights on both faces. The prefix estimate applies even to a search branch that cannot be completed. The tighter estimate for a complete sweep uses both outer walls.
+
+### How can one skip the middle of a strip?
+
+Between events the two lists of groups stay fixed. Boolean comparisons specify whether a group from one list lies below one from the other. A comparison can change only at a cut where both groups can renew. Implications between comparisons enforce the order within each list.
+
+| Lean file | What is proved in `PalletLoading.Strands` |
+|---|---|
+| [StrandCuts](StrandCuts.lean) | `crt_iff` identifies the simultaneous residues given coprimality and an inverse. `stretch_boundary` and `stretch_open` locate the first eligible cut in an interval. The forward, backward and vacancy formulas handle physical coordinates. |
+| [StrandSweep](StrandSweep.lean) | `sweep_iff` identifies the computed prefixes with reachability in the full finite graph. |
+| [StrandEndpoints](StrandEndpoints.lean) | `two_iff` combines both directions. `before_valid` and `before_ends` fill the interior without changing the endpoints. `before_unique` and `before_eligible` limit each comparison to one legal change. |
+| [StrandIncrement](StrandIncrement.lean) | `Trace.cert` and `Cert.reachable` give exact reachability for the union of the two tables after a sequence of passes. `Trace.feasible` gives the consistency test. |
+| [StrandNetwork](StrandNetwork.lean) | `localArc_iff` and `complete_endpoint` connect the local passes to paths through supplied implications between strips. `network_iff` proves equivalence with feasibility and `complete_unique` gives the change bound. |
+
+Reachability and assignment play different roles. An endpoint can receive a forced truth from the other end. The final assignment can additionally set an interior comparison to true when it is true at both ends. That is what permits the one-change bound.
+
+[StrandExamples](StrandExamples.lean) reports the theorem dependencies. The reported axioms are confined to `propext`, `Classical.choice` and `Quot.sound`. After the build above, run these commands in this directory.
+
+~~~sh
+python3 -B ../audit_phase_runs.py
+python3 -B ../audit_strand_lean.py
+~~~
+
+The [word audit](../audit_phase_runs.py) compares 4,372 costs and checks physical cuts. The [comparison audit](../audit_strand_lean.py) calls [StrandReplay](StrandReplay.lean) and checks 6,236 rows against Python, including 128 networks of which 99 have conflicts. These are finite checks. The formal statements begin with local cut data or a comparison graph. Extraction of those data from arbitrary packings, the short arithmetic records, the uniform tiler, the Python programs and the new complexity bounds remain outside these Lean proofs.
 
 ## Recovering omitted boxes
 

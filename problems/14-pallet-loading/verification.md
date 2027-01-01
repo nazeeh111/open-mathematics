@@ -2,6 +2,22 @@
 
 [Orientation counts and benchmark replay](replay-counts.md) · [Geometric constructions](replay-geometry.md) · [Lean theorem index](lean/README.md) · [Status and attribution](prior-work.md)
 
+## From twelve tiles to thirty-one
+
+[Run the reader](marked-lines.md) · [Check the completion algorithm](uniform-stairs.md) · [Decode the row exchange](phase-strands.md) · [Formal scope](lean/README.md#orders-and-vertical-cuts)
+
+~~~sh
+python3 -B marked_lines.py 17 11 2 3 31 --hex 4082008200084200802008401080100800
+python3 -B marked_figure.py --check
+python3 -B audit_marked_figures.py
+python3 -B exchange_strands.py
+python3 -B verify_strand_examples.py
+~~~
+
+The first command verifies a five-integer instance and a 17-byte word with four required zero padding bits. The [picture](marked-example.svg) is regenerated from the decoded layout. The 212-bit row exchange uses a different interface in which two rectangular gaps are given. For the ordinary problem, [the five-input example](phase-strands.md#run-the-five-input-verifier) includes the cost of locating free waste.
+
+On 1 January 2027 the full discovery run passed 811 tests, including the fixed and moving gap readers. Separate replays cover [179 marked-line certificates](replay_marked.py), [1,035 explicit regions](audit_uniform_stairs.py), [133 sampled decisions](audit_sample_columns.py), [1,577 channel joins](audit_channel_joins.py) and [6,236 Lean and Python comparisons](audit_strand_lean.py). The proof guides above give the commands and limitations.
+
 ## Check the certificate and collection
 
 ~~~sh
@@ -10,7 +26,7 @@ python3 -B check_collection.py
 python3 -B -m unittest -v test_run_packets test_extended_tests
 ~~~
 
-The [word guide](replay-crossings.md) walks through a 61-bit certificate. [The collection check](check_collection.py) compares each archived TeX source byte for byte with the public file and regenerates the illustration in memory. The archive check does not compile the files. For a particular paper, use its stem in the build command below.
+The [word guide](replay-crossings.md) walks through a 61-bit certificate. [The collection check](check_collection.py) compares each archived TeX source byte for byte with the public file and regenerates the marked-line, 61-bit and pinwheel illustrations in memory. The archive check does not compile the files. For a particular paper, use its stem in the build command below.
 
 [Uniform wall lengths](threshold.md) · [Dense grids](dense-checkerboards.md) · [Corner tests](uncovered-corners.md) · [Lattice bounds](mesh-bound.md) · [Equal signs](signed-strips.md) · [Several residues](several-residues.md) · [Two-class tables](two-class-tables.md)
 

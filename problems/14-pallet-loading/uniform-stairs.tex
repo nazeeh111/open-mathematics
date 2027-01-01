@@ -1,0 +1,1066 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.12in,includehead]{geometry}
+\usepackage{lmodern,mathtools,amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,patterns}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={A uniform algorithm for tiling grid regions with a rectangle in two orientations},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\VV}{\mathsf V}
+\newcommand{\RR}{\mathsf R}
+\newcommand{\SSS}{\mathsf S}
+\newcommand{\lev}{\operatorname{lev}}
+\newcommand{\bd}{\partial F}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\join}{\mathbin{*}}
+\definecolor{ink}{HTML}{143849}
+\definecolor{sea}{HTML}{166864}
+\definecolor{mist}{HTML}{EBF5F5}
+\definecolor{sky}{HTML}{8AC4C9}
+\definecolor{sand}{HTML}{FAE3AA}
+\definecolor{rust}{HTML}{9A3C13}
+\tikzset{diagram/.style={font=\small,text=ink,line join=round,line cap=round},
+ frame/.style={draw=ink,line width=.75pt},fine/.style={draw=ink!70,line width=.35pt},
+ gridline/.style={draw=ink!25,line width=.24pt},
+ arch/.style={draw=ink,line width=.8pt,fill=mist},
+ longtile/.style={draw=ink,line width=.72pt,fill=sand},
+ shorttile/.style={draw=ink,line width=.72pt,fill=sky!75},
+ route/.style={draw=rust,line width=1.6pt,
+    preaction={draw=white,line width=3.1pt}},
+ walk/.style={draw=ink,line width=1.1pt,dash pattern=on 4pt off 2pt,preaction={draw=white,solid,line width=2.35pt}},
+ cut/.style={draw=ink!70,dash pattern=on 2pt off 1.8pt,line width=.52pt}}
+\raggedbottom
+\allowdisplaybreaks[2]
+\setlength{\emergencystretch}{1.3em}
+\title[Uniform tiling in two orientations]{A uniform algorithm for tiling grid regions\\ with a rectangle in two orientations}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{Primary 05B45, 68Q25. Secondary 52C20, 05C85}
+\keywords{Rectangular tilings, simply connected regions, free products,
+height functions, polynomial time}
+\begin{document}
+\begin{abstract}
+Let \(2\le a<b\) be coprime integers. We give one deterministic
+algorithm that tiles a finite grid region with connected complement
+by \(a\times b\) and \(b\times a\) rectangles, or reports
+impossibility. Its running time is polynomial in the number of
+cells and the bit lengths of the coordinates and tile dimensions.
+A counterexample shows why the word of a proposed cut in one
+tiling group need not force the cut. We instead follow internal
+tile sides through a sequence of rectangular blocks. A comparison
+of turns on this path with turns in a minimum tiling forces the
+block at a chosen boundary interval. A second use of the word
+of the path gives a search by reachability in a layered graph.
+\end{abstract}
+\maketitle
+
+\section{The boundary decision}
+
+Place a \(3\times4\) tile in either orientation. Figure~\ref{fig:stair}
+shows a region built from five blocks of four tiles each. Suppose
+only the outline of the region is given. How can we tell whether
+the top row of tiles can be placed as shown? On a general region
+the answer can depend on a sequence of supporting blocks extending
+all the way to the bottom boundary.
+
+\begin{theorem}\label{main}
+Let \(F\) be the union of \(A\) closed unit squares with integer
+vertices. Assume that \(\mathbb R^2\setminus F\) is connected.
+Let \(2\le a<b\) be coprime. There is a deterministic algorithm
+which either tiles \(F\) by translated copies of
+\[
+                  \RR=b\times a,\qquad \SSS=a\times b
+\]
+or decides that no such tiling exists. Its running time is polynomial
+in \(A\) and the bit length of the input specifying the cells and
+the two integers. In particular the polynomial is independent of
+the tile dimensions.
+\end{theorem}
+
+The rectangles have disjoint interiors and cover \(F\) exactly.
+The theorem allows components joined at a single vertex. On a grid
+of width \(W\) and height \(H\), the area is at most \(WH\). This
+is a bound in the numerical dimensions. It can be exponential in
+the length of a description giving the dimensions in binary.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[diagram]
+ \foreach \shift/\view in {0/0,6.8/1}{
+  \begin{scope}[shift={(\shift cm,0cm)}]
+  \begin{scope}[x=.259cm,y=.259cm]
+   \foreach \x/\y in {0/0,0/4,8/8,4/12,4/16}{
+     \ifnum\view=0
+       \fill[sky!23] (\x,\y) rectangle ++(12,4);
+       \foreach \i in {0,...,3}{\draw[shorttile] (\x+3*\i,\y) rectangle ++(3,4);}
+     \else
+       \draw[arch] (\x,\y) rectangle ++(12,4);
+       \foreach \i in {1,2,3}{\draw[cut] (\x+3*\i,\y)--++(0,4);}
+     \fi
+   }
+   \draw[ink,line width=1pt] (0,0)--(12,0)--(12,8)--(20,8)--(20,12)--
+      (16,12)--(16,20)--(4,20)--(4,12)--(8,12)--(8,8)--(0,8)--cycle;
+   \draw[ink,line width=2.4pt] (0,0)--(4,0) (8,20)--(12,20);
+   \ifnum\view=0
+     \draw[ink,<->] (-1.15,0)--(-1.15,8) node[midway,left]{\(8\)};
+     \draw[ink,<->] (21,8)--(21,12) node[midway,right]{\(4\)};
+   \else
+     \draw[route,-{Stealth}] (3,0)--(3,8)--(11,8)--(11,12)--(13,12)--(13,20)--(8,20);
+     \foreach \x/\y in {3/0,3/8,11/8,11/12,13/12,13/20}{
+       \filldraw[draw=white,fill=rust,line width=.4pt] (\x,\y) circle[radius=2pt];}
+   \fi
+  \end{scope}
+  \ifnum\view=0
+    \node at (2.59,-.47){Five blocks};
+  \else
+    \node at (2.59,-.47){A comparison path};
+  \fi
+  \end{scope}
+ }
+\end{tikzpicture}
+\caption{A stair for \(a=3,b=4\). The heavy intervals at the two
+ends have length four. The right path follows an internal vertical
+side in each section. It turns at \(x=3,11,13\) and finishes at
+\(x=8\). Its second horizontal move has length two, even though
+the next section has shifted four units to the left.}
+\label{fig:stair}
+\end{figure}
+
+\subsection{Relation to earlier work}
+Kenyon and Kenyon~\cite[Section 3]{KK} stated a quadratic area
+bound for the two orientations. Their detailed example uses
+\(2\times3\) tiles. R\'emila~\cite{R} developed a method for two
+types of rectangles with independently specified dimensions.
+Theorem~2 of~\cite{R} states a quadratic area bound for fixed
+dimensions greater than two. We use its ideas of two tiling groups,
+heights, blocks and stairs. We give the details of our argument
+for the transposed pair, including \(a=2\).
+
+There are two reasons for spelling out the proof. First, the
+special-path test as stated in \cite[Definition 2 and Proposition
+2]{R} has a counterexample, given in Section~\ref{special}.
+We need a more specific statement about an upper block. We prove
+that statement by choosing the internal sides in
+Figure~\ref{fig:stair} and comparing paths on two different tilings
+of part of the region. Second, bounded branching of a search for
+supporting blocks does not by itself bound the number of paths.
+We specify a search which merges states. We do not claim a
+quadratic bound, a connectivity theorem for tilings, or a result
+for every pair of unrelated rectangles.
+
+\section{Two labels and an obstruction}\label{special}
+
+\subsection{Grid conventions}
+The origin of each tile is integral even if arbitrary translations
+are allowed. Through a tile take a horizontal line avoiding all tile
+and cell corners. In the component of this section through the tile,
+the first left endpoint is integral. Advance through whole tile
+widths. This proves the assertion for the first coordinate. The
+vertical argument gives the second.
+
+Two cells are adjacent if they share an edge. The absent cells,
+including the exterior, form one component for this adjacency
+precisely when the open complement is connected. Indeed a path in
+the open complement may be perturbed to miss all lattice vertices.
+Conversely one can join centers across shared edges, and points
+of the open complement can reach such centers.
+
+Separate the occupied cells into components. No tile can meet two
+of them in positive area. Taking one component alone preserves
+connectivity of the absent cells, since each other finite component
+has an exposed edge. In a component the boundary is a simple grid
+polygon. To see this, a pinch would require opposite occupied
+quadrants and opposite absent quadrants. Join the two occupied
+centers by a simple path of adjacent occupied centers and close
+it by the two diagonals to the common vertex. The two absent
+quadrants now lie on opposite sides of a simple closed curve in
+the component, which is impossible. There is only one boundary
+cycle, since there are no holes. We may thus work with one such
+polygon. After every removal we separate components again.
+
+\subsection{Labels on the tile sides}
+For \(d=a,b\) write
+\[
+                 G_d=(\Z/d\Z)\join(\Z/d\Z).
+\]
+Denote elements of the two factors by \(\HH(t),\VV(t)\),
+respectively. We use right multiplication. A horizontal move of
+signed length \(t\) gives the letter \(\HH(t)\), and a vertical
+move gives \(\VV(t)\). Letters in the same factor add modulo
+\(d\). Delete zero letters and combine adjacent letters in one
+factor until the remaining nonzero letters alternate. This is
+the reduced word of the free product. The normal form can also
+be seen by multiplying on the right on the set of already reduced
+words. Appending a letter and reducing at the end defines a
+permutation with inverse given by the opposite letter, and the
+two factor laws hold. Distinct reduced words send the empty word
+to distinct words.
+
+The \emph{skeleton} of a tiling \(T\) consists of all the grid edges
+along tile sides, with their vertices. Label a chosen boundary
+vertex by the identity and multiply along paths in the skeleton.
+The result \(f_d\) is well defined. Indeed a tile perimeter has
+trivial word since one of its side lengths is \(d\). Closed walks
+are products of conjugates of such perimeters. For instance, attach
+the closed tile faces to the skeleton. This fills the polygon,
+which is a disk, so the face relations kill every closed walk.
+In particular the boundary labels for both groups are computable
+before finding \(T\). Reject a conflict. The two coordinate
+differences modulo \(d\) can be read from the relative label by
+adding horizontal and vertical letters separately.
+
+\begin{example}[A path that cuts a tile]
+In the notation \(m,n,m',n'\) of~\cite{R} take
+\(m=n'=3,\ m'=n=4\). Here the second group of that paper
+is \(G_4\). In Figure~\ref{fig:counter} the tiling consists of
+\[
+\begin{array}{ll}
+ [-4,-1]\times[-4,0], &[-4,-1]\times[0,4],\\
+ {}[-1,2]\times[0,4], &[2,6]\times[-1,2],\\
+ {}[2,6]\times[2,5].&
+\end{array}
+\]
+Use the origin \(O=(-4,-4)\) for the labels. The path
+\[
+               (0,0)\longrightarrow(6,0)\longrightarrow(6,3)
+\]
+starts on the open lower boundary and ends on the boundary.
+Both segments belong to the polygon. Their lengths are \(2m,n'\),
+with \(2<m'\) and \(1<n\). The start label in \(G_4\) is the
+identity, since the boundary route from \(O\) gives
+\(\HH(3)\VV(4)\HH(1)\). The path word in \(G_4\) is
+\(\HH(2)\VV(3)\). The route on tile sides from the same starting
+point gives
+\[
+                \HH(2)\VV(-1)\HH(4)\VV(4)=\HH(2)\VV(3).
+\]
+Yet the open interval \(2<x<6\) at height zero is in the
+interior of a tile. Thus even with dimensions greater than two
+the second-group equality alone in \cite[p.~318]{R} does not
+force the prescribed path to avoid tile interiors. In the
+other group the two routes disagree. The example concerns
+that particular implication. It gives no counterexample to
+a tiling algorithm using both groups.
+\end{example}
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[diagram,x=.62cm,y=.62cm]
+ \foreach \x/\y in {-4/-4,-4/0,-1/0}{\draw[longtile] (\x,\y) rectangle ++(3,4);}
+ \foreach \y in {-1,2}{\draw[shorttile] (2,\y) rectangle ++(4,3);}
+ \draw[gridline] (-4,-4) grid (-1,4);
+ \draw[gridline] (-1,0) grid (2,4);
+ \draw[gridline] (2,-1) grid (6,5);
+ \draw[frame] (-4,-4)--(-1,-4)--(-1,0)--(2,0)--(2,-1)--(6,-1)--(6,5)--(2,5)--(2,4)--(-4,4)--cycle;
+ \draw[frame] (-4,0)--(-1,0) (-1,0)--(-1,4) (2,0)--(2,4) (2,2)--(6,2);
+ \draw[walk] (2,0)--(2,-1)--(6,-1)--(6,0);
+ \draw[route,-{Stealth}] (0,0)--(6,0)--(6,3);
+ \foreach \x/\y in {0/0,6/0,6/3}{\fill[rust] (\x,\y) circle[radius=2pt];}
+ \node[below] at (-4,-4) {\(O\)};
+ \node[below] at (0,0) {\((0,0)\)};
+ \node[right] at (6,0) {\((6,0)\)};
+ \node[right] at (6,3) {\((6,3)\)};
+ \draw[ink,-{Stealth}] (7.7,1.45)--(7,1.45)--(4,.20);
+ \node[anchor=west] at (7.68,1.45){Cut here};
+\end{tikzpicture}
+\caption{The solid path and dashed detour have the same word in
+\(G_4\). The detour takes the bottom side of the cut tile. The
+two tiles on the left make the start label the identity even for
+the indicated lower left origin.}
+\label{fig:counter}
+\end{figure}
+
+\subsection{The tree of cosets}
+Use a tree \(\mathcal T_d\) for each \(G_d\). Its vertices are
+the horizontal and vertical cosets \(g\HH\) and \(g\VV\), where
+the notation uses the whole factor. Each group element \(g\)
+is the edge from \(g\HH\) to \(g\VV\). Reduced words give
+connectivity, and a nonbacktracking cycle would give a nonempty
+alternating reduced word equal to the identity. In particular,
+a move on one axis takes an edge to itself or to another edge at
+its corresponding coset.
+
+\begin{lemma}\label{prefix}
+If a path has alternating nonzero letters in \(G_d\), the sequence
+of its prefix labels gives the successive edges of a geodesic of
+\(\mathcal T_d\). Any other path with the same initial and final
+labels encounters those edges in order at its changes of axis,
+using the two endpoints for the first and last labels.
+\end{lemma}
+\begin{proof}
+The alternating factors give different ends of each intermediate
+edge, so the sequence does not backtrack. Group the second path
+into maximal runs along a single axis, allowing reversals.
+Its labels at the ends of the runs form a sequence of edges in
+the tree, consecutive ones equal or incident. Between the initial
+and final edges it must pass each intermediate separating edge
+in order.
+\end{proof}
+
+\section{At the greatest boundary height}
+
+\subsection{Heights from one end of the tree}
+In \(\mathcal T_b\) choose an infinite ray from the identity
+horizontal coset. Give this coset level zero. At each vertex of
+the tree its unique neighbor toward the chosen end has level
+one less, and every other neighbor has level one more. Explicitly,
+for a vertex at distance \(t\) from the root and with \(r\) initial
+edges of its root path on the ray, the level is \(t-2r\).
+Horizontal levels are even and vertical levels odd. The
+construction works for any such ray. For computation, take the
+ray whose first edge is \(\HH(1)\), then use the letter \(1\)
+in the alternating factors. Normal forms give both \(t\) and
+\(r\) in time linear in word length by following the two paths
+from the root.
+
+The height of a group element is the smaller of the levels at
+the ends of its tree edge. We use the height of \(f_b\) on
+the skeleton. A coset of level \(c\) has one \emph{low} element
+of height \(c-1\). Its other elements have height \(c\).
+Consecutive vertices on one straight grid segment have distinct
+labels in their common coset. The greatest height on any nonempty
+segment of skeleton edges is therefore the level of that coset.
+
+\begin{definition}\label{slot}
+Let \(C\) be the greatest boundary vertex height. For even \(C\),
+a \emph{slot} is a closed horizontal boundary segment of length \(b\)
+between successive low vertices of a coset of level \(C\).
+Its open part lies on the upper boundary if the region is below
+it and on the lower boundary otherwise.
+\end{definition}
+
+At a vertex of height \(C\), for \(C\) even, a vertical edge
+would raise the height to \(C+1\). Thus the vertex is strictly
+inside a straight horizontal boundary segment. Both ends of the
+maximal such segment are low. Its low vertices occur every
+\(b\) units, so each maximal vertex is in the interior of a slot.
+For odd \(C\) interchange the axes, the two factors, and the
+tile names, transporting the levels and increasing them all
+by one. The new horizontal levels are even. Only the direction
+of the chosen end and the levels relative to one another will
+matter.
+
+\subsection{The minimum used for comparison}
+In a tiling both short sides of a tile lie in the same coset
+for \(G_b\), since traversing a long side gives the identity in
+that factor. Define
+\[
+              \Phi(T)=\sum_{t\in T}\lev(\text{short-side coset of }t).
+\]
+If there are tilings, take a minimum of \(\Phi\). The set
+is finite. The algorithm will neither list the tilings nor
+compute this minimum. Interchanging axes and adding one to all
+levels preserves the minimizing tilings, since the tile count
+is fixed.
+
+A \emph{block} is a rectangle of width \(ab\) and height \(b\)
+tiled by \(b\) copies of \(\SSS\) in one row. A vertical line
+segment between two consecutive tiles in that row will be
+called an internal seam.
+
+\begin{lemma}\label{blocks}
+Let \(M\) be the greatest height on the skeleton of a tiling
+and suppose \(M>C\) and \(M\) is odd. Every vertex at height
+\(M\) lies strictly inside an internal seam of a block. In that
+block the two horizontal sides belong to one coset of level
+\(M-1\), and the four corners are low in it. The blocks obtained
+in this way coincide or have disjoint interiors. No vertical
+side of an \(\RR\) tile reaches \(M\).
+\end{lemma}
+\begin{proof}
+The vertex is interior to the region and no horizontal tile
+edge can be incident to it. It therefore lies strictly inside
+vertical sides of two tiles. Their ends are low in the common
+vertical coset of level \(M\), since an end has an incident
+horizontal edge. So the vertical lengths are divisible by \(b\)
+and can only be \(b\). The two intervals coincide, being the
+interval between consecutive low positions about the same
+vertex. Both tiles are \(\SSS\).
+
+The common endpoints are at height \(M-1\) with incident
+horizontal coset of that level. The upper and lower horizontal
+cosets are identical. Move along the tiles to the right. At a
+new vertical side for which the top endpoint is high in the
+horizontal coset, the vertical coset has level \(M\). So a
+vertex strictly inside this side reaches \(M\), and the same
+reasoning forces an aligned \(\SSS\) tile on the right. Continue
+to the first endpoint low in the horizontal coset. Repeat to
+the left. Since a step is \(a\) units and \(\gcd(a,b)=1\),
+consecutive low positions in this succession of endpoints are
+exactly \(b\) tiles apart. This gives the block. A common tile
+fixes the same sequence between successive low positions.
+Finally, a side of level \(M\) would reach \(M\), ruling out a
+vertical side of \(\RR\).
+\end{proof}
+
+\begin{lemma}\label{moves}
+Under the assumptions of Lemma~\ref{blocks}, let the tiling be a
+minimum. Then no \(a\) blocks as in that lemma stack directly
+one above the other with common left coordinate. At the bottom
+of any such block, at least one of the following holds.
+\begin{enumerate}
+\item Some positive length of the bottom is on the boundary.
+\item Another such block abuts it from below, with an overlap
+of positive length divisible by \(b\).
+\item A strip of \(a\) tiles of type \(\RR\) exactly fills
+the \(ab\times a\) rectangle immediately below the block.
+Exchanging this strip and the block gives a new minimum
+with the moved block still satisfying Lemma~\ref{blocks}
+at the same \(M\).
+\end{enumerate}
+The statement about support also holds from above.
+\end{lemma}
+\begin{proof}
+At a low block corner the vertical coset has level \(M-2\).
+Retiling a square of \(a\) aligned blocks by \(\RR\) uses
+vertical sides in this coset, since their abscissae differ by
+multiples of \(b\) and the vertical line stays in the coset.
+The short-side level drops from \(M-1\) to \(M-2\). The
+perimeter and the labels outside the square stay fixed.
+This contradicts minimality.
+
+In the absence of a boundary contact, the bottom of a block
+meets top sides of tiles. Every such side belongs to the level
+\(M-1\) horizontal coset. If it is a side of \(\SSS\), it has
+at least one high endpoint in that coset. The adjacent vertical
+side reaches \(M\) and Lemma~\ref{blocks} gives the supporting
+block. The two left coordinates agree modulo \(b\), since both
+are low on the common line.
+
+Otherwise every touching tile is \(\RR\). The ends of its
+horizontal side are low, since a vertical side of level \(M\)
+is impossible. Therefore the whole bottom is matched by
+\(a\) tiles of width \(b\), with no overhang. They may be
+exchanged with the block as in Figure~\ref{fig:exchange}. The
+vertical sides of the moved \(\RR\) tiles stay at level \(M-2\).
+Indeed their horizontal offsets from the left side are multiples
+of \(b\). The horizontal coset of the moved block is incident to
+the vertical coset of level \(M-2\) on the left side, so has
+level at most \(M-1\). A decrease contradicts minimality.
+Equality makes the new block corners low, and its internal
+seams again reach \(M\). No larger height is introduced.
+The proof from above uses the same exchange.
+\end{proof}
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[diagram]
+ \foreach \dx/\y in {0/3,7.15/0}{
+   \begin{scope}[shift={(\dx cm,0cm)}]
+   \begin{scope}[x=.429cm,y=.429cm]
+    \foreach \i in {0,...,3}{\draw[shorttile] (3*\i,\y) rectangle ++(3,4);}
+    \ifnum\y=3 \def\other{0}\else\def\other{4}\fi
+    \foreach \i in {0,...,2}{\draw[longtile] (4*\i,\other) rectangle ++(4,3);}
+    \draw[frame] (0,0) rectangle (12,7);
+    \foreach \x in {0,4,8,12}{
+      \filldraw[draw=white,line width=.36pt,fill=ink] (\x,\y) circle[radius=2.15pt];
+      \filldraw[draw=white,line width=.36pt,fill=ink] (\x,\y+4) circle[radius=2.15pt];}
+    \foreach \x in {3,6,9}{
+       \draw[rust,line width=1.02pt] (\x,\y+.46)--(\x,\y+3.54);}
+   \end{scope}
+   \ifnum\y=3
+     \node at (2.57,-.43){Block above};
+   \else
+     \node at (2.57,-.43){Block below};
+   \fi
+   \end{scope}
+ }
+ \draw[ink,-{Stealth},thick] (5.54,1.50)--(6.76,1.50);
+\end{tikzpicture}
+\caption{Moving a block down when \(a=3,\ b=4\).
+Dots give the low positions of the horizontal coset.
+The three internal seams reach the greatest height. In a
+minimum, the exchange preserves the potential.}
+\label{fig:exchange}
+\end{figure}
+
+\begin{proposition}\label{height}
+Every minimum has \(M\le C+1\).
+In the convention with \(C\) even, if \(M=C+1\), there are
+slots both on the upper and on the lower boundary.
+\end{proposition}
+\begin{proof}
+Suppose \(M>C\). Make \(M\) odd by transposition if necessary.
+Start with a block given by Lemma~\ref{blocks} and apply
+Lemma~\ref{moves} downwards. Pass to a supporting block or
+exchange the strip and the block. The bottom coordinate strictly
+decreases and the height \(M\) persists, so eventually there is
+a positive boundary contact. A unit edge of contact has maximum
+height \(M-1\). Hence \(C\ge M-1\).
+Starting afresh and going upwards proves the other contact too.
+Now \(C=M-1\) is even in this convention. Both contacts lie on
+the indicated boundary sides, giving the slots.
+\end{proof}
+
+\subsection{The alternatives at one slot}\label{alternatives}
+Keep \(C\) even from now on. In a minimum a boundary slot
+is either the long side of an \(\RR\) tile or part of a block of
+Lemma~\ref{blocks}. Indeed a touching \(\SSS\) tile has a high
+endpoint on its horizontal side, so an incident vertical side
+reaches \(C+1\). If an \(\RR\) tile touches, both ends of its
+horizontal side must be low, since its vertical sides cannot
+reach \(C+1\). In either case the entire slot fits, by the
+spacing of low positions on the line.
+
+If there are no upper slots, Proposition~\ref{height} implies
+that an \(\RR\) tile can be placed above any lower slot. Otherwise
+choose one upper slot. Among all minima choose one minimizing
+also the sum of the bottom coordinates of its \(\SSS\) tiles.
+In this minimum an exchange downwards as in Lemma~\ref{moves}
+is impossible. Consequently if the chosen slot is on a block
+then there is a sequence of supporting blocks all the way to
+the lower boundary. The last block has a full lower slot. To see
+this, an endpoint of a positive contact internal to the block
+side has a vertical boundary edge and so is low in its horizontal
+coset. The block corners are already low.
+
+\section{Choosing the path}\label{path}
+
+\begin{definition}
+A \emph{stair} is a sequence of blocks, from bottom to top.
+The top of each meets the bottom of the next in an interval
+of positive length divisible by \(b\). Group consecutive blocks
+with identical left coordinate into \emph{sections}. Require each
+section to have between \(1\) and \(a-1\) blocks. Thus a section
+has width \(ab\) and height \(Kb\), with \(1\le K<a\).
+At successive sections the left coordinate changes by \(kb\)
+with \(0<|k|<a\).
+\end{definition}
+
+A proposed stair at the chosen upper slot is a \emph{candidate}
+if all of the following tests pass.
+\begin{enumerate}
+\item It lies in \(F\), its top covers the chosen upper slot and
+its bottom covers a lower slot.
+\item The labels in both groups, propagated on the proposed tile
+sides from the upper slot, agree with the boundary labels at all
+boundary vertices on those sides.
+\item In \(G_b\) the horizontal sides of the blocks are in one
+coset of level \(C\), with low corners.
+\end{enumerate}
+A sequence obtained at the end of Section~\ref{alternatives}
+passes these tests. In particular the overlapping horizontal
+sides have one common coset. By Lemma~\ref{moves} the aligned
+sections are short enough.
+
+\begin{theorem}[Upper block]\label{force}
+If a candidate exists, its top block occurs in every minimum
+tiling of \(F\).
+\end{theorem}
+
+We prove Theorem~\ref{force} in Sections~\ref{path}
+and~\ref{detours}. The algorithm need not compute the comparison path. The path depends on both the candidate and the chosen minimum.
+
+\subsection{Internal seams}
+Fix a minimum \(T\) and suppose the candidate top block does
+not occur in \(T\). For a section with left coordinate \(l\)
+choose an internal seam at
+\[
+                     x=l+ja,\qquad 1\le j<b.
+\]
+In the bottom section take such a seam strictly inside the
+lower contact slot. This is possible because \(b>a\). In
+a section shifted to the right of the preceding one, take
+\(j=1\). In a section shifted to the left, take \(j=b-1\).
+In either case the seam starts strictly inside the overlap,
+which has length at least \(b\).
+
+Go up each chosen seam and move horizontally between them at
+the common level. Each horizontal move lies strictly inside the
+width of the section just traversed. Both sides of a vertical
+leg are available in \(F\), as is the lower side of each
+horizontal leg. See Figure~\ref{fig:stair}.
+
+\subsection{The last horizontal move}
+There are two possible occupants of the upper slot in \(T\).
+\begin{enumerate}
+\item If it is an \(\RR\) tile, end on a slot endpoint strictly
+inside the width of the last section. At least one of the two
+qualifies. This is a low position \(l+kb\), with \(1\le k<a\).
+\item If it is a different block, its left side differs from
+the proposed one by a nonzero multiple of \(b\) of absolute
+value below \(ab\). This follows from the low positions and
+the common slot. Apply the shift rule once more, ending on
+an internal seam of the actual block strictly inside the overlap.
+\end{enumerate}
+In both cases the terminal point has a vertical edge of \(T\)
+below it. It need not belong to the boundary in the second
+case. Its \(G_a\) label in \(T\) agrees with the proposed label,
+because it is reached along a common horizontal segment from
+the slot. The starting point of the path is a true boundary
+point with matching labels. Thus the full path has the required
+endpoint labels in \(G_a\).
+
+\begin{lemma}\label{budget}
+Every leg has positive length \(D\) with
+\begin{equation}\label{length}
+           D\le Kb,\qquad D\equiv Kb\pmod a,\qquad 1\le K<a
+\end{equation}
+for a suitable \(K\). A vertical leg has \(D=Kb\).
+The same assertion holds for a horizontal move from a chosen
+internal seam to any low position strictly inside the width of
+its section.
+\end{lemma}
+\begin{proof}
+For a shift by \(kb\) to the right the signed difference of
+abscissae is \(kb+(1-j)a\), with \(1\le k<a\).
+It is nonzero by coprimality. If positive, take \(K=k\).
+If negative, its absolute value is
+\((a-k)b-(b+1-j)a\), so take \(K=a-k\).
+Reflect for a shift to the left. At an internal low position
+the signed displacement is \(kb-ja\) with \(1\le k<a\).
+Again use \(k\) or \(a-k\) according to direction.
+\end{proof}
+
+In particular the legs give a reduced word in \(G_a\).
+The following observation will detect a premature turn.
+
+\begin{lemma}[Full lengths]\label{full}
+Suppose \(D\) satisfies \eqref{length}. A nonnegative integer
+\(D'\le D\) congruent to \(D\) modulo \(a\) which can be written as
+a sum of copies of \(a,b\) must equal \(D=Kb\), and the sum
+must consist of \(K\) copies of \(b\).
+\end{lemma}
+\begin{proof}
+Writing \(D'=\mu b+\mu'a\), with both coefficients nonnegative,
+gives \(\mu\equiv K\pmod a\) and \(0\le\mu\le K<a\). Thus
+\(\mu=K\) and \(\mu'=0\).
+\end{proof}
+
+We will apply Lemma~\ref{full} on a straight interval. If all
+adjacent cells on one fixed side belong to \(F\) and there is
+a transverse tile edge on that side at each end, the length
+is a sum as required. Indeed, displace the interval by half a
+unit toward that side. It traverses full tile widths or heights.
+Having the two transverse edges on the chosen side is essential.
+
+\section{Comparing turns on the actual tile sides}\label{detours}
+
+Let \(v_0,\ldots,v_s\) be the corners of the path just constructed,
+including its endpoints. Parameterize it by distance traveled
+and write \(t_i\) for the time of \(v_i\). We construct a walk
+on the actual skeleton of \(T\), attaching times to its turns.
+The comparison of times uses \(G_a\). The choice of moves and
+the control at a boundary interruption also use \(G_b\).
+
+\subsection{The detours}
+Follow the proposed path wherever it stays on the actual
+skeleton. Replace each open part in a tile interior by a walk on
+the tile sides with the same endpoints. More precisely use each
+connected component in the time parameter of the inverse image
+of that interior, treating repeated visits separately. The ends
+of the full path are on the actual skeleton. The replacements
+are as follows.
+\begin{enumerate}
+\item For a straight crossing use a parallel side of the tile.
+Choose one whose transverse offset from the original leg is
+nonzero modulo \(a\). For transverse dimension \(a\) both
+choices work. For dimension \(b\) the two distances sum to \(b\)
+and cannot both be divisible by \(a\). Assign the two new
+corner times to be the times of entry and exit, respectively.
+\item If the open part contains a single turn, follow the two
+sides through their common corner. Assign to this corner the
+time of that turn.
+\item If it contains two turns, the intervening leg must be
+horizontal. No vertical leg fits strictly inside a tile since
+its length is at least \(b\). Thus the path enters through the
+bottom and leaves through the top. Go via either vertical side.
+Assign the two new corners the two original turn times in order.
+\end{enumerate}
+There cannot be three turns in such a component. Figure~\ref{fig:detours} illustrates the replacements. Retain the
+original times on all unchanged portions and at all entry and
+exit points. The resulting times on the successive turns of the
+walk are nondecreasing. Parts of the walk may retrace one another.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[diagram]
+ \foreach \j/\panelname in {0/Straight,1/One turn,2/Two turns}{
+  \begin{scope}[shift={(\j*4.5cm,0cm)},x=.68cm,y=.68cm]
+   \draw[arch] (0,0) rectangle (4,3);
+   \ifnum\j=0
+    \draw[route,-{Stealth}] (-.5,1)--(4.5,1);
+    \draw[walk] (0,1)--(0,3)--(4,3)--(4,1);
+    \foreach \x in {0,4}{\fill[ink] (\x,3) circle[radius=2pt];}
+    \node[above] at (0,3.1){\(u\)};
+    \node[above] at (4,3.1){\(v\)};
+    \node[below right] at (0,.88){\(u\)};
+    \node[below left] at (4,.88){\(v\)};
+   \fi
+   \ifnum\j=1
+    \draw[route,-{Stealth}] (-.5,1)--(2.4,1)--(2.4,3.55);
+    \draw[walk] (0,1)--(0,3)--(2.4,3);
+    \fill[ink] (0,3) circle[radius=2pt];
+    \node[above] at (0,3.1){\(t_i\)};
+    \node[below] at (2.4,.86){\(t_i\)};
+   \fi
+   \ifnum\j=2
+    \draw[route,-{Stealth}] (1,-.52)--(1,1.43)--(2.71,1.43)--(2.71,3.55);
+    \draw[walk] (1,0)--(0,0)--(0,3)--(2.71,3);
+    \foreach \y in {0,3}{\fill[ink] (0,\y) circle[radius=2pt];}
+    \node[below left] at (0,0){\(t_i\)};
+    \node[above] at (0,3.1){\(t_{i+1}\)};
+    \node[above] at (1,1.48){\(t_i\)};
+    \node[below] at (2.71,1.38){\(t_{i+1}\)};
+   \fi
+   \node at (2,-1.05){\panelname};
+  \end{scope}
+ }
+\end{tikzpicture}
+\caption{Times on a detour, shown schematically. The solid path
+enters a tile interior. The dashed replacement stays on the sides.
+Filled points are the displaced turns.}
+\label{fig:detours}
+\end{figure}
+
+\subsection{Representatives}
+Apply Lemma~\ref{prefix} in \(G_a\) to this walk. Choose
+representatives \(w_0,\ldots,w_s\) in order, with the prescribed
+prefix labels of \(v_0,\ldots,v_s\). Use the true endpoints
+for \(w_0,w_s\). Each internal \(w_i\) is a change of axis,
+so it has both a horizontal and a vertical incident tile edge.
+Write \(u_i\) for its assigned time. From the equality of labels
+we have
+\begin{equation}\label{coords}
+                       w_i\equiv v_i\pmod a
+\end{equation}
+in both coordinates.
+
+Here are three useful consequences of the construction.
+\begin{enumerate}
+\item If \(u_i=t_i\), the representative must be the original
+point \(v_i\) on the actual skeleton. A displaced turn from a
+straight crossing has an incongruent transverse coordinate.
+In either of the other two detours at least one coordinate
+difference from the corresponding original turn is strictly
+between zero and \(a\) in absolute value, using the short side
+of the tile.
+\item A representative for either end of a leg assigned a time
+strictly inside the leg is a true contact with the leg. The only
+possible displaced turns there are from straight crossings, and
+their transverse coordinates are incongruent. A change of axis at
+such a true contact requires an adjacent crossing of the leg by
+a tile, since the original leg is straight. Its transverse tile
+side extends on both sides of the leg.
+\item The two representatives for one leg cannot both have time
+equal to the same endpoint time of that leg. For example, if
+\(u_i=u_{i+1}=t_{i+1}\), the second point is the true endpoint.
+An earlier turn assigned this time could only be a displaced
+turn from a straight crossing ending there. Its transverse
+coordinate is incongruent to that of the leg, which excludes
+\(w_i\). At the starting time use the straight crossing
+beginning there. This also covers an extra displaced turn
+at an endpoint of the full path.
+\end{enumerate}
+
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[diagram,x=.94cm,y=.75cm]
+ \fill[mist] (0,0) rectangle (12,1.9);
+ \fill[sky!54] (0,1.9) rectangle (7,3.65);
+ \fill[sky!54] (9,1.9) rectangle (12,3.65);
+ \draw[frame] (0,1.9)--(12,1.9);
+ \draw[ink,line width=1.4pt] (7,3.65)--(7,1.9)--(9,1.9)--(9,3.65);
+ \draw[cut] (1,0)--(1,1.9) (4,0)--(4,3.65);
+ \draw[frame] (10.65,1.9)--(10.65,3.65);
+ \foreach \x in {1,4,7,10.65}{\fill[ink] (\x,1.9) circle[radius=2pt];}
+ \node[above] at (1,2.01){\(v_i\)};
+ \node[above,fill=sky!54,inner sep=1pt] at (4,2.15){\(w_i\)};
+ \node[above right] at (7.05,1.98){\(z\)};
+ \node[below] at (10.65,1.8){\(v_{i+1}\)};
+ \node at (8,3.12){Gap};
+ \draw[ink,<->] (1,.45)--(7,.45) node[midway,fill=mist,inner sep=2pt]{\(D_0\)};
+ \draw[rust,<->,line width=.9pt] (4,2.96)--(7,2.96)
+    node[midway,above,text=rust]{too short};
+\end{tikzpicture}
+\caption{A hypothetical delayed contact \(w_i\). The upper cells
+are interrupted before the terminal transverse edge. The first
+interruption \(z\) provides a new end for the count of full
+widths. The diagram is schematic.}
+\label{fig:delay}
+\end{figure}
+
+\begin{lemma}[Order of the turns]\label{delay}
+For every \(i\), \(u_i\ge t_i\). If \(u_i>t_i\), then
+\(u_j>t_j\) for all \(j>i\). At equality, the path up to \(v_i\)
+is uncut in \(T\), and every section traversed vertically up to
+that point consists of its proposed blocks in \(T\).
+\end{lemma}
+\begin{proof}
+Induct along the path. The assertions hold at the starting point.
+Consider the leg \(v_i v_{i+1}\) of length \(D\). The times
+are nondecreasing. If \(u_i\ge t_{i+1}\), the endpoint tie
+just excluded gives \(u_{i+1}>t_{i+1}\). Thus suppose
+\(t_i\le u_i<t_{i+1}\).
+
+\smallskip
+\noindent\emph{No early turn.}
+If \(u_{i+1}<t_{i+1}\), both representatives are on the leg
+itself, by the preceding observations. Their distance along
+the leg is strictly less than \(D\) and congruent to \(D\)
+modulo \(a\) by \eqref{coords}. Count full lengths on the side
+below a horizontal leg or on the incoming side of a vertical
+leg. On a horizontal leg the preceding leg comes from below.
+At an exact starting point this preceding leg is uncut by
+induction, giving the transverse edge there. At the initial
+point the open boundary slot gives transverse edges to both
+sides. At an internal contact both sides have a transverse edge.
+The cells on the chosen side exist all along the leg. This
+contradicts Lemma~\ref{full}.
+
+\smallskip
+\noindent\emph{A strictly delayed turn cannot catch up.}
+Suppose \(u_i>t_i\) and \(u_{i+1}=t_{i+1}\). The first
+representative is a contact strictly inside the leg with
+transverse edges on both sides. The second is its exact endpoint
+with a transverse edge on at least one side, including at the
+terminal point by construction. For a vertical leg use that
+side to count full lengths and get the same contradiction.
+For a horizontal leg the lower side is always available.
+The same count therefore works if there is a downward edge
+at the endpoint, or if there is an upward edge and the upper
+side is available all the way from the contact to the endpoint.
+
+Otherwise use Figure~\ref{fig:delay}. Start at \(w_i\) and let \(z\) be the first point at
+which the cells above the leg become absent in the direction
+of travel. This may be \(w_i\) itself. There is an upward
+transverse edge at \(z\), a boundary edge if \(z\ne w_i\).
+In all cases \(z\) is a boundary vertex on the proposed upper
+side of the section. Its actual and proposed labels agree in
+both groups. A vertical boundary edge there implies that \(z\)
+is low in the level-\(C\) horizontal coset. In the case
+\(z=w_i\), the adjacent crossing tile supplies the upper cell
+on the other side, giving the same vertical boundary edge.
+
+The point \(z\) is strictly inside the section width. Hence the
+distance \(D_0\) from \(v_i\) to \(z\) satisfies
+Lemma~\ref{budget}. From \(w_i\) to \(z\) the distance is
+strictly less than \(D_0\) with the same residue modulo \(a\).
+Use the full lengths on the upper side up to \(z\), with an
+empty sum allowed, and apply Lemma~\ref{full}. This contradiction
+proves strict persistence.
+
+\smallskip
+\noindent\emph{Exact endpoints.}
+It remains to prove the geometric assertion when both times
+are exact. A horizontal leg already lies on the top of the
+preceding established section. Consider a vertical leg of
+length \(Kb\). At its lower end we have transverse edges of
+the actual tiling on both sides. This is true in the open
+lower slot, and later follows from the previous section
+because the new seam lies strictly in the overlap. At the
+upper end take either side with a transverse edge and count
+full lengths on that side throughout. Lemma~\ref{full} shows
+that the adjacent strip consists of \(K\) tiles of height \(b\),
+all of type \(\SSS\).
+
+Follow their boundaries on this same side. In each successive
+interval of height \(b\), stay on the leg if it is uncut, or
+use the far vertical side of the cut tile on the chosen side.
+The resulting offsets from the leg are zero or have the same
+sign and absolute value in \(\{1,\ldots,a-1\}\). Connect
+successive offsets horizontally along the common levels,
+starting and ending at offset zero. These connections are on
+the skeleton, because the intervals start and end on horizontal
+tile sides reaching the leg. Combine equal consecutive offsets.
+Distinct offsets differ nontrivially modulo \(a\).
+Each resulting vertical move has length \(jb\) with
+\(1\le j\le K<a\), so it too is nonzero in \(G_a\).
+If any offset were nonzero, the resulting reduced word would
+contain a horizontal letter. This is impossible since the
+prescribed relative label is a single vertical letter.
+
+Thus the vertical leg is uncut. At its base the actual \(G_b\)
+label is the proposed one, by the uncut preceding legs.
+This point is high in the level-\(C\) horizontal coset since
+\(ja\not\equiv0\pmod b\) for an internal seam index
+\(1\le j<b\). Its first vertical edge therefore reaches
+\(C+1\). By Proposition~\ref{height} and Lemma~\ref{blocks}
+there is a block with this internal seam. The seam starts at the base of the leg. Otherwise both
+adjacent tiles would extend strictly below the base as well
+as above it, contradicting the horizontal edges there. The lateral position is unique. The
+index of the actual seam agrees with \(j\) modulo \(b\) by
+the low corners and \(\gcd(a,b)=1\), and both indices are in
+\(\{1,\ldots,b-1\}\). Repeat at each of the \(K\) successive
+intervals. The whole section has been established, proving
+the induction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{force}]
+The last representative is the actual endpoint of the path,
+so strict delay never occurs. Lemma~\ref{delay} proves that
+all its sections, in particular the top block, occur in \(T\).
+This contradicts either proposed different occupant of the upper
+slot and proves the theorem.
+\end{proof}
+
+\section{Finding a stair}
+
+\subsection{One pair of endpoints}
+Fix an upper slot and a lower slot and guess the horizontal
+positions of the top and bottom blocks covering these slots.
+Their top and bottom ordinates, respectively, are fixed.
+The slots are aligned with the low positions, so there are at
+most \(a\) choices of left coordinate for each. Check that the
+low elements in \(G_b\) at the two slots agree. Every section
+corner must carry this same label.
+
+Let \(g\) be the \(G_a\) label at the top left corner of the
+top block, obtained by a horizontal move from the upper slot.
+Obtain the bottom left label \(g'\) in the same way from the
+lower slot. For a stair, traverse the left side of each section
+downwards, moving horizontally between successive left sides
+on their common level. Such a horizontal move is possible on
+the proposed skeleton because the sides overlap. The letters
+alternate, starting and ending vertically. Each is nonzero in
+\(G_a\). Thus they are exactly the reduced word of \(g^{-1}g'\).
+
+In particular a vertical letter \(\VV(u)\) fixes the number
+of blocks in a section by
+\[
+                    1\le K<a,\qquad -Kb\equiv u\pmod a.
+\]
+A horizontal letter \(\HH(v)\) allows at most two shifts.
+If \(1\le k<a\) satisfies \(kb\equiv v\pmod a\), those
+shifts are \(kb\) and \((k-a)b\). All choices are obtained by
+inverting \(b\) modulo \(a\). Reject a wrong pattern of letters
+or an incorrect total height.
+
+\begin{proposition}\label{dag}
+For the prescribed pair of endpoints, existence of a candidate
+stair is a reachability test with at most \(O(A^2)\) states
+on a connected \(A\)-cell region.
+\end{proposition}
+\begin{proof}
+Use one layer per vertical letter, in order from top to bottom.
+The ordinate of the top of the section and its height are now
+known. The states in a layer are the possible left coordinates.
+The label in \(G_a\) at the top left is \(g\) multiplied by
+the corresponding prefix. It does not depend on which shifts
+gave the state. The label in \(G_b\) is the common low element.
+
+Check containment of the entire section and agreement of both
+labels with the region boundary. To do this, from the top left
+corner follow the proposed tile sides downwards and then along
+each horizontal block side. The two external vertical sides give
+the same label at equal ordinates since \(ab\) is zero in both
+cyclic factors. These calculations cover all possible boundary
+contacts, since an interior point of the section is interior
+to \(F\).
+
+Join a surviving state to surviving states of the next layer by
+either allowed shift. The labels agree on the whole shared
+interval by the transition rule. Nonconsecutive sections have
+disjoint height intervals, including their endpoints. Every path
+from the prescribed first state to the prescribed last state
+therefore gives a candidate. Conversely a candidate gives such a
+path. Store one predecessor per reached state.
+
+The horizontal span is at most \(A\), and there can be at most
+\(A\) sections. This gives the stated size.
+\end{proof}
+
+\begin{remark}
+Bounded branching alone, as in the search discussion in
+\cite[p.~326]{R}, need not bound the multiplicity of a block
+position in a tree of paths. For example, use a rectangle of width
+\((a+4)b\) and start with a top block at left coordinate \(2b\).
+Move down one block at each step. Repeated pairs of shifts
+\((b,-b)\) and \((-b,b)\), chosen independently, keep all
+positions strictly between the side walls. All overlaps have
+the required lengths and no consecutive positions coincide.
+With the rectangle tall enough to keep the lower ends off its
+bottom, there are \(2^j\) such prefixes of \(2j\) shifts ending
+at the same position. This observation concerns the geometric
+prefixes, without requiring an eventual bottom match.
+Proposition~\ref{dag} first fixes the endpoint word and then
+merges states.
+\end{remark}
+
+\subsection{The algorithm}
+\begin{proof}[Proof of Theorem~\ref{main}]
+For a nonempty connected component reject if its area is not
+divisible by \(ab\). Compute the boundary labels and heights and
+use the horizontal convention of Definition~\ref{slot}. If there
+is no upper slot, place an \(\RR\) above any lower slot.
+Otherwise choose an upper slot. Search for a candidate there
+by Proposition~\ref{dag}, trying all lower slots and all
+pairs of endpoint positions. If a candidate exists, place its top block.
+If there is none, place an \(\RR\) below the chosen upper slot.
+Check containment before removing the chosen cells. Undo the
+axis interchange when recording a placement.
+
+On a tileable input the lower-only choice is valid by
+Proposition~\ref{height}. A successful search gives an allowed
+removal by Theorem~\ref{force}. When the search fails, the
+minimum with the downward tie-break described in
+Section~\ref{alternatives} must have an \(\RR\) below the slot.
+Conversely, adjoining any of the removed pieces to a tiling of
+the remainder gives a tiling before removal. This proves the
+decision rule, including rejection on failure of a necessary
+check.
+
+All removed pieces are connected by edges and meet the exterior
+along an edge. Thus the absent cells stay connected. Split the
+remaining cells into components, recomputing the labels in each.
+There are at most \(A\) removals. At empty remainder the
+recorded placements give a tiling.
+
+It remains to bound the cost uniformly. A nonempty component
+passing the area test has \(a,b\le A\) and both coordinate
+spans at most \(A\). Its boundary length is at most \(4A\).
+The words used for the boundary and the section tests have
+\(O(A)\) letters, each of \(O(\log(A+1))\) bits. Normal forms,
+levels and coordinate residues are computable in polynomial
+time, including for \(a=2\).
+
+Even trying all pairs of positions in a bounding grid gives
+\(O(A^4)\) endpoint choices per removal. Each state of
+Proposition~\ref{dag} can be tested by scanning a bounding grid
+and the boundary vertices and comparing words of the above
+length. One may first translate a component to the origin and
+use a table of its cells. These bounds, even with a fresh scan
+after every removal, are polynomial in the area and the input
+length. For widely separated components the initial adjacency
+test can use sorted coordinates. If one wants to check the
+hypothesis on the complement as well, subdivide along all
+coordinates of cell sides and include an outer frame. The
+resulting grid has \(O((A+1)^2)\) rectangles. Edge connectivity
+of its absent rectangles checks precisely that hypothesis.
+\end{proof}
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi selected the problem and directed the
+investigation, verification and preparation of this manuscript.
+OpenAI Codex developed the argument, examples, programs,
+illustrations and manuscript. The proof above is mathematical.
+The accompanying finite tests check the implementation and
+particular cases of the argument.
+
+\begin{thebibliography}{9}
+\bibitem{KK}
+C.~Kenyon and R.~Kenyon, \emph{Tiling a polygon with rectangles},
+Proceedings of the 33rd Annual Symposium on Foundations of
+Computer Science (1992), 610--619.
+\href{https://doi.org/10.1109/SFCS.1992.267790}{doi:10.1109/SFCS.1992.267790}.
+
+\bibitem{R}
+E.~R\'emila, \emph{Tiling a polygon with two kinds of rectangles},
+Discrete Comput. Geom. \textbf{34} (2005), 313--330.
+\href{https://doi.org/10.1007/s00454-005-1173-3}{doi:10.1007/s00454-005-1173-3}.
+\end{thebibliography}
+\end{document}
