@@ -1322,7 +1322,9 @@ Does every finite loopless multigraph of maximum degree at most three admit a pr
 
 ## Sharp symmetric slicing
 
-**Open, 31 December 2026.** For every even log-concave density $f$ on $\mathbb R^d$, is $2h(f)\ge \log\det\operatorname{Cov}(f)+d\log12$? The proposed equality cases are uniform laws on centered parallelepipeds. The [source audit](problems/symmetric-slicing/audit/sources.md) distinguishes the sharp general simplex bound from the stronger symmetric conjecture.
+**Open, 1 January 2027.** For every even log-concave density $f$ on $\mathbb R^d$, is $2h(f)\ge \log\det\operatorname{Cov}(f)+d\log12$? The proposed equality cases are uniform laws on centered parallelepipeds. The [source audit](problems/symmetric-slicing/audit/sources.md) distinguishes the sharp general simplex bound from the stronger symmetric conjecture.
+
+**A same-dimensional reduction.** In every sufficiently large dimension, the [short manuscript, Theorem 5.1](problems/symmetric-slicing/same-dimension.pdf#page=7) identifies the minimum over even log-concave densities at identity covariance with the minimum over symmetric uniform laws. It proves a quantitative penalty for nonuniformity through Rényi order $1+1/(3(d+2)^2)$. The dimension threshold is not explicit. The [proof record](problems/symmetric-slicing/audit/reviews.md) distinguishes the analytic argument, the Lean lemmas and the computations.
 
 [Two extra points](problems/symmetric-slicing/) realizes the squared determinant law by conditioning ordinary uniform points. The study gives a sharp comparison for radial densities, linear stability after whitening for surjective linear images of independent symmetric log-concave variables, and a reduction for uniform laws on projections of $(d+k)$-cubes into $d$ dimensions. For each fixed $k\ge1$ it suffices to check dimensions below $24k$. The general sign and classification of equality remain unresolved.
 

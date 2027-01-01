@@ -12,9 +12,9 @@ Every one of twelve votes can matter. Yet the learned tree skips a group of thre
 
 ## Research queue
 
-[**Two extra points in symmetric slicing**](problems/symmetric-slicing/) · [Paper](problems/symmetric-slicing/two-extra-points.pdf) · [Interactive experiment](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/symmetric-slicing/demo/two-points.html) · [Lean proofs and scope](problems/symmetric-slicing/formal/)
+[**Two extra points in symmetric slicing**](problems/symmetric-slicing/) · [Short paper](problems/symmetric-slicing/same-dimension.pdf) · [Full study](problems/symmetric-slicing/two-extra-points.pdf) · [Interactive experiment](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/symmetric-slicing/demo/two-points.html) · [Lean proofs and scope](problems/symmetric-slicing/formal/)
 
-Draw four points in a square. Keep the first two if both others lie inside the quadrilateral they form with their reflections. This turns area into a squared determinant. In arbitrary dimension the trapping comparison is exactly the sharp symmetric slicing problem, which remains open. The manuscript proves linear stability after whitening for surjective linear images of independent symmetric log-concave variables. For uniform laws on projections of cubes of fixed codimension $k\ge1$, it reduces the problem to dimensions below $24k$.
+Draw four points in a square. Keep the first two if both others land inside the quadrilateral they form with their reflections. This experiment turns area into a squared determinant. In every sufficiently large dimension, the [entropy paper](problems/symmetric-slicing/same-dimension.pdf#page=7) proves that the least Shannon entropy at identity covariance among even log-concave densities is attained only by uniform laws on symmetric convex bodies. Whether the cube gives that minimum remains open.
 
 - [18 · Qubit minimum-output-entropy additivity](RESEARCH_PLAN.md#m18)
 - [21 · Hebbian learning stability](RESEARCH_PLAN.md#m21)
