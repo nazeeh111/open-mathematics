@@ -16,7 +16,7 @@ import tempfile
 from contextlib import nullcontext
 
 root = Path(__file__).resolve().parent
-epoch = 1798675200
+epoch = 1798761600
 stem = 'two-rows'
 name = stem+'.tex'
 paper = stem+'.pdf'

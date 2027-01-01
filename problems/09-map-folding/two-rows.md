@@ -42,6 +42,12 @@ A marker contributes $+1$ for N or $-1$ for S, with its sign flipped once for ea
 
 The [six cap rules on page 4](two-rows.pdf#page=4) have at most one free split index. At a given split all required children must already be present. Any successful split suffices. For each interval in either orientation, try at most a linear number of positions. The same tables on a doubled boundary answer every cyclic cut. No layer orders are enumerated by the algorithm.
 
+### Reading one entry by hand
+
+For ENWS the boundary has length 10. Write it twice. Positions 10 through 13 spell `RCNC`, the reversal of `CNCR`. Only the backward reading is a cap. The [flat Lean program](lean/FlatChart.lean) puts all six answers for this interval in one number. The three low bits record whether the forward word is a cap ($A$), belongs to $U$ or belongs to $F$. The three high bits ask the same questions backwards. The value is therefore $2^3=8$.
+
+Each row reserves 21 positions for starts 0 through 20. Only an empty interval can start at 20. Look in row 4, position 10, at address $4\cdot21+10=94$. The stored prefix values at 10 and 14 are 20 and 21. They differ, so this cap is unbalanced. The successful cut uses it on the side that allows this.
+
 ## Why the test is exact
 
 1. **From a parse to a stack.** A column appears on both traversals. The two copies must begin and end together. Section 3 directs the gaps between columns and proves that this graph has no cycle. Sending positive flow along paths through the graph supplies consistent widths. A sweep now builds one order, reserving room for later folds whenever a counter is nonzero. Figure 3 shows why moving several columns together is safe.
@@ -64,6 +70,7 @@ Start with [TwoRows.lean](lean/TwoRows.lean). For every binary word, `TwoRows.fi
 | Why do the two auxiliary corners disappear? | [The printed cyclic test](lean/PaperCriterion.lean) |
 | Where is the algorithm? | [Bounded rules](lean/CapCell.lean), [their converse](lean/CapFill.lean), [exterior pieces](lean/EndCell.lean), [array construction](lean/ChartRows.lean), [executable decision](lean/CyclicChart.lean) |
 | Where do the two directions meet? | [Soundness](lean/WordSound.lean), [fork elimination](lean/ClearOrder.lean), [partners](lean/ChainPairs.lean), [cut construction](lean/CleanCuts.lean), [completeness](lean/ClassificationTwo.lean) |
+| How much fits at one address? | [Six-bit chart and biased sums](lean/FlatChart.lean) |
 | What is the time bound? | [Exact loop charge](lean/ExactVisits.lean), [machine clock](lean/BoundaryTarget.lean), [both heights](lean/TwoRows.lean) |
 
 The formal arguments and the paper use different presentations in places. For example, the paper counts labelled events on trees and a multigraph. Lean uses finite parity identities on sets of gates. Both routes establish that a suitable witness has no fork.

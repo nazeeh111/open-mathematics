@@ -47,14 +47,15 @@ def expected():
         require(set(imports(name)) <= modules, 'late dependency of '+name)
         modules.add(name)
     must_see = {'ConsecutiveRanks','ArticleExamples','TwoRows','FlatChart','ExactVisits','PhysicalClassification',
-                'ClassificationTwo','MachineCompleteness','HeightLanguage','CyclicChart'}
+                'ClassificationTwo','MachineCompleteness','HeightLanguage','CyclicChart',
+                'RAMCubic','RAMSafety','RAMExact','MapClassification'}
     require(must_see <= modules, 'missing central theorem')
     return modules, base
 
 
 def manifest():
     modules, _ = expected()
-    extra = {'TwoRowCLI','GridHardnessAudit','CheckGuardLRAT','KernelReplay',
+    extra = {'TwoRowCLI','RAMCheck','GridHardnessAudit','CheckGuardLRAT','KernelReplay',
              'CompileCases','VerifyWitness','ExportSAT','CompileGrid','BoundaryQueries'}
     names = {'lean/'+m+'.lean' for m in modules | extra}
     names.update(['lean/lean-toolchain','lean/GridHardnessAxioms.txt',
@@ -81,11 +82,20 @@ def audit(text):
     require(lines.count('Compared both Lean charts on 131071 bit strings of lengths 0 through 16')==1,
             'missing physical comparison for one of the charts')
     require(lines.count('Rejected 56173 malformed lengths')==1, 'missing malformed inputs')
+    require(lines.count('Checked word sizes, operation counts and physical answers on 8 inputs.')==1,
+            'missing finite-word comparison')
+    require(lines.count("'Morgan.Chart.RAM.parser_range' does not depend on any axioms")==1,
+            'missing closed range calculation')
     for name in ['TwoRows.recognition','TwoRows.work','TwoRows.schedule',
                  'TwoRows.classification','TwoRows.finite_decision',
                  'TwoRows.finite_classification','TwoRows.Examples.deleting_ray',
                  'Morgan.Chart.Flat.correct','Morgan.Chart.Flat.layout',
-                 'Morgan.Chart.Flat.payload','Morgan.Chart.Flat.word_bound']:
+                 'Morgan.Chart.Flat.payload','Morgan.Chart.Flat.word_bound',
+                 'Morgan.Chart.RAM.decision','Morgan.Chart.RAM.Program.finite_eq',
+                 'Morgan.Chart.RAM.Program.raw_steps','Morgan.Chart.RAM.recognition',
+                 'Morgan.Chart.RAM.Program.write_address','Morgan.Chart.RAM.all_blocks',
+                 'Morgan.Chart.RAM.block_counts','Morgan.Chart.RAM.count',
+                 'TwoRows.same_decision','TwoRows.column_bounds','TwoRows.dichotomy']:
         row = next((s for s in lines if s.startswith("'"+name+"' depends on axioms: ")), '')
         require(row and set(row.split('[')[-1].strip(']').split(', ')) <=
                 {'propext','Classical.choice','Quot.sound'}, 'axiom list for '+name)
