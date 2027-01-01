@@ -8,7 +8,7 @@ export OMP_NUM_THREADS=1
 export PYTHONDONTWRITEBYTECODE=1
 export PYTHONUNBUFFERED=1
 PROGRAMS = arch_paths bridge_strip flow seam rim avoid_all ward_search words frontier triangle parity strip patch field loops spherical
-.PHONY: all check test stored audit lab paper signs patterns sides integer dynamics layers bridges levels
+.PHONY: all check test stored audit lab paper signs patterns sides integer dynamics layers bridges levels position
 all: $(addprefix build/,$(PROGRAMS))
 build/%: src/%.cpp
 	mkdir -p build
@@ -17,7 +17,7 @@ build/rim: src/loops.cpp
 build/arch_paths build/bridge_strip: src/strip_columns.hpp src/basis.hpp
 build/words: src/sides.hpp
 build/seam build/rim build/avoid_all build/words build/frontier build/triangle build/strip build/field build/loops: src/basis.hpp
-audit: all
+audit: all position
 	$(PYTHON) -B src/audit.py --quick --high
 	$(PYTHON) -B src/check_levels.py
 	node lab/test.mjs
@@ -68,6 +68,8 @@ bridges: build/bridge_strip
 	$(PYTHON) -B src/strip_bounds.py | diff - results/strip_bounds.csv
 	$(PYTHON) -B src/strip_score.py | diff - results/strip_scores.csv
 	$(PYTHON) -B src/renewal.py | diff - results/renewal.csv
+position:
+	$(PYTHON) -B src/position_obstruction.py
 levels:
 	$(PYTHON) -B src/check_levels.py
 	$(PYTHON) -B src/check_level_input.py

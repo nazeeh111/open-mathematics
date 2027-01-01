@@ -35,7 +35,7 @@ Draw four points in a square. Keep the first two if both others land inside the 
 
 ## Results
 
-**[Can a magnet predict a polymer?](problems/critical-transport/)** A magnet and a random walk predicted all **8,001** ways to place two successful probes in a strip, without fitting polymer data. The worst error over any event was **0.340 percentage points**. The walk alone did even better. A [new working paper](problems/critical-transport/output/pdf/strip-universality.pdf) gives a scaling limit for the heights crossed just once and identifies when short gaps defeat the prediction. The full planar curve remains open.
+**[Can a magnet predict a polymer?](problems/critical-transport/)** In a strip 128 rows high, a magnet and an ordinary walk predicted a distribution over **8,001 pairs of levels** crossed just once by a critical polymer. The largest event error was **0.340 percentage points**. The walk alone was closer. A [working paper](problems/critical-transport/output/pdf/strip-universality.pdf) studies the limiting set of heights. [Why the full planar problem remains open](problems/critical-transport/HANDOFF.md)
 
 [Try the prediction offline](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/critical-transport/Levels.html) · [See the forecast before the count](https://github.com/nazeeh111/open-mathematics/blob/304b98e705c8c7f6c9a63beee734c52cd9af0030/problems/critical-transport/notes/levels-protocol.md) · [Why one in seven?](problems/critical-transport/STRIP-LIMITS.md) · [Explore 256 visit patterns](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/critical-transport/Lab.html) · [Reproduce the results](problems/critical-transport/verification.md)
 

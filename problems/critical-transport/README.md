@@ -1,123 +1,59 @@
 # Can a magnet predict a polymer?
 
-**A magnet and an ordinary walk predicted 8,001 probabilities before the polymer calculation.** Across any collection of pairs, the largest error was **0.340 percentage points**. The walk alone did even better. Neither rule fitted a polymer measurement.
+In a strip 128 rows high, a magnet and an ordinary walk predicted the distribution of pairs of levels crossed just once by a critical polymer. **The worst error over any collection of the 8,001 possible pairs was 0.340 percentage points.** The walk alone was closer at 0.167. Neither rule fitted polymer measurements.
 
-[**Try it offline**](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/critical-transport/Levels.html) · [**See the public prediction**](https://github.com/nazeeh111/open-mathematics/blob/304b98e705c8c7f6c9a63beee734c52cd9af0030/problems/critical-transport/notes/levels-protocol.md) · [**Check all five scores**](LEVELS.md) · [**The strip theorems**](STRIP-LIMITS.md) · [**Get the research package**](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/critical-transport/critical-transport.zip)
+[**Try the experiment offline**](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/critical-transport/Levels.html) · [**See the forecast before the count**](https://github.com/nazeeh111/open-mathematics/blob/304b98e705c8c7f6c9a63beee734c52cd9af0030/problems/critical-transport/notes/levels-protocol.md) · [**Check all five scores**](LEVELS.md) · [**Research assessment**](HANDOFF.md) · [**Download the package**](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/critical-transport/critical-transport.zip)
 
-[![Critical honeycomb walk with a highlighted piece, a comparison of the measured and predicted outer-quarter probabilities and the maximum errors of five predictors.](media/strip-prediction.png)](LEVELS.md)
+[![A honeycomb walk with one piece highlighted and results for five predictions of successful pairs.](media/strip-prediction.png)](LEVELS.md)
 
-A critical self-avoiding walk starts at the bottom of a strip and can finish anywhere on top. Choose two different levels uniformly. Keep the trial if **each level is crossed just once**. Among those trials, how often is one level in the bottom quarter and the other in the top quarter?
+The polymer starts at a fixed bottom port and can finish anywhere along the top. Choose two distinct interior levels uniformly before drawing the path. Keep a trial if each level is crossed just once. Among retained trials, how often is one level in the bottom quarter and the other in the top quarter?
 
-The [public prediction](notes/levels-protocol.md) was **14.50554%**. Summing over the polymer paths gave **14.47221%**. A single growing system of linear equations replaced a sum over paths of arbitrary length in a horizontally infinite strip. [Read the experiment](LEVELS.md) · [Inspect the polymer bounds](results/level_law.csv)
+| Prediction | Probability |
+|---|---:|
+| Magnet and walk | 14.50554% |
+| Walk alone | 14.49257% |
+| Polymer calculation | **14.47221%** |
 
-## What can a fair coin tell us about a polymer?
+Each successful pair splits a path into three independent crossings after translation. The [calculation](LEVELS.md) uses one growing linear system for strip masses in place of enumerating all paths of arbitrary length. The forecast preceded the larger crossing calculations. Earlier small strips were known. The 8,001 entries are one probability distribution.
 
-A walk on the integers returns to zero after $2n$ steps with probability $q_n=\binom{2n}{n}/4^n$. Taking the square root gives a rule for generating heights from independent gaps. The [strip paper](output/pdf/strip-universality.pdf) gives a proof that the resulting set and the polymer’s single-crossing heights have the same limit. Intersect two independent copies and the limit is the set of zeros of a Brownian bridge.
+## What the mathematics explains
 
-- **One in seven** is the limiting chance that two independent uniform heights occupy the same uncut piece. There is no success condition in this experiment.
-- **Four polymers** mark a transition. The average number of levels in the middle half crossed once by every path approaches a positive constant, yet the chance of seeing any tends to zero. The levels arrive in clusters.
-- **Microscopic information returns** when the number of probes grows. On a strip of $N$ regular rows the threshold is $N^{3/7}$. At that scale, counts of short gaps determine the full limiting discrepancy between the five forecasts and the polymer law.
+The [working paper](output/pdf/strip-universality.pdf) studies the full set of heights crossed just once. Its argument uses a finite polynomial identity from a recent preprint to obtain a leading constant for crossing mass. This permits a scaling limit for the heights, even when successive rows have different angles in the stated integrable model.
 
-The argument identifies one projection of a planar path. It leaves the full self-avoiding curve and dilute loop scaling-limit problems open. [Read the results and their assumptions](STRIP-LIMITS.md) · [Why two predictions missed](results/neighbors_scores.csv) · [The largest-gap scores](results/root_scores.csv)
+- **A fair coin gives a second construction.** Take the square roots of the return probabilities of an ordinary walk. They generate random sets with the same proposed height limit. Two independent copies of this construction intersect to give exactly the law of the ordinary walk’s zero times, even at finite size.
+- **One in seven** is the limiting probability that two uniform heights lie in the same uncut piece. This question has no success condition.
+- **Prediction has a limit.** All five rules share a leading power. At about $N^{3/7}$ successful probes in $N$ regular rows, microscopic gaps distinguish the rules. The sharper proof uses additional integrable estimates.
 
-## What about fixed endpoints?
+[Read the guide and assumptions](STRIP-LIMITS.md) · [Check the one-dimensional construction](paper/edge_root.tex) · [See why some predictions missed](results/root_scores.csv)
 
-**A magnet and a random walk predicted all 256 ways a critical polymer could visit eight regions.** On the centered 992-site honeycomb lattice, the largest probability error for *any event built from those eight yes-or-no answers* was **0.480 percentage points**. The prediction used no fitted polymer data.
+## The original fixed-endpoint question remains open
 
-[**Download the offline lab**](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/critical-transport/Lab.html) · [**Read the full study**](output/pdf/critical-transport.pdf) · [**Reorder 48 seams**](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/critical-transport/Seams.html) · [**Get the research package**](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/critical-transport/critical-transport.zip) · [Verify the results](verification.md)
-
-![A sampled self-avoiding path from a to b visits regions 2, 4 and 6. The scatter plot compares all 256 probabilities with the same predictions after discarding correlations.](media/eight-probes.png)
-
-*The green path is one example. The numbers come from summing the weights of every admissible path. On the right, each dot is a different pattern. Points on the diagonal have a perfect forecast. Both axes use logarithmic scales.*
-
-## Try the prediction
-
-Save [Lab.html](Lab.html) and open it locally. If GitHub shows the source, use **Download raw file**. The six experiments run without a server or network connection. Open **Eight probes**, choose a set of regions and decide whether to test exact visits, required visits or avoidance. Reveal the polymer sum only after reading the forecast.
-
-How can two simpler systems say anything about a path that remembers every site it has visited?
-
-1. Cut out a set of regions. Measure how much the correlation of two free boundary spins changes. Call the after-to-before ratio $R_1$.
-2. Keep the remaining edges of the same graph. A walk dies when it chooses a missing edge. Measure the corresponding ratio $R_w$ of expected visits to the final point.
-3. Predict the chance that the critical polymer misses the cut by $R_1^{3/4}R_w^{1/4}$. Do this for all subsets. Inclusion and exclusion convert the avoidance probabilities into a forecast for every visit pattern.
-
-Both numerical exponents in the combined rule were fixed before this experiment. The predicted continuum laws motivate the rule. They allow many blends, and give no guarantee that this one is optimal on a finite graph.
-
-| Centered 31 × 32 lattice | Largest error over events |
-| --- | ---: |
-| Independent visits, keeping the same eight forecast marginals | 35.5204 percentage points |
-| Walk alone | 3.7643 percentage points |
-| Magnet alone | 2.8875 percentage points |
-| **Magnet and walk** | **0.4798 percentage points** |
-
-This maximum equals total variation distance between the two probability laws. Discarding the dependence makes the error about **74 times larger**. The two most likely patterns are mirror partners under a half-turn. Each was predicted at 4.5717% and counted at 4.5424%. A second calculation using separate deletions checks the distance. [Protocol](notes/words-protocol.md) · [Predictions](results/word_forecasts.csv) · [Full counts](results/words.csv) · [All comparisons](results/word_scores.csv) · [Error bounds](paper/words.tex)
-
-## A prediction readers could check before the count
-
-Can the polymer turn back so far that two points end up on the *opposite* sides from their apparent order? We [published the prediction and scoring rules](https://github.com/nazeeh111/open-mathematics/blob/b173485df7ea9e14c3ecb2af93b1cb1702a5976a/problems/critical-transport/FORECAST.md) before computing this new pair of side measurements. The earlier eight-region results were already known.
-
-<details>
-<summary><strong>Reveal the rare-event result</strong></summary>
-
-![A 185-step example doubles back around two marked faces. The forecast of a reversal is 1.2024 percent, and the polymer count gives 1.2922 percent.](media/reversal.png)
-
-The two-point forecast missed by **0.0898 percentage points**. For this uncut event, ordinary walks on the graph of faces supply both inputs. The formula uses the [two-point observable proved for SLE by Beliaev and Johansson Viklund](https://arxiv.org/abs/1012.5206). In the drawing, a ray upward crosses the path once from A and twice from B. The two points are on reversed sides.
-
-The magnet enters when we add the eight visit bits. That makes 1,024 possible outcomes. In the centered primary test, **98 of the predicted weights are negative**. A two-obstacle example proves a stronger failure after shifting one endpoint. Every geometric blend from the walk-only rule to the magnet-only rule gives a negative answer there. All the signed entries remain in the archive.
-
-[Uncut counts](results/side_laws.csv) · [Combined scores](results/side_scores.csv) · [Integer certificate](results/side_obstruction.json) · [Proof and algorithm](paper/sides.tex)
-
-</details>
-
-The failure goes beyond this particular estimator. The polymer's own side data violate a necessary inequality for **every possible conformal placement** of the two points in 65 of 91 pairs on the largest middle row. The main pair's violation shrinks with refinement. This finite obstruction leaves open whether it disappears in the limit. [Chart theorem](paper/side_kernel.tex) · [All 152 bounds](results/seam_bounds.csv)
-
-## What survives a change of scale?
-
-A common object runs through the study. Cut a region out of a physical system. Record its response to every allowed exterior. Joining two regions then becomes a calculation on their boundaries. Two internal states can be merged exactly if every allowed exterior gives the same response. Which states survive depends on what the experiment asks.
-
-On a recursive graph, three connections can be enough. On an ordinary planar cut the linear dimension needed to preserve all polymer connections grows exponentially. This distinction explains both an exact shortcut and a limit on compressing it. [Gluing and rank](paper/operators.tex) · [Recursive polymer](paper/hierarchy.tex) · [Time and length](paper/clocks.tex)
-
-| A second prospective test | Result |
-| --- | --- |
-| [Can one loop gas predict three others?](FOLLOWUP.md) | On a new doubling from 20 to 40, the maximum ratio discrepancy from the frozen forecast was 0.040% at the specified numerical setting and 0.0564% at higher precision. The tensor approximation has no proved truncation bound. [Scores](results/doubling_scores.csv) · [Sensitivity](results/doubling_precision.csv) |
-| [Can three children and six give the same critical curve?](output/pdf/critical-laws.pdf) | An exact calculation from local activation tables predicts a fourth-root law in both trees. At 1,048,576 updates, all 18 scaled responses were within 0.45% of the nine common predictions. [Forecast record](https://github.com/nazeeh111/open-mathematics/blob/cb3570eea00a3dc2a2be9ba965e380a9e887c7fc/problems/critical-transport/FOLLOWUP.md) · [Bounds](results/flow_scores.csv) |
-| Can four local measurements locate polymer transitions? | Three magnetic correlations and a killed return, together with the wiring, determine the effective weights in a recursive family. All 69 rational comparisons agree on graphs up to 2,187 sites. [First set](results/sensor_check.csv) · [Changed wiring](results/aligned_check.csv) |
-| When do microscopic details remain visible? | Two return measurements enter a finite-volume magnet in dimensions three through five. The first surviving correction changes with dimension. [Derivation](paper/sphere.tex) · [276 interval checks](results/sphere_certificate.csv) |
-
-The second set of public forecasts followed exploratory work on other sizes. Protocols identify which predictions were prospective, which analyses used previous outcomes and which calculations were precision checks. [Experiment guide](verification.md)
-
-## The same couplings, 3,344 times the width
-
-[**Try the 48-seam experiment**](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/critical-transport/Seams.html) · [Read the 21-page paper](output/pdf/layered-magnets.pdf) · [Run the short rational calculation](src/forty_eight.py)
-
-Take a honeycomb Ising strip with alternating strong and weak couplings between its rows. Put a spin at the lower edge and measure its correlation with each spin along the upper edge. Divide by the sum to get a distribution of horizontal position. Its standard deviation is the width.
-
-![Alternating strong and weak seams compared with 24 strong followed by 24 weak. The relative response width rises steeply after the central 24 seams are rearranged. The total correlation remains the square root of five.](media/sorted-seams.png)
-
-In the model above, sorting **48 of the 16,777,216 seams** multiplies the width by **3,344.37**. The total correlation remains exactly $\sqrt5$. The calculation uses exact fractions. No column with millions of spins has to be enumerated. Download [Seams.html](Seams.html) to change the size and the ordering yourself.
-
-Why does changing so little matter? A walk through an alternating pattern can approach the exit without crossing a long unfavorable stretch. Put the stronger seams together and the walker can spend a very long time going back and forth. Each extra move contributes to its horizontal spread. In this family a contiguous change of order becomes relevant around the logarithm of the number of rows. The paper derives that threshold, identifies the possible limiting profiles and gives a construction for a prescribed list of surviving scales.
-
-## A walk predicts a magnet
-
-On a straight infinite strip, let a walk try one of three directions with equal probability. At the lower boundary, record where it tries to leave. At a rejected upper exit, let it stay with probability 2/3 or move one boundary site left or right with probability 1/6 each. Multiply the probability of a specified lower exit by $\sqrt3$. Across 220 pairs this [prediction of the free Ising correlation](STRIP.md) agreed with independent spin sums to within $1.2\cdot10^{-15}$.
-
-**What failed for the polymer?** We [committed the next predictions](https://github.com/nazeeh111/open-mathematics/blob/05bfd72775131193b55faf504ecaba38e42ce263/problems/critical-transport/STRIP.md) before counting the new polymer bridges. At 12 rows the mean square of the slope was 0.78504 for whole bridges and 5.31691 for the pieces between single crossings. The combined rule missed the 5% target with a worst error of 5.3624%. The walk alone did better at 2.6867%. The measured ratio of the two moments rose from 4.1675 at two rows to 6.9090 at sixteen. The continuum value of seven motivates this comparison. [Enclosures](results/strip_bounds.csv) · [Scores](results/strip_scores.csv)
-
-**Eleven walk readings predicted 72 magnetic responses.** We [recorded the forecasts publicly](https://github.com/nazeeh111/open-mathematics/blob/a316cd7a59a327d314508e7ae4f5e4b245193c4d/problems/critical-transport/LAYERS.md) before the spin calculation. The hidden variables were six row couplings and five seam couplings. After exact reconstruction, the forecasts covered two-spin correlations and four-spin covariances, even after adding a row or weakening a seam. The separate spin calculation bounds every absolute error in the published decimals by $4.509\cdot10^{-15}$. The walk inputs were synthetic and exact. The reconstruction can be ill-conditioned with noise.
-
-[Read the test](LAYERS.md) · [All forecasts](results/layer_predictions.csv) · [Certified intervals](results/layer_bounds.csv) · [Independent integer calculation](src/layer_certificate.py) · [Show the answers one at a time](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/critical-transport/Seams.html)
-
-## What the three powers would mean
-
-Let $R_0$ be the probability of polymer avoidance. In a simply connected domain with two fixed, regular boundary points, let $Q$ be the ratio of boundary excursion kernels after and before cutting out the obstacle. It measures how the geometry changes the intensity of excursions between the two ends.
+Delete an obstacle attached to the boundary, away from two fixed endpoints. Let $R_0$ be the polymer avoidance probability, $R_w$ the after-to-before ratio of killed-walk Green functions and $R_1$ the corresponding ratio of free Ising correlations. Let $Q$ be the ratio of continuum excursion kernels. The proposed limit is
 
 $$
-R_0^8,\qquad R_w^5,\qquad R_1^{10}\quad\longrightarrow\quad Q^5.
+   R_0^8,\qquad R_w^5,\qquad R_1^{10}\quad\longrightarrow\quad Q^5 .
 $$
 
-**The polymer part of this statement remains conditional.** The report derives the walk and magnet limits for the stated regular approximations. It gives two sufficient conditions for the polymer, including a reduction to cancellation of an oscillating winding sum under explicit finite-estimate inputs. The crosscut argument addresses traversal order under those assumptions. Proving the required cancellation for the needed family of polygons remains an open step.
+The [walk and magnet arguments](paper/planar.tex) apply to regular approximations with matching endpoint neighborhoods. **The polymer limit is unproved.** The strip result discards horizontal positions. The [final attempt](POSITION.md) proves that a specific way of retaining position breaks the commuting transfer calculation already at four sites. The [handoff](HANDOFF.md) identifies a spatial cancellation estimate that would justify reopening the problem.
 
-At a microscopic wall, some deletions cost exactly zero for the magnet and the polymer while carrying a limiting fraction $(3-\sqrt3)/6$ of the walk's logarithmic response. Even if a macroscopic identity holds, an argument that demands agreement at each deletion can fail. [Local identities and moving wall](paper/defects.tex) · [Measurements](results/wall_summary.csv)
+[![One sampled self-avoiding path and two comparisons across all 256 patterns of visits to eight regions.](media/eight-probes.png)](paper/words.tex)
+
+On a centered 992-site lattice the blend $R_1^{3/4}R_w^{1/4}$ predicted the full law of visits to eight regions with maximum event error **0.480 percentage points**. The walk alone missed by 3.764 and the magnet alone by 2.888. Adding information about which side of the path contains two points broke the prediction. **98 of 1,024 weights became negative.** An [integer certificate](results/side_obstruction.json) and [proof](paper/sides.tex) keep that failure reproducible.
+
+[Download the six experiments](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/critical-transport/Lab.html) · [Inspect all patterns](results/words.csv) · [Review the prospective side test](FORECAST.md) · [See the local discrepancy](paper/defects.tex)
+
+## Which microscopic details survive?
+
+Record a block's response to each allowed exterior. Two internal states can be merged exactly if every exterior gives the same answer. [Boundary composition](paper/operators.tex) makes this criterion computable on some graphs. For general planar polymer connections the number of linear coordinates needed to retain every formal response grows exponentially.
+
+| Question | Result and limitation |
+|---|---|
+| Can a walk reconstruct a magnet? | [Eleven exact readings](LAYERS.md) gave 72 magnetic predictions, checked to within $4.509\cdot10^{-15}$ by integer bounds. The inverse problem can be unstable with noise. |
+| Does the order of layers matter? | [Reorder 48 seams](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/critical-transport/Seams.html) in a magnet with 16,777,217 rows. Total transmission stays fixed while the width grows by a factor of 3,344.37. [Exact calculation](src/forty_eight.py) |
+| Does the blend recover sideways motion? | At twelve rows it [missed a 5% slope target](STRIP.md) with worst error 5.3624%. |
+| Can one loop gas predict others? | [Prospective tests](FOLLOWUP.md) are sensitive to tensor truncation. There is no proved truncation bound. |
+| Can local rules predict a transition? | [Two activation models](output/pdf/critical-laws.pdf) give the same fourth-root law. The calculation requires specified recursion hypotheses. |
+| What changes in higher dimensions? | [A spherical magnet](paper/sphere.tex) has dimension-dependent corrections. [276 checks](results/sphere_certificate.csv) bound its finite responses. |
 
 ## Choose a paper
 

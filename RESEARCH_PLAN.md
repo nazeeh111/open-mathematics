@@ -1380,6 +1380,8 @@ Does every finite loopless multigraph of maximum degree at most three admit a pr
 
 **Open question.** Cut a boundary obstacle out of a simply connected domain, away from two marked ends. Measure the probability of polymer avoidance. Then take after-to-before ratios for expected visits by a killed walk and for the free boundary spin correlation. Do the eighth, fifth and tenth powers, respectively, approach the same limit as the honeycomb mesh shrinks?
 
+**Research assessment.** The height calculation discards horizontal positions. A [four-site proof](problems/critical-transport/POSITION.md) rules out a particular local way to recover them in the commuting transfer family. The [handoff](problems/critical-transport/HANDOFF.md) states the spatial estimate needed to advance the fixed-endpoint problem.
+
 **Finite evidence.** A forecast for eight visit bits works well, but adding two side bits produces negative predicted probabilities. The [public side forecast](problems/critical-transport/FORECAST.md) predates those counts. A separate [forecast for three loop weights and two activation models](problems/critical-transport/FOLLOWUP.md) tests which corrections survive a change of scale.
 
 **What survives a change of scale?** A [positive walk representation](problems/critical-transport/output/pdf/layered-magnets.pdf) determines transmission in a layered Ising magnet. [Eleven exact walk readings](problems/critical-transport/LAYERS.md) predict 72 magnetic responses, checked by [integer bounds](problems/critical-transport/results/layer_bounds.csv). A [separate test on polymer bridges](problems/critical-transport/output/pdf/lattice-bridges.pdf) missed its 5% target at twelve rows.

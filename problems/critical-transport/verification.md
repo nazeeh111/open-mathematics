@@ -14,6 +14,10 @@ make stored
 
 The first script verifies two exact rational variances in a 16,777,217-row system. The second compares all 72 published predictions with spin bounds. The third checks how the predicted visit probabilities sum over events. It adds the probabilities of the disjoint patterns directly and checks every one of the 3,072 records. It also reads the integer bounds. The fourth recomputes the scores from the visit and side tables, including every conditional correlation, re-evaluates the 152 bounds from the dyadic seam weights and checks all the examples used in the lab. The last two check the critical laws and the loop comparison. `make stored` runs these checks, checksums, scheduled case counts and additional consistency tests. These commands use archived inputs. To recompute the inputs themselves, see below.
 
+## A self-contained obstruction
+
+Run `make position` or `python3 -B src/position_obstruction.py`. Only the standard library is needed. This is also part of `make audit`. The [four-site proof](POSITION.md) explains why the integral calculation certifies the unweighted commutator for arbitrary nonzero spectral parameter, and why two rank lower bounds yield an exact contradiction over the complex numbers. The expected ranks are 38 for the independent null directions, 239 for the derivative map and 240 with the prescribed derivative adjoined. The obstruction is restricted to the family defined there.
+
 ## Numbers to check first
 
 | Question | Where to look | Expected result |
@@ -131,6 +135,25 @@ The first command uses the standard library to verify the frozen inputs, reprodu
 
 The third command builds a new directory under `replays`. It regenerates both magnetic and walk input tables, the binomial forecasts and 40 selected checks, with no polymer measurements copied from the recorded tables. It also keeps the submitted forecast decimals for scoring. Compare `new_forecasts.csv` with `results/level_forecasts.csv` and `regular_sample.csv` with the first 16 rows of `results/level_masses.csv`. Different floating-point libraries can change the last digits of regenerated input weights.
 
+To check the largest regular crossing mass by a second formula, run this from the project root. It differentiates the arch polynomial at a flat row. The main calculation used an oblique projection. Both use the same integer interval primitives. This slower check compares one height with the stored intervals and does not repeat all the intermediate heights.
+
+```sh
+PYTHONPATH=src python3 -B - <<'PY'
+from angle_mass import calculate
+from fractions import Fraction
+from csv import DictReader
+m, B = calculate([60] * 128, 2784)
+for path, size, prefix, pair in [
+    ('arch_series', 'rows', '', m), ('level_masses', 'height', 'B_', B)
+]:
+    with open('results/' + path + '.csv') as f:
+        row = next(r for r in DictReader(f) if int(r[size]) == 128)
+    lo, hi = [Fraction(row[prefix + k]) for k in ('lo', 'hi')]
+    assert lo <= pair[0] <= pair[1] <= hi
+    print(path, 'enclosed')
+PY
+```
+
 For the complete computation, use a separate name with `--through levels`. This runs all new strip computations in dependency order, including the 16-row transfer, 256-row moment, the two systems of equations for the equal-height experiment, all four differences through 128 and the independently measured distributions of the largest gap. The largest integer and direct-state computations take substantially longer than the small tests. A completed stage is checked against a digest on `--resume`. A stage interrupted inside its linear solve must be recomputed. The short test and full run use different schedules, so use different directory names.
 
 | Record before the test | Calculation | Results |
@@ -165,7 +188,7 @@ The last two protocols specify new observables calculated from already known sin
 
 - The transfer sums all admissible configurations at the stated finite sizes. It uses floating arithmetic unless explicitly identified as integer or rational. The eight-probe error enclosures assume the IEEE behavior specified in the paper. The dyadic seam proof and the negative two-obstacle result use integer comparisons. The latter uses sparse floating solves only to propose vectors and checks residuals with integers.
 - Larger signed tensor contractions have no proved bound on accumulated truncation error. Increasing the cap provides a sensitivity test. In one height calculation the sign of the excess kurtosis changed. The absolute boundary amplitude prediction at loop weight two missed by more than 10% even though the normalized profiles were close.
-- An independent AI reader examined selected earlier proof sections, including the continuum Gaussian and bounded-label arguments, the spherical comparison and an earlier form of the boundary inequalities. Later extensions, the ordered-crosscut argument, bridge transform, side-and-length calculation and symbolic activation results do not have that independent reading. Computational reproduction and proof checking are distinct. These manuscripts have no external peer review or formal verification.
+- Earlier proof checks covered selected sections, including the continuum Gaussian and bounded-label arguments, the spherical comparison and an earlier version of the boundary inequalities. The ordered-crosscut argument, bridge transform, side-and-length calculation, symbolic activation results, new strip paper and position obstruction lack a separate independent reading. Numerical reproducibility is distinct from proof review. These manuscripts have no external peer review or formal verification.
 - The continuum statements rely on the cited SLE and CLE constructions and estimates. The endpoint theorem treats specified preprint estimates as hypotheses. A phase diagram for arbitrary physical systems and the unrestricted planar scaling limits are outside the proved results.
 
 [Return to the study](README.md) · [Source references](paper/references.tex) · [File checksums](SHA256SUMS)

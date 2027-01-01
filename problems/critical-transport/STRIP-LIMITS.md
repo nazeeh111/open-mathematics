@@ -1,6 +1,6 @@
 # Which levels does a critical polymer cross just once?
 
-[**Read the paper**](output/pdf/strip-universality.pdf) · [**Download the interactive experiment**](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/critical-transport/Levels.html) · [**Check all 8,001 pairs**](LEVELS.md) · [**Reproduce the calculations**](verification.md#strip-limits)
+[**What remains open**](HANDOFF.md) · [**Read the paper**](output/pdf/strip-universality.pdf) · [**Download the interactive experiment**](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/critical-transport/Levels.html) · [**Check all 8,001 pairs**](LEVELS.md) · [**Reproduce the calculations**](verification.md#strip-limits)
 
 Take a self-avoiding walk on the honeycomb lattice. It starts at the bottom of a strip and ends anywhere on top. A short path generally weighs more than a long one. The rule for the weight comes from the critical fugacity. We sum over all lengths.
 
@@ -8,7 +8,7 @@ Mark the levels where the path crosses just once. A mark splits the path into tw
 
 ![One 32-row illustration, followed by measured results at 128 rows for five forecasts.](media/strip-prediction.png)
 
-**The proposed theorem identifies the limiting set of heights.** It has the same law as the corresponding heights of a particular continuum random curve, a strip Schramm–Loewner evolution with parameter 8/3 and a random upper endpoint. It also has a construction from an ordinary walk on the integers. The argument controls the entire closed set and its normalized counting measure. It does not recover the shape of the planar path or its winding.
+**The proposed theorem identifies the limiting set of heights.** It has the same law as the corresponding heights of a particular continuum random curve, a strip Schramm–Loewner evolution with parameter 8/3 and a random upper endpoint. It also has a construction from an ordinary walk on the integers. The lattice argument gives joint convergence of the closed set and its normalized counting measure. The comparison with the continuum curve identifies the law of the set. It does not recover the shape of the planar path or its winding.
 
 This is a working paper for independent scrutiny. Its proofs use the finite integrable identities and bounds listed [below](#what-the-argument-uses). The numerical checks test particular consequences. They cannot certify a limiting argument.
 
@@ -18,7 +18,7 @@ A fair walk on the integers is back at zero after $2n$ steps with probability
 
 $$ q_n=\binom{2n}{n}/4^n. $$
 
-Take $w_n=\sqrt{q_n}$. There is an honest probability law for positive integer gaps with renewal probabilities $w_n$. Start at zero, keep adding independent gaps, condition on hitting $N$ and divide all the marked positions by $N$. This one-dimensional construction has the same limiting set of marks as the critical polymer.
+Take $w_n=\sqrt{q_n}$. There is an honest probability law for positive integer gaps with renewal probabilities $w_n$. Start at zero, keep adding independent gaps, condition on hitting $N$ and divide all the marked positions by $N$. The working proof gives this one-dimensional construction and the polymer the same limiting law for their sets of marks.
 
 **Why call it a square root?** Take two independent copies of the construction and keep only the positions where both have a mark. At every finite size the result is exactly the zero times of an ordinary walk conditioned to return. At the continuum limit the common heights of two independent polymer sets are the zeros of a Brownian bridge. The proof checks the passage to intersections, a step which can fail for converging closed sets.
 
@@ -30,7 +30,7 @@ The construction made a [public forecast of the widest uncut piece](https://gith
 | Predicted chance of a piece taller than half the strip | 14.0786% | 41.2833% |
 | Calculated probability | 12.8561% | 35.1692% |
 
-Both cumulative comparisons passed a 10-point target. The two-polymer half-strip forecast missed the separate 6-point target. Its continuum prediction of 41.4214% missed too. [Walk-only program](src/root_predict.py) · [Polymer calculation](src/root_measure.py) · [All scores](results/root_scores.csv) · [Proof of the intersection law](paper/edge_root.tex)
+Both cumulative comparisons passed a 10-percentage-point target. The two-polymer half-strip forecast missed the separate 6-percentage-point target. Its continuum prediction of 41.4214% missed too. [Walk-only program](src/root_predict.py) · [Polymer calculation](src/root_measure.py) · [All scores](results/root_scores.csv) · [Proof of the intersection law](paper/edge_root.tex)
 
 ## One in seven
 
@@ -79,7 +79,7 @@ In the [equal-height test](notes/harmonics-protocol.md) the variation between th
 
 ## A failed prediction with an exact identity behind it
 
-Start two paths at neighboring ports. One may return to a more distant starting-side port. The other must reach the opposite edge. A finite identity relates their disjointness to the mass of two disjoint crossings. The resulting infinite half-plane avoidance probability is $1-1/\sqrt2$.
+Start two paths at neighboring ports. One may return to a more distant starting-side port. The other must reach the opposite edge. A finite identity relates their disjointness to the mass of two disjoint crossings. In the half-plane, draw a critical arch conditioned to return to the right. From one port past its end, start an independent infinite bridge built from irreducible pieces. Their probability of avoiding each other is $1-1/\sqrt2$.
 
 Both [original scale predictions](notes/neighbors-protocol.md) missed by 29.06% against a 5% tolerance. The conversion omitted one factor from an outer-row turn. A later proof gives the corrected limiting coefficient. Its finite discrepancy was 1.22%. The correction came after the measurements. [Counting argument](paper/edge_neighbors.tex) · [Corrected amplitude](paper/edge_memory.tex) · [Both records](results/neighbors_scores.csv)
 

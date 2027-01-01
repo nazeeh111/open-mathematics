@@ -9,7 +9,7 @@ NAME='critical-transport'
 PDF={'critical-transport','nesting-fields','common-loops','ordered-walks','bridge-slopes',
      'strip-universality','layered-magnets','lattice-bridges','critical-laws','side-length','boundary-order','endpoint-stability','finite-restriction'}
 def collect():
-    files={Path(k) for k in ['.gitignore','README.md','FORECAST.md','FOLLOWUP.md','STRIP.md','LAYERS.md','STRIP-LIMITS.md','LEVELS.md','Levels.html','verification.md','Lab.html','Seams.html','requirements.txt','Makefile']}
+    files={Path(k) for k in ['.gitignore','README.md','HANDOFF.md','POSITION.md','FORECAST.md','FOLLOWUP.md','STRIP.md','LAYERS.md','STRIP-LIMITS.md','LEVELS.md','Levels.html','verification.md','Lab.html','Seams.html','requirements.txt','Makefile']}
     for sub,extensions in [('src',{'.cpp','.py','.hpp','.sh'}),('lab',{'.css','.html','.js','.mjs'}),
             ('results',{'.csv','.json','.sha256','.jsonl','.txt'}),('paper',{'.tex'}),('figures',{'.pdf'}),('media',{'.png'})]:
         for f in (P/sub).iterdir():
