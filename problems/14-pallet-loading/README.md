@@ -8,11 +8,28 @@
 
 [![A 17 by 11 pallet. Two vertical lines select ten tiles. A horizontal line through the vacancy selects two more. The completed packing has 31 tiles.](marked-example.svg)](marked-lines.md)
 
-[Replay the 132 data bits](marked-lines.md) · [Read the proof](marked-lines.pdf) · [Try a forced row exchange](https://nazeeh111.github.io/research/pallet-loading/#exchange-rows) · [See all papers and source archives](PAPERS.md)
+[Replay the 132 data bits](marked-lines.md) · [Inspect the Lean proof](lean/marked-sweep.md) · [Read the proof](marked-lines.pdf) · [Try a forced row exchange](https://nazeeh111.github.io/research/pallet-loading/#exchange-rows) · [See all papers and source archives](PAPERS.md)
 
 **How general is this?** Divide by the greatest common divisor of the tile sides and round the scaled pallet sides down. Let $K$ be the area left after subtracting the requested tiles in these units. Every yes instance has a [certificate of $O((K+1)^2)$ bits](marked-lines.pdf). The verifier runs in polynomial time in the input and certificate lengths. This handles two exponentially large walls when $K$ is polynomial in the input length. The obstruction is that $K$ itself can be exponential.
 
 A [second method](phase-strands.md) skips whole intervals between vertical cuts. When a scaled wall is shorter than the scaled tile area it needs only $O((K+1)\log(K+2))$ extra bits. With no restriction on the walls, a separate column search gives a decision in $L^{O(1)}+2^{O((K+1)^{3/2})}$ bit operations, where $L$ is input length.
+
+## When does one empty square fit?
+
+With $3\times4$ tiles, a width of 649 leaves room by area for just one vacant square at either height below. The columns give different answers.
+
+| Height | Count tested | Result |
+|---:|---:|---|
+| 25 | 1,352 | Fits. The ten bits `0100000101` tell the verifier how to place the vacancy. |
+| 13 | 703 | Impossible. The forced stacks would need height 25. |
+
+[See why the ten bits suffice](vacancy-columns.md) · [Move the vacancy](https://nazeeh111.github.io/research/pallet-loading/#vacancy-word) · [Read the paper](vacancy-columns.pdf) · [Check the word](clean_columns.py)
+
+When the pallet is sufficiently wide and some horizontal vacancy residue is absent for each tile length, [the arithmetic test](vacancy-columns.md#what-the-test-covers) uses $O(K\log(K+2))$ bits. It requires no vertical vacancy coordinates. This applies in particular for positive waste below the smaller coprime tile length.
+
+Two openings in a strip can be [joined without scanning the strip](single-spare.md) under a condition on the height, with the two opening ranks specified. A [separate reader](bit-probes.md) gives direct access to a path label with more than 442 quintillion syllables.
+
+Three related results explain how a verifier can recover information omitted from a packing. A [four-sided window](four-sides.md) needs only logical conditions on pairs of order choices. [Two plane graphs](reading-transport.md) record the effect of walks between boundary and vacancy corners. [An explicit tiling algorithm](boundary-labels.md) handles a single rectangular hole for the stated tile and hole dimensions.
 
 ## How short can a packing proof be?
 
@@ -112,6 +129,12 @@ Each link in the first column opens the paper, followed by its LaTeX source and 
 
 | Paper and source | Result |
 |---|---|
+| [Reading paths in punctured rectangle tilings in polynomial bit time](bit-probes.pdf) · [TeX](bit-probes.tex) · [Archive](bit-probes-arxiv.tar.gz) | [Read the example and replay the verification](bit-probes.md) |
+| [Joining two openings in a strip tiled by rectangles](single-spare.pdf) · [TeX](single-spare.tex) · [Archive](single-spare-arxiv.tar.gz) | [Read the example and replay the verification](single-spare.md) |
+| [Four sides](four-sides.pdf) · [TeX](four-sides.tex) · [Archive](four-sides-arxiv.tar.gz) | [Order rules](four-sides.md) for filling a window with both lengths below the tile area. |
+| [Path labels](transport.pdf) · [TeX](transport.tex) · [Archive](transport-arxiv.tar.gz) | [One description](reading-transport.md) of the labels of all walks between boundary and vacancy corners. |
+| [Boundary labels](boundary-labels.pdf) · [TeX](boundary-labels.tex) · [Archive](boundary-labels-arxiv.tar.gz) | An [explicit tiler](boundary-labels.md) for several one-hole cases and a sharp threshold for interleaving on one column. |
+| [What vacancy counts determine](vacancy-columns.pdf) · [TeX](vacancy-columns.tex) · [Archive](vacancy-columns-arxiv.tar.gz) | In sufficiently long strips, the [counts alone](vacancy-columns.md) suffice under a condition on residues. |
 | [Marked lines](marked-lines.pdf) · [TeX](marked-lines.tex) · [Archive](marked-lines-arxiv.tar.gz) | Quadratic in the allowed waste, including a [reader for all five original inputs](marked-lines.md). |
 | [What a vertical cut tells us](phase-strands.pdf) · [TeX](phase-strands.tex) · [Archive](phase-strands-arxiv.tar.gz) | The number of rectangular holes and transfers controls the word length. [Replay both types of record](phase-strands.md). |
 | [Uniform tiling in two orientations](uniform-stairs.pdf) · [TeX](uniform-stairs.tex) · [Archive](uniform-stairs-arxiv.tar.gz) | A [boundary algorithm](uniform-stairs.md) fills finite cell regions with connected complement. Its polynomial bound in the explicit area allows both tile lengths to vary. |

@@ -22,6 +22,8 @@ The observed lines reach the boundary directly or through another observed line.
 
 The certificate describes the decision and, on the geometric branch, a kernel completion that can be lifted to a packing in original coordinates. Unobserved tiles may change. The lower bound in Section 6 concerns the number of bits used by this particular encoding for a supplied packing.
 
+The [Lean replay](lean/marked-sweep.md) proves the 132-bit encoding and checks a physical completion with all 31 rectangles. It also proves that the optimum is 31 for real placements with rotations.
+
 ## Running the reader
 
 The five numbers can be written in decimal or with a `0b` prefix for binary. For example, the command below checks 31 copies of a 2 by 3 tile in a 17 by 11 pallet.

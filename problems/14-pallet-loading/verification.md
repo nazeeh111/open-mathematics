@@ -2,6 +2,26 @@
 
 [Orientation counts and benchmark replay](replay-counts.md) · [Geometric constructions](replay-geometry.md) · [Lean theorem index](lean/README.md) · [Status and attribution](prior-work.md)
 
+## Checking the gap and boundary results
+
+The examples below use Python 3.10 or newer with assertions enabled. Run from this directory. Each guide includes the assumptions of the corresponding theorem.
+
+| Example | What to check | Guide |
+|---|---|---|
+| One square in a strip of width 649 | Try all possible ten-bit strings, then replay the accepted records as physical placements. | [Vacancy counts](vacancy-columns.md) |
+| A window with four lists of contacts | The order comparisons on the 28 by 27 window allow twelve of sixteen orders. | [Four sides](four-sides.md) |
+| Two height-12 openings | Test the arithmetic clauses and recover whole spans of equal columns. The two opening ranks are fixed. | [Single spare period](single-spare.md) |
+| An interior rectangular hole | Compare the labeled algorithms with explicit search. | [Boundary reader](boundary-labels.md) |
+| Walks from a corner | Read labels from a graph, then compare direct and compressed word calculations. | [Path records](reading-transport.md) · [Binary queries](bit-probes.md) |
+
+~~~sh
+python3 -B audit_vacancy_columns.py
+python3 -B single_spare.py
+python3 -B probe_shells.py --large
+~~~
+
+The formal record covers [recovery of marked profiles](lean/marked-sweep.md), [a bit reader](lean/marked-bits.md), [four-sided local conditions](lean/cell-lean.md) and [the delay implication](lean/ClockBarrierCheck.lean). It does not yet give a Lean proof of any unrestricted complexity classification.
+
 ## From twelve tiles to thirty-one
 
 [Run the reader](marked-lines.md) · [Check the completion algorithm](uniform-stairs.md) · [Decode the row exchange](phase-strands.md) · [Formal scope](lean/README.md#orders-and-vertical-cuts)

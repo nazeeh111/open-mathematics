@@ -4,7 +4,7 @@ Run these commands in this directory with Lean 4.19.0 and Lake. The compiled
 cache is optional and avoids building the Mathlib imports locally.
 
 ```sh
-lake exe cache get Mathlib.Algebra.BigOperators.Fin Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.Algebra.Group.Basic Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Algebra.Order.Floor.Ring Mathlib.Data.Finset.Prod Mathlib.Data.Finset.Lattice.Fold Mathlib.Data.Fintype.BigOperators Mathlib.Data.Fintype.EquivFin Mathlib.Data.Fintype.Prod Mathlib.Data.Fintype.Sum Mathlib.Data.Fintype.Sigma Mathlib.Algebra.BigOperators.Group.Finset.Sigma Mathlib.Order.WellQuasiOrder Mathlib.Data.Int.Basic Mathlib.Data.Int.GCD Mathlib.Data.Int.ModEq Mathlib.Data.List.Basic Mathlib.Data.Nat.GCD.Basic Mathlib.Data.Nat.ModEq Mathlib.Data.Real.Archimedean Mathlib.Data.ZMod.Basic Mathlib.Tactic.Linarith Mathlib.Tactic.LinearCombination Mathlib.Tactic.NormNum Mathlib.Tactic.Ring
+lake exe cache get Mathlib.Algebra.BigOperators.Fin Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.Algebra.Group.Basic Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Algebra.Order.Floor.Ring Mathlib.Data.Finset.Prod Mathlib.Data.Finset.Lattice.Fold Mathlib.Data.Fintype.BigOperators Mathlib.Data.Fintype.EquivFin Mathlib.Data.Fintype.Prod Mathlib.Data.Fintype.Sum Mathlib.Data.Fintype.Sigma Mathlib.Algebra.BigOperators.Group.Finset.Sigma Mathlib.Order.WellQuasiOrder Mathlib.Data.Int.Basic Mathlib.Data.Int.GCD Mathlib.Data.Int.ModEq Mathlib.Data.List.Basic Mathlib.Data.Nat.Find Mathlib.Data.Nat.GCD.Basic Mathlib.Data.Nat.ModEq Mathlib.Data.Real.Archimedean Mathlib.Data.ZMod.Basic Mathlib.Tactic.Linarith Mathlib.Tactic.LinearCombination Mathlib.Tactic.NormNum Mathlib.Tactic.Ring
 lake build
 ```
 
@@ -13,7 +13,7 @@ fails to launch with a `__DATA_CONST` error, run the cache tool through Lean:
 
 ```sh
 lake build +Cache.Main
-lake env lean --run .lake/packages/mathlib/Cache/Main.lean get Mathlib.Algebra.BigOperators.Fin Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.Algebra.Group.Basic Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Algebra.Order.Floor.Ring Mathlib.Data.Finset.Prod Mathlib.Data.Finset.Lattice.Fold Mathlib.Data.Fintype.BigOperators Mathlib.Data.Fintype.EquivFin Mathlib.Data.Fintype.Prod Mathlib.Data.Fintype.Sum Mathlib.Data.Fintype.Sigma Mathlib.Algebra.BigOperators.Group.Finset.Sigma Mathlib.Order.WellQuasiOrder Mathlib.Data.Int.Basic Mathlib.Data.Int.GCD Mathlib.Data.Int.ModEq Mathlib.Data.List.Basic Mathlib.Data.Nat.GCD.Basic Mathlib.Data.Nat.ModEq Mathlib.Data.Real.Archimedean Mathlib.Data.ZMod.Basic Mathlib.Tactic.Linarith Mathlib.Tactic.LinearCombination Mathlib.Tactic.NormNum Mathlib.Tactic.Ring
+lake env lean --run .lake/packages/mathlib/Cache/Main.lean get Mathlib.Algebra.BigOperators.Fin Mathlib.Algebra.BigOperators.Ring.Finset Mathlib.Algebra.Group.Basic Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Algebra.Order.Floor.Ring Mathlib.Data.Finset.Prod Mathlib.Data.Finset.Lattice.Fold Mathlib.Data.Fintype.BigOperators Mathlib.Data.Fintype.EquivFin Mathlib.Data.Fintype.Prod Mathlib.Data.Fintype.Sum Mathlib.Data.Fintype.Sigma Mathlib.Algebra.BigOperators.Group.Finset.Sigma Mathlib.Order.WellQuasiOrder Mathlib.Data.Int.Basic Mathlib.Data.Int.GCD Mathlib.Data.Int.ModEq Mathlib.Data.List.Basic Mathlib.Data.Nat.Find Mathlib.Data.Nat.GCD.Basic Mathlib.Data.Nat.ModEq Mathlib.Data.Real.Archimedean Mathlib.Data.ZMod.Basic Mathlib.Tactic.Linarith Mathlib.Tactic.LinearCombination Mathlib.Tactic.NormNum Mathlib.Tactic.Ring
 lake build
 ```
 
@@ -51,6 +51,16 @@ coordinates give a real packing.
 The generic equivalence and thin-pallet lemma can also be checked
 independently using `lean PalletLoading.lean` with the bundled `Std`
 library.
+
+## From real packings to marked lines
+
+[The marked-column proofs](marked-sweep.md) start from an arbitrary real packing with coprime tile sides and recover the profiles for every choice of marked columns on one integral representative. This uses the original disjoint-interior predicate. A separate [soundness theorem](MarkedFinish.lean) transfers a physically checked completion on the geometric kernel back to the original five inputs.
+
+[The 31-tile example](MarkedThirtyOne.lean) verifies the actual 132 data bits plus padding. [The bit reader](marked-bits.md) parses all 17 bytes and rejects an altered padding bit. The two columns and the short row recover twelve tiles. Lean checks nineteen more explicitly and proves that $n$ copies of a $2\times3$ tile fit in $17\times11$ exactly when $n\le31$.
+
+[Four-sided windows](cell-lean.md) formalizes the binary tests, the local coverage calculation and the virtual rows used in the [paper](../four-sides.pdf). The [checks on the geometric examples](../audit_cell_lean.py) and the [virtual row tests](../audit_virtual_lean.py) compare Lean with Python. The formalization does not yet connect every comparison across varying orders to the entire global verifier.
+
+[ClockBarrier](ClockBarrier.lean) proves a necessary delay across a rectangle of comparisons given the local movement data for [two openings](../single-spare.md). [ClockBarrierCheck](ClockBarrierCheck.lean) checks the statements and dependencies. Run `python3 -B ../audit_clock_barrier.py` to replay movement records. Extracting these records from arbitrary strips and proving sufficiency are parts of the mathematical proof.
 
 ## Orders and vertical cuts
 

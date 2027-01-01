@@ -1,0 +1,1221 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.12in,includehead]{geometry}
+\usepackage{lmodern,mathtools,amssymb,booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Reading paths in punctured rectangle tilings in polynomial bit time},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\fl}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\res}[2]{[\,#1\,]_{#2}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\base}{o}
+\definecolor{ink}{HTML}{163A4D}
+\definecolor{sea}{HTML}{0C6A69}
+\definecolor{mist}{HTML}{EBF5F4}
+\definecolor{sky}{HTML}{A9D7DB}
+\definecolor{sand}{HTML}{F8E7BD}
+\definecolor{rust}{HTML}{A13E18}
+\tikzset{diagram/.style={font=\small,text=ink,line join=round,line cap=round},
+ frame/.style={draw=ink,line width=.72pt},
+ fine/.style={draw=ink,line width=.35pt},
+ wire/.style={draw=sea,line width=1.1pt},
+ run/.style={draw=rust,line width=1.5pt,preaction={draw=white,line width=2.6pt}},
+ track/.style={draw=ink,line width=.92pt,dash pattern=on 3pt off 2pt}}
+\raggedbottom
+\allowdisplaybreaks[2]
+\setlength{\emergencystretch}{1.5em}
+\setlength{\textfloatsep}{14pt plus 2pt minus 2pt}
+\setlength{\intextsep}{13pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{.87}
+\renewcommand{\bottomfraction}{.82}
+\renewcommand{\textfraction}{.10}
+\title[Reading paths in punctured tilings]{Reading paths in punctured rectangle tilings\\
+ in polynomial bit time}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{Primary 05B45, 68Q25. Secondary 52C20, 68W32}
+\keywords{Rectangular tiling, pallet loading, compressed words, interval
+pairings, normal coordinates}
+\begin{document}
+\begin{abstract}
+A grid walk across a tiled region can be read by going around
+the rectangles it meets. The resulting word in a tiling group can
+be exponentially longer than the binary description of the walk.
+We give a short record that answers all such queries between
+boundary vertices, returning reduced words as straight-line programs.
+For coprime tile sides \(a,b\), a board of width \(W\) and height
+\(H\), and \(t\) specified rectangular holes, the bit bound is
+\(O((1+t+qt)\log N)\), where \(q=\lfloor H/(ab)\rfloor\) and
+\(N=10+WH+W+H+a+b\). For unit holes the factor before \(\log N\)
+improves to \(1+t+qt/a+qt/b\).
+Both checking the record and answering queries take polynomial
+time in the supplied bit lengths. The construction uses normal
+arcs, interval pairings and compressed string equality. The checks
+certify consistent path labels. We exhibit a board where such
+labels exist but a tiling does not.
+\end{abstract}
+\maketitle
+
+\section{What can be read without listing the tiles?}
+
+Imagine walking from the lower left corner of a board to a small
+vacant square and back, circling the square once. A description of
+the walk uses just a few straight runs, even if the board is
+enormous. Suppose that whenever a run cuts a tile we take a detour
+along its sides. How many different steps must we remember?
+
+For the family in Section~\ref{sec:shell}, each of the two board
+dimensions has \(1{,}031\) binary digits in one example. The number
+of syllables in the reduced word of the loop has \(1{,}029\)
+binary digits. A program of \(11{,}290\) instructions describes
+that whole word. We give a method that works for an arbitrary
+supplied tiling. The principal issue is to answer a query without
+having to follow an exponentially long list of crossings.
+
+\subsection{Geometry and labels}
+Use positive integer board dimensions \(W,H\) and coprime integers
+\(2\le a<b\). Tiles have width and height \(a,b\) or \(b,a\).
+Also allow \(t\) specified holes, each a rectangle of positive
+integer dimensions. All positions are integral. The tiles and
+holes cover the board and have pairwise disjoint interiors.
+They may touch each other and the wall. In each hole with lower
+left corner \((x,y)\), remove the point \((x+1/2,y+1/2)\).
+This convention permits arbitrary grid walks through a hole.
+
+For each \(d=a,b\) use the group
+\[
+               G_d=\langle U,V\mid U^d=V^d=1\rangle .
+\]
+A step right gives \(U\), a step up gives \(V\), and the reverse
+steps give their inverses. The \emph{skeleton} consists of all
+tile and hole sides. Its words are read in walk order.
+In this free product a reduced word alternates nonzero powers
+of the two generators, called syllables. Exponents are recorded
+as residues in \(\{1,\ldots,d-1\}\). A \emph{straight-line program}
+for a word is a list of instructions. Each gives one syllable or
+concatenates two earlier results. We also allow an empty output.
+An earlier instruction can be used repeatedly.
+
+A query is a rectilinear grid walk \(\gamma\) specified by a list of
+vertices with binary coordinates. Its two endpoints must lie on
+the union of the board and hole perimeters. We call those the
+\emph{prescribed perimeters}. Intermediate vertices may be anywhere
+on the board. Detour along rectangle sides, keeping the homotopy
+class relative to the punctures and the fixed endpoints. The
+resulting word \(E_d(\gamma)\) is its \emph{transport}. A tile
+boundary has trivial word in \(G_d\), since one dimension is \(d\).
+Thus filling in the tile faces does not change the transport.
+A punctured hole retracts to its perimeter. This also explains
+why the detours give a well-defined value.
+
+\begin{theorem}\label{th:main}
+Let
+\[
+ P=ab,\qquad q=\fl{H/P},\qquad N=10+WH+W+H+a+b,
+\]
+and put
+\[
+ S=\begin{cases}
+  1+t+qt/a+qt/b & \text{if all holes are unit squares},\\
+  1+t+qt & \text{otherwise}.
+ \end{cases}
+\]
+Beyond the dimensions and hole positions and sizes,
+\(O(S\log N)\) bits suffice to describe both transports of any
+supplied tiling. One record works for every query.
+
+The decoder checks a record in polynomial time in the supplied
+bit lengths, including on rejection. For each accepted record it
+returns straight-line programs for the reduced words of a query
+in time polynomial in the instance, record and query bit lengths.
+These words respect concatenation, reversal and homotopy in the
+punctured board. They agree with every prescribed perimeter step
+and give the correct total displacements modulo \(d\).
+
+The construction from an actual tiling gives its exact transports
+and takes polynomial time in \(N\). The decoder need not enumerate
+the tiles, the grid steps or the crossings.
+\end{theorem}
+
+A record may be much shorter than the upper bound. The running
+time of the decoder depends on the length actually received.
+Transposition is allowed, interchanging the roles of the generators.
+In particular the smaller dimension may be used for \(H\).
+
+\begin{example}\label{ex:gap}
+Consider a \(5\times12\) board and \(3\times4\) tiles with no holes.
+The perimeter gives the identity in both groups because \(12\)
+is divisible by \(3\) and \(4\). The empty lists in the two
+moduli below pass every consistency check. Yet a horizontal line
+away from tile edges would have to fill length \(5\) by widths
+\(3\) and \(4\). Even though the area would allow five tiles,
+there is no tiling.
+\end{example}
+
+\subsection{Context}
+The numerical-size construction \cite[Sections 2--4 and 6]{Transport}
+bounds the number of arcs needed to read the tiling groups.
+Its decoder can trace every intersection. We use that construction
+to obtain short lists of substring copies and work directly with
+those lists.
+
+Directed words of colors along triangulation edges occur in
+Schaefer, Sedgwick and \v Stefankovi\v c
+\cite[Section~4.1]{SSS}. Their approach uses the algorithm of
+Plandowski and Rytter \cite[Theorem~3]{PR} for word equations
+with specified lengths. Erickson and Nayyeri \cite[Theorem~4.8]{EN}
+obtain straight-line descriptions of the sequence of edges crossed
+along a normal curve. We read along selected edges, obtaining the
+terminal labels of the arcs they meet. Section~\ref{sec:copy}
+uses specified-length equations and the string-attractor method
+of Kempa and Prezza \cite{KP}. The implementation uses the
+interval operations of Agol, Hass and Thurston \cite{AHT}
+with the revised schedule in \cite{Repair}.
+These earlier algorithms are relevant independently of tiling.
+
+For binary pallet loading the question in the Open Problems
+Project \cite{TOPP} concerns the existence of a packing. Real
+placements can be rounded down coordinatewise when tile sides are
+integral. Each containment or separation inequality has an
+integer offset. Thus one may ask for an integral packing with
+the remaining area represented by vacant unit squares.
+Example~\ref{ex:gap} explains the distinction between retaining
+path information and deciding this existence question.
+
+\section{A path to each puncture}\label{sec:probes}
+
+Fix \(d\) and abbreviate \(E_d\) to \(E\). Set \(\base=(0,0)\).
+For a grid vertex \(p=(x,y)\), let \(C_p\) go right from \(\base\)
+along the bottom wall to \((x,0)\), then straight up to \(p\).
+In this section products are group products.
+
+For a hole with lower left corner \(v\), width \(w\) and height
+\(s\), keep just the access word \(A_v=E(C_v)\). Define
+\begin{equation}\label{eq:jump}
+        L_v=A_v V^s U^w V^{-s} U^{-w} A_v^{-1}.
+\end{equation}
+This is the based word of the loop that goes to \(v\) by \(C_v\),
+goes up, right, down and left around the bottom left unit square
+of the hole, then returns by \(C_v\) in reverse. The unit circuit
+is homotopic in the hole to the full perimeter in that direction.
+
+\begin{lemma}\label{lem:comb}
+For \(i<j\), a rightward run from \((i,y)\) to \((j,y)\) contributes
+\begin{equation}\label{eq:run}
+                \prod_{\substack{v=(x,u)\\i\le x<j,\; u<y}} L_v
+\end{equation}
+to the based word, in order of increasing \(x\) and, within each
+column, decreasing \(u\). The reverse run contributes the inverse
+and each vertical run contributes the identity.
+Multiplying the contributions of a walk \(\gamma:p\to r\) gives
+\[
+               B(\gamma)=E(C_p\gamma C_r^{-1}).
+\]
+Here \(C_p\gamma C_r^{-1}\) is a query even if \(p,r\) lie off
+the skeleton.
+\end{lemma}
+\begin{proof}
+Put \(J(x,y)\) equal to the based word of one rightward step.
+Consecutive steps give the product of their based words, since
+the intermediate access paths cancel. A vertical step contributes
+the identity, and \(J(x,0)=1\). Traverse the unit square at
+\((x,y)\) in the same direction as in~\eqref{eq:jump}. Its based
+word is \(J(x,y+1)J(x,y)^{-1}\). This equals \(L_v\) at a lower
+left hole corner \(v=(x,y)\), and is trivial in every other cell.
+Starting at the bottom proves the claimed order.
+\end{proof}
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[diagram,x=.60cm,y=.53cm]
+\draw[step=1,ink!16,line width=.24pt] (0,0) grid (12,9);
+\draw[frame] (0,0) rectangle (12,9);
+\foreach \x/\y/\w/\h/\tagtext in {2/1/2/2/A,2/4/2/2/B,7/2/2/2/C,9/7/2/1/D}{
+  \draw[fine,fill=sand] (\x,\y) rectangle ++(\w,\h);
+  \fill[ink] (\x+.5,\y+.5) circle[radius=1.55pt];
+  \node[anchor=west] at (\x+.79,\y+.50) {\(\tagtext\)};
+}
+\draw[track] (0,0)--(1,0)--(1,7) (12,7)--(12,0)--(1,0);
+\draw[run,-{Stealth[length=2mm]}] (1,7)--(12,7);
+\draw[wire,dashed] (2,1)--(2,6.85) (7,2)--(7,6.85);
+\foreach \x/\y in {2/1,2/4,7/2} \fill[sea] (\x,\y) circle[radius=1.6pt];
+\foreach \x in {1,2,7,12} \node[below] at (\x,-.10) {\(\x\)};
+\node[left] at (0,7) {\(7\)};
+\node[below left] at (0,0) {\(o\)};
+\begin{scope}[xshift=7.85cm]
+\node[anchor=west] at (0,7.65) {\textbf{Reading the run}};
+\node[anchor=west] at (0,6.0) {Column 2 gives \(L_B L_A\).};
+\node[anchor=west] at (0,4.6) {Column 7 gives \(L_C\).};
+\node[anchor=west] at (0,3.2) {Hole \(D\) starts at height 7.};
+\node[anchor=west] at (0,1.23) {\(\displaystyle B(\gamma)=L_B L_A L_C\)};
+\end{scope}
+\end{tikzpicture}
+\caption{A schematic query at height seven. The dark dots are
+punctures. The two dashed vertical segments under the interior
+of the run identify the contributing columns. The dashed access
+paths close the run into a loop.}
+\label{fig:comb}
+\end{figure}
+
+\subsection{What to check for proposed words}
+For a proposal, use~\eqref{eq:jump} and~\eqref{eq:run} to define
+\(L_v\) and \(B\), even in the absence of a tiling. Require the
+exponent sums of \(A_v\) to equal the coordinates of \(v\)
+modulo \(d\). The unit-square calculation now works in reverse.
+The assignment \(B\) is invariant under cancellation of reverse
+steps and across every unit face with no puncture. These moves
+give homotopy of grid paths in the punctured board, since
+each punctured cell retracts to its sides and all remaining
+unit faces are filled.
+
+For a perimeter walk \(R\), write \(D(R)\) for the direct word of
+its runs. For each prescribed rectangle use its lower left corner
+\(v\) as its reference, using \(v=\base,\ A_{\base}=1\) for the
+board itself. At each point \(p\) of the perimeter on the grid set
+\begin{equation}\label{eq:frame}
+            F(p)=B(R)^{-1}A_vD(R),
+       \qquad R:v\longrightarrow p\text{ on the perimeter}.
+\end{equation}
+If a hole starts at \(\base\), its supplied word must agree with
+the board reference there.
+
+\begin{proposition}\label{prop:consistent}
+Check the full board circuit \(R_0\) from \(\base\) by
+\(B(R_0)=D(R_0)\). For every pair of prescribed sides with
+nonempty intersection, compare the two values in~\eqref{eq:frame}
+at one grid point of the intersection. Agreement in all tests
+makes \(F\) well defined on the prescribed perimeters. Then
+\begin{equation}\label{eq:answer}
+                    F(p)^{-1} B(\gamma) F(r)
+\end{equation}
+is a consistent answer for every query \(\gamma:p\to r\).
+For data taken from a tiling this answer is \(E(\gamma)\).
+\end{proposition}
+\begin{proof}
+On a hole circuit from its reference, multiplication of the
+unit faces gives \(B(R)=L_v=A_vD(R)A_v^{-1}\) for the chosen
+orientation. Equivalently, when the top and bottom products
+in~\eqref{eq:run} are compared, the sole extra factor in the top
+product is \(L_v\) at its beginning. No other puncture lies in
+the rectangle. For the board the circuit test supplies the same
+identity. Consequently changing the perimeter route to \(p\) by
+any number of full circuits preserves~\eqref{eq:frame}.
+
+Along a common edge from \(p\) to \(r\) either definition
+gives \(F(r)=B(pr)^{-1}F(p)D(pr)\). Agreement therefore propagates
+over the whole intersection. This identity gives the prescribed
+perimeter labels in~\eqref{eq:answer}. Cancellation of consecutive
+endpoint factors proves concatenation, and reversal and homotopy
+follow from the corresponding properties of \(B\).
+Every \(L_v\) has zero exponent sums, so the endpoint displacement
+also follows. Finally, for an actual tiling Lemma~\ref{lem:comb}
+gives \(F(p)=E(C_p)\), as desired.
+\end{proof}
+
+\section{A short description of all the access words}
+\label{sec:draw}
+
+We keep the two moduli separate. In this section let
+\(h=P/d\), let \(c=h^{-1}\) in \(\Z/d\Z\), and write
+\[
+ Z_j=U^j V^h U^{-j}\quad(j\in\Z/d\Z),\qquad
+ S_d=\min\left\{N,\,
+ \begin{cases}
+  2+t+\fl{qt/d}&\text{for unit holes},\\
+  2+t+qt &\text{otherwise}.
+ \end{cases}\right\}
+\]
+The symbol \((j,u)\) below stands for the group element
+\(Z_j^u\), with \(0\le j,u<d\).
+
+\subsection{The geometric input}
+We recall the facts used from the plane graph construction
+in~\cite[Sections 2--4 and 6]{Transport}.
+The normalized product associated to a walk from \(p\) to \(r\)
+on the skeleton is
+\[
+                       U^{p_x} E(\gamma) U^{-r_x}.
+\]
+A horizontal step now contributes the identity, and an upward
+step at abscissa \(x\) contributes \(Z_{\res{x}{d}}^c\). Here
+\(\res{x}{d}\) denotes the least nonnegative residue.
+
+The drawing represents products by crossings. An oriented strand
+of color \(j\) and weight \(u\) contributes \(Z_j^u\) when the
+strand direction followed by the direction of crossing is positively
+oriented. Otherwise it contributes the inverse. All edges meeting
+at an unmarked vertex have the same color and their outgoing
+weights sum to zero modulo \(d\). Thus the product around that
+vertex is the identity. The only marked vertices inside the
+board are its punctures.
+
+We need the following bounds and endpoint convention.
+Scale coordinates by four and put \(\epsilon=1/(100N^4)\).
+At a puncture \(z=(X,Y)\) keep the target \(z^-=(X,Y-\epsilon)\).
+There is a drawing of at most \(16S_d\) retained vertices with
+at most \(48S_d\) incident arc ends. Put a small square of
+half side \(\epsilon\) around each vertex and call the endpoints
+on the square boundaries \emph{ports}. The centers have integer
+coordinates in these units. Outside the squares the arcs are
+pairwise disjoint, join ports in pairs, and together have fewer
+than \(4N\) straight pieces. Inside a puncture square the two
+terminal rays are horizontal. Give each port its color and
+weight measured outwards from the square center. For \(v=(x,y)\)
+the lower left corner of the hole, the crossing product on \(C_v\)
+continued straight to \(z^-\) is
+\begin{equation}\label{eq:port}
+                              A_v U^{-x}.
+\end{equation}
+
+For orientation, these bounds come from collecting each side's
+vertical unit steps into a fan. On a tile of width \(d\) the two
+fans are joined by one edge of weight \(hc=1\) modulo \(d\).
+On the other orientation they balance separately. In a hole of
+height \(s\) the two fans end at its puncture, each with weight
+\(sc\) in the eastward direction. Components reaching marked
+points and those enclosing punctures are the ones to retain.
+An enclosing component with no terminal uses at least \(d\)
+distinct tiles of height \(h\) on the vertical line through the
+puncture. For unit holes such a component surrounds at least
+\(d\) punctures by flow conservation. This is the source of the
+factor \(qt/d\). Opening empty faces and suppressing vertices of
+degree two gives the bounds above. This simplification preserves
+products at the base and the targets \(z^-\). The endpoint
+convention avoids requiring that every vertex of the grid remain
+on its original side of a moved arc.
+
+\subsection{Adding the access paths}
+Use the rectangle \([-4,4W+4]\times[0,4H+4]\) outside the
+open little squares. Dissect it by the vertical sides of those
+squares, extended until they meet another square or the exterior.
+Since the horizontal projections of little squares are identical
+or disjoint, this gives rectangular gaps between the squares of
+each column and full-height strips separating those columns.
+
+For every distinct puncture abscissa \(X\) add the full vertical
+line at \(X-2\epsilon\), called a \emph{stem}. It lies in the empty
+strip immediately to the left of its square column. For each
+puncture extend its small square's bottom side to the left until
+it reaches the stem. Add \(z^-\) as a subdivision point on that
+side. Figure~\ref{fig:stems} shows this operation.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[diagram,x=1cm,y=1cm]
+\fill[mist] (0,0) rectangle (5.5,4.92);
+\draw[fine] (0,0) rectangle (5.5,4.92);
+\foreach \x in {1.35,2.13,3.69} \draw[fine] (\x,0)--(\x,4.92);
+\foreach \y in {.59,2.86}{
+  \draw[frame,fill=white] (2.13,\y) rectangle ++(1.56,1.56);
+  \draw[wire] (2.13,\y+.78)--++(1.56,0);
+  \draw[fine] (1.35,\y)--(2.13,\y);
+  \fill[ink] (2.91,\y+.78) circle[radius=2pt];
+  \fill[rust] (2.91,\y) circle[radius=1.7pt];
+  \node[right] at (3.88,\y+.78) {\(z\)};
+  \node[right] at (3.88,\y) {\(z^-\)};
+}
+\draw[run] (.18,0)--(1.35,0)--(1.35,2.86)--(2.91,2.86);
+\draw[run] (1.35,.59)--(2.91,.59);
+\node[anchor=south] at (1.35,4.94) {Stem};
+\node[below] at (2.75,-.17) {Two targets, one upward list};
+\begin{scope}[xshift=7.34cm]
+ \coordinate (A) at (0,.58);
+ \coordinate (B) at (5.85,.58);
+ \coordinate (C) at (2.2,4.42);
+ \draw[frame,fill=mist] (A)--(B)--(C)--cycle;
+ \foreach \k in {1,2,3}
+  \draw[wire,-{Stealth[length=1.45mm]}]
+     ($(A)!{\k/6}!(B)$)--($(A)!{\k/5}!(C)$);
+ \foreach \k in {1,2}
+  \draw[rust,dashed,line width=1.1pt,-{Stealth[length=1.45mm]}]
+     ($(B)!{\k/6}!(A)$)--($(B)!{\k/4}!(C)$);
+ \draw[fine] ($(C)!{1/5}!(A)$)--($(C)!{1/4}!(B)$);
+ \foreach \k in {1,...,5} \fill[ink] ($(A)!{\k/6}!(B)$) circle[radius=1.32pt];
+ \draw[frame,-{Stealth}] (.15,.34)--(5.70,.34);
+ \node[below left] at (A) {\(A\)};
+ \node[below right] at (B) {\(B\)};
+ \node[above] at (C) {\(C\)};
+ \node[below] at (2.92,-.17) {Two copies on \(AB\)};
+\end{scope}
+\end{tikzpicture}
+\caption{Left, the puncture squares enlarged. The last part of
+each access path lies on a port-free bottom side. Right,
+trace from \(AB\) into the triangle. In increasing order along
+\(AB\), the first three crossings follow \(AC\) from \(A\)
+and the last two follow \(CB\) towards \(B\).
+The arrows indicate tracing towards a terminal.}
+\label{fig:stems}
+\end{figure}
+
+Travel along the bottom to the stem, up to ordinate
+\(Y-\epsilon\), then right to the target. The path is homotopic
+to the one in~\eqref{eq:port}. Indeed the first vertical part has
+moved strictly less than half a board unit from the left edge of
+the column. It passes on the same side of every puncture as the
+original line. The two approaches to the target stay below its
+puncture. No other puncture can occur in the swept region.
+The bottom of the ambient rectangle has no crossing.
+
+Subdivide the rectangles' sides at all neighboring corners and
+between consecutive ports, giving at most one port per open
+boundary edge. All ports are interior to square sides, and the
+extra point \(z^-\) is on a side without ports. In each rectangle
+join its center to all successive boundary vertices. If \(X_0,Y_0\)
+count the little squares and ports, there are at most
+\(3X_0+1+2t\) rectangles. Each square contributes at most four
+collinear subdivisions on the neighboring strips. The ports
+give at most \(Y_0\) more. Each target contributes at most
+two more, on the stem and the square bottom. Hence there are at most
+\[
+                       16X_0+4+Y_0+10t
+\]
+triangles. The abscissa gaps used for stems contain no other
+square columns, so adding the stems has not created a grid of
+quadratic size.
+
+Put the arcs in normal position. To recall this step
+from~\cite[Section~4]{Transport}, perturb them with ports fixed,
+using at most three segments per original segment. An innermost
+return to the same triangle side cuts off an empty disk. Push it
+across the side. This removes two intersections without adding
+others. No closed curve lies inside a triangle since every arc
+has two ports. No return uses a boundary side, which has at most
+one port. Thus each triangle edge has fewer than \(12N\)
+crossings, and all pieces inside triangles join distinct sides.
+With rational data this is polynomial work in \(N\). In
+particular the construction of the arc lists only requires
+canceling consecutive equal edge names on the crossing sequence
+of each arc. Such cancellations have a unique final list, since
+two choices are disjoint or part of three equal consecutive
+names. The simultaneous geometric procedure proves the resulting
+lists can all be realized together.
+
+\subsection{Directed side words}
+\label{sec:sides}
+A \emph{copy description} of an array \(T\) partitions its entries
+into consecutive nonempty phrases. A phrase is either a literal
+entry or a copy of a specified interval of \(T\) of the same
+length, in order. The source can overlap the phrase or lie on
+either side of it. We require every position to reach a literal
+by following copy pointers.
+
+\begin{lemma}\label{lem:array}
+There is an array of \(O(NS_d)\) symbols with a copy description
+of \(O(S_d)\) phrases such that every product~\eqref{eq:port}
+is the product of two intervals of the array, possibly empty.
+\end{lemma}
+\begin{proof}
+For each internal triangle edge use both directions. For the edge
+\(AB\) directed with triangle \(ABC\) on the left, read its
+crossings from \(A\) to \(B\). At each crossing trace the arc
+into the left triangle and onwards until it reaches a port.
+Write the symbol \((j,u)\) at that port. Its direction is
+measured from the port back to the crossing. Thus the
+directed arc comes from the left of \(AB\) and crosses to
+its right, giving exactly the factor \(Z_j^u\).
+
+In the triangle, crossings heading to \(AC\) precede those
+heading to \(BC\), by disjointness. The first part copies a
+prefix of the list for \(AC\), and the second copies a suffix
+of the list for \(CB\), as shown in Figure~\ref{fig:stems}.
+Indeed tracing continues into the triangle on the other side
+of the new edge. Reading that edge with the new triangle on
+the left puts the crossings in the required order. At a
+boundary edge one has a single literal instead. Each pointer
+advances along a finite arc with a port at its end. Concatenating
+the directed lists therefore gives a valid copy description,
+using at most two phrases per directed side.
+
+Place the upward lists along each stem consecutively in
+ascending order. A prefix gives the product on the stem up
+to any desired target level. The horizontal extension from
+the stem to the bottom left corner of the little square is a
+single internal side. The rest of the approach lies on the
+bottom of the square and crosses no arc. Thus a second interval
+finishes the product. Isotopy of the arcs fixes the squares,
+so the product is still~\eqref{eq:port}.
+
+There are at most \(320S_d\) triangles by the preceding count,
+since \(t\le S_d\). This gives fewer than \(4096S_d\) phrases
+and fewer than \(2^{16}N^2\) entries. The data can be found by
+tracing in the explicit drawing, in time polynomial in \(N\).
+\end{proof}
+
+\section{Computing with copies}\label{sec:copy}
+
+A copy description can be exponentially shorter than its
+array. We explain how to get a small straight-line program
+without generating the array. This is a special case of
+solving word equations of prescribed lengths. We give
+a second construction to make the grammar size explicit.
+
+\begin{lemma}\label{lem:copy}
+Given \(k\) phrases as above on \(n\) positions, validity can be
+checked and the array compiled in time polynomial in
+\(k,\log(n+2)\) and the bit length of the alphabet entries.
+If valid, a binary straight-line program with
+\(O(1+k\log^2(n+2))\) instructions and height
+\(O(\log(n+2))\) suffices.
+\end{lemma}
+
+\begin{proof}
+The empty array is immediate. Check that all intervals are in
+range and the phrases partition the array. Use positions starting
+at zero and half-open intervals.
+
+\emph{Validity.} Put a directed edge from each position belonging
+to a copy to the corresponding position of its source. The other
+positions, the \emph{sinks}, hold literals. In each connected
+component after ignoring directions, all forward paths either
+reach one common sink or reach one common directed cycle. Indeed
+the behavior is the same at the two ends of every edge.
+
+One way to check for cyclic components is to introduce a binary
+word \(X\) of specified length \(n\). Set all sink positions to \(1\)
+and equate every copied substring with its source. There is
+always the all-ones solution. In the lexicographically least
+solution, with \(0<1\), a component has value \(0\) exactly if
+it has no sink. To express equality of two substrings of
+prescribed length, write \(X=ABC=DBF\) with the lengths of
+the prefixes and suffixes fixed to put \(B\) at those two
+locations. Omit empty factors. Several such equations combine
+by concatenating their two sides, since each pair has prescribed
+equal lengths. The fixed-length equation theorem
+\cite[Theorem~3]{PR}, also stated in \cite[Theorem~3]{SSS},
+gives a compressed solution in polynomial time. One can test
+for a zero directly on the compressed solution. This proves
+the validity test.
+
+\emph{Locating an occurrence.} Mark the first position of each
+phrase. For a length \(1\le L\le n\), consider all
+\(n-L+1\) starts of blocks of length \(L\). For a copy
+\(T[x,x+m)=T[y,y+m)\) with \(m\ge L\) give the starts in
+\([x,x+m-L+1)\) the translation \(y-x\). No start gets
+two instructions. Each translation preserves the whole block.
+It also advances the first letter along its old pointer, so
+validity implies termination. A terminal block contains a
+mark. Indeed it either starts at a literal or crosses a
+phrase boundary.
+
+The sink starts are the complement of at most \(k\) intervals.
+We can find the sink reached by a given start by binary search
+on its location. To test a proposed cut position, assign \(1\)
+to all sinks before it and \(0\) to all other sinks, and equate
+the substrings corresponding to the translations of starts.
+This is again a binary system of specified lengths. There are
+only \(O(k)\) intervals to prescribe. One may force a constant
+run \(Y\) of length \(l>1\) by \(Y=0Z=Z0\), with \(|Z|=l-1\),
+or by the corresponding equations for \(1\). The unique
+assignment to the positions now answers the test at the given
+start. Figure~\ref{fig:copies} gives a small example.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[diagram,x=.79cm,y=.76cm]
+ \foreach \x in {0,...,11}{
+    \pgfmathtruncatemacro{\ix}{mod(\x,3)}
+    \draw[fine,fill=mist] (\x,0) rectangle ++(1,1);
+    \node at (\x+.5,.5) {\ifcase\ix \(a\)\or \(b\)\else \(c\)\fi};
+    \node[above] at (\x+.5,1.05) {\footnotesize \(\x\)};
+ }
+ \foreach \x in {0,1,2} \draw[frame] (\x,0) rectangle ++(1,1);
+ \draw[frame] (3,0) rectangle (12,1);
+ \draw[wire] (3.02,1.80)--(3.02,2.02)--(11.98,2.02)--(11.98,1.8);
+ \node[above] at (7.5,2.04) {Copy nine letters from position \(0\)};
+ \foreach \x in {8,5,2}{
+    \draw[run] (\x+.13,-.20)--++(2.74,0);
+    \node at (\x+1.50,-.62) {\(cab\)};
+ }
+ \draw[wire,-{Stealth}] (9.5,-.97) to[bend left=32] (6.5,-.97);
+ \draw[wire,-{Stealth}] (6.5,-.97) to[bend left=32] (3.5,-.97);
+\end{tikzpicture}
+\caption{Three literals and one overlapping copy. Tracking the
+block of length three at position eight leads to starts five
+and two. The block at two crosses a phrase boundary. A search
+by interval equations can locate that occurrence without
+following the chain.}
+\label{fig:copies}
+\end{figure}
+
+\emph{Shared instructions.} This is a constructive form of the
+string-attractor argument \cite[Theorems 3.6 and 3.14]{KP}.
+At level \(i\) divide the array into aligned blocks of length
+\(2^i\), with the last possibly shorter. Retain each block
+containing a position within distance \(2^{i+1}\) of a mark.
+The list of \(O(k)\) retained blocks can be formed by arithmetic
+on the marked indices. At level zero recover the actual symbols
+by locating their sinks in the original scheme.
+
+For each retained block of positive level, locate a terminal
+occurrence of its actual length. It meets at most three aligned
+blocks at level \(i-1\). All these lower blocks are retained,
+since the occurrence contains a mark and has length at most
+\(2^i\). Concatenate the required slices of their words.
+A substring of a binary derivation of height \(l\) takes
+\(O(l+1)\) new instructions, without an increase in height.
+Cut down the two paths to the ends of the substring, reusing
+the intervening subtrees and omitting empty branches. This
+uses shared references even if the original derivation has
+exponentially many leaves. Each level adds at most two to
+the height, hence \(O(i+1)\) instructions per retained block.
+At level \(\lceil\log_2 n\rceil\) the entire array is retained.
+Summation gives the stated bounds.
+\end{proof}
+
+\begin{remark}
+The prescribed-length method alone can also recover the array
+as a compressed string by inserting its true literals. We used
+binary tests on starts to obtain a particular bound on the
+number and height of the rules. For another approach to systems
+of substring equations see Kociumaka, Nogler and Wellnitz
+\cite[Section~4.3]{KNW}.
+\end{remark}
+
+\section{Computing and checking the words}\label{sec:compute}
+
+\begin{lemma}\label{lem:reduce}
+A straight-line program over signed powers of \(U,V\) can be
+converted into a straight-line program for its reduced word in
+\(G_d\) in polynomial bit time, with \(d\) supplied in binary.
+\end{lemma}
+\begin{proof}
+Replace each letter by its nonzero residue or the empty word.
+Process the instructions in dependency order. Suppose a
+concatenation takes two already reduced words \(X,Y\).
+Find the maximum \(l\) such that the last \(l\) syllables of
+\(X\), reversed and inverted, equal the first \(l\) of \(Y\).
+The condition on \(l\) is monotone. Reversal with inversion
+uses one duplicate rule per rule, reversing the children of
+a concatenation and inverting the letters. Use substring
+extraction and binary search with Plandowski's polynomial-time
+test for equality of compressed strings
+\cite[Theorem~8.1]{Schleimer}. Only the letters actually
+present must be compared, so they may be assigned consecutive
+identifiers, or represented by distinct fixed-length binary
+strings for this test.
+
+Remove the matching pieces. If both remainders are nonempty
+and the two newly adjacent powers use the same generator,
+combine them. The resulting exponent cannot vanish, by
+maximality of \(l\). All neighboring syllables are then in
+different factors as required. This also covers the case
+in which a whole child disappears.
+
+If the original program has \(g\) binary instructions, its
+expanded length has \(O(g+1)\) bits. Each reduced instruction
+increases the maximum height by at most a constant, using the
+slicing rule in Lemma~\ref{lem:copy}. The children are reused.
+Thus the accumulated number of rules and the cost of all
+intermediate comparisons are polynomial in the input bit
+length. Arithmetic on exponents uses \(O(\log d)\) bits.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+Use two copy descriptions from Lemma~\ref{lem:array}. For each
+use one field for the phrase count, three per phrase and four
+per hole. A literal has fields \((0,j,u)\), and a copy has
+fields \((m,y,0)\) for positive length \(m\) and source start
+\(y\). The four fields per hole give the two half-open intervals
+whose product gives~\eqref{eq:port}, in the given order of the
+holes. All indices start at zero. Use the common bit length
+of \(2^{16}N^2\) for every field. There are \(O(S)\) fields.
+
+Check the dimensions, positions and pairwise disjoint interiors
+of the holes directly. Reject counts exceeding \(4096S_d\),
+lengths or endpoints outside the bounds of Lemma~\ref{lem:array},
+invalid alphabet entries, and missing or surplus bits.
+Check the remaining input length \emph{before} iterating
+according to a proposed count. Compute all lengths of copies
+and start positions by addition. The phrase counts and number
+of holes are now bounded by the actual input lengths. No loop
+indexed by \(S_d\) or by the expanded array length is required.
+
+Apply Lemma~\ref{lem:copy}, extract the two intervals of each
+access, substitute \(U^j V^{hu} U^{-j}\) for a literal \((j,u)\),
+and append \(U^x\) to recover \(A_v\). Lemma~\ref{lem:reduce}
+gives the reduced words. Exponent sums follow directly by
+addition on the program. Perform the checks of
+Proposition~\ref{prop:consistent}. A perimeter route to any
+point can use two straight runs. There are \(O((1+t)^2)\)
+pairs of sides, and a run uses at most \(t\) hole factors by
+Lemma~\ref{lem:comb}. These factors and their inverses can be
+reused in every check. For each group equality, form the
+two expressions as concatenation programs, reduce, and test
+string equality. All expressions have a bounded number of
+stages of composition and reduction, each with polynomial
+cost. In particular one may first form a single concatenation
+program for the entire query before reducing it.
+
+A true tiling supplies every entry used to construct the record,
+and the planar construction has polynomial cost in \(N\).
+The checks pass by Section~\ref{sec:probes}. Conversely,
+an accepted record defines the claimed system on the prescribed
+perimeters by the same section. The bit costs established
+above apply also to invalid proposals. A query is checked for
+grid endpoints, containment and axial direction of each run
+by arithmetic on the listed vertices. Formula~\eqref{eq:answer}
+then gives the required output.
+\end{proof}
+
+\subsection{Looking up a tile phase}
+
+Take a unit column with left coordinate \(i\) and one maximal
+interval of occupied cells in it. Read from bottom to top.
+For width \(d\) retain just the tiles of that width and record
+each tile's starting abscissa modulo \(d\), its \emph{phase}.
+In this list delete any \(d\) successive copies of one phase
+as often as possible. This gives a unique list, since two
+available deletions are disjoint or give the same result
+when they overlap.
+
+\begin{corollary}\label{cor:lookup}
+For a record of a supplied tiling one can find the length
+of the reduced phase list and its entry at any specified
+binary rank in polynomial bit time. On an occupied interval
+shorter than \(P\) these are the length and entries of the
+original list. The same record permits the corresponding
+queries on rows.
+\end{corollary}
+\begin{proof}
+Both endpoints on the left grid line are on prescribed
+perimeters. Use the calculation of \cite[Section~5]{Transport}.
+For a width-\(d\) tile of phase \(r\) the upward path contributes
+\[
+                         U^{-\delta}V^h U^\delta,
+             \qquad \delta=\res{i-r}{d}.
+\]
+A tile of the other type has height \(d\) and contributes
+the identity. Adjacent equal offsets combine, and \(d\)
+identical copies disappear. For a reduced list the surviving
+vertical syllables give the runs of equal phases.
+
+Assign weight \(\res{u h^{-1}}{d}\) to a vertical syllable \(V^u\)
+and zero to a horizontal one. Store at each rule of the reduced
+program the total weight and the horizontal exponent sum modulo
+\(d\). Both quantities are additive. The total weight is the
+list length. Descend to a given rank by the weights of the
+left children, accumulating the horizontal exponents of the
+skipped prefixes. On reaching a vertical syllable the accumulated
+exponent is \(-\delta\), so adding \(i\) gives the required
+phase modulo \(d\). All weight sums have polynomial bit length.
+No deletion is possible on an interval shorter than \(dh=P\).
+For a row use the two generators in the opposite roles.
+\end{proof}
+
+The lists record the order within each orientation. Their
+interleaving is additional information, and a transport
+proposal by itself need not yield feasible lists.
+
+\section{A very long word from two holes}\label{sec:shell}
+
+Use the nested rectangles of \cite[Section~6]{Transport} with
+\(a=3,\ b=4\). We describe the special family needed for the
+binary example. For even \(q\ge2\) the dimensions are
+\[
+       W=12q+5,\qquad H=12q+3,\qquad n=12q^2+8q+1 .
+\]
+Put a unit hole at \(v=(4(q+1),6q)\) and a \(1\times2\) hole
+immediately above it. The value of \(n\) is the number of
+ordinary tiles, and \(WH=12n+3\).
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[diagram,x=.215cm,y=.215cm]
+\foreach \x in {0,25}
+ \foreach \y in {0,3,...,24}
+  \draw[fine,fill=sand] (\x,\y) rectangle ++(4,3);
+\foreach \x in {4,17,21}
+ \foreach \y in {4,7,...,16}
+  \draw[fine,fill=sand] (\x,\y) rectangle ++(4,3);
+\foreach \x in {8,13}
+ \draw[fine,fill=sand] (\x,12) rectangle ++(4,3);
+\foreach \x in {4,7,...,22}
+ \foreach \y in {0,19,23}
+  \draw[fine,fill=sky] (\x,\y) rectangle ++(3,4);
+\foreach \x in {8,11,14}
+ \foreach \y in {4,8,15}
+  \draw[fine,fill=sky] (\x,\y) rectangle ++(3,4);
+\fill[ink] (12,12) rectangle (13,15);
+\draw[white,line width=.5pt] (12,13)--(13,13);
+\draw[frame] (0,0) rectangle (29,27);
+\draw[frame] (4,4) rectangle ++(17,15);
+\draw[track,preaction={draw=white,solid,line width=1.6pt}]
+    (4,0)--(12,0)--(12,12);
+\draw[run] (0,0)--(4,0)--(4,4)--(8,4)--(8,12)--(12,12);
+\fill[rust] (0,0) circle[radius=1.9pt] (12,12) circle[radius=1.9pt];
+\node[below] at (14.5,-.55) {\(q=2\), access word \(UVUV^2U\)};
+\begin{scope}[xshift=7.1cm,x=.82cm,y=.82cm]
+ \node[anchor=west] at (0,6.35) {\textbf{A period of six symbols}};
+ \node[anchor=west] at (0,5.50) {First six shells when \(q\ge6\)};
+ \foreach \x/\j/\u in {0/1/1,1/2/2,2/0/1,3/1/2,4/2/1,5/0/2}{
+   \draw[fine,fill=mist] (\x+.20,3.85) rectangle ++(1,1);
+   \node[font=\footnotesize] at (\x+.70,4.35) {\((\j,\u)\)};
+ }
+ \node[anchor=west] at (0,3.05) {\((j,u)\) stands for \(U^jV^{4u}U^{-j}\).};
+ \node[anchor=west] at (0,2.05) {Repeat the block \(q/6\) times.};
+ \node[anchor=west] at (0,1.10) {One more symbol \((1,1)\)};
+ \node[anchor=west] at (0,.45) {reaches the upper hole.};
+\end{scope}
+\end{tikzpicture}
+\caption{At left, 65 tiles with the prescribed two holes.
+The dashed approach and the solid path have the same transport.
+At right, the normalized access data in \(G_3\) for the subfamily
+with \(q\) divisible by six.}
+\label{fig:shell}
+\end{figure}
+
+\subsection{The physical construction}
+Number \(q\) shells from the outside in and use \(k_i=1\)
+for odd \(i\), \(k_i=2\) for even \(i\). Build from the
+inside out. On either side of the \(1\times3\) column of holes,
+put a \(4\times3\) tile to make a \(9\times3\) panel.
+For shell \(i\) place \(k_i\) rows of \(3\times4\) tiles
+below the current panel and \(3-k_i\) rows above it. Add a
+strip of \(4\times3\) tiles on each side along the full height.
+The first completed shell measures \(17\times15\).
+Before applying each further shell, add another strip of
+width four on the right to make the width divisible by three.
+Each step now increases both dimensions by twelve and keeps
+the height divisible by three. All added pieces therefore fit.
+Each new shell adds four units to the left of the holes.
+The height below them is \(4\sum_i k_i=6q\), giving the stated
+position.
+
+From the origin go right four and up \(4k_i\) for each shell
+in outside-to-inside order, then right four to \(v\). Each run
+follows tile sides. The path lies in the rectangle below and
+to the left of \(v\), with no puncture in it, so it gives
+\(E(C_v)\). This word is trivial in \(G_4\). In \(G_3\) it is
+\begin{equation}\label{eq:g}
+                       g=(UVUV^2)^{q/2}U .
+\end{equation}
+The path to the second hole adds a single \(V\). The query
+following \(C_v\), traversing the unit hole upwards first,
+and returning in reverse has word
+\(gVUV^{-1}U^{-1}g^{-1}\). At the joins only the two
+adjacent \(U^{-1}\)'s combine, giving a nonzero power.
+The reduced length is therefore \(4q+5\).
+
+\subsection{A record at every scale}
+Put \(q=6\cdot2^m\) for integers \(m\ge0\).
+For \(G_3\) the normalized word \(gU^{-4(q+1)}\) has symbols
+\((i\bmod 3,k_i)\) for \(i=1,\ldots,q\). The horizontal
+conjugations between successive symbols give \(U\), as
+required by~\eqref{eq:g}. Give the first six literals and
+then, if \(q>6\), a copy of length \(q-6\) from position zero.
+The lower hole takes the full list. The upper hole takes this
+list followed by the first symbol once more, since
+\(4(q+1)\equiv1\pmod3\). For \(G_4\), take the empty interval
+for the lower hole and just \((0,3)\) for the upper one, since
+\(V^{3\cdot3}=V\) in that group. Thus this family needs only
+\(O(\log N)\) bits in the format, even when the general
+bound is larger.
+
+\begin{table}[htb]
+\centering
+\caption{A direct replay of the based loop in \(G_3\).
+The last column counts the distinct instructions reachable
+from the output.}
+\label{tab:replay}
+\small
+\begin{tabular}{rrrr}
+\toprule
+ \(m\) & Record bits & Syllables & Instructions \\
+\midrule
+ 0 & \(1{,}638\) & \(29\) & \(30\)\\
+ 12 & \(3{,}738\) & \(98{,}309\) & \(158\)\\
+ 64 & \(12{,}474\) & \(442{,}721{,}857{,}769{,}029{,}238{,}789\) & \(730\)\\
+ 1024 & \(173{,}754\) & \(24\cdot2^{1024}+5\) & \(11{,}290\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The interval in column \(4(q+1)\) from height zero up to the
+first hole gives a further check. Its \(G_3\) word omits the
+initial \(U\) of~\eqref{eq:g} because the column starts at
+abscissa \(1\bmod3\). The phases therefore come in successive
+runs of lengths one and two. For zero-based rank \(j<3q/2\)
+the phase is
+\[
+               \res{1+2\fl{j/3}+[\,3\nmid j\,]}{3}.
+\]
+The bracket contributes one if its condition holds. The example
+illustrates how a very short query and answer can involve an
+index whose numerical value is far beyond enumeration.
+
+\section{Implementation and checks}\label{sec:check}
+
+The reference implementation uses a translation algorithm for
+the binary tests in Lemma~\ref{lem:copy}. We give details because
+the running time must account for intervals of exponential length.
+
+\subsection{Deciding which sink is reached}
+Fix a length \(L\) and use the translation intervals of that lemma.
+An \emph{orbit} is a component after directions are forgotten.
+At \(L=1\) the number of orbits equals the number of literals
+exactly when there is no cycle. Once this is checked, at every
+length there is one sink per orbit.
+
+To test whether a start reaches one of a chosen prefix of \(r>0\)
+sinks, add translations connecting those sinks. They are a union
+of \(O(k)\) intervals. A shift by one within each interval and a
+single link from its first point to one common sink suffice.
+Add one more link from the given start to that common sink.
+The number of orbits decreases by \(r-1\) if the start reaches
+the selected set, by \(r\) otherwise. Binary search gives the sink
+position. The empty prefix needs no test.
+
+\subsection{Counting orbits of translations}
+The operations below are from Agol, Hass and Thurston
+\cite[Section~4]{AHT}. The complexity argument keeps the interior
+coordinates fixed as in the revised schedule of
+\cite{Repair}. This is relevant even for translations, as
+illustrated by the 29-point example in \cite[Section~3]{Panel}.
+We give the argument for translations alone, using a stricter
+condition for the potential estimate. No assertion about the
+cost of a schedule that closes interior gaps is needed.
+
+\begin{proposition}\label{prop:orbits}
+For \(k\) identifications between pairs of equal-length
+subintervals of \([0,n)\) in increasing order, one can count
+the orbits in time polynomial in \(k\) and \(\log(n+2)\).
+\end{proposition}
+
+\begin{proof}
+Use integer points and half-open intervals. Omit identities
+and write an identification as
+\([a,a+w)\sim[c,c+w)\) with \(a<c\). Its shift is \(s=c-a\).
+Count and remove an unused terminal suffix as isolated points.
+Keep all internal gaps. If no pairing remains, all remaining
+points are isolated.
+
+If \(s\le w\), the pairing alone gives the residue classes modulo
+\(s\) on its span \([a,c+w)\). When two such spans of periods
+\(s,t\) overlap in at least \(s+t\) positions, replace both by
+the pairing with period \(\gcd(s,t)\) on their union. Indeed
+on \(s+t\) consecutive points of the overlap, the cyclic step
+\(s\) uses either a step \(s\) or a step \(-t\). It connects
+each common residue class. Each remaining point in either span
+reaches this overlap by steps of its own period. Conversely
+every old step preserves the common residue. Repeat all available
+mergers.
+
+Call the current right endpoint \(n\). Choose a widest range
+\([c,n)\) ending there, and hold its pairing fixed. Call this the
+pivot. In every other pairing move each side starting at
+\(u\ge c\) left by
+\[
+                         s\bigl(1+\fl{(u-c)/s}\bigr).
+\]
+These are valid repeated inverse pivot steps. The old and new
+points are equivalent while the pivot remains, so identifying
+the moved intervals preserves all orbits. Reorder the two sides
+if needed. If any identity was created, discard all identities
+and restart.
+
+All other sides now start below \(c\). Any other side formerly
+ending at \(n\) has moved left by the width choice. Thus the
+maximum \(n'\) of \(c\) and the other right endpoints is
+strictly below \(n\). Shorten the pivot to width \(n'-c\),
+deleting it at zero, and continue on \([0,n')\).
+The deleted positions meet only the pivot. They are tails
+of translation chains, each attached to a retained point.
+Their removal does not change the orbit count.
+
+We give a progress estimate. The product of \(4w\) over the
+current pairings cannot increase. It drops by at least a factor
+two at every deletion or merger, since a merged width is at
+most the sum of the two old widths. Consider successive pivot
+rounds with no such event. Fix \(Z\) at the right endpoint before
+the first round. Write \(n_i,c_i\) for the right endpoint and
+pivot range start entering round \(i\). A surviving pivot ends
+at \(n_{i+1}>c_i\) along with some other range now starting
+below \(c_i\). There is no intermediate shortening by an unused
+suffix. The next chosen range covers the truncated range and
+\(c_{i+1}<c_i\). Consequently up to the start of round \(j\)
+the product ratio satisfies
+\[
+      \prod_{i<j}\frac{n_{i+1}-c_i}{n_i-c_i}
+         \le \prod_{i<j}\frac{n_{i+1}-c_j}{n_i-c_j}
+         =\frac{n_j-c_j}{Z-c_j}.
+\]
+This uses fixed coordinates throughout.
+
+Call a side of width \(w\) and right endpoint \(e\) close if
+\(Z-e\le w/4\). A side can lose closeness but cannot gain it.
+If the chosen range is ever not close, the displayed ratio
+is below \(4/5\). Otherwise three successive rounds without
+a loss are impossible. Indeed let their pivots be \(g,h,k'\)
+and use primes for widths just after truncation. In the second
+round the range of \(g\) moves left and stays close, so the
+shift of \(h\) is at most \(w'_g/4\). The width of \(h\)
+before truncation is at least \(w'_g\), and at most
+\(5w'_h/4\) since its range stays close. Its shift is thus
+at most \(5w'_h/16\). Similarly the shift of \(k'\) is at
+most \(w'_h/4\). At the start of the third round both pairings
+are periodic and their ranges overlap in \(w'_h\) positions,
+more than the sum of their shifts. A merger would have occurred.
+
+At most \(2k\) sides can lose closeness before the estimate
+is restarted. Hence in \(O(k+1)\) rounds there is a deletion,
+a merger or a drop to at most \(4/5\) of the product.
+The product starts below or at \((4n)^k\) and stays at least
+one. Each round uses comparisons and arithmetic on binary
+endpoints and shifts, with polynomial bit cost. This proves
+the assertion.
+\end{proof}
+
+\subsection{Exact comparisons}
+For equality of two straight-line words the programs use the
+recompression technique of Je\.z~\cite{Jez}.
+For completeness, first replace maximal constant blocks by
+new letters recording symbol and length, leaving singletons
+unchanged. Then replace pairs from a left class followed by
+a right class by new letters. These pairs cannot overlap.
+The two words use the same replacements. The old words are
+recovered by expanding those new letters, so each stage
+preserves and reflects equality.
+
+Here is how to do this on the rules. Add two separate output
+rules. Process all other rules in dependency order. For blocks,
+remove the maximal first and last constant runs of a rule and
+place them around every occurrence of that rule. If only one
+run exists, remove it just once. Empty references disappear.
+Store a run by its symbol and count. At the time a rule is
+processed its first and last runs are explicit, since they
+have been exposed in each reference. At a surviving reference
+boundary the removed run separates unequal symbols. If that
+run in turn leaves a containing rule, the same separation
+holds at the next level. Thus all block replacements can be
+made inside right-hand sides. For pair replacement remove a
+first letter only if it belongs to the right class, and a
+last letter only if it belongs to the left class. The same
+argument exposes every selected pair. At each pass the number
+of references does not increase, and at most two explicit
+entries are added per reference.
+
+Count each ordered adjacency in the two outputs by accumulating
+the multiplicities of the rules and the end letters of their
+children. After the block step all these adjacencies are
+between distinct letters. An independent fair partition
+would select one quarter of them in expectation. Assign the
+letters one by one to the class with greater conditional
+expectation, breaking ties arbitrarily. This never decreases
+the expectation. The total number of output adjacencies drops
+by a constant fraction in each phase. Empty outputs are
+handled directly. The initial lengths have polynomial bit
+length, so the number of phases and all intermediate rule
+sizes are polynomial. This supplies an exact comparison
+without relying on fingerprints.
+
+\subsection{Replays and scope}
+The interval tests compared \(39{,}639\) systems of pairings with
+explicit counting and checked \(7{,}100\) substring locations.
+Another check recovered \(1{,}558\) valid copy arrays and
+rejected \(7{,}318\) cyclic ones. The string and group tests
+included \(840\) comparisons of reductions with a direct
+syllable calculation.
+
+The geometric replay used twelve tilings with 471 ordinary
+tiles and 22 holes in total. It checked \(2{,}072\) transport
+values against direct walks on the physical perimeters and
+924 phase lists against the tiles. These checks include both
+groups. The tests also reject malformed, inconsistent and
+cyclic records, and accept the consistent system of
+Example~\ref{ex:gap}. These finite calculations are separate
+from the proof and from any claim that a proposed system
+can be realized by tiles. The existence of polynomial-bit
+packing certificates for all binary pallet instances remains
+open.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi selected the problem, directed the investigation
+and requested independent verification and public release.
+OpenAI Codex developed the arguments, implementation, examples,
+figures and manuscript and performed the proof and computational
+reviews.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{Transport}
+N.~Abdul-Hadi,
+\emph{Short descriptions of path labels in rectangle tilings with
+vacancies}, companion preprint. Source \texttt{transport.tex},
+SHA-256 prefix \texttt{9f5b165313d4dee4}.
+
+\bibitem{AHT}
+I.~Agol, J.~Hass and W.~P. Thurston,
+\emph{The computational complexity of knot genus and spanning
+area}, 2004 revision, Section~4.
+\href{https://arxiv.org/abs/math/0205057v2}{arXiv:math/0205057v2}.
+
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J.~O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem 55, Pallet loading.
+\url{https://topp.openproblem.net/p55}.
+
+\bibitem{EN}
+J.~Erickson and A.~Nayyeri,
+\emph{Tracing compressed curves in triangulated surfaces},
+Discrete Comput. Geom. \textbf{49} (2013), 823--863.
+\href{https://jeffe.cs.illinois.edu/pubs/pdf/tracing.pdf}{Authors' version}.
+
+\bibitem{Jez}
+A.~Je\.z,
+\emph{Faster fully compressed pattern matching by recompression},
+ACM Trans. Algorithms \textbf{11} (2015), no.~3, article 20.
+\href{https://doi.org/10.1145/2631920}{doi:10.1145/2631920}.
+
+\bibitem{KP}
+D.~Kempa and N.~Prezza,
+\emph{At the roots of dictionary compression: String attractors},
+2019 revision.
+\href{https://arxiv.org/abs/1710.10964v4}{arXiv:1710.10964v4}.
+
+\bibitem{KNW}
+T.~Kociumaka, J.~Nogler and P.~Wellnitz,
+\emph{Near-optimal-time quantum algorithms for approximate pattern
+matching}, Section~4, 2024.
+\href{https://arxiv.org/abs/2410.06808v1}{arXiv:2410.06808v1}.
+
+\bibitem{Panel}
+Math Referee, \emph{Panel review of the computational complexity
+of knot genus and spanning area}, Section~3.
+\href{https://mathreferee.dimensionreducers.ai/papers/human-agol-hass-thurston-knot-genus/panel/}{Public review}, accessed 1 January 2027.
+
+\bibitem{Repair}
+Math Referee, \emph{A polynomial unweighted orbit counter with
+immediate stabilization}, 20 November 2026.
+\href{https://mathreferee.dimensionreducers.ai/papers/human-agol-hass-thurston-knot-genus/polynomial-orbit-repair/}{Reconstruction of the schedule proposed by Astra 6.2}.
+
+\bibitem{PR}
+W.~Plandowski and W.~Rytter,
+\emph{Application of Lempel--Ziv encodings to the solution of word
+equations}, ICALP 1998, Lecture Notes in Comput. Sci.
+\textbf{1443}, 731--742.
+\href{https://ii.uni.wroc.pl/~aje/WordEq2015/papers/PlandowskiRytter.pdf}{Paper}.
+
+\bibitem{SSS}
+M.~Schaefer, E.~Sedgwick and D.~\v Stefankovi\v c,
+\emph{Algorithms for normal curves and surfaces}, COCOON 2002,
+Lecture Notes in Comput. Sci. \textbf{2387}, 370--380.
+\href{https://www.cs.rochester.edu/~stefanko/Publications-new/C4.pdf}{Paper}.
+
+\bibitem{Schleimer}
+S.~Schleimer, \emph{Polynomial-time word problems},
+Comment. Math. Helv. \textbf{83} (2008), 741--765.
+\href{https://arxiv.org/abs/math/0608563}{arXiv:math/0608563}.
+\end{thebibliography}
+\end{document}

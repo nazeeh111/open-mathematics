@@ -1,0 +1,1522 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.08in,includehead]{geometry}
+\usepackage{lmodern,mathtools,amssymb,booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,patterns}
+\usepackage{url,placeins}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Joining two openings in a strip tiled by rectangles},
+            pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\A}{\mathsf A}
+\newcommand{\B}{\mathsf B}
+\newcommand{\res}[2]{[\,#1\,]_{#2}}
+\newcommand{\fl}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\ce}[1]{\left\lceil#1\right\rceil}
+\newcommand{\ind}[1]{\mathbf{1}_{\{#1\}}}
+\newcommand{\Nat}{\mathbb Z_{\ge0}}
+\newcommand{\sem}{a\Nat+b\Nat}
+\newcommand{\doc}[2]{\href{https://github.com/nazeeh111/open-mathematics/blob/ed92f411141eee7e5e3dc3b38889caa83474ca00/problems/14-pallet-loading/#1}{#2}}
+\definecolor{ink}{HTML}{16323E}
+\definecolor{teal}{HTML}{075F61}
+\definecolor{rust}{HTML}{873615}
+\definecolor{mint}{HTML}{84C3C8}
+\definecolor{cream}{HTML}{F7E5B5}
+\definecolor{mist}{HTML}{E6F1F3}
+\tikzset{
+ diagram/.style={font=\small,text=ink,line join=round,line cap=round,>=Stealth},
+ frame/.style={draw=ink,line width=.67pt},
+ gridline/.style={draw=ink!65,line width=.34pt},
+ accent/.style={draw=teal,line width=1.45pt},
+ cut/.style={draw=rust,line width=1.05pt,dash pattern=on 3pt off 2pt}}
+\setlength{\emergencystretch}{1.45em}
+\setlength{\textfloatsep}{15pt plus 2pt minus 2pt}
+\setlength{\intextsep}{14pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{.87}
+\renewcommand{\bottomfraction}{.85}
+\renewcommand{\textfraction}{.10}
+\raggedbottom
+\allowdisplaybreaks[2]
+\title[Joining two openings in a tiled strip]{Joining two openings in a strip\\ tiled by rectangles}
+\author{Nazeeh Abdul-Hadi}
+\subjclass[2020]{Primary 05B45, 68Q25. Secondary 52C15, 90C10}
+\keywords{Rectangular tilings, pallet loading, phase lists, interleavings,
+binary clauses, strip tilings}
+\date{}
+\begin{document}
+\begin{abstract}
+We consider the two orientations of a rectangle with coprime sides
+\(a,b\). At either end of a strip, specified tile rows leave
+an opening of height \(ab\). The strip must be full. Suppose the
+lists of phases in the two orientations are the same at both ends
+and have fewer than \(b\) and \(a\) entries, respectively.
+We give necessary and sufficient arithmetic tests for joining the
+ends. The extra height can pass between the two orientations and
+can be divided among separated rows. A comparison argument tracks
+these divisions, and a lattice path gives a construction.
+When the orders at the two ends are unknown, all compatible
+orders are described by a formula with at most two literals per
+clause. Its construction takes time polynomial in the binary
+input length, with the two phase lists given explicitly.
+\end{abstract}
+\maketitle
+
+\section{Where does the extra height go?}\label{sec:start}
+
+A strip of height \(23\) is tiled with \(3\times4\) rectangles
+in either orientation. At each end we see two rows of height
+\(4\) and one of height \(3\). The remaining \(12\) units of
+height form a single opening at each end. Inside the strip the
+entire height must be tiled.
+
+Figure~\ref{fig:first} shows a passage of width \(12\).
+Read from bottom to top, the three prescribed rows change order.
+The short row starts at the top and ends at the bottom.
+Could one follow a single short row through this change, keeping
+the extra height aside? It would have to pass the higher tall
+row first. The first available cut is \(8\), and the first
+subsequent cut for the lower tall row is \(16\). Yet the tiling
+works. A bottom copy of the short row appears at \(4\) while a
+top copy still exists up to \(8\). Treating all the extra rows
+as an indivisible block would lose this possibility.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[diagram]
+\begin{scope}[x=.335cm,y=.249cm]
+ \fill[ink] (-2,4) rectangle (0,16);
+ \fill[ink] (12,7) rectangle (14,19);
+ \fill[mist] (-2,0) rectangle (0,4);
+ \fill[mist] (-2,16) rectangle (0,23);
+ \draw[frame,fill=mint!70] (-2,20) rectangle (0,23);
+ \fill[mist] (12,0) rectangle (14,7);
+ \fill[mist] (12,19) rectangle (14,23);
+ \draw[frame,fill=mint!70] (12,0) rectangle (14,3);
+ \foreach \x/\y in {0/4,0/7,0/10,0/13,0/20,4/0,4/7,4/10,4/13,4/20,
+                    8/0,8/7,8/10,8/13,8/16}
+      \draw[frame,fill=mint] (\x,\y) rectangle ++(4,3);
+ \foreach \x/\y in {-2/0,1/0,4/3,7/3,10/3,-1/16,2/16,5/16,8/19,11/19}
+      \draw[frame,fill=cream] (\x,\y) rectangle ++(3,4);
+ \draw[frame] (0,0) rectangle (12,23);
+ \draw[cut] (0,-.35)--(0,23.45) (12,-.35)--(12,23.45);
+ \foreach \x in {0,4,8,12} \node[below] at (\x,-.35) {\(\x\)};
+ \node[rotate=90,text=white] at (-1,10) {open};
+ \node[rotate=90,text=white] at (13,13) {open};
+ \node at (2,21.5) {\(\A_1\)};
+ \node at (2.5,2) {\(\B_1\)};
+ \node at (3.5,18) {\(\B_2\)};
+ \node at (10,1.5) {\(\A_1\)};
+ \node at (8.5,5) {\(\B_1\)};
+ \node at (9.5,21) {\(\B_2\)};
+\end{scope}
+\begin{scope}[shift={(6.55cm,.03cm)},x=.345cm,y=1cm]
+ \node[anchor=west,font=\small\bfseries] at (-.35,5.43) {Cuts where a pair can exchange};
+ \foreach \h/\c/\p in {4.32/4/1,3.21/8/2}{
+   \draw[gridline] (0,\h)--(16,\h);
+   \foreach \x in {0,...,16} \draw[gridline] (\x,\h-.05)--(\x,\h+.05);
+   \node[anchor=east] at (-.2,\h) {\(\A_1,\B_{\p}\)};
+ }
+ \foreach \x in {4,16} {
+   \fill[teal] (\x,4.32) circle (2.4pt);
+   \node[above] at (\x,4.4) {\(\x\)};
+ }
+ \fill[rust] (8,3.21) circle (2.4pt);
+ \node[below] at (8,3.13) {\(8\)};
+ \draw[cut] (12,2.83)--(12,4.94);
+ \node[below,align=center] at (12,2.83) {end at \(12\)};
+ \draw[frame,fill=mint] (0,1.36) rectangle (3.2,1.78);
+ \node[right] at (3.6,1.57) {\(\A\), width \(4\), height \(3\)};
+ \draw[frame,fill=cream] (0,.61) rectangle (3.2,1.03);
+ \node[right] at (3.6,.82) {\(\B\), width \(3\), height \(4\)};
+\end{scope}
+\end{tikzpicture}
+\caption{At left, the strip lies between the dashed lines.
+The dark intervals are openings on its two exterior faces.
+The tall rows have starting residues \(1,2\) modulo \(3\).
+All short rows start at multiples of \(4\). At right the dots
+show the available simultaneous renewals through cut \(16\).}
+\label{fig:first}
+\end{figure}
+
+\subsection{Data at the two ends}
+Take coprime integers \(2\le a<b\), and put \(P=ab\).
+Use tiles \(\A\) of width \(b\), height \(a\), and tiles
+\(\B\) of width \(a\), height \(b\). All coordinates are integral.
+Use half-open intervals and require disjoint interiors.
+A \emph{channel} is the rectangle \([0,D)\times[0,H)\) with
+\[
+       D\in\Nat,\qquad H=P+ua+vb,\qquad 0\le u<b,\quad 0\le v<a.
+\]
+We call \(P\) the spare period. The height \(H\) has precisely
+two expressions as a sum of nonnegative multiples of \(a,b\).
+Indeed the pairs of coefficients are \((u+b,v)\) and
+\((u,v+a)\), since two pairs differ by a multiple of \((b,-a)\).
+
+An exterior column has index \(-1\) or \(D\), a column of index
+\(x\) occupying the interval \([x,x+1)\). Its incident tiles
+are the \emph{contacts}. They cover the height except for one
+interval of height \(P\), called its \emph{opening}.
+The \emph{phase} of a contact is the residue of its left edge
+modulo its width. At column \(x\) a contact of phase \(c\)
+and width \(w\) starts at
+\[
+                    x-\res{x-c}{w},
+\]
+where \(\res{n}{w}\) is the least nonnegative residue. A cut
+congruent to \(c\) modulo \(w\) is a \emph{renewal} of this
+row, where a tile can end and a new one start.
+
+The \emph{projections} are obtained by keeping just one type
+at a time, omitting the opening. The two given lists are
+\(\A_1,\ldots,\A_u\) of phases \(\alpha_i\bmod b\) and
+\(\B_1,\ldots,\B_v\) of phases \(\beta_j\bmod a\).
+On each exterior the letters of each list occur from bottom to
+top in this order. A \emph{shuffle} interleaves the two lists.
+The left and right shuffles are denoted \(L,R\).
+The \emph{opening ranks} \((p,q)\) on the left and \((r,s)\)
+on the right count the \(\A,\B\) letters below the opening.
+In each shuffle these two prefixes must together be an initial
+segment. The four ranks and two shuffles determine all contact
+positions. We use the bit
+\[
+        z_{ij}=1\quad\Longleftrightarrow\quad
+                       \B_j\text{ lies below }\A_i
+\]
+and superscripts \(L,R\) for the two exterior orders.
+
+The question is whether the channel can be filled, keeping
+exactly these incident tiles on its two exterior columns.
+An opening is empty there. Tiles may meet both exteriors,
+in which case the two reports of a tile must coincide.
+When \(D=0\) compatibility means agreement of the continuing
+tiles across the single cut. We call the two faces with their
+opening ranks \emph{ports}. The letter lists are explicit, even
+when the moduli or the duration \(D\) are given in binary.
+
+\subsection{Three arithmetic tests}
+A change \(x\) of \(\A\) phase has cost \(f(x)\), and for
+\(\B\) we use \(g(x)\), where
+\[
+       f(x)=a\res{x/a}{b},\qquad g(x)=b\res{x/b}{a}.
+\]
+Division inside these residues means multiplication by the modular
+inverse. Thus \(f(x)\) is the first nonnegative multiple of \(a\)
+congruent to \(x\) modulo \(b\). A phase list read in a
+specified order has \emph{cost from zero} equal to the cost of
+its first phase plus the costs of successive changes. An empty
+list costs zero. Write \(d_{\A}(i,k)\) for the sum of the costs
+of changes from index \(i\) to \(k\), following consecutive indices
+in the indicated direction, without the initial cost. Define
+\(d_{\B}(j,l)\) similarly. These sums vanish between equal indices.
+The first joint renewal of a pair at or after zero is
+\[
+                   c_{ij}=\res{f(\alpha_i)+g(\beta_j)}{P}.
+\]
+To move a rank from \(p\) to \(r>p\) read the phases at indices
+\(p+1,\ldots,r\) in this order. For \(r<p\) read
+\(p,p-1,\ldots,r+1\). Equal ranks give an empty list. Let \(F\)
+be the cost from zero of this walk in the \(\A\) list. Use
+\(G\) for the walk from \(q\) to \(s\) in the \(\B\) list.
+
+For a second test start at the left opening and take any
+\(k>p,\ l\le q\). Use the costs
+\[
+  F_k=f(\alpha_{p+1})+d_{\A}(p+1,k),\qquad
+  G_l=g(\beta_q)+d_{\B}(q,l).
+\]
+These walks go up through the \(\A\)'s and down through the
+\(\B\)'s, regardless of the final opening. Subscripted costs
+will always refer to the directions of travel in use.
+
+Reflecting height reverses both lists and both shuffles. It
+replaces each pair of ranks \((p,q)\) by \((u-p,v-q)\), and
+complements the corresponding comparisons. Reflecting time
+exchanges the two end data and sends each phase \(\theta\)
+to \(D-\theta\) modulo its width. Indeed a tile starting at
+\(x\) is taken to one starting at \(D-x-w\).
+
+\begin{theorem}[Compatibility of the two openings]\label{th:main}
+The ports are compatible if and only if the following tests hold.
+\begin{enumerate}
+\item[\textup{(i)}] The duration satisfies
+\begin{equation}\label{eq:duration}
+                        D-F-G\in\sem .
+\end{equation}
+\item[\textup{(ii)}] For every \(k>p,\ l\le q\),
+\begin{equation}\label{eq:unary}
+               z^R_{kl}=0\quad\Longrightarrow\quad D\ge F_k+G_l .
+\end{equation}
+Apply this test also after either or both reflections.
+\item[\textup{(iii)}] Whenever \(i\le k,\ j\ge l\) and
+\(z^L_{ij}=1,\ z^R_{kl}=0\), require
+\begin{equation}\label{eq:delay}
+              D\ \ge\ c_{ij}+d_{\A}(i,k)+d_{\B}(j,l)
+\end{equation}
+unless at least one of the following holds.
+\begin{itemize}
+\item The phases \(\alpha_i,\ldots,\alpha_k\) are constant,
+\(p<i\le k\le r,\ j>q,\ l\le s\).
+\item The phases \(\beta_l,\ldots,\beta_j\) are constant,
+\(s<l\le j\le q,\ i\le p,\ k>r\).
+\end{itemize}
+Apply \textup{(iii)} also after reflecting height.
+\end{enumerate}
+A single phase counts as constant. An exception omits only
+the particular inequality in \textup{(iii)}.
+\end{theorem}
+
+For Figure~\ref{fig:first} the two lists have phases \((0)\)
+and \((1,2)\). The opening ranks are \((0,1)\) and \((1,1)\).
+The conflict from \((1,2)\) to \((1,1)\) would give
+\(D\ge8+g(1-2)=16\). The first exception applies.
+The separate conflicts at \((1,2)\) and \((1,1)\) still
+require \(D\ge8\) and \(D\ge4\).
+
+\begin{corollary}[Binary clauses]\label{cor:binary}
+For given phases and opening ranks, the compatible pairs of
+shuffles are exactly the solutions of a Boolean formula with
+at most two literals per clause. The formula has
+\(O((u+1)^2(v+1)^2)\) clauses. It can be constructed and
+solved in time polynomial in the bit length of the listed data.
+\end{corollary}
+\begin{proof}
+In each order the implications
+\[
+        z_{ij}\ \Longrightarrow\ z_{i+1,j},
+      \qquad z_{ij}\ \Longrightarrow\ z_{i,j-1}
+\]
+where defined give precisely the shuffles. The \(\B\) letters
+below each \(\A\) form a prefix, with lengths nondecreasing
+along the \(\A\) list. Pin the comparisons across each opening
+to the specified order. Test (i) is independent of the shuffles.
+For any \(d\), membership in \(\sem\) is equivalent to
+\(d\ge f(d)\), since the rest is then a nonnegative multiple
+of \(b\). Each failed bound in (ii) forbids one comparison
+value, and in (iii) one pair of values. All exceptions use
+only phases and ranks. This gives the claimed clause bound.
+The sums have at most \(u+v+2\) terms of bit length
+\(O(\log(P+1))\). Modular inversion and comparison with \(D\)
+use polynomial bit time. Apply the implication graph algorithm
+for 2-satisfiability \cite{APT}.
+\end{proof}
+
+\subsection{Context and proof plan}
+One motivation is the study of full columns between vacancies
+in pallet loading. An ordinary strip with no change of orientation
+counts in any gap has an exact delay formula
+\cite[Section~2]{Distance}. We recall its propagation argument
+below. The method of \cite[Sections~2, 3 and~7]{Phase} also allows
+a specified sequence of count changes, and joins compatible
+reduced projections given enough width. Here the width is prescribed
+and the intermediate changes are unknown. The possibility of a
+temporary second copy creates the exceptions in (iii).
+Corollary~\ref{cor:binary} permits the ports to be used as
+constraints together with other shuffles, for instance in a
+description by marked lines \cite{Marked}. We make no general
+assertion about the length of certificates for arbitrary pallets.
+
+We first prove necessity by following one distinguished tile row
+and the comparisons on either side of it. For sufficiency we use
+ordinary sweeps and a path in two coordinates. The coordinates
+determine when a row joins the lower or upper part of the stack.
+If both opening ranks move in the same direction, all changing
+rows enter the same part. If they move in opposite directions,
+some rows enter each part.
+
+\subsection{A single cut}
+At \(D=0\) the statement is direct. Test (i) says precisely
+that each letter changing side at the opening has phase zero.
+A continuing \(\A_i\) has bottom ordinate
+\[
+       (i-1)a+b\,\#\{\B\text{ below }\A_i\}
+          +P\,\ind{\A_i\text{ above the opening}}.
+\]
+Since \(v<a\), changing its side cannot be offset by a change of
+the middle term. The same holds for a continuing \(\B\).
+Consequently compatibility at this cut is equivalent
+to (i) and persistence of every comparison involving at least one
+continuing contact. With (i), a single-pair exception to (iii)
+requires both letters to change side, and both then renew.
+Thus the single-pair tests enforce the required persistence.
+Conversely, in a compatible pair of orders any endpoint conflict
+forces all comparisons in its index rectangle to change, by
+monotonicity. Both lists in that rectangle must have phase zero,
+so its delay is zero. If \(k>p,l\le q\)
+and \(z^R_{kl}=0\), every pair in the ranges \(p+1,\ldots,k\)
+and \(l,\ldots,q\) changes order. Hence both costs in (ii)
+vanish. We now take \(D>0\).
+\FloatBarrier
+
+\section{Following the spare period}\label{sec:barriers}
+
+A period of height \(P\) can change hands without staying together
+as a block.  In particular, at two successive changes there need
+not be a consistent choice of the same \(b\) rows to delete.
+We keep track of one occurrence whose rank lies in every possible
+deletion, and use two different copies of a comparison on its
+two sides.
+
+\subsection{The two statuses}
+A full column has counts \((u+b,v)\) or \((u,v+a)\) by
+coprimality.  Call these statuses \(\A\) and \(\B\), respectively.
+At a cut between columns, continuing tiles separate the renewing
+rows into gaps.  In each gap the changes in the two counts have
+the form \((kb,-ka)\).  On the same face one cannot have both
+\(b\) letters of type \(\A\) and \(a\) of type \(\B\).
+Thus in unchanged status the changes vanish in every gap.
+Otherwise exactly one gap exchanges \(b\) copies of \(\A\)
+against \(a\) copies of \(\B\) or conversely.
+
+Match continuing tiles to themselves and match renewing rows
+in order within each type in an unchanged gap.  In the gap
+of an exchange, formally rearrange renewing rows at the cut,
+placing the exchanged block at the bottom on both faces and
+using one common order for the remaining rows.  These
+rearrangements have duration zero.  They require no movement
+of a continuing tile.  A similar convention applies at an
+opening. Fill it formally with either block at that cut, all
+its rows renewing.  This gives the same gap rules, including
+when the two exterior faces meet at a single cut.
+
+In a projection, delete \(b\) consecutive equal \(\A\) phases
+or \(a\) consecutive equal \(\B\) phases, as appropriate.
+Each operation accounts for height \(P\), so at most one is
+possible.  Even overlapping choices leave the same words.
+By the gap rules the reduced projections are invariant
+and agree with the given lists at an opening.  In status
+\(\A\) the raw \(\A\) list thus has \(b\) equal letters inserted
+at one place.  Its unique run of length at least \(b\)
+occupies ranks
+\[
+                     I+1,\ldots,J+b,\qquad 0\le I\le J\le u.
+\]
+The corresponding ordinary letters are \(\A_{I+1},\ldots,\A_J\),
+possibly none.  Call raw occurrence \(b\) the \emph{marker}.
+It belongs to every possible deletion, since \(J\le u<b\).
+Use the analogous convention in status \(\B\).
+
+\subsection{Clipping comparisons}
+In status \(\A\), let \(k\) be the number of raw \(\A\) letters
+below \(\B_j\).  Set
+\[
+       k^*=\begin{cases}
+          \min(k,J)& k<b,\\
+          \max(k-b,I)& k\ge b .
+       \end{cases}
+       \qquad
+       z_{ij}=\ind{k^*<i}.
+\]
+In status \(\B\), use the same rule with the types exchanged,
+complementing the bit to keep its meaning.  On each exterior
+use the ordinary comparisons of the contacts.
+
+\begin{lemma}\label{lem:clip}
+The bit \(z_{ij}\) can change only at a simultaneous renewal
+of \(\A_i,\B_j\).  If \(j>l\) and \(z_{ij}=1,\ z_{il}=0\),
+then the status is \(\A\), its marker has phase \(\alpha_i\),
+and \(\B_l\) is below the marker while \(\B_j\) is above it.
+If \(i<k\) and \(z_{ij}=1,\ z_{kj}=0\), then the status
+is \(\B\), its marker has phase \(\beta_j\), and \(\A_i\)
+is below the marker while \(\A_k\) is above it.
+\end{lemma}
+\begin{proof}
+In unchanged status \(\A\), \(I,J\) are fixed.  For \(i\le I\)
+the bit is the actual comparison with raw \(\A\) occurrence
+\(i\), and for \(i>J\) it is the comparison with occurrence
+\(i+b\).  For \(I<i\le J\) a change requires crossing at
+least one of occurrences \(i,b,i+b\), all of phase \(\alpha_i\).
+In all cases both rows must renew.  On a formal face with
+a contiguous block the rule restores precisely the order with
+the block removed. Below a block inserted after \(h\) ordinary
+letters we have \(k\le h\le J\), and above it \(k\ge h+b\)
+with \(h\ge I\).  This proves the assertion also at changes of
+status and at the ends, using the same argument in status \(\B\).
+
+As \(j\) increases, \(k\) is nondecreasing.  A fall in \(k^*\)
+can occur only on passing from \(k<b\) to \(k\ge b\), and
+can affect only the ordinary indices \(I<i\le J\).  In the
+other status a fixed \(i\) gives ordinary threshold comparisons
+as \(j\) varies.  This proves the second assertion.  The third
+follows by interchanging the types.
+\end{proof}
+
+\subsection{Two clocks}
+At the cut of an exchange one can read the ranks just below
+the formally exchanged block.  In status \(\A\) we can also
+read the number of \(\B\) letters below the marker, and in
+status \(\B\) the number of \(\A\) letters below the marker.
+
+\begin{lemma}\label{lem:walk}
+Between marker renewals, including formal renewals at the
+openings, time measured from the first renewal has the form
+\(aR+bS\) at every successive renewal, with \(R,S\) nondecreasing
+nonnegative integers.  Starting at time \(t_0\), the motion on
+\(\B\) ranks between two \(\A\) marker renewals admits a walk
+in which a letter of phase \(\beta\) can be passed only at
+\[
+                        t_0+bS\equiv\beta\pmod a .
+\]
+The ranks at the ends can be those on the specified faces of
+the renewals.  The symmetric assertion holds on \(\A\) ranks,
+with \(t_0+aR\) modulo \(b\).
+\end{lemma}
+\begin{proof}
+The marker phase is constant during a stretch of one status.
+Any exchange uses that phase.  In status \(\A\) each whole step
+from one marker renewal to the next has length \(b\) and
+increments \(S\).  In status \(\B\) a step increments \(R\).
+In status \(\A\) the marker can pass a \(\B\) only when both
+renew.  Include the formal reorderings at a cut, in their order.
+During a stretch of status \(\B\), the insertion and deletion
+ranks of the \(a\) extra letters can differ only across ordinary
+letters of the common long-run phase.  Assign the corresponding
+rank walk to the first cut of this stretch.  This joins the
+walks in the two flanking stretches and proves the congruence.
+Formal blocks of either type can be used at the openings.
+\end{proof}
+
+In particular, between two \(\A\) marker renewals whose phases
+are \(\alpha,\alpha'\), the charge to \(aR\) is at least
+\(f(\alpha'-\alpha)\).  If the marker must also pass specified
+\(\B\) letters in order, the charge to \(bS\) is at least the
+sum of the successive \(g\) costs, starting from the residue
+of \(t_0\).  First passages give the bound even for a rank walk
+that goes back and forth.  The charges add because they use
+different steps.
+
+\subsection{A rectangle of comparisons}
+Sample \(z_{ij}\) at a simultaneous renewal time \(\tau\)
+by reading its value on the preceding open interval
+\((\tau-P,\tau)\).  Use nonintegral points to read the unit
+columns and extend by the constant exterior orders beyond
+the channel.  The sample is well defined by Lemma~\ref{lem:clip}.
+
+\begin{lemma}\label{lem:rectangle}
+Take increasing \(\A\) indices down the rows of a table and
+decreasing \(\B\) indices across its columns.  Assume both
+directions have at least two entries and consecutive phases
+in each direction differ.  At the upper left start with any
+simultaneous renewal time.  Increase the time down each step
+by \(f\) of the \(\A\) phase change and across each step by
+\(g\) of the \(\B\) phase change.  Then a sample of \(1\) at
+the upper left implies a sample of \(1\) at the lower right.
+\end{lemma}
+\begin{proof}
+Write \(\tau_{ij}\) for the times, using table coordinates
+in this proof.  Each increment lies strictly between 0 and
+\(P\).  A horizontal drop \(1,0\) from column \(j\) to \(j+1\)
+in row \(i\) forces, on the entire overlap
+\[
+                    (\tau_{i,j+1}-P,\tau_{ij}),
+\]
+status \(\A\) with the row phase, the marker below the letter
+of column \(j\) and above that of column \(j+1\).
+This follows from Lemma~\ref{lem:clip}.  The overlap lies
+inside the channel since the exterior orders have no drops.
+Its length is a positive multiple of \(b\).  A vertical drop
+has the symmetric rule.  Perpendicular drops from a common
+vertex are impossible since the overlaps share their upper
+end and require opposite statuses.  Drops to a common vertex
+are impossible for the same reason at the lower end.
+
+We claim that horizontal drops in consecutive rows cannot
+start in columns \(j,l\) with \(j\le l\), respectively.
+Put \(X=\tau_{ij}\), \(Y=\tau_{i+1,l}\).  Since \(X<Y\)
+and the marker phases differ, the second overlap must begin
+at or after \(X\).  At \(X\) take the incoming marker.  By
+\(Y-b\) take the outgoing marker of the last step of the
+second overlap.  Its phase change costs at least the vertical
+time increment by Lemma~\ref{lem:walk}.  It must also have
+passed down across the letters in columns \(j+1,\ldots,l\)
+in that order.  Starting with the residue of \(X\) from
+column \(j\), this costs at least the horizontal time
+increments from \(j\) to \(l\), zero if \(j=l\).  The two
+charges total \(Y-X\), but only \(Y-b-X\) is available.
+This proves the claim.  For vertical drops in consecutive
+columns, the marker must pass up through the intervening
+\(\A\) letters, giving the transposed claim.
+
+In a unit square of the table the upper left bit implies
+the lower right. The two remaining bits would otherwise
+give perpendicular drops or forbidden parallel drops.
+This holds across any rectangle of one row step and a
+positive number of column steps.  Indeed, if the upper left
+bit is 1 and lower right bit 0, the upper row has a drop by
+the unit-square rule.  Just below its right end the bit is
+1, so the lower row has a later drop, a contradiction.
+Use also the transposed rule.  Finally, split a general
+rectangle into a chain of such rectangles along the diagonal,
+advancing one step at a time in the shorter direction and
+at least one step each time in the longer.
+\end{proof}
+
+For the delay test with both ranges nonconstant, retain one
+index in each consecutive phase run, retaining the two
+outer endpoints in each direction.  This does not change
+any total cost.  Start the table at \(c_{ij}\), the first
+nonnegative simultaneous time of the two source letters.
+The first sample sees the left exterior.  If the total time
+exceeds \(D\), the last sample sees the right exterior,
+contradicting Lemma~\ref{lem:rectangle} for a left 1 and a
+right 0.  Thus the full ordinary delay is necessary in
+this case.
+
+\subsection{The two exceptions}
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[diagram]
+\begin{scope}[x=1.16cm,y=.78cm]
+ \node[anchor=west,font=\small\bfseries] at (-.55,3.55) {Renewal times};
+ \foreach \i/\p in {0/0,1/3,2/2}{
+   \node[anchor=east] at (-.32,2-\i) {\(\alpha=\p\)};
+   \foreach \j in {0,1,2}{
+     \pgfmathtruncatemacro{\timeval}{3*\i+4*\j}
+     \draw[frame,fill=mist] (\j-.27,2-\i-.35) rectangle ++(.8,.7);
+     \node at (\j+.13,2-\i) {\(\timeval\)};
+   }
+ }
+ \foreach \j in {0,1,2}
+   \node at (\j+.13,2.76) {\(\beta=\j\)};
+\end{scope}
+\begin{scope}[shift={(6.4cm,.03cm)},x=.452cm,y=.78cm]
+ \node[anchor=west,font=\small\bfseries] at (-5,3.52)
+       {Consecutive horizontal drops};
+ \foreach \i/\xstart/\xend in {0/-4/4,1/-1/7}{
+    \draw[gridline] (-5,2-1.4*\i)--(\xend+.32,2-1.4*\i);
+    \draw[frame,fill=mint!70] (\xstart,1.76-1.4*\i) rectangle
+                                           (\xend,2.24-1.4*\i);
+    \node[above] at (\xstart,2.24-1.4*\i) {\(\xstart\)};
+    \node[above] at (\xend,2.24-1.4*\i) {\(\xend\)};
+ }
+ \node[right,fill=white] at (4.6,2) {\(\alpha=0\)};
+ \node[right,fill=white] at (7.52,.6) {\(\alpha=3\)};
+ \draw[cut] (-1,.15)--(-1,.82) (-1,1.57)--(-1,2.38) (4,.15)--(4,2.24);
+ \draw[<->,teal,thick] (-1,-.02)--(4,-.02)
+       node[midway,below,text=ink] {overlap};
+\end{scope}
+\end{tikzpicture}
+\caption{Sampling for \(a=3,b=4\). The table starts at \(0\) and
+its row and column steps cost \(3\) and \(4\). A drop from the
+middle to the last column forces an \(\A\) marker for the
+shaded interval, with the indicated phase. The two intervals
+overlap, excluding these two drops together. The time origin
+here is arbitrary. Lemma~\ref{lem:rectangle} also treats disjoint
+intervals.}
+\label{fig:drop}
+\end{figure}
+
+\begin{lemma}\label{lem:exception}
+For a conflict as in \textup{(iii)}, if \eqref{eq:delay} fails
+then one of the two stated exceptions holds.
+\end{lemma}
+\begin{proof}
+The case of two nonconstant ranges was just proved. If both
+are constant, then \(z^R_{ij}=0\) by the endpoint order. The
+pair must renew together at least once, giving \eqref{eq:delay}.
+
+Suppose now that the \(\A\) phases from \(i\) to \(k\)
+are constant, equal to \(\alpha\), and that the \(\B\) range
+is nonconstant. Work with the one row \(i\). Its comparison at
+\(j\) is initially 1, and at \(l\) finally 0 by the right order.
+Read the \(\B\) list from \(j\) down to \(l\), keeping one
+index in each run and both endpoints. Start the clock at
+\(c_{ij}\) and add the successive \(g\) costs. The time at \(l\)
+exceeds \(D\), so the samples change from 1 to 0 somewhere.
+Let \(v>w\) be consecutive retained indices giving such a drop,
+at times \(X<Y\). On \((Y-P,X)\) the \(\A\) marker of phase
+\(\alpha\) lies below \(\B_v\) and above \(\B_w\).
+In particular the last \(b\) units before \(X\) form a whole
+step of that marker.
+
+If \(j\le q\), the rank walk from the first opening must have
+passed down through \(\B_j,\ldots,\B_v\) by the beginning of
+this last step. At \(X-b\) use the outgoing marker and
+Lemma~\ref{lem:walk}. Its two charges together are at least
+\[
+          f(\alpha)+g(\beta_j)+d_{\B}(j,v)
+             \ \ge\ c_{ij}+d_{\B}(j,v)=X .
+\]
+Only \(X-b\) was available. Hence \(j>q\). If \(l>s\),
+take the incoming marker at \(X\). It is above \(\B_w\)
+and must pass down through \(\B_w,\ldots,\B_l\) before
+the final opening. Its starting residue modulo \(a\) is
+\(\beta_v\), so the cost is at least \(d_{\B}(v,l)\).
+Yet \(X+d_{\B}(v,l)>D\). Thus \(l\le s\).
+
+The initial comparison now puts \(\A_i\) above the left
+opening, and the final one puts \(\A_k\) below the right
+opening. This gives \(p<i\le k\le r\), the first exception.
+Exchanging the letter types and reflecting height proves
+the second case.
+\end{proof}
+
+\subsection{From an opening to a comparison}
+\begin{lemma}\label{lem:point}
+Suppose \(k>p,\ l\le q\). If \(z^R_{kl}=0\), then
+\(D\ge F_k+G_l\) with the costs of \textup{(ii)}.
+\end{lemma}
+\begin{proof}
+Form a table with rows \(p+1,\ldots,k\) and columns
+\(q,q-1,\ldots,l\). Give each position the time
+\(\tau_{ij}=F_i+G_j\). Keep one rank per run in either
+direction, taking the first and last ranks when there are
+at least two runs, and the last rank for a single run.
+These are simultaneous times with the costs used in
+Lemma~\ref{lem:rectangle}.
+
+The upper left sample is 1. Here we must justify the actual
+starting time
+\[
+             t=f(\alpha_{p+1})+g(\beta_q)
+\]
+since it can exceed the first simultaneous residue by a full
+period. If \(t<P\), the sample sees the left exterior. Otherwise
+\[
+                0\le t-P<
+                     \min\{f(\alpha_{p+1}),g(\beta_q)\}.
+\]
+Up to and including cut \(t-P\), no marker renewal can have
+the initial \(\A\) phase \(\alpha_{p+1}\) or the initial
+\(\B\) phase \(\beta_q\), respectively. Indeed reaching these
+phases costs the indicated amounts on the two clocks, by
+Lemma~\ref{lem:walk}. In particular the marker has not passed
+up across \(\A_{p+1}\) or down across \(\B_q\).
+
+For clarity, take the column immediately after this cut.
+In status \(\A\) the rank of insertion is at most \(p\),
+and the run of the marker cannot contain \(\A_{p+1}\), since
+its phase is different. Hence \(J\le p\) in the clipping
+formula. Since \(\B_q\) and all earlier \(\B\)'s lie below the
+marker, their clipped counts are at most \(p\). In status
+\(\B\) the distinguished run begins after at least \(q\)
+ordinary \(\B\)'s, and every \(\A\) from \(p+1\) up lies above
+the marker. Its clipped count is at least \(q\).
+If already past the terminal cut, the same rank restrictions
+apply at the formal terminal opening. This proves the initial
+comparison also for the retained representatives of the first
+runs. Lemma~\ref{lem:clip} preserves it up to \(t\).
+
+If both ranges vary, apply Lemma~\ref{lem:rectangle}. If
+there is just one row, a horizontal drop at a retained index
+\(v\) would put \(\B_v\) above the marker throughout the last
+\(b\) units before \(F_k+G_v\). The rank walk must already
+have passed down through \(\B_q,\ldots,\B_v\). The two
+charges to reach the beginning of that last step are at least
+\(F_k+G_v\), impossible. For a single column use the symmetric
+argument, now passing up through the \(\A\)'s. With just one
+entry the first sample is already the last.
+
+Thus the last sample is 1. If \(D<F_k+G_l\) it would also
+see the right exterior 0, a contradiction.
+\end{proof}
+
+\begin{proof}[Necessity in Theorem~\ref{th:main}]
+Apply Lemma~\ref{lem:walk} from opening to opening. The first
+passages through the intervening ranks cost at least \(F\)
+on the first clock and \(G\) on the second. The excesses
+are nonnegative multiples of \(a\) and \(b\), respectively.
+This proves \eqref{eq:duration}. Lemmas~\ref{lem:point}
+and~\ref{lem:exception}, with the indicated reflections,
+give the other two tests.
+\end{proof}
+\FloatBarrier
+
+\section{Ordering the rows between renewals}\label{sec:ordinary}
+
+For sufficiency we construct two smaller ordered stacks of rows.
+Their membership may change, but we plan the comparisons in each
+one first on fixed lists. In such an \emph{ordinary sweep}
+the rows of each type remain in the same order. A row may have
+a new height above the floor at any renewal of its phase. We
+allow cuts \(0,1,\ldots,D\), and index the faces by the column
+indices \(-1,0,\ldots,D\). Thus a condition before cut \(t\)
+refers to face \(t-1\), and one after it to face \(t\).
+
+\begin{lemma}[Ordinary propagation]\label{lem:propagate}
+For each face impose the two shuffle implications of
+Corollary~\ref{cor:binary}. Equate consecutive copies of each
+comparison across a cut unless both its letters can renew.
+Prescribed values, called pins, are realizable by an ordinary
+sweep if and only if no positive pin reaches a negative pin
+in this implication graph, with equalities used both ways.
+
+A positive pin at \((i,j)\) on the left exterior forces
+\((k,l)\) for \(k\ge i,\ l\le j\) on all faces strictly before
+the break
+\[
+              c_{ij}+d_{\A}(i,k)+d_{\B}(j,l).
+\]
+These are exactly the faces it reaches at that comparison.
+A negative pin has the analogous rule with the types exchanged.
+Pins on the right use the time reflection.
+\end{lemma}
+\begin{proof}
+Each continuing row must keep all its predecessors. This is
+equivalent to the equality requirements, since the same-type
+order is fixed. At a cut, rows changing order all renew, so
+they refill exactly the gaps left by the continuing rows.
+This proves the geometric equivalence. Given the stated
+nonreachability, set precisely the vertices reachable from
+positive pins to 1.
+
+From the left the reached faces of a comparison form a prefix.
+At the pinned comparison its first break is \(c_{ij}\).
+Passing to a neighbor in one of the two implication directions
+extends a prefix to the first eligible break no earlier than
+its current one. For an \(\A\) step this extension is a multiple
+of \(a\) with residue equal to the change in \(\A\) phase
+modulo \(b\). It therefore costs \(f\) of that change.
+For the other direction it costs \(g\). All directed paths
+between two positions have the same sum. Induction in a
+topological order proves the formula. One can extend the
+two exterior orders constantly beyond the channel or clip
+the reached intervals to the given faces. Reversing the
+implications and complementing bits proves the negative rule.
+\end{proof}
+
+We will use two numbers at a comparison. Write \(E\) for the
+latest break of the true prefixes forced by positive left pins,
+and \(T\) for the earliest break of the false suffixes forced by
+negative right pins. Use \(-\infty\) or \(+\infty\), respectively,
+if there is no such pin. To compute a contribution to \(T\),
+take the last simultaneous renewal at the right pin at or
+before \(D\) and subtract the two costs of reaching its index
+pair from the comparison. The breaks are simultaneous renewal
+times at the comparison, possibly outside the given interval.
+Thus an additional false pin just after cut \(t\) is consistent
+with the positive left pins if \(t\ge E\).
+A true pin just before cut \(t\) is consistent with the
+negative right pins if \(t\le T\). These statements include
+ties, since the two faces at a renewal can differ.
+
+\subsection{Using the two coordinates}
+In the next two sections a path has steps \((a,0)\) and
+\((0,b)\) from the origin in a plane of \emph{clock coordinates}
+\(x,y\). A position on the path describes physical time \(x+y\)
+in the channel. During a vertical step the extra rows are of
+type \(\A\). During a horizontal step they are of type \(\B\).
+A letter changing sides will have one copy in each sweep.
+They can overlap in time along a segment of one of the clock
+lines. The number of extra rows needed at such times is reduced
+by the number of simultaneous copies. Figure~\ref{fig:path}
+shows the elementary example again.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[diagram]
+\begin{scope}[x=.62cm,y=.315cm]
+ \draw[->,gridline] (0,0)--(4,0) node[right]{\(x\)};
+ \draw[->,gridline] (0,0)--(0,13.5) node[above]{\(y\)};
+ \foreach \j in {0,4,8,12}{
+   \node[left] at (-.12,\j) {\(\j\)};
+   \fill[ink] (0,\j) circle (1.8pt);
+ }
+ \foreach \j in {0,4,8}{
+    \draw[accent,->] (0,\j+.35)--(0,\j+3.65);
+ }
+ \node[align=left,anchor=west] at (.46,6.1)
+    {\(\A_1\) in both\\sweeps};
+\end{scope}
+\begin{scope}[shift={(5.95cm,.05cm)},x=.53cm,y=.174cm]
+ \draw[frame,fill=mint] (0,20) rectangle (8,23);
+ \draw[frame,fill=mint] (4,0) rectangle (12,3);
+ \draw[frame,fill=cream] (0,0) rectangle (4,4);
+ \draw[frame,fill=cream] (0,16) rectangle (8,20);
+ \draw[frame,fill=cream] (8,19) rectangle (12,23);
+ \foreach \x in {0,4,8,12}\node[below] at (\x,-.35) {\(\x\)};
+ \foreach \x in {0,4,8} {
+    \draw[frame,fill=mint] (\x,7) rectangle ++(4,9);
+    \node at (\x+2,11.5) {\(3\A\)};
+ }
+ \draw[frame,fill=mint] (0,4) rectangle (4,7);
+ \draw[frame,fill=cream] (4,3) rectangle (12,7);
+ \draw[frame,fill=mint] (8,16) rectangle (12,19);
+ \node at (2,5.5) {\(\A_1\)};
+ \node at (8,1.5) {\(\A_1\)};
+ \node at (4,21.5) {\(\A_1\)};
+ \node at (10,17.5) {\(\A_1\)};
+ \node at (2,2) {\(\B_1\)};
+ \node at (8,5) {\(\B_1\)};
+ \node at (4,18) {\(\B_2\)};
+ \node at (10,21) {\(\B_2\)};
+\end{scope}
+\end{tikzpicture}
+\caption{The path \(x=0,\ 0\le y\le12\) gives the tiling of
+Figure~\ref{fig:first}. At right, rows are grouped by their
+roles. In the lower sweep the new copy of \(\A_1\) passes
+\(\B_1\) at 4. In the upper sweep the old copy passes
+\(\B_2\) at 8. The three middle rows and the extra copy use
+\(3\cdot3+3=12\) units of height.}
+\label{fig:path}
+\end{figure}
+
+\section{When both ranks can increase}\label{sec:comparable}
+
+\begin{proposition}\label{prop:comparable}
+If \((r-p)(s-q)\ge0\), the tests of Theorem~\ref{th:main}
+suffice for a completion.
+\end{proposition}
+
+Reflect height if necessary, so \(p\le r\) and \(q\le s\).
+The \emph{active} letters, those changing sides, have indices
+\(p<i\le r\) in the \(\A\) list and \(q<j\le s\) in the
+\(\B\) list. The earlier letters in each list are lower
+stationary letters. The later ones are upper stationary letters.
+Either or both active lists can be empty.
+
+Accumulate the costs from zero in increasing order through the
+active \(\A\)'s, obtaining \(F_i\), with last value \(F\).
+Use \(G_j,G\) for the active \(\B\)'s, now also read upwards.
+Take the total cost of an empty list to be zero. Let \(F'\)
+be the least multiple of \(a\) at least \(F\) congruent to
+\(D\) modulo \(b\), and define \(G'\) by exchanging the
+letters and lengths. Test (i) gives
+\begin{equation}\label{eq:split}
+                     D=F'+G'+NP,\qquad N\in\Nat .
+\end{equation}
+Indeed the two least residue components of \(D-F-G\) are
+\(F'-F\) and \(G'-G\). The cost of the reverse clock through
+an active \(\A_i\) from the right opening is \(F'-F_i\).
+The initial cost is \(F'-F\), and backwards through the list
+the increments are unchanged because the phases are negated
+up to a constant. The reverse \(\B\) cost is \(G'-G_j\).
+
+We choose a path from \((0,0)\) to \((X,Y)\), with \(X\ge F'\),
+\(Y\ge G'\), \(X+Y=D\) and both increases multiples of \(P\).
+An active \(\A_i\) enters the lower sweep on the first visit
+to \(x=F_i\). It leaves the upper sweep on the last visit
+to this line. Call these times its \emph{birth} and
+\emph{retirement}. Use the same convention on \(y=G_j\)
+for an active \(\B_j\). The first and last visits may coincide.
+If the path ends on the line, the last visit is at time \(D\).
+
+\subsection{Endpoint restrictions}
+The upper sweep uses \(\A_i\) for \(i>p\) and \(\B_j\)
+for \(j>q\). Prescribe the initial order \(L\) on these
+letters and at the end only the upper stationary order from
+\(R\). The lower sweep uses \(i\le r,\ j\le s\). Prescribe
+\(R\) at the end and initially just the lower stationary order
+from \(L\).
+
+These pins are consistent. A conflict between a positive left
+and a negative right pin would violate \eqref{eq:delay}, by
+Lemma~\ref{lem:propagate}. In the upper sweep the target \(\A\)
+is stationary, so the first exception is unavailable. In the
+lower sweep the source \(\A\) is stationary, with the same
+consequence. The other exception requires \(q>s\). For a
+negative left and positive right pin exchange the types and
+complement the comparison.
+
+For active \(i\) let \(E_{ij}\) be the true-prefix break of
+the upper sweep for \(j>q\), and \(T_{ij}\) the false-suffix
+break of the lower sweep for \(j\le s\). For active \(j\)
+define \(E'_{ji},T'_{ji}\) by exchanging the types and
+complementing the comparisons.
+
+\begin{lemma}\label{lem:stationary}
+For an active \(\A_i\) one has
+\[
+        E_{ij}\le F_i+D-F'\quad(j>s),\qquad
+        T_{ij}\ge F_i\quad(j\le q).
+\]
+The corresponding primed bounds hold for an active \(\B_j\).
+\end{lemma}
+\begin{proof}
+A source \((h,k)\) contributing to \(E_{ij}\) has
+\(p<h\le i,\ k\ge j>s\). In reverse, \(\A_h\) lies below the
+initial opening and \(\B_k\) above it, but the original left
+order puts \(\B_k\) below \(\A_h\). Lemma~\ref{lem:point} in
+reverse, with height reflected, gives
+\(D\ge F'-F_h+w\), where \(w\) is the reverse cost starting
+at rank \(s\) and going up through \(\B_k\).
+Consequently \(D-(F'-F_h)-w\) is nonnegative and has both
+residues of \((h,k)\), so is at least \(c_{hk}\). Also
+\(w\ge d_{\B}(k,j)\) and \(d_{\A}(h,i)=F_i-F_h\).
+Adding the two costs gives the first bound.
+For the second, a negative right target \((h,k)\) has
+\(i\le h\le r\) and \(k\le j\le q\). The forward port test
+gives \(D\ge F_h+w\), where \(w\) now runs down from rank
+\(q\) through \(\B_k\). This sum is a simultaneous cut of the
+target. Moving back to \((i,j)\) subtracts \(F_h-F_i\) and
+at most \(w\), leaving at least \(F_i\).
+\end{proof}
+
+If \(L\) puts any upper stationary \(\B\) below an active
+\(\A\), choose \(X=F'\), \(Y=G'+NP\).
+If \(L\) puts any upper stationary \(\A\) below an active
+\(\B\), take \(X=F'+NP\), \(Y=G'\). The two conditions are
+mutually exclusive by the order in each list. Otherwise either
+choice works. Thus \(E_{ij}-F_i\le Y\) in all the stationary
+upper tests and \(E'_{ji}-G_j\le X\) in their counterparts.
+In the direction receiving no extra periods there is no
+contributing source for such a test.
+
+\subsection{Choosing the path}
+On \(x=F_i\) require that the last visit have \(y\ge m_i\)
+and that the first have \(y\le M_i\), where
+\begin{align*}
+ m_i={}&\max\bigl(\{0\}\cup\{E_{ij}-F_i:j>s\}\\[-2pt]
+       &\hspace{55pt}{}\cup
+           \{\min(E_{ij}-F_i,G_j):q<j\le s\}\bigr),\\
+ M_i={}&\min\bigl(\{Y\}\cup\{T_{ij}-F_i:j\le q\}\\[-2pt]
+       &\hspace{55pt}{}\cup
+           \{\max(T_{ij}-F_i,G_j):q<j\le s\}\bigr).
+\end{align*}
+Define \(n_j,N_j\) symmetrically on \(y=G_j\), bounding the
+last and first \(x\) coordinates there. The preceding estimates
+put all demands inside the end rectangle. The vertical bounds
+are multiples of \(b\), since each finite break and \(F_i\)
+agree modulo \(b\). The horizontal bounds are multiples of \(a\).
+
+Equivalently, require a path weakly above each of
+\((F_i,m_i),(N_j,G_j)\) and weakly below each of
+\((F_i,M_i),(n_j,G_j)\). At a fixed abscissa use the highest
+point of the path for the former test and the lowest for the
+latter. The only possible conflict is a point of the first set
+strictly northwest of a point of the second set. Otherwise rise
+at each abscissa just enough to meet the demands from the first
+set there, keeping any earlier rise. At \(X\) finish the ascent
+to \(Y\). In particular \(m_i>M_i\) on one line is harmless.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[diagram,x=.88cm,y=.77cm]
+ \foreach \d in {0,8.4}{
+ \begin{scope}[shift={(\d,0)}]
+ \draw[gridline,draw=ink!40,step=1] (0,0) grid (5,3);
+ \node[below left] at (0,0) {\(0\)};
+ \node[above right] at (5,3) {\((X,Y)\)};
+ \end{scope}
+ }
+ \draw[accent,->] (0,0)--(1,0)--(1,1)--(4,1)--(4,2)--(5,2)--(5,3);
+ \foreach \x/\y in {1/1,4/2,9.4/2}{
+    \fill[teal] (\x,\y) circle (3pt);
+ }
+ \foreach \x/\y in {4/1,12.4/1}{
+    \draw[frame,fill=white] (\x-.11,\y-.13) rectangle ++(.22,.26);
+ }
+ \node[anchor=east,fill=white,inner sep=1.2pt] at (3.8,2.16) {\((F_i,m_i)\)};
+ \node[below,fill=white,inner sep=1.2pt] at (4,.76) {\((F_i,M_i)\)};
+ \draw[cut] (9.4,2)--(12.4,2)--(12.4,1);
+ \node[below,fill=white,inner sep=1.2pt] at (10.9,.8) {strict conflict};
+\end{tikzpicture}
+\caption{The path must reach at least the level of each dot before
+leaving its vertical line, and arrive no higher than each square.
+Left, two demands on the same line. Right, the dot requires an
+earlier rise than the square permits. One grid step represents
+\(a\) horizontally and \(b\) vertically.}
+\label{fig:demands}
+\end{figure}
+
+To exclude a conflict on two \(\A\) lines suppose that
+\(F_i<F_k\) and \(m_i>M_k\). A contributing upper index
+\(j\) and lower index \(l\) satisfy \(j>l\). Indeed for two
+active indices this follows from the caps by \(G_j,G_l\),
+and the stationary indices already lie on the indicated sides.
+Also \(E_{ij}-F_i>T_{kl}-F_k\). Thus
+\[
+          E_{ij}+d_{\A}(i,k)+d_{\B}(j,l)>T_{kl}.
+\]
+Choose pins attaining these two finite breaks. The left side
+of the display is a simultaneous cut for \((k,l)\). Adding
+the remaining costs to the negative right pin takes it past
+that pin's last eligible cut at or before \(D\), hence past
+\(D\). This contradicts (iii). The \(\A\) range includes
+distinct phases since \(F_i<F_k\), and the descending \(\B\)
+exception is impossible. Exchange types for two \(\B\) lines.
+
+A mixed conflict \(m_i>G_j,\ n_j>F_i\) requires a positive
+left source \((h,t)\) with \(h\le i,\ t>j\) and a negative
+left source \((h',t')\) with \(h'>i,\ t'\le j\).
+These contradict the left shuffle implications. The other
+mixed conflict \(M_i<G_j,\ N_j<F_i\) contradicts the right
+order in the same way. This proves existence of the path.
+
+\begin{proof}[Completion of the proof of Proposition~\ref{prop:comparable}]
+At retirement of \(\A_i\), pin it just after the cut in the
+upper sweep below every stationary upper \(\B_j\) and below
+every active \(\B_j\) whose line \(y=G_j\) has not yet been
+reached. At birth, pin it just before the cut in the lower
+sweep above every lower stationary \(\B_j\) and above every
+active \(\B_j\) whose line has already been left. Apply the
+symmetric rules at \(\B\) births and retirements. The two
+tests on the other coordinate are strict. At equality both
+letters renew.
+
+All new upper pins and the prescribed upper stationary end
+order admit a constant order by retirement times, followed by
+the upper stationary letters in the prescribed order. Break
+ties respecting the lists. In the lower sweep use the lower
+stationary letters first and then birth order.
+A negative upper pin at retirement time \(t=F_i+y\)
+is consistent with the positive left pins. Indeed \(y\ge m_i\),
+and for an active \(\B_j\) in this pin one has \(y<G_j\).
+Hence \(t\ge E_{ij}\), as also holds for stationary upper
+\(\B_j\). A positive lower pin at birth time \(t=F_i+y\)
+has \(y\le M_i\) and for an active comparison \(y>G_j\),
+so \(t\le T_{ij}\). The complementary tests exchange the two
+types. By Lemma~\ref{lem:propagate} these checks suffice because
+an incompatibility always has one positive and one negative
+pin as witnesses.
+
+At each nonintegral time use the lower sweep restricted to its
+stationary and already born letters. Use the upper sweep
+restricted to its stationary and still unretired letters.
+During a vertical step the active \(\A_i\)'s with \(F_i=x\)
+occur twice, once on each side. Put
+\(b-\#\{i:F_i=x\}\) additional \(\A\)'s in the middle,
+counting only active indices. Each starts at this step and spans
+its length \(b\). During a horizontal step use
+\(a-\#\{j:G_j=y\}\) additional \(\B\)'s. Both counts are
+positive and the total height is \(H\).
+
+At each join all letters gained or lost by the restrictions
+renew. For example on \(x=F_i\) the cut is at \(F_i+y\)
+with \(b\mid y\). In the upper sweep every departing letter
+lies below the persistent nonrenewing letters by the retirement
+pins or the order within its type. In the lower sweep every
+arriving letter enters above the persistent nonrenewing letters
+by the birth pins or the same-type order. Thus each continuing
+letter keeps its distance from the corresponding wall. All
+retained comparisons involving it persist, and every added or
+removed letter is farther from the wall. The middle tiles renew
+at the vertices and continue at all intervening cuts. The same
+argument works at the two exterior faces, giving the required
+completion.
+\end{proof}
+\FloatBarrier
+
+\section{When the two ranks move in opposite directions}
+\label{sec:opposed}
+
+\begin{proposition}\label{prop:opposed}
+If \((r-p)(s-q)<0\), the tests of Theorem~\ref{th:main}
+suffice for a completion.
+\end{proposition}
+
+Reflect vertically if necessary, so \(p<r\) and \(q>s\).
+A letter is \emph{active} if it changes side relative to the
+opening.  Write \(\A^-,\A^*,\A^+\) for the lower stationary,
+active and upper stationary lists, and similarly for \(\B\).
+In this section number active \(\A\)'s from the bottom,
+\(i=1,\ldots,m\), and active \(\B\)'s \emph{from the top},
+\(j=1,\ldots,n\).  Thus these letters are \(\A_{p+i}\) and
+\(\B_{q+1-j}\) in the original notation.  Both \(m,n\) are
+positive.  Our bit still means that the \(\B\) letter is below
+the \(\A\).  With the local numbering it propagates toward
+larger indices in both directions.
+
+Accumulate the \(f\) costs from phase zero through the active
+\(\A\)'s in this order, obtaining \(F_i\), with \(F=F_m\).
+Accumulate the \(g\) costs through the active \(\B\)'s,
+obtaining \(G_j\), with \(G=G_n\).  Let \(F'\) be the least
+multiple of \(a\) at least \(F\) congruent to \(D\) modulo \(b\),
+and \(G'\) the least multiple of \(b\) at least \(G\) congruent
+to \(D\) modulo \(a\).  By the duration test
+\[
+                         D=F'+G'+NP,\qquad N\ge0 .
+\]
+From the right the reverse clocks to the active letters are
+\(F'-F_i\) and \(G'-G_j\).
+
+\subsection{Two ordinary sweeps}
+Enlarge each side to keep its two lists fixed for the entire
+sweep.  In the following table concatenation is from bottom
+to top.  The symbols \(L^-,L^+\) are the prescribed orders
+below and above the first opening, and \(R^-,R^+\) are those
+at the second.  All sublists in the table are in physical order.
+\[
+\begin{array}{c|cc}
+     &\text{left}&\text{right}\\ \hline
+ \text{lower}& L^-\,\A^*&R^-\,\B^*\\
+ \text{upper}& \B^*\,L^+&\A^*\,R^+
+\end{array}
+\]
+The indicated comparisons agree with the corresponding original
+exterior comparisons.  For an active pair the left bit is 1
+and the right bit is 0 in both sweeps.
+
+Each sweep passes the ordinary tests of Lemma~\ref{lem:propagate}.
+Indeed in the lower sweep, for a left 1 and a right 0, the
+first exception of Lemma~\ref{lem:exception} would require a
+source \(\B\) above the left opening, and the second a target
+\(\A\) above the right opening.  Neither is present.  For a
+left 0 and a right 1 the source \(\A\) and target \(\B\)
+are stationary.  The entire comparison rectangle is therefore
+stationary, by the index directions of this test.
+Reverse time and reflect vertically for the upper sweep.
+
+In either sweep write \(E\) at a comparison for the latest
+end of a true prefix forced by a true left pin, with value
+\(-\infty\) if there is none.  Write \(T\) for the earliest
+start of a false suffix forced by a false right pin, using
+\(+\infty\) if absent.  Use superscripts \(-,+\) to distinguish
+the sweeps.  Thus a bit is forced true before its \(E\)
+and false after its \(T\), with \(E\le T\).  At an active
+pair in either sweep,
+\begin{equation}\label{eq:opposedclock}
+            E_{ij}\le F_i+G_j+NP,\qquad T_{ij}\ge F_i+G_j .
+\end{equation}
+To see the first inequality, take a contributing source and
+let \(d\) be its two index costs to \((i,j)\).
+In reverse from the right opening one reaches the active pair
+at cost \(D-F_i-G_j-NP\).  Continuing the computation to the
+source adds exactly \(d\), since reversing the order and
+negating the phases preserve each increment.  This is a
+single port-to-point calculation. The source \(\A\) is no
+higher and its \(\B\) no lower than the corresponding active
+letters.  By Lemma~\ref{lem:point} its cost is at most \(D\).
+Consequently \(F_i+G_j+NP-d\) is nonnegative and has the two
+residues of the source.  It is at least the first simultaneous
+renewal there.  This proves the bound on \(E\).  Using the
+left opening and a contributing target gives the bound on \(T\).
+
+\subsection{How to allocate the extra periods}
+For each active \(\A\) let
+\[
+\begin{split}
+ h_i&=\max\bigl(\{0\}\cup
+             \{E^+_{iB}-F_i:B\in\B^+\}\bigr),\\
+ H_i&=\min\bigl(\{+\infty\}\cup
+             \{T^-_{iB}-F_i:B\in\B^-\}\bigr),\\
+ \theta_i&=\max\{0,\ce{(h_i-G_1)/P}\},\qquad
+ \bar\theta_i=\min\{N,\fl{(H_i-G)/P}\}.
+\end{split}
+\]
+Here \(B\) indexes an individual stationary letter.
+The finite \(h_i,H_i\) are multiples of \(b\).
+Define \(k_j,K_j,\psi_j,\bar\psi_j\) symmetrically for an
+active \(\B\), using \(E^-\) against \(\A^-\), \(T^+\)
+against \(\A^+\), and \(F_1,F\) in place of \(G_1,G\).
+
+Put \(c=F_i+G_j\) locally.  The ordinary propagation formulas give
+\[
+\begin{array}{ll}
+ \max(E^+_{ij},c)=c+P\theta_i,&
+ \min(T^-_{ij},c+NP)=c+P\bar\theta_i,\\
+ \max(E^-_{ij},c)=c+P\psi_j,&
+ \min(T^+_{ij},c+NP)=c+P\bar\psi_j .
+\end{array}
+\]
+For example an upper true source reaching \((i,j)\) is either
+active in both coordinates, contributing at most \(c\), or
+comes from the stationary \(\B^+\) side.  In the latter case,
+pass through row \(i\) on that side and round up to the next
+eligible time at \((i,1)\).  The resulting maximum, with the
+baseline \(F_i+G_1\) included, is \(F_i+G_1+P\theta_i\).
+The remaining cost is \(G_j-G_1\).  All directed paths have
+the same sum of index costs.  The backward formula rounds down
+at \((i,n)\), and the other two formulas follow by exchanging
+the letter types and reflecting vertically.
+
+All four period counts lie in \([0,N]\) by
+\eqref{eq:opposedclock}.  Since \(E\le T\) in each sweep,
+\[
+             \max_i\theta_i\le\min_j\bar\psi_j,\qquad
+             \max_j\psi_j\le\min_i\bar\theta_i .
+\]
+We will also need
+\begin{equation}\label{eq:opposedcoupling}
+ F_i<F_l\ \Longrightarrow\ \theta_i\le\bar\theta_l,\qquad
+ G_j<G_t\ \Longrightarrow\ \psi_j\le\bar\psi_t .
+\end{equation}
+A violation of the first inequality would require
+\(\theta_i>0\) and \(\bar\theta_l<N\).
+There is then an upper left source from \(\B^+\)
+reaching \((i,1)\) up to \(F_i+G_1+P\theta_i\), and a lower
+right target from \(\B^-\) reaching \((l,n)\) backwards from
+\(F_l+G+P\bar\theta_l\).  The cost between these active
+points is \(F_l-F_i+G-G_1\).  Thus the ordinary delay test
+fails for the two exterior pins.  The \(\A\) range contains
+different phases, and the \(\B\) range has stationary letters
+at both ends.  Neither exception applies.  This contradiction
+proves the first inequality.  Symmetry gives the second.
+
+\subsection{Choosing a path}
+At least one of
+\[
+        [\max_i\theta_i,\min_i\bar\theta_i],\qquad
+        [\max_j\psi_j,\min_j\bar\psi_j]
+\]
+is nonempty by the cross inequalities.  By symmetry assume the
+second is nonempty and take an integer \(\lambda\) in it.
+Set \(\widehat G_j=G_j+\lambda P\).
+Use a path of steps \((a,0),(0,b)\) from \((0,0)\)
+to \((F',G'+NP)\), with coordinates \(x,y\) and time \(x+y\).
+The active letters change sides on \(x=F_i\) and
+\(y=\widehat G_j\).  They can be present on both sides
+while the path follows one of these lines.
+
+Require the first arrival at \(x=F_i\) to have \(y\le M_i\),
+and the last visit to have \(y\ge m_i\), where
+\[
+ m_i=\begin{cases}G+P\theta_i&\theta_i>\lambda,\\
+                    h_i&\text{otherwise},\end{cases}
+ \qquad
+ M_i=\begin{cases}G_1+P\bar\theta_i&\bar\theta_i<\lambda,\\
+                    H_i&\text{otherwise}.\end{cases}
+\]
+We have \(m_i\le G+NP\) and \(M_i\ge0\).
+For \(F_i<F_l\), we have \(m_i\le M_l\).
+Indeed if \(\theta_i>\lambda\), then
+\(\bar\theta_l\ge\theta_i\) by \eqref{eq:opposedcoupling},
+so \(M_l=H_l\ge G+P\theta_i\).
+If \(\bar\theta_l<\lambda\), then
+\(m_i=h_i\le G_1+P\bar\theta_l\).
+Otherwise \(m_i\le G_1+P\lambda\le G+P\lambda\le M_l\).
+
+Consequently move first to \(x=F_1\) at \(y=0\).
+At each distinct \(F_i\), increase \(y\) only as much as needed
+for the largest lower bound there.  At \(x=F\) finish all
+vertical steps before the remaining horizontal steps.
+All finite bounds are multiples of \(b\).
+The first and last visits to each \(y=\widehat G_j\)
+then have \(x\le F\) and \(x\ge F_1\), respectively.
+In particular \(k_j\le F_1+\lambda P\) and
+\(K_j\ge F+\lambda P\) give the following bounds.
+Writing \(X_i,Y_i\) for the first and last times on \(x=F_i\)
+and \(X'_j,Y'_j\) for those on \(y=\widehat G_j\), we have
+\[
+ X_i\le F_i+M_i,\quad Y_i\ge F_i+m_i,\quad
+ X'_j\le G_j+K_j,\quad Y'_j\ge G_j+k_j .
+\]
+
+\subsection{Enforcing the entries and exits}
+For an active pair put \(C_{ij}=F_i+\widehat G_j\).
+Add the following pins.  The last column applies when the
+other letter is stationary.
+\[
+\begin{array}{clcc}
+ &\text{pin}&\text{both active}&\text{one active}\\ \hline
+ \text{lower}&1\text{ before}&\min(X_i,C_{ij})& X_i\ (\A_i\text{ active})\\
+             &0\text{ after}&\max(Y'_j,C_{ij})&Y'_j\ (\B_j\text{ active})\\
+ \text{upper}&1\text{ before}&\min(X'_j,C_{ij})&X'_j\ (\B_j\text{ active})\\
+             &0\text{ after}&\max(Y_i,C_{ij})&Y_i\ (\A_i\text{ active})
+\end{array}
+\]
+The new pins alone are consistent.  Set each active-pair bit
+to 1 before \(C_{ij}\) and 0 afterwards, fix comparisons of
+stationary against active letters in their pinned orders,
+and keep the stationary suborder constant.  These bits
+satisfy monotonicity, and \(C_{ij}\) is an eligible cut.
+
+A new positive lower pin cannot reach a false left pin,
+since all higher \(\A\) indices are also active and their
+left bits are 1.  A new negative lower pin cannot be reached
+from a right 1 for the corresponding reason about the
+\(\B\) indices.  The upper case is symmetric.  Thus the only
+remaining conflicts are an old true left pin reaching a new
+negative pin, or a new positive pin reaching an old false
+right pin.  It suffices to use \(E,T\) for these checks.
+
+For a stationary comparison these checks follow from the time
+bounds, since \(m_i\ge h_i\) and \(M_i\le H_i\).  On active
+pairs \(E^-_{ij}\le C_{ij}\) and \(T^+_{ij}\ge C_{ij}\)
+by the choice of \(\lambda\).
+If \(E^+_{ij}>C_{ij}\), then \(\theta_i>\lambda\)
+and \(Y_i\ge F_i+G+P\theta_i\ge E^+_{ij}\).
+If \(T^-_{ij}<C_{ij}\), then \(\bar\theta_i<\lambda\)
+and \(X_i\le F_i+G_1+P\bar\theta_i\le T^-_{ij}\).
+Thus both ordinary sweeps admit solutions with all pins.
+
+\begin{proof}[Completion of the proof of Proposition~\ref{prop:opposed}]
+At nonintegral time take the following sublists, retaining
+their orders in the two sweeps.
+\[
+\begin{array}{c|ccc}
+ &\text{stationary}&\text{active }\A_i&\text{active }\B_j\\ \hline
+ \text{lower}&\A^-,\B^-&x\ge F_i&y\le\widehat G_j\\
+ \text{upper}&\A^+,\B^+&x\le F_i&y\ge\widehat G_j .
+\end{array}
+\]
+During a vertical step the \(\A\)'s with \(F_i=x\)
+are duplicated.  If there are \(d\) of them, put \(b-d\)
+additional \(\A\)'s of phase \(x\bmod b\) between the two lists.
+On a horizontal step with \(d\) duplicated \(\B\)'s, use
+\(a-d\) additional \(\B\)'s of phase \(y\bmod a\).
+The counts are positive since \(u<b,v<a\), and the total
+height is correct.  At a vertex both the old and the new
+central rows can renew, since \(a\mid x\) and \(b\mid y\).
+
+An \(\A\) inserted into the lower list enters above every
+persistent nonrenewing \(\B\).  For such an active \(\B_j\)
+we have \(y<\widehat G_j\) at the entry, since equality would
+give a renewal.  Thus the entry time \(X_i<C_{ij}\),
+so the preceding positive pin persists across the cut.
+The stationary case uses the pin up to \(X_i\) directly.
+Similarly a \(\B\) leaving the lower list was above each
+persistent nonrenewing \(\A\), by the negative pin on exit.
+Changes within a single type are at the top end because the
+ranks are monotone.  Hence the levels of continuing lower
+tiles agree at every cut.  In the upper list the same argument
+fixes their positions from the top.  The argument applies
+also at the exterior cuts.  If \(D=0\), all active letters renew at the single cut.
+The stationary orders agree on every continuing tile, giving
+the direct join.  This proves the assertion.
+\end{proof}
+
+\begin{proof}[Conclusion of the proof of Theorem~\ref{th:main}]
+The duration-zero argument covers a single cut. For positive
+duration the marker argument proves necessity. Propositions
+\ref{prop:comparable} and \ref{prop:opposed} exhaust the possible
+directions of movement and establish sufficiency.
+\end{proof}
+
+\section{Why the opening ranks are specified}\label{sec:fixed}
+
+The fixed ranks in Corollary~\ref{cor:binary} matter.
+Consider \(a=3,\ b=4,\ D=14\) and lists of phases
+\((0,2)\) and \((1,0)\) in bottom-to-top order.
+Encode a shuffle by the pair of numbers of \(\B\)'s below
+\(\A_1,\A_2\). The following three pairs work with the displayed
+opening ranks, by substitution in Theorem~\ref{th:main}.
+\[
+\begin{array}{cccc}
+ L&R&(p,q)&(r,s)\\ \midrule
+ (0,1)&(1,2)&(0,0)&(0,0)\\
+ (0,0)&(1,1)&(0,0)&(2,1)\\
+ (0,0)&(0,2)&(2,1)&(1,0)
+\end{array}
+\]
+Taking the majority of each comparison bit gives
+\(L=(0,0),\ R=(1,2)\), since the median of three prefix
+lengths gives the majority prefix. This pair fails for
+\emph{every} choice of ranks.
+
+Indeed the left comparison at \((2,1)\) is 0. The right
+comparisons at \((1,1)\) and \((2,2)\) are 1. Apply (iii)
+after reflecting height. The first joint renewal at the
+source is \(10\). The first target requires \(10+6=16\)
+units. Its \(\A\) phases differ, so the only possible
+exception requires \(\B_1\) to go from above the opening
+to below, hence \(q=0\). The second target requires
+\(10+8=18\) units, and its \(\B\) phases differ. Now the
+exception requires the source \(\B_1\) below the initial
+opening, hence \(q\ge1\). These requirements contradict
+each other.
+
+The solutions of any conjunction of clauses of at most two
+literals are closed under bitwise majority. If a clause failed,
+each literal would be false on two or more of the three
+inputs, forcing some input to falsify the whole clause.
+This property also survives existentially forgetting variables,
+by taking a majority of full witnesses. Thus allowing the ranks
+to vary cannot in general be expressed by one such formula on
+the comparison bits, even with auxiliary Boolean variables.
+
+\section{Computing and checking a passage}
+
+\subsection{Decision and construction}
+Given the phases and opening ranks, compute \(f,g\) by
+modular inversion. Accumulate the costs in each list, in
+both directions. The tests now take a bounded number of
+arithmetic operations per pair of comparisons in the direct
+implementation. If the orders are given, evaluate the tests.
+Otherwise solve the formula of Corollary~\ref{cor:binary}.
+The decision requires neither a loop through the width nor
+one through the spare period.
+
+For explicit dimensions, the two sweep constructions give the
+column words in polynomial time. Draw each reported row of
+phase \(c\) and width \(w\) in column \(x\) using its left
+edge \(x-\res{x-c}{w}\), then check the agreement of continuing
+tiles across every cut, including the two exterior cuts.
+A tile meeting several columns is counted just once.
+
+For both constructions one can avoid expanding a long passage. Group consecutive steps on each straight piece
+of the path. Split at every
+crossed active clock line. This gives only \(O(u+v+1)\)
+pieces. The repeated middle letter is constant on such a piece,
+and its multiplicity is a single integer. To recover the two
+ordinary orders, propagate each positive pin separately.
+At a fixed comparison the faces reached from one pin form an
+integer interval or the empty set. In the spatial order of
+Lemma~\ref{lem:propagate}, all incoming intervals contain
+the face of the original pin. Their union is thus an interval.
+Extend it on each side up to the eligible cuts delimiting the
+equality components of its two endpoints, clipping to the
+available faces. This uses only arithmetic on binary integers.
+The union over the pins gives a solution, by the lemma.
+Splitting further at every resulting endpoint makes both
+orders constant. The number of pins, comparisons and interval
+endpoints is polynomial in the list lengths. This yields a list
+of spans with explicit lower and upper words and one repeated
+middle letter, polynomial in the binary input length.
+
+\subsection{Reproducible examples}
+The companion Python programs use zero-based list indices.
+The following calls reproduce Figure~\ref{fig:first} and
+ask for an arbitrary compatible pair on the same data.
+\begin{verbatim}
+from single_spare import accepts, solve, rows
+data = 3, 4, (0,), (1, 2), (0, 1), (1, 1), 12
+assert accepts(*data, (2,), (0,))
+print(solve(*data))
+print(rows(*data, (2,), (0,))[::4])
+\end{verbatim}
+A nonnegative entry in a physical column is an \(\A\) phase.
+A negative entry \(k\) means a \(\B\) of phase \(-1-k\).
+The example returns three different column words, one at
+each of \(0,4,8\). The function \texttt{rows} is intended for
+explicit dimensions, whereas \texttt{solve} and
+\texttt{accepts} read the lengths in binary. Use \texttt{spans} with the same arguments as \texttt{rows}
+to obtain the grouped representation for either direction
+of movement, without expanding the repeated middle rows.
+
+The test \texttt{audit\_single\_spare.py} uses a second method.
+At a cut it retains continuing rows and fills each remaining
+interval by all compositions into \(a,b\). Every fresh row
+receives the phase of the cut. The two exterior tests use
+the openings as blocks of renewing rows. This enumerates
+transitions independently of all the delay and rank tests.
+For \(2\times3\) tiles it covers every allowed list size,
+phase list, pair of ranks and shuffle and every duration
+through \(18\). Including further finite cases for
+\(2\times5,\ 3\times4,\ 3\times5,\ 4\times5\), the
+comparison covers \(1\,307\,471\) ordered pairs of shuffles,
+of which \(468\,016\) are compatible. These finite checks
+supplement the proof.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi selected the problem, directed the
+investigation and requested independent checks and publication
+of the evidence. OpenAI Codex developed the mathematical
+arguments, implementations, figures and manuscript, and carried
+out separate proof reviews and computational tests.
+
+\begin{thebibliography}{9}
+\bibitem{Distance}
+N.~Abdul-Hadi, \emph{Full columns and short descriptions in
+pallet loading}, preprint,
+\doc{channel-distance.tex}{source at revision \texttt{ed92f411}}.
+
+\bibitem{Marked}
+N.~Abdul-Hadi, \emph{Marked lines and quadratic certificates
+for pallet loading}, preprint,
+\doc{marked-lines.tex}{source at revision \texttt{ed92f411}}.
+
+\bibitem{Phase}
+N.~Abdul-Hadi, \emph{What a vertical cut tells us about pallet
+loading}, preprint,
+\doc{phase-strands.tex}{source at revision \texttt{ed92f411}}.
+
+\bibitem{APT}
+B.~Aspvall, M.~F. Plass and R.~E. Tarjan,
+\emph{A linear-time algorithm for testing the truth of certain
+quantified Boolean formulas}, Inform. Process. Lett.
+\textbf{8} (1979), 121--123.
+\href{https://doi.org/10.1016/0020-0190(79)90002-4}{doi:10.1016/0020-0190(79)90002-4}.
+\end{thebibliography}
+\end{document}

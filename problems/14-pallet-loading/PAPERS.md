@@ -2,6 +2,8 @@
 
 [TOPP 55](https://topp.openproblem.net/p55) asks whether every feasible packing problem with five binary inputs has a short, efficiently checkable proof. **The general problem is open.** These research preprints address specific families, bounds and certificate formats.
 
+For a small example, try [one vacancy on two pallets](vacancy-columns.md). The same ten bits verify packings at widely different scales. [Four sides](four-sides.md) explains which orders of the tiles around a window allow it to be filled. [Path labels](reading-transport.md) encode the effect of walking around tiles and [boundary labels](boundary-labels.md) give a tiler for certain regions with a hole.
+
 For the general bound in the waste, start with [twelve tiles that certify thirty-one](marked-lines.md). The [uniform tiler](uniform-stairs.md) reconstructs the rest. [Vertical cuts](phase-strands.md) give shorter certificates when a wall is below one tile area, and a different decision algorithm.
 
 Start with [the 61-bit example](replay-crossings.md) or [a packing built in ten steps](https://nazeeh111.github.io/research/pallet-loading/#sweep). For the underlying proofs, read [the signed reduction](diagonal-packets.pdf), [the sweep construction](prefix-sweeps.pdf) and [the reconstruction theorem](forced-crossings.pdf) in that order. The [uniform wall theorem](threshold.pdf) treats arbitrary residues with a separate restriction on wall length.
@@ -21,6 +23,12 @@ Each title opens a PDF. The **TeX** column opens its editable source. Each **arc
 
 | Paper | TeX | Archive |
 |---|---|---|
+| [Interleaving four sides in a rectangle tiling](four-sides.pdf) | [TeX](four-sides.tex) | [Archive](four-sides-arxiv.tar.gz) |
+| [Short descriptions of path labels in rectangle tilings with vacancies](transport.pdf) | [TeX](transport.tex) | [Archive](transport-arxiv.tar.gz) |
+| [Boundary labels for rectangular tilings with holes and prescribed tile phases](boundary-labels.pdf) | [TeX](boundary-labels.tex) | [Archive](boundary-labels-arxiv.tar.gz) |
+| [What vacancy counts determine in pallet loading](vacancy-columns.pdf) | [TeX](vacancy-columns.tex) | [Archive](vacancy-columns-arxiv.tar.gz) |
+| [Reading paths in punctured rectangle tilings in polynomial bit time](bit-probes.pdf) | [TeX](bit-probes.tex) | [Archive](bit-probes-arxiv.tar.gz) |
+| [Joining two openings in a strip tiled by rectangles](single-spare.pdf) | [TeX](single-spare.tex) | [Archive](single-spare-arxiv.tar.gz) |
 | [Marked lines and quadratic certificates for pallet loading](marked-lines.pdf) | [TeX](marked-lines.tex) | [Archive](marked-lines-arxiv.tar.gz) |
 | [What a vertical cut tells us about pallet loading](phase-strands.pdf) | [TeX](phase-strands.tex) | [Archive](phase-strands-arxiv.tar.gz) |
 | [A uniform algorithm for tiling grid regions with a rectangle in two orientations](uniform-stairs.pdf) | [TeX](uniform-stairs.tex) | [Archive](uniform-stairs-arxiv.tar.gz) |
