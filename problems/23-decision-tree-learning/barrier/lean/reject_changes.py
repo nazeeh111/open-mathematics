@@ -842,5 +842,35 @@ if __name__ == "__main__":
            "≤ 2 * (@Finset.filter", TYPE_ERROR)
     reject("RepeatAcceptance.lean", "h.leaves ≤ s",
            "h.leaves < s", TYPE_ERROR)
+    reject("FitAcceptance.lean", "(1 + 2*q)^B.card",
+           "(1 + q)^B.card", TYPE_ERROR)
+    reject("FitAcceptance.lean", "(1 + 2*q*m)^r",
+           "(1 + q*m)^r", TYPE_ERROR)
+    reject("FitAcceptance.lean", "(v.leaves:ℚ) / 2^h",
+           "(v.leaves:ℚ) / 2^(h+1)", TYPE_ERROR)
+    reject("FitAcceptance.lean", "(v.leaves:ℚ)^2 * δ",
+           "(v.leaves:ℚ) * δ", TYPE_ERROR)
+    reject("FitAcceptance.lean", "(parity T)| ≤ ((n - 1",
+           "(parity T)| < ((n - 1", TYPE_ERROR)
+    reject("FitAcceptance.lean", "p.β * minority T.run blank + p.α",
+           "p.β * minority T.run blank", TYPE_ERROR)
+    reject("FitAcceptance.lean", "0 < influence T.run F i",
+           "1 < influence T.run F i", TYPE_ERROR)
+    reject("FitAcceptance.lean", "Opt.score price blank o ≤",
+           "Opt.score price blank o <", TYPE_ERROR)
+    reject("FitAcceptance.lean", "(N:ℚ) ≤ (2 * max",
+           "(N:ℚ) < (2 * max", TYPE_ERROR)
+    reject("FitAcceptance.lean", "(u - 1) / t + 1",
+           "(u - 1) / t", TYPE_ERROR)
+    reject("FitAcceptance.lean", "o.leaves ≤ s^r",
+           "o.leaves ≤ s", TYPE_ERROR)
+    reject("FitAcceptance.lean", "r*(L+u+12)",
+           "r*(L+u+11)", TYPE_ERROR)
+    reject("FitAcceptance.lean", "Fintype.card (Input I) ≤ ε",
+           "Fintype.card (Input I) < ε", TYPE_ERROR)
+    reject("FitAcceptance.lean", ".leaves) ≤ r * s^r",
+           ".leaves) ≤ s^r", TYPE_ERROR)
+    reject("FitAcceptance.lean", "bound (Fintype.card I) L u t * s",
+           "bound (Fintype.card I) L u t", TYPE_ERROR)
     reject("Replay.lean", ", `Quot.sound]", "]",
            "Unapproved transitive axiom Quot.sound", ("all",))
