@@ -16,6 +16,16 @@ For sufficiently large tournaments with uniformly dense cuts, maximizing a diago
 
 The [separator tests](basin-cuts.md) give six reversals that each strictly decrease **every length** in the prime examples of orders 18 and 27, where all three root reversals fail. Separate proofs cover an arbitrary number of separating vertices under degree conditions and cuts with dispersed backward arcs, even in the presence of exceptional vertices.
 
+## The game that breaks the most cycles can leave more behind
+
+In two prime tournaments on 43 players, the same game is used by more cycles than any other. Every score and every result involving those two players agrees. Flipping their game removes one triangle overall. Each individual length through 31 decreases in both. The two totals move in opposite directions. Each field still has 442 successful choices.
+
+[![Changes at lengths 3 through 43 in the two prime tournaments](loads-example.svg)](loads.md)
+
+Theorems 1.1 and 6.1 show that **any fixed number of the most heavily used games** can have independently prescribed signs in the total, even when each length up to a fixed positive fraction of the order decreases. The construction has many other games that work. This rules out a way of choosing the game and leaves the existence question open.
+
+[Explanation](loads.md) · [Illustrated paper](loads.pdf) · [XeLaTeX](loads.tex) · [Source and checks](loads-arxiv.tar.gz) · [Reversal totals](loads-counts.txt) · [Lean scope](loads.md#verification) · [Interactive comparison](https://nazeeh111.github.io/research/adams-tournaments/#ranking)
+
 ## When triangle counts can guide a reversal
 
 [Illustrated paper](windows.pdf) · [LaTeX](windows.tex) · [Source bundle](windows-arxiv.tar.gz) · [Explanation and verification](windows.md) · [Lean 4](lean/Windows.lean)

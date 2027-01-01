@@ -54,6 +54,35 @@ def contents():
     files = {"00README.json": (json.dumps(options, indent=2)+"\n").encode(),
              BASE+".tex": (ROOT/(BASE+".tex")).read_bytes(),
              "anc/README.txt": NOTE.encode()}
+    if BASE == "loads":
+        files["anc/README.txt"] = b"""Reversing the arcs used by the most cycles in a tournament
+
+Compile the top-level loads.tex with XeLaTeX. All vector figures
+use the xdvipdfmx driver. The files here are independent of the build.
+
+From this directory run python3 -B loads.py --audit --lean with Python
+3.10 or newer, a C++17 compiler supporting __int128 and Lean 4.33.1.
+Use ordinary assertions. CXX and LEAN can select the executables.
+The option --lean checks all ten Lean input lists or numbers against
+the regenerated cases before comparing the thirteen axiom reports.
+Omit --lean to run without the Lean checks, or --audit to skip the
+second counts. Set --chart FILE to save the complete by-length profiles
+to a new file. No module installation or online data are needed.
+
+Rows encode the label j defeated by i in bit j of row i. All outcomes
+start from the original tournament. The compact table gives the total
+after every reversal. The chart has two count lists per profile, first
+the cycles lost and then those gained, in increasing order of length.
+The finite checks do not establish the two asymptotic theorems.
+"""
+        for name in ("loads.py", "load_cases.py", "load_audit.py",
+                     "loads-counts.txt", "loads-rows.txt", "load-blocks.cpp",
+                     "load-small.cpp", "load-basin.cpp", "load-direct.cpp",
+                     "load-packing.cpp", "loads-axioms.txt", "windows-counts.txt",
+                     "score-basin-W.txt", "score-basin-harden-check.txt", "score-basin-harden-all.txt"):
+            files["anc/"+name] = (ROOT/name).read_bytes()
+        files["anc/Loads.lean"] = (ROOT/"lean/Loads.lean").read_bytes()
+        return files
     if BASE == "windows":
         files["anc/README.txt"] = b"""Local matchings and cycle-decreasing arc reversals in tournaments
 
@@ -215,7 +244,7 @@ def main():
     global BASE, STAMP
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--paper", choices=["dense-cuts", "unbounded-shores",
-                                            "chain-packing", "long-arcs", "windows"],
+                                            "chain-packing", "long-arcs", "windows", "loads"],
                         default="dense-cuts")
     parser.add_argument("--engine", choices=["tectonic", "xelatex"], default="tectonic")
     parser.add_argument("--bundle", type=Path)
@@ -224,6 +253,8 @@ def main():
     BASE = args.paper
     if BASE == "windows":
         STAMP = 1798675200
+    if BASE == "loads":
+        STAMP = 1798761600
     if args.bundle and args.engine != "tectonic":
         parser.error("--bundle requires Tectonic")
     files = contents()

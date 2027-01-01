@@ -4,6 +4,8 @@ The [acceptance file](Accept.lean) uses the original finite tournament relation 
 
 The later standalone [Windows.lean](../Windows.lean) uses Lean 4.33.1 and Std. It has its own [replay and scope](../../windows.md#what-was-checked), including a direct proof of the strict half-threshold implication on a cycle count rooted according to the two distinguished vertices. Its correspondence with the arc-set definition is explained in Section 9 of the [paper](../../windows.pdf). The eleven standalone reports are separate from the dense project below.
 
+The standalone [Loads.lean](../Loads.lean) checks the two 43-player row arrays, scores and triangle counts, the arithmetic of the length data, and gap and coefficient identities. Its [13 reports](../../loads-axioms.txt) use only standard Lean axioms. The [replay](../../loads.md#verification) verifies the ten explicit data declarations against the enumeration. The path enumeration and asymptotic proofs remain outside this file.
+
 ## What is proved
 
 * [Backwards.lean](Backwards.lean) proves strict cycle descent for a shortcut-free arc with a return triangle. It proves existence of a decreasing arc in **every nontransitive tournament having an order with triangle-free backward graph**. Two versions take respectively failure of transitivity and positive cycle count. The argument minimizes the number of backward pairs among admissible orders. If a longest backward arc has no return triangle, exchanging its endpoints in the order removes exactly one backward pair. The original tournament is unchanged. The file also proves descent on the specified cut when its backward arcs are a matching of size at least two.
