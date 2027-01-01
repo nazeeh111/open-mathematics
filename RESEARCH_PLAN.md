@@ -10,7 +10,7 @@ The listed result folders are defaults for new work. Existing folders containing
 
 ## Mathematics — nazeeh111/open-mathematics
 
-The index covers 41 numbered questions and eight unnumbered questions. [20 · Research engine](#m20) is a separate methods project. The [eight prior investigations](#prior-work) retain their original statements and research records.
+The index covers 41 numbered questions and nine unnumbered questions. [20 · Research engine](#m20) is a separate methods project. The [eight prior investigations](#prior-work) retain their original statements and research records.
 
 | ID | Research target | Default result folder |
 | --- | --- | --- |
@@ -49,7 +49,7 @@ The index covers 41 numbered questions and eight unnumbered questions. [20 · Re
 | [41](#m41) | Length-333 Legendre pairs | — |
 | [42](#m42) | Ten Layers — optimal sorting depth on 18 inputs | — |
 
-Other unnumbered targets · [Balan–Wang stability for real phase retrieval](#balan-wang) · [Antiferromagnetic biclique maximization for cubic graphs](#cubic-biclique) · [Irving–Leather power-of-two conjecture](#irving-leather-power-of-two) · [APN family and CCZ-equivalence to permutations](#apn-ccz) · [Ádám’s conjecture for tournaments](#adams-tournaments) · [Off-diagonal books sharing a triangle](#off-diagonal-books) · [TOPP 68 · Rolling-die cycles](#topp-68).
+Other unnumbered targets · [Hadwiger–Nelson](#hadwiger-nelson) · [Balan–Wang stability for real phase retrieval](#balan-wang) · [Antiferromagnetic biclique maximization for cubic graphs](#cubic-biclique) · [Irving–Leather power-of-two conjecture](#irving-leather-power-of-two) · [APN family and CCZ-equivalence to permutations](#apn-ccz) · [Ádám’s conjecture for tournaments](#adams-tournaments) · [Off-diagonal books sharing a triangle](#off-diagonal-books) · [TOPP 68 · Rolling-die cycles](#topp-68).
 
 [Additional investigation · Sharp symmetric slicing](#symmetric-slicing) · [Paper, experiment and reproducible checks](problems/symmetric-slicing/)
 
@@ -1090,6 +1090,17 @@ The paper leaves IDs 0, 1, 2, 3, 4, 5, 7, 9 and 10 undecided. A [separate report
 **Bounds checked 11 December 2026.** [Ehlers and Müller, Theorem 1 and §5](https://arxiv.org/abs/1501.06946) establish $D(17)=10$. Fixing wire 18 to a maximum keeps it there, so its comparisons can be erased to give a 17-wire sorter of no greater depth. Hence $D(18)\ge10$. [Dobbelaere’s 78-comparator network](https://bertdobbelaere.github.io/sorting_networks.html#N18L78D11) achieves 11 layers. [Leaps in Bounds](https://leapsinbounds.org/constants/sorting-network-depth-18/) records the checked upper construction and the lower bound of 10. The remaining question is whether one parallel step can be saved, with no limit of 78 on the size.
 
 **Resolution.** A ten-layer witness must list all pairs, satisfy the layer rules and sort all $2^{18}=262{,}144$ binary inputs. The zero-one principle applies because thresholding commutes with every comparator and can expose any inverted output pair. To establish 11, an impossibility proof must exhaust every legal ten-layer network, justify each symmetry reduction and supply checkable exclusions, including certificates for any computational cases. Idle layers allow padding shorter networks.
+
+<a id="hadwiger-nelson"></a>
+## Hadwiger–Nelson · The chromatic number of the Euclidean plane
+
+The answer is **seven**. [OpenAI, family 158](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/lean/docs/158.md) gives a proper Borel seven-colouring and proves that every assignment of six colours to the plane has a monochromatic pair at distance exactly one.
+
+[**Seven colours in the plane and a sharp bound for the auxiliary orbits**](problems/hadwiger-nelson/seven.pdf) explains the two obstructions and classifies the 22 possible sizes of the auxiliary orbits. The largest has 420 directed edges. [Upper bound](problems/hadwiger-nelson/lean/Darts.lean) and [equality example](problems/hadwiger-nelson/lean/Sharp.lean) in Lean 4.
+
+[**Six-colourings of unit-distance graphs in the plane**](problems/hadwiger-nelson/unit-circles.pdf) proves six-colourability through [11,160 vertices](problems/hadwiger-nelson/points.md) or [315,528 edges](problems/hadwiger-nelson/star.md). Compactness gives a finite obstruction. Finding explicit coordinates is a separate computational problem.
+
+[Research notes](problems/hadwiger-nelson/) · [Verification](problems/hadwiger-nelson/formal/) · [Certificates](problems/hadwiger-nelson/checks/) · [Sources](problems/hadwiger-nelson/audit.md)
 
 <a id="balan-wang"></a>
 

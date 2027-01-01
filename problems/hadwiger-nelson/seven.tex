@@ -1,0 +1,964 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,hmargin=1.18in,vmargin=1.08in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tikz,microtype}
+\usepackage[hidelinks,pdfencoding=auto,psdextra,
+  pdftitle={Seven colours in the plane and a sharp bound for the auxiliary orbits},
+  pdfsubject={Discrete geometry and graph colouring}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\orb}{\mathcal O}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\file}[1]{\texttt{\small #1}}
+\newcommand{\pinned}[2]{\href{https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/#1}{#2}}
+\newcommand{\OAI}[2]{\pinned{lean/OAI/Geometry/PlaneColoring/#1.lean}{#2}}
+\setlength{\emergencystretch}{1.6em}
+\raggedbottom
+\widowpenalty=8000
+\clubpenalty=8000
+
+\title{Seven colours in the plane and a sharp bound\\for the auxiliary orbits}
+\author{}
+\date{\vspace{-2em}}
+\begin{document}
+\maketitle
+\begin{abstract}
+OpenAI proved that every six-colouring of the Euclidean plane has
+a monochromatic unit segment. We explain how the proof treats arbitrary
+colour classes and give a quantitative refinement of its final curvature
+argument. Two permutations $r,s$ with $r^{10}=s^2=(rs)^3=1$ are given.
+Suppose that for each $x$, at least one of $x,sx$ is fixed by $r^5$.
+We determine the $22$ possible orbit sizes. The largest is $420$ and
+the next largest is $240$. We allow shorter periods and repeated corners.
+The proof first bounds distances using a potential along a shortest
+path, then counts cycles by an elementary injection. We also give a
+seven-colouring with an explicit rule for all boundary points.
+\end{abstract}
+
+\section{The unit-distance graph}
+
+Let $G$ have vertex set $\RR^2$ and an edge for every pair of points at
+Euclidean distance exactly one. What makes the lower bound difficult is
+that a colouring can be an arbitrary function. Averaging its values over
+a disc, for instance, may have no meaning.
+
+\begin{theorem}[OpenAI and the classical upper bound of Isbell, {\cite{seven}}]
+\label{thm:seven}
+The chromatic number of $G$ is seven. For every function
+$c\colon\RR^2\to\{1,\ldots,6\}$ there exist $x,y$ with
+\[
+                  \|x-y\|_2=1,\qquad c(x)=c(y).
+\]
+There is a proper Borel seven-colouring of $G$.
+\end{theorem}
+
+Our contribution concerns a permutation problem in one of the two final
+cases of the lower bound. We prove its sharp bound in
+Sections~\ref{sec:darts}--\ref{sec:attain} and classify all sizes in
+Section~\ref{sec:spectrum}. The plane theorem itself is a
+result of the December 2026 paper~\cite{seven}. We use two theorems
+from its formal proof and describe the geometry behind them in
+Section~\ref{sec:geometry}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:seven} from the cited inputs]
+Write $\mathcal L$ for the existence of a stationary probability law
+on the covers specified in~\cite{lean}. These covers record six colour
+supports. The law must be invariant under the lattice translations used
+in the construction. The two inputs, with links to their exact statements,
+are
+\begin{enumerate}
+\item \OAI{Transfer/StationaryLabelField}{\emph{Transfer to a stationary law}}.
+A proper six-colouring of $G$ implies $\mathcal L$.
+\item \OAI{StationaryLawObstruction}{\emph{Obstruction to a stationary law}}.
+The proposition $\mathcal L$ is false.
+\end{enumerate}
+In particular the first implication has no measurability premise.
+If a function $c$ as in the statement had no monochromatic unit
+segment, then $c$ itself would witness the hypothesis of the first
+implication, contradicting the second. Fewer than six labels could
+be included among six, so this proves $\chi(G)\ge 7$.
+
+For the other direction put $a=4/5$. Index a triangular lattice by
+\[
+ z_{mn}=a\big(m+n/2,\sqrt3\,n/2\big),\qquad (m,n)\in\ZZ^2.
+\]
+Fix an enumeration of $\ZZ^2$, for example by increasing $|m|+|n|$
+with lexicographic order within each level. To $x$ assign the first
+index for which $\|x-z_{mn}\|\le a/\sqrt3$. Give $x$ the residue
+$m+3n\bmod 7$.
+
+To see that the index exists, cut each elementary lattice parallelogram
+along its short diagonal. In a resulting equilateral triangle take
+barycentric coordinates $\lambda_i$ of $x$ relative to the vertices $z_i$.
+They are nonnegative and sum to one, including on the sides. Then
+\[
+ \sum_{i=1}^3 \lambda_i\|x-z_i\|^2
+    =a^2\sum_{i<j}\lambda_i\lambda_j
+    =\tfrac12a^2\big(1-\textstyle\sum_i\lambda_i^2\big)
+    \le a^2/3.
+\]
+At least one vertex is close enough. The set assigned a given index
+is a closed disc with finitely many earlier closed discs removed, so
+each colour class is Borel.
+
+Points assigned the same index have distance at most $2a/\sqrt3<1$.
+If distinct indices of the same colour differ by $(u,v)$ then
+\[
+ u^2+uv+v^2\equiv (u+3v)(u+5v)\equiv 0\pmod 7 .
+\]
+The left side is a positive integer, hence at least seven. The two
+sites are at distance at least $a\sqrt7>2$. The points assigned to
+them are therefore more than one unit apart. All inequalities used to
+exclude distance one are strict even when a point lies on several disc
+boundaries.
+\end{proof}
+
+\begin{corollary}\label{cor:finite}
+There exists a finite induced unit-distance graph in the plane of
+chromatic number seven.
+\end{corollary}
+\begin{proof}
+Suppose that every finite point set $F$ admits a six-colouring. Choose
+one and extend it arbitrarily to a function $c_F$ on the plane. On the
+set of finite subsets take an ultrafilter containing each tail
+$\{F:E\subseteq F\}$ for finite $E$. Such tails have the finite intersection
+property. For each $x$, exactly one of the six values $c_F(x)$ occurs
+on a set in the ultrafilter. Choose that value as $c(x)$. Given a unit
+pair $x,y$, intersect the two sets of agreement with the tail for
+$\{x,y\}$. Some $F$ in the intersection witnesses $c(x)\ne c(y)$,
+contradicting Theorem~\ref{thm:seven}. The seven-colouring restricts
+to every finite set.
+\end{proof}
+
+The argument is existential. It gives neither coordinates nor an upper
+bound for the order of a smallest obstruction. In particular, the number
+$420$ below counts a different object. A companion paper~\cite{tests}
+gives a stronger finite conclusion concerning constructible coordinates.
+
+\section{Where the two obstructions come from}\label{sec:geometry}
+
+This section explains the two cited inputs. The complete classification,
+including the computer-assisted cases and the topological arguments, is
+in~\cite{seven,lean}. It is useful to separate the passage to measurable
+data from the role of exact distances on their boundaries.
+
+\subsection{Why the starting colouring can be arbitrary}
+
+Here is the mechanism of~\cite[Theorem 2.3 and Proposition 4.2]{five}.
+Restrict the labels to the countable plane of real algebraic coordinates.
+In its compact space of proper labellings, average over algebraic
+translations and rotations to obtain an invariant law. For each of the
+six indicators at the origin take the orthogonal projection onto the
+vectors whose translation orbits are continuous in $L^2$ for the
+Euclidean topology. This projection is a conditional expectation.
+It preserves positivity and the sum of the indicators.
+
+Rotational invariance and spectral rigidity give zero autocorrelation
+for each discarded component at every nonzero algebraic displacement.
+The projected vectors thus retain zero same-colour correlations for
+algebraic unit directions. These directions are dense in the circle.
+Strong continuity of the extended translation operators gives the
+identity for every real unit direction. By nonnegativity, for each fixed
+$x,u$ with $\|u\|=1$ one obtains almost surely
+\[
+                 \sum_i H_i(x)H_i(x+u)=0 .
+\]
+Here the $H_i$ are jointly measurable representatives of the projected
+fields. Since every summand is nonnegative, the two lists of positive
+coordinates are disjoint almost surely. Selecting the first positive
+coordinate therefore works on almost every unit segment.
+
+There are two distinct quantifiers here. No common exceptional set for
+all $x,u$ is inferred from these identities. Instead one uses the
+measurable field and Fubini's theorem to get the required
+almost-everywhere assertion for area times angular measure. Covariance
+under a countable lattice of shifts passes to the stationary law.
+The conclusion needed about the original function is obtained by
+contradiction through this law. No values of that function have been
+integrated or modified.
+
+\subsection{Boundary information lost by pair averages}
+
+Regularisation and selection give a cover by six closed sets $F_i$,
+each the closure of its interior, with disjoint interiors and no
+unit pair in one colour having an interior endpoint. Put
+$M(x)=\{i:x\in F_i\}$. For a pair $P\subseteq M(x)$, the term
+\emph{live at $x$} means
+\begin{equation}\label{eq:live}
+        \|z-x\|=1\quad\Longrightarrow\quad M(z)\not\subseteq P .
+\end{equation}
+This tests the entire circle. In particular, an exceptional arc of
+area zero can decide the test.
+
+Here is a simple reason to keep such data. In an ideal tiling by connected
+closed pieces, suppose for the moment that even the closed pieces of
+each colour avoid unit distance. For two pieces of that colour all
+distances are on the same side of one, by connectedness. If two contacts
+both change colour $i$ to $j$, then the distance between the contact
+points tests both the comparison for $i$ and the comparison for $j$.
+Their answers agree. With the actual cover this argument breaks down
+exactly when the contact distance equals one. The two labels can then
+approach the threshold from opposite sides. A pair which fails
+\eqref{eq:live} provides a precise place to look for such a conflict.
+
+The local analysis of~\cite[Parts 1--4]{seven} records both sides of
+angular changes on circles, propagating the observations between
+centres and around rhombi. A finite interpolation retains prescribed
+observations without assuming finitely many changes around a circle.
+The surviving records imply $|M(x)|\le4$. At a fourfold meeting where
+the live pairs form a four-cycle the analysis distinguishes a diagonal.
+Arcs bearing the distinguished pairs have paired endpoints at other
+such meetings. Following these pairings gives chains. A change of
+comparison sign can occur only on a six-cycle. The resulting shapes
+include convex bodies of width one called \emph{wheels}, with three or
+five distinct boundary labels. Modifying the contacts and sampling
+them gives an infinite connected plane graph, the \emph{skeleton}.
+There the comparison across two matching contacts is controlled
+except at opposite spokes of a wheel.
+
+\subsection{Two different contradictions}
+
+\paragraph{Without a five-label wheel.}
+The argument uses two distant holes associated with the same triple
+of colours. A winding calculation confines a loop about one hole
+while keeping track of its winding about the other. Successive enclosing
+loops on alternating sides of a partition accumulate along a compact
+path between the holes. The frontier argument of~\cite[Part 6]{seven}
+produces a nontrivial connected compact set $L$, two limiting centres
+$q_1,q_2$ and opposite near and far comparisons. The last limit is
+especially instructive. For each $z\in L$ and each of the two centres
+one has $z_n\to z$, $q_{n,j}\to q_j$, $\tau_n\to0$ and
+\[
+ \min\{\|q_{n,j}-z\|,\|q_{n,j}-z_n\|\}\le1+\tau_n,\qquad
+ \max\{\|q_{n,j}-z\|,\|q_{n,j}-z_n\|\}\ge1-\tau_n.
+\]
+Thus $L$ lies on both unit circles. Two different such circles have at
+most two common points, so the centres coincide. At the common centre
+$q$ the three labels of the triple occur and there is room for just
+one further label $v$. The frontier and regular-arc lemmas give a
+pair $\{i,v\}$ live at $q$ and a subarc of $L$ with palette exactly
+$\{i,v\}$. This contradicts~\eqref{eq:live}.
+
+\paragraph{With a five-label wheel.}
+Label antipodes of an icosahedron alike, using the centre label at a
+pole and the five boundary labels in order around it. Each directed
+edge of the icosahedron indexes a space of finitely supported solutions
+on the skeleton of the equations
+\[
+                    \lambda X(p)=m(p)(BX)(p).
+\]
+Here $B$ is a comparison matrix, $m(p)$ a signed winding weight and
+$\lambda>0$ a parameter chosen at a wheel. Evaluating the finitely
+supported function $BX$ at one entry gives a linear functional on
+this solution space. The transport theorem of~\cite[Part 7]{seven}
+identifies the solution spaces by invertible maps for a turn about
+the initial vertex and for an edge reversal.
+
+There is a nonzero evaluation whose translates reach an evaluation at
+every skeleton vertex. A fixed nonzero functional at a fixed directed
+edge can be represented by only finitely many entries. Indeed, apply
+it to one array on which it is nonzero. Every representing entry must
+be in the finite support of the resulting function. The infinite
+skeleton therefore gives an infinite orbit. Transport around triangular
+faces and the analysis of multiplicities and opposite spokes give the
+relations in Theorem~\ref{thm:orbit}. The remainder of this paper proves
+directly that those relations forbid an infinite orbit.
+
+\section{A permutation problem}\label{sec:darts}
+
+\begin{theorem}[Sharp orbit bound]\label{thm:orbit}
+Let $r,s$ be maps of a set $D$ to itself such that
+\begin{equation}\label{eq:periods}
+ r^{10}=s^2=(rs)^3=1,\qquad
+ \text{for every }x\in D,\quad r^5x=x\ \text{or}\ r^5sx=sx .
+\end{equation}
+Composition acts from right to left. Then the orbit of each $x$ under
+$r$ and $s$ has at most $420$ elements. Equality is possible.
+\end{theorem}
+
+The period identities already make the maps permutations. Think of
+$x$ as an oriented edge, or \emph{dart}. A vertex is an $r$-cycle,
+and $r$ turns a dart around its initial vertex. The edge reversal
+$s$ takes it to a dart at the terminal vertex. A vertex is
+\emph{ordinary} if $r^5$ fixes its darts, and a \emph{centre} otherwise.
+Two centres cannot be adjacent.
+
+The neighbours of a vertex are read in the cyclic order of its darts.
+We call this ordered list the link. We use five positions at an
+ordinary vertex, ten at a centre, repeating a shorter cycle as needed.
+Consecutive neighbours are joined by an edge. Indeed, if $\ell=r^{-1}$,
+the triangle identity gives
+\begin{equation}\label{eq:third}
+                    s\ell s x=rsr x .
+\end{equation}
+Thus the dart $\ell sx$ starts at the end of $x$ and leads to the end
+of $rx$. Its reverse is adjacent to $srx$ in that link.
+The same identity identifies the two neighbouring positions flanking
+an edge when seen from either end, in reverse order. These statements
+refer to positions, so the argument also covers repeated vertices and
+self-identifications.
+
+Two estimates prove the theorem. We first prove finiteness without
+counting anything over an infinite set. We then give an upper bound
+for any finite orbit. This separation matters since the second
+estimate alone does not rule out infinite orbits.
+
+\subsection{Finiteness by distance}\label{sec:finite}
+
+We use the path argument of the formal proof~\cite{curvature} with a
+tighter bound on the two flanks and a different potential estimate.
+Fix the vertex of one dart in an orbit as root. Give each ordinary
+vertex radius $3$ and each centre radius $8$, writing $\rho(A)$ for
+the radius of $A$. Give an edge the sum of its endpoint radii as length,
+either $6$ or $11$. Let $h(A)$ be minus the shortest path length to
+the root. All these lengths are integers and the minimum exists.
+Along an edge, the absolute change in $h$ is at most the edge length.
+Call an oriented edge \emph{tight} if it rises by its full length.
+From any vertex other than the root there is a tight edge.
+
+For a tight edge $A\to B$ its contact height is
+$H=h(A)+\rho(A)=h(B)-\rho(B)$. Let $U,V$ denote its two flanking
+neighbours, the third vertices of its incident triangles. Define
+\begin{equation}\label{eq:potential}
+                       P(A\to B)=h(U)+h(V)-2H .
+\end{equation}
+The two inequalities for the edges $AU$ and $BU$ give
+$H-\rho(U)\le h(U)\le H+\rho(U)$. The same holds at $V$. Consequently
+\begin{equation}\label{eq:range}
+       |P|\le16,\qquad |P|\le6
+          \quad\text{if either endpoint is a centre}.
+\end{equation}
+In the latter case both flanks are neighbours of a centre.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=.93,>=stealth,font=\small]
+\begin{scope}[xshift=-.4cm]
+\coordinate (M) at (0,0);
+\foreach \i in {0,...,4} {
+  \coordinate (p\i) at ({162-72*\i}:1.34);
+  \draw[thin] (M)--(p\i);
+}
+\draw (p0)--(p1)--(p2)--(p3)--(p4)--cycle;
+\draw[very thick,->,shorten >=3pt] (p0)--(M);
+\draw[very thick,->,shorten >=3pt] (M)--(p2);
+\foreach \i in {0,...,4} {\fill (p\i) circle(1.55pt);}
+\fill (M) circle(1.8pt);
+\node[below=3pt,inner sep=1pt] at (M) {$B$};
+\node[left] at (p0) {$A$};
+\node[right] at (p2) {$C$};
+\node[above] at (p1) {$U$};
+\node[below] at (p4) {$V$};
+\node[below] at (p3) {$W$};
+\node at (0,-2.04) {One turn};
+\end{scope}
+\begin{scope}[xshift=6.5cm]
+\coordinate (A) at (-2.6,0);
+\coordinate (B) at (-1.35,0);
+\coordinate (C) at (0,.94);
+\coordinate (D) at (1.35,0);
+\coordinate (E) at (2.6,0);
+\coordinate (X) at (0,-.94);
+\draw (C)--(X);
+\draw[very thick,->,shorten >=3pt] (A)--(B);
+\draw[very thick,->,shorten >=3pt] (B)--(C);
+\draw[very thick,->,shorten >=3pt] (C)--(D);
+\draw[very thick,->,shorten >=3pt] (D)--(E);
+\draw[thick,densely dashed,->,shorten >=3pt] (B)--(X);
+\draw[thick,densely dashed,->,shorten >=3pt] (X)--(D);
+\foreach \n in {A,C,D,E,X} {\fill (\n) circle(1.8pt);}
+\draw[fill=white,thick] (B) circle(3pt);
+\node[above] at (A) {$A$};
+\node[above left] at (B) {$B$};
+\node[above] at (C) {$C$};
+\node[above right] at (D) {$D$};
+\node[above] at (E) {$E$};
+\node[below] at (X) {$C'$};
+\node at (0,-2.04) {Two paths of equal length};
+\end{scope}
+\end{tikzpicture}
+\caption{Left, the flank $U$ is common to the incoming and outgoing
+edges. Only the change from $V$ to $W$ contributes to the change of
+the flank sum. Right, at a centre $B$ (open circle) the second route
+through $C'$ is also tight. Both routes are counted.}
+\label{fig:diamond}
+\end{figure}
+
+\begin{lemma}\label{lem:block}
+Follow tight edges toward the root and compare their successive
+potentials. A turn at an ordinary vertex decreases $P$ by at least one.
+If the turn is at a centre $B$, let $C,D$ be the next two vertices.
+Provided the indicated turns exist, one has
+\begin{enumerate}
+\item if $D$ is a centre, the turns at $B,C$ together decrease $P$
+by at least two,
+\item if $D$ is ordinary, the turns at $B,C,D$ together decrease $P$
+by at least four.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Consider consecutive tight edges $A\to B\to C$. The incoming and
+outgoing positions in the link of $B$ are distinct and nonconsecutive.
+Otherwise $h(C)-h(A)=\rho(A)+2\rho(B)+\rho(C)$ would be impossible,
+since $A=C$ or $A,C$ are adjacent. At each turn the contact height
+rises by $2\rho(B)$. The change in $P$ is the change of flank sum
+minus $4\rho(B)$.
+
+At an ordinary vertex the two positions are two steps apart in one
+direction around the five positions. One flank is shared, and the other
+moves at most $11$ in height (Figure~\ref{fig:diamond}). Thus the change
+is at most $11-12=-1$. If both $A$ and $C$ are centres, the moving
+flanks are both ordinary, and the change is at most $6-12=-6$.
+
+At a centre every link step changes height by at most $6$. Between the
+incoming and outgoing positions the two link paths have total length
+ten. Removing the first and last steps from both leaves six steps
+between the corresponding flanks. The change in $P$ is therefore at
+most $6\cdot6-32=4$. Combined with the drop of six at $C$ this proves
+the first case.
+
+Now let $B$ be a centre and $D$ ordinary. In the link of $C$ the
+positions of $B,D$ have a common flank $C'$. Equation~\eqref{eq:third}
+provides the adjacent outgoing positions at $B$ towards $C,C'$, and
+adjacent incoming positions at $D$ from $C,C'$. Since $C'$ is a neighbour
+of $B$, it is ordinary. The path $B\to C'\to D$ has the same length
+$11+6$ as $B\to C\to D$. Both its edges must be tight.
+
+At $B$, combine the two outgoing positions into a block. The two paths
+from the incoming flanks to the outer flanks of the block now have
+total length five. The two inner heights are both $h(B)+11$. Thus
+\[
+ P(B\to C)+P(B\to C')-P(A\to B)
+ \ \le\ 5\cdot6+2(h(B)+11)-4(h(B)+8)+2(h(B)-8)=4 .
+\]
+Passing through $C,C'$ costs at least one unit of potential on each
+route. At $D$ write the five neighbour positions in order as
+$E,X,C,C',Y$, with $D\to E$ the next tight edge. This order, up to
+reversal, is forced by nonconsecutiveness with the two incoming
+positions. Since $h(C)=h(C')=h(D)-6$, substitution in
+\eqref{eq:potential} gives
+\[
+ P(D\to E)=P(C\to D)+P(C'\to D)-6 .
+\]
+The combined change is at most $4-1-1-6=-4$.
+\end{proof}
+
+\begin{proposition}\label{prop:diameter}
+The weighted distance between any two vertices of an orbit is at most
+$290$. In particular each orbit is finite.
+\end{proposition}
+\begin{proof}
+For a tight edge with initial vertex $A$ keep the quantity
+\[
+                h(A)+W(P),\qquad
+    W(p)=6p+5\max\{-7,\min\{6,p\}\}.
+\]
+While $h(A)<-33$, at least three further tight edges are available.
+Advance by a block of one, two or three turns from Lemma~\ref{lem:block}.
+We check that the quantity cannot increase.
+
+At an ordinary turn the gain in initial height is $6$ unless the
+incoming edge starts at a centre. In the latter case it is $11$, but
+$P$ initially belongs to $[-6,6]$. The first unit decrease then
+lowers $W$ by $11$. In the two-turn case the gain is $22$ and both
+potentials belong to $[-6,6]$. A drop of two pays $22$. In the
+three-turn case the gain is $11+11+6=28$. The initial potential again
+lies in $[-6,6]$, so a drop of four pays at least $4\cdot6+5=29$.
+
+As $P$ strictly decreases and stays in $[-16,16]$, the procedure ends
+with $h\ge-33$. On the full interval $-131\le W\le126$.
+The starting height is at least $-33-131-126=-290$.
+The root was arbitrary. From any vertex there are at most ten choices at
+each step, and each step has positive integral length. A ball of bounded
+radius thus contains only finitely many vertices, each with at most ten
+darts.
+\end{proof}
+
+\section{Counting the darts}\label{sec:count}
+
+Fix an orbit $\orb$ with $n$ darts, now known to be finite. Let
+$R,S,T$ be the numbers of cycles on $\orb$ of $r,s,rs$, respectively.
+The next estimate needs no assumption that the associated surface
+can be drawn in the plane.
+
+\begin{lemma}\label{lem:euler}
+One has $R+S+T\le n+2$.
+\end{lemma}
+\begin{proof}
+Fix a dart $x_0$. Take real functions $u,v,w$ on $\orb$ constant on
+the cycles of $r,s,rs$, respectively. Map their triple to
+\begin{equation}\label{eq:encode}
+               (u+v+w-w\circ s,\ u(x_0),\ w(x_0)).
+\end{equation}
+The key identity is orthogonality of $u+v$ to $w-w\circ s$ for the
+sum inner product. For $v$ this follows by reindexing with $s$. For $u$
+use
+\[
+ \sum_x u(x)w(sx)=\sum_x u(sx)w(x)
+       =\sum_x u(rsx)w(rsx)=\sum_x u(x)w(x).
+\]
+If the image is zero, the two orthogonal terms sum to zero and both
+vanish. Then $w$ is invariant under $s$ and $rs$, hence constant on
+the orbit. Its marked value is zero. Similarly $u=-v$ is invariant
+under $r$ and $s$, so both vanish. The map is injective. Comparing
+dimensions proves the lemma.
+\end{proof}
+
+For an integer version of this argument choose labels in
+$\{0,\ldots,k-1\}$ on the cycles, with $k=4^n+1$. The first function
+of~\eqref{eq:encode}, shifted by $k-1$, takes values in a set of size
+$4k$. Applying the kernel calculation to differences proves
+$k^{R+S+T}\le (4k)^n k^2<k^{n+3}$. This is the version used in Lean.
+
+\begin{lemma}\label{lem:five}
+If $a$ darts start at ordinary vertices and $b$ at centres, then
+$5b\le2a$.
+\end{lemma}
+\begin{proof}
+All darts ending at a centre start at an ordinary vertex. There are
+$b$ of them by reversal. In the five positions at an ordinary vertex,
+no two consecutive ones can lead to centres, since their endpoints
+are adjacent. In a cyclic list of five this leaves at most two such
+positions. Sum the count in the lists
+$x,rx,\ldots,r^4x$ over the $a$ ordinary darts $x$. Each of the $b$
+darts is counted five times, including when a cycle is shorter than
+five.
+\end{proof}
+
+\begin{proof}[Proof of the bound in Theorem~\ref{thm:orbit}]
+Each ordinary $r$-cycle contains at most five darts, each other one
+at most ten. The other periods divide two and three. Therefore
+\[
+        R\ge\frac{n+a}{10},\qquad S\ge\frac n2,\qquad T\ge\frac n3 .
+\]
+Lemma~\ref{lem:five} gives $a\ge5n/7$. With Lemma~\ref{lem:euler},
+\[
+      n+2\ \ge\ R+S+T\
+         \ge\left(\frac6{35}+\frac12+\frac13\right)n
+         = n+\frac{n}{210}.
+\]
+This proves $n\le420$.
+\end{proof}
+
+Equality forces every period in the three cycle estimates to have
+its full allowed length and every ordinary link to contain exactly
+two centres. There are then $300$ ordinary darts and $120$ darts at
+centres. Equivalently, there are $60$ vertices of degree five, $12$
+of degree ten, $210$ edges and $140$ triangles.
+
+\subsection{A restriction on all orbit sizes}\label{sec:sheets}
+
+A second copy of the turn and reversal operations gives a divisibility
+condition. No projection of the given action onto the icosahedron
+is assumed.
+
+\begin{proposition}\label{prop:divides}
+Every orbit size $n$ in Theorem~\ref{thm:orbit} divides $60k$ for
+some $1\le k\le7$. In particular the only possible sizes above $210$
+are $240,300,360,420$.
+\end{proposition}
+\begin{proof}
+Let $X$ be the given orbit. On the set $Y$ of sixty directed edges
+of an icosahedron, let $u$ turn to the next edge about a vertex and
+let $v$ reverse an edge. Then $u^5=v^2=(uv)^3=1$, and the action is
+transitive. On $X\times Y$ turn by $(r,u)$ and reverse by $(s,v)$.
+The separation condition is unchanged since $u^5=1$. Thus the bound
+just proved applies to each orbit $Z$ in the product.
+
+Both coordinate projections of $Z$ are onto. Each has constant fibre
+size because the two moves, and hence every word in them, induce
+bijections of corresponding fibres. Consequently $|Z|$ is a positive
+multiple of both $n$ and $60$, and is at most $420$. If $n>210$,
+then $|Z|=n$.
+\end{proof}
+
+\section{An orbit of size 420}\label{sec:attain}
+
+Start with a dodecahedron. Cut off its twenty corners, turning the
+twelve pentagons into decagons and creating twenty triangles.
+Insert one centre in each decagon and join it to its ten boundary
+vertices. Every old vertex of the truncated polyhedron was incident
+with one triangle and two decagons. It now has its three old neighbours
+and two centres. The centres are pairwise nonadjacent. The resulting
+triangulated sphere has exactly the degrees and counts just derived.
+
+Take its directed edges as darts. Reverse an edge by $s$, and take
+$r$ to be the next outgoing edge in a consistent cyclic order at
+each vertex. Then $rs$ follows a triangular face and the other
+relations in~\eqref{eq:periods} hold by the degrees. The graph is
+connected, and turns and reversals can follow any path. This proves
+attainment in Theorem~\ref{thm:orbit}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=.92,font=\small]
+\begin{scope}
+\foreach \i in {0,...,9}{
+  \coordinate (x\i) at ({18+36*\i}:1.76);
+  \draw[thin] (0,0)--(x\i);
+}
+\draw[thick] (x0)--(x1)--(x2)--(x3)--(x4)--(x5)--(x6)--(x7)--(x8)--(x9)--cycle;
+\foreach \i in {0,...,9} {\fill (x\i) circle(1.6pt);}
+\draw[thick,fill=white] (0,0) circle(3.4pt);
+\node at (0,-2.28) {A centre and its ten neighbours};
+\end{scope}
+\begin{scope}[xshift=7cm]
+\coordinate (i) at (-2,-1.30);
+\coordinate (j) at (2,-1.30);
+\coordinate (k) at (0,2.164);
+\coordinate (a) at (0,-.67);
+\coordinate (b) at (.835,.748);
+\coordinate (c) at (-.835,.748);
+\draw[thin] (i)--(a)--(j)--(b)--(k)--(c)--cycle;
+\draw[very thick] (a)--(b)--(c)--cycle;
+\draw[dashed] (a)--(0,-1.56) (b)--(1.61,1.196) (c)--(-1.61,1.196);
+\foreach \p in {i,j,k} {\draw[thick,fill=white] (\p) circle (3.3pt);}
+\foreach \p in {a,b,c} {\fill (\p) circle(1.8pt);}
+\node[below] at (i) {$C_i$};
+\node[below] at (j) {$C_j$};
+\node[right] at (k) {$C_k$};
+\node[above=13pt,inner sep=1pt] at (a) {$N_{ij}$};
+\node[below right=2pt] at (b) {$N_{jk}$};
+\node[below left=2pt] at (c) {$N_{ki}$};
+\node at (0,-2.28) {An oriented icosahedral face};
+\end{scope}
+\end{tikzpicture}
+\caption{In the dual description each ordinary vertex corresponds to
+a directed edge of the icosahedron. A dashed segment continues to the
+ordinary vertex for the reversed edge in the adjacent face.}
+\label{fig:attain}
+\end{figure}
+
+For a reproducible indexing use the dual icosahedron with consistently
+oriented faces. Use $C_i$ for the centre indexed by a vertex $i$, and
+$N_{ij}$ for the ordinary vertex indexed by its directed edge $ij$.
+For each oriented face $(i,j,k)$ take the triangle
+\[
+                         (N_{ij},N_{jk},N_{ki})
+\]
+and the three triangles $(N_{jk},N_{ij},C_j)$ obtained by cycling
+$i,j,k$. For each of the sixty directed edges $ij$ add the triangle
+$(N_{ij},N_{ji},C_j)$. In the $20+60+60$ triangles each directed
+edge occurs once. If $L(u,v)$ is the third vertex after $u,v$ in this
+list, use
+\[
+              s(u,v)=(v,u),\qquad r(u,v)=(u,L(v,u)).
+\]
+This is the construction in \file{checks/orbit.py}.
+The Lean certificate numbers the darts in order of discovery, with a
+parent of smaller index for each dart after the first. The parent
+condition proves transitivity by induction. The three periods and the
+separation condition are checked on every dart.
+
+
+\section{Which orbit sizes occur?}\label{sec:spectrum}
+
+The icosahedron used in Proposition~\ref{prop:divides} supplies more
+than divisibility. By keeping the location of each centre over the
+icosahedron we can determine every possible size.
+
+\begin{theorem}\label{thm:list}
+The complete list of nonempty orbit sizes under~\eqref{eq:periods} is
+\[
+\begin{gathered}
+1,\ 5,\ 6,\ 7,\ 10,\ 12,\ 15,\ 20,\ 24,\ 30,\ 35,\ 42,\\
+60,\ 70,\ 80,\ 84,\ 105,\ 120,\ 140,\ 210,\ 240,\ 420.
+\end{gathered}
+\]
+In particular, an orbit with more than $240$ elements has exactly $420$.
+\end{theorem}
+
+We retain the notation $X,Y,Z$ of Proposition~\ref{prop:divides}, with
+$|X|=n$, $|Y|=60$ and $|Z|=60k=hn$. Thus $k$ and $h$ are the
+sizes of the fibres over a dart of $Y$ and $X$ respectively.
+A dart of $Z$ is ordinary exactly when its image in $X$ is ordinary.
+Every period on $Z$ is a multiple of the corresponding period on $Y$.
+It follows that the turns on $Z$ have periods five and ten, reversals
+have period two, and face steps have period three.
+
+In either orbit write $\chi=R+S+T-|\orb|$ using the three cycle counts
+of Section~\ref{sec:count}. The proof of Theorem~\ref{thm:orbit} gives
+$0<\chi\le2$. Also $\chi$ is even. This follows by multiplying the
+signs of $r,s,rs$, since a permutation with $j$ cycles on $m$ letters
+has sign $(-1)^{m-j}$. Hence $\chi=2$ in both orbits.
+
+\subsection{How the centres are distributed}\label{sec:distribution}
+
+We can work in $Z$ with the usual language of triangles. Each face
+projects onto a base triangle with three distinct vertices. At an
+ordinary vertex the link projects bijectively onto a pentagon, so its
+five neighbours are distinct. At a centre the link goes twice around
+a pentagon. Its neighbours are ordinary and are distinct too, as two
+edges from one ordinary vertex to one centre would violate the first
+property.
+
+Let $C$ be the number of centres in $Z$ and $N$ the number of ordinary
+vertices. Counting the darts and using $\chi=2$ gives
+\[
+      5N+10C=60k,\qquad N+C=10k+2,\qquad
+      C=2k-2,\quad N=8k+4 .
+\]
+For each base vertex $i$ of the icosahedron let $b_i$ be the number of
+centres above it. Each uses two of the $k$ positions above any given
+dart at $i$, leaving $k-2b_i$ ordinary vertices above $i$.
+
+\begin{lemma}\label{lem:degreevalues}
+The possible values of $k$ are contained in $\{1,2,4,7\}$.
+\end{lemma}
+\begin{proof}
+Over a base face $ijk$ the number of triangles with three ordinary
+corners is
+\begin{equation}\label{eq:facemarginal}
+                    k-2(b_i+b_j+b_k).
+\end{equation}
+Indeed, each centre over one of the corners accounts for two triangles
+and no triangle contains two centres. Over all faces this count sums to
+$20k-10C=20$. If $k$ is odd, all twenty summands are positive odd
+integers, hence each is one. It follows that $b_i$ is the same at
+opposite corners of two faces meeting along an edge. These comparisons
+connect all twelve vertices. For example, the two opposite corners
+are at graph distance two, and from the north pole one so reaches
+the lower pentagon, then the upper pentagon and the south pole.
+Thus $12$ divides $C=2k-2$, leaving $k=1$ or $7$ among odd values.
+
+For an ordinary vertex $x$ let $c(x)$ count its neighbours which are
+centres. We know $c(x)\le2$. Call $x$ deficient if $c(x)<2$. Counting
+the edges to centres by their projection gives
+\begin{equation}\label{eq:vertexmarginal}
+ \Delta_i=\tfrac12\sum_{x\ \mathrm{ordinary\ over}\ i}(2-c(x))
+          = k-2b_i-\sum_{j\sim i} b_j .
+\end{equation}
+In particular $\Delta_i$ is a nonnegative \emph{integer}, and
+$\sum_i\Delta_i=12k-7C=14-2k$.
+
+If $k=6$ the sum is two. Choose a deficient vertex. Four consecutive
+neighbours of this vertex are ordinary. The middle two are themselves
+deficient. In the link of either, the original vertex and the two
+neighbours immediately on either side of the edge to it occupy three
+consecutive ordinary positions. The other two positions are adjacent
+and cannot both be centres. We have found three deficient vertices
+projecting to three distinct base vertices. Thus at least three of the
+integers $\Delta_i$ are positive, a contradiction.
+\end{proof}
+
+\subsection{Short periods in the original orbit}
+
+In $X$ let $p,q$ count turn cycles of lengths one and two respectively,
+and put $z=p+q$. Let $f$ be the number of fixed darts of the reversal
+and $g$ that of the face step. If $a$ darts are ordinary, the exact cycle
+counts are
+\[
+ R=\frac{n+a+8z}{10},\qquad S=\frac{n+f}{2},\qquad T=\frac{n+2g}{3}.
+\]
+For $Z$ replace $(n,a)$ by $(hn,ha)$ and set $z=f=g=0$. Comparing
+the two equalities $\chi=2$ gives
+\begin{equation}\label{eq:short}
+                   h(60-24z-15f-20g)=60 .
+\end{equation}
+We also have $b=n-a=20(k-1)/h$, counting the darts above centres.
+The four numbers
+\[
+                \frac{b-2q}{10},\quad \frac{n-b-p}{5},
+                \quad\frac{n-f}{2},\quad\frac{n-g}{3}
+\]
+are therefore nonnegative integers. For clarity we give the complete finite calculation. For each $k$
+in Lemma~\ref{lem:degreevalues}, take $0\le z\le2$, $0\le f\le3$,
+$0\le g\le2$, $0\le q\le z$, all integral. Discard a row unless
+\eqref{eq:short} gives a positive integer $h$ and the four numbers above
+are nonnegative integers. These ranges follow from the positivity of
+the factor multiplying $h$.
+\begin{center}
+\begin{tabular}{@{}rll@{}}
+\toprule
+$k$ & Possible $h$ after the calculation & Resulting $n=60k/h$\\
+\midrule
+1 & $1,2,3,4,5,6,10,12,60$ & $60,30,20,15,12,10,6,5,1$\\
+2 & $1,2,5,10$ & $120,60,24,12$\\
+4 & $1,2,3,5,6$ & $240,120,80,48,40$\\
+7 & $1,2,3,4,5,6,10,12,60$ & $420,210,140,105,84,70,42,35,7$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{The two extraneous entries}\label{sec:twoextras}
+
+Both $48$ and $40$ come from $k=4$. Work in $Z$, where
+$\sum_{x\ \mathrm{ordinary}}(2-c(x))=12$ by~\eqref{eq:vertexmarginal}.
+An edge is called \emph{internal} here if both incident triangles
+have all three vertices ordinary. In the link of an ordinary vertex
+its internal edges are precisely the positions occupied by an ordinary
+neighbour with both adjacent positions ordinary. Consequently the
+internal degree at $c=0,1,2$ is respectively $5,2,0$.
+The two positions in the middle case are consecutive.
+In particular all endpoints of internal edges are deficient.
+
+\paragraph{Exclusion of $48$.}
+Here $(h,p,q,f,g)=(5,1,1,0,0)$. Above the unique fixed dart of the
+turn in $X$ there is one ordinary vertex $x$ of $Z$. All five
+neighbours project to the same vertex of $X$. They have the same type,
+since ordinariness is preserved in both directions. They must all be
+ordinary by nonadjacency of centres. Thus $c(x)=0$ and all five
+incident edges are internal. At each neighbour the number of centres
+is the same, since a full five positions are read at every ordinary
+lift. If that number were one, its second internal edge would join
+it to an adjacent neighbour in the link of $x$. These edges would
+give a perfect matching of five vertices. So all five neighbours
+also have $c=0$. The six vertices now exhaust the total deficit of
+twelve. Every edge from one of them is internal and must end among
+the six. This contradicts connectedness, since $Z$ has $42$ vertices.
+
+\paragraph{Exclusion of $40$.}
+Here $(h,p,q,f,g)=(6,0,0,2,1)$. Each ordinary vertex of $X$ has six
+ordinary lifts with identical link counts. If any has $c=0$ its six
+lifts exhaust the deficit, and the same connectedness argument applies.
+Thus there are twelve vertices with $c=1$ in $Z$, all other ordinary
+vertices having $c=2$. The internal edges form disjoint simple cycles
+on those twelve vertices.
+
+Consider such a cycle $x_0,\ldots,x_{m-1}$, with indices modulo $m$.
+At each $x_i$ the two internal edges are consecutive, so
+$x_{i-1},x_i,x_{i+1}$ form a face. If $m\ge4$ the edge $x_i x_{i+2}$
+cannot be internal since the internal degree is already two.
+This excludes $m=4$, for then both faces on this edge are ordinary.
+For $m\ge5$ the other face on $x_i x_{i+2}$ contains a centre.
+The unique centre neighbours of $x_i$ and $x_{i+2}$ are therefore
+the same. In its ten-position link the sequence
+$x_i,x_{i+2},x_{i+4},\ldots$ is a simple cycle of length
+$m/\gcd(m,2)$. A cycle graph of length ten has no shorter simple
+cycle. This would require $m=20$, whereas $m\le12$.
+
+Thus each internal component is a triangle. Mark the unique corner
+at each deficient vertex between its two internal edges. The marked
+corners form complete faces, since in an internal three-cycle the
+three corners belong to its triangular face. This property descends
+to $X$. Indeed each corner is described by an ordered pair of
+successive darts at a vertex, and the condition of being marked
+depends only on the types on its two edges and their flanks.
+It is therefore preserved and reflected by projection. Index corners by
+the dart along which their face leaves the vertex. Face steps permute
+the marked darts. More explicitly, put $t=rs$ and write $I(d)$
+if $t^j d$ and $t^j sd$ are ordinary for $j=0,1,2$. The corner leaving
+along $d$ is marked precisely if $I(d)$ and $I(r^{-1}d)$ hold, since
+$st^{-1}d=r^{-1}d$. This test commutes with the projection even
+if corners coincide. In $X$ there are $12/6=2$ marked darts.
+A permutation of order dividing three fixes both, contradicting $g=1$.
+
+\subsection{Attainment of the remaining sizes}
+
+We describe the construction behind the finite certificates. The
+unquotiented examples have the following forms.
+\begin{enumerate}
+\item For $60$ take the oriented edges of an icosahedron.
+\item For $120$ take a decagonal antiprism and join a new vertex in
+each decagon to its ten corners.
+\item For $240$ start with the cube, and replace each vertex in one
+bipartition class by a triangle of side one, each in the other class
+by a triangular grid of side two (four small triangles).
+The corners are matched along the original edges, retaining an edge
+between matched corners. Each old square now has boundary length
+$4+1+2+1+2=10$. Cone each decagon to a centre. Each corner has two
+triangle neighbours, a matched neighbour and two centres. Each
+midpoint on a side of a larger triangle has four triangle neighbours
+and one centre. Thus all noncentral vertices have degree five.
+\item For $420$ use Section~\ref{sec:attain}.
+\end{enumerate}
+
+For the first and fourth examples use the rotation group of the
+icosahedron. It acts on darts, commutes with both moves and is free
+on darts. Its subgroups of orders $1,2,3,4,5,6,10,12,60$ give every
+entry of the corresponding rows by taking dart orbits under the
+subgroup. For instance in the usual description by even permutations
+of five symbols one has the cyclic subgroups, the Klein four group,
+the normalizers of cyclic groups of orders three and five, and a
+point stabilizer. For the antiprism use rotations of order five about
+the axis to obtain $24$. The other entries of the second row are
+already accounted for apart from $120$ itself. For the expanded cube
+a rotation of order three about a body diagonal gives $80$.
+In each quotient the identities and separation descend directly,
+and connectedness is preserved.
+
+For a verification avoiding the identification of any rotation group,
+\file{checks/sizes.py} generates the four actions, finds commuting
+permutations by propagating the image of one dart, and forms quotients.
+The file \file{checks/sizes.json} records the resulting two maps and
+parents at all $22$ sizes. One can discard the construction history
+and check just the identities and the decreasing parents. This
+completes the proof of Theorem~\ref{thm:list}.
+
+\section{Verification and scope}\label{sec:checks}
+
+The proof of Theorem~\ref{thm:seven} depends on the two cited inputs.
+The full Lean proof is distributed by OpenAI at the revision given in
+\cite{lean}. Its final statement uses all points of
+$\mathrm{EuclideanSpace}\ \RR\ (\mathrm{Fin}\ 2)$ and the equality
+$\mathrm{dist}(x,y)=1$. The separate challenge file specifies a target
+for comparison. The proof modules do not use that file.
+
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Result & Lean source in the supplement\\
+\midrule
+Specialisation of the upstream results & \file{formal/Resolution.lean}\\
+Triangular lattice, all real pairs & \file{lean/Triangular.lean}\\
+Finite obstruction by compactness & \file{lean/FiniteWitness.lean}\\
+Weighted distance and finiteness & \file{lean/DiscreteCurvature.lean}\\
+Euler estimate and orbit bound & \file{lean/Darts.lean}\\
+Divisibility by simultaneous moves & \file{lean/Sheets.lean}\\
+Example attaining the bound & \file{lean/Sharp.lean}\\
+All 22 examples & \file{lean/Examples.lean}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Lean~4.19.0 checked the last seven rows. The exclusions in the
+classification of Section~\ref{sec:spectrum} use a separate mathematical
+argument and finite arithmetic. The first row uses the upstream proof
+environment. The bundled archive
+was checked against the pinned Git objects. A separate calculation
+reproduced the $29$ unsatisfiability tests from the ribbon step with
+CaDiCaL. Retaining only the clauses used to derive a contradiction
+leaves $597\,852$ derived clauses across the $29$ proofs. Two separate
+unit-propagation checkers verified these derivations. This checks
+the generated formulae. It depends on the reduction to those
+formulae and leaves the other stages of the classification to the
+cited proof. The supplement distinguishes these checks from a full
+rebuild of the upstream development.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{five}
+OpenAI,
+\pinned{preprints/The-Euclidean-plane-is-not-five-colorable-September-23-2026/paper.pdf}{\emph{The Euclidean plane is not five-colorable}},
+23 September 2026. See the transfer theorem.
+
+\bibitem{seven}
+OpenAI,
+\pinned{preprints/The-chromatic-number-of-the-Euclidean-plane-is-seven-December-9-2026/paper.pdf}{\emph{The chromatic number of the Euclidean plane is seven}},
+9 December 2026. See Parts 1--7 and the verification appendix.
+
+\bibitem{tests}
+OpenAI,
+\pinned{preprints/Finite-tests-for-Euclidean-distance-colorings-December-9-2026/paper.pdf}{\emph{Finite tests for Euclidean distance colorings}},
+9 December 2026.
+
+\bibitem{lean}
+OpenAI, \pinned{lean/docs/158.md}{\emph{Family 158, Lean formalization}}.
+Theorems
+\OAI{Main}{\file{exists\_monochromatic\_unit\_pair}} and
+\OAI{Erdos508}{\file{Erdos508.HadwigerNelsonProblem}}.
+Repository \file{openai/math}, revision
+\file{a2bbc6fd79ca59f967fa6599169d1e688ca75185}.
+
+\bibitem{curvature}
+OpenAI,
+\pinned{lean/OAI/Geometry/DiscreteCurvature.lean}{\emph{Finite orbits in a triangulation of positive curvature}},
+\file{DiscreteCurvature.lean}, at the revision of~\cite{lean}.
+\end{thebibliography}
+\end{document}
