@@ -1,0 +1,41 @@
+\section{Numerical tests of the path criterion}\label{sec:tonecheck}
+
+The proof uses a conservative schedule and exact real comparisons. We tested a much cheaper planar approximation with finite windows. The mechanism it tests is first contact. A small break in a predicted line of low pressure may lead the search into solid material. This section measures that failure directly. No error certificate from Theorem~\ref{th:tone} applies to this shortcut.
+
+\paragraph{Initial method.}
+Use 192 equidistant complex samples at $k=4.3$, incident angle $0.69$ radians. Add errors of fixed modulus with random phases. Keep angular orders through 18 and form the outgoing expansion on radius $2.1$. Continue inward along 400 rays by Taylor polynomials in decreasing radius. Start at degree 22, shift the center to $1.56$ and truncate to degree 13, then to $0.88$ and degree 8. Add the known incident field. On a polar grid with 271 radii approximate the gradient by finite differences. Use the score
+\[
+             q=\frac{|u|}{\sqrt{|\nabla u|^2+(0.07+1.5|u|)^2}} .
+\]
+This has the dimensions of a wall distance in our normalized units and compensates for uneven pressure gradients. Mark scores zero where $|u|>5$ or $|\nabla u|>40$. Interpolate onto a $281$ by $281$ grid of half-width $1.52$, marking points beyond the seed circle free. Start on the perimeter. Follow paths with $q>0.022$ using four neighbors per pixel. Place disks of radius $0.15$ wherever this neighborhood avoids the reached pixels and take their union. The settings were chosen on five exploratory simulations.
+
+For twelve additional randomly phased radial walls, the pressure search reached over ten percent of solid pixels on five cases at error $10^{-10}$. The first data generator fits interior point sources on the wall. Its held-out wall residuals on these twelve cases reached $4.7\cdot10^{-8}$ to two significant digits. Thus nominal added error alone understates the possible model error. We retained those failures, then used the twelve cases for development. In particular we tried several thresholds. The separate test below uses new shapes and a different generator.
+
+\paragraph{Revised rule.}
+At error $10^{-10}$ retain order 18 but require $q>0.05$. At $10^{-7}$ retain order 15 and require $q>0.08$. The wider band makes the wall harder to cross but adds an exterior collar to the estimate. Erode the disk union by the respective threshold in grid length units. This correction is motivated by linear growth of $|u|$ normal to a regular zero. It can also remove genuine material.
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=.985\linewidth]{pressure-paths}
+\caption{On new shape 02 a pressure path enters the true solid. The revised estimate uses exactly the same noisy samples. On the disjoint pair the revised rule joins two disks into one connected set. The reference outlines enter only the scoring and display.}
+\label{fig:tonecheck}
+\end{figure}
+
+\paragraph{Independent test.}
+The second generator solves the boundary equation for the combined double layer minus $ik$ times the single layer, using a periodic product rule. It integrates the logarithm $\log(4\sin^2((t-s)/2))$ by its Fourier coefficients $-1/|j|$ for $j\ne0$ and zero for the constant, and the smooth part by the trapezoidal rule. The relative linear solve residual and the change in far-field data on refining from 144 to 288 nodes per wall are logged. The maximum absolute refinement difference on the 24 test waves was below $2\cdot10^{-15}$. This is a consistency check. In separate tests the generator was compared with exact disk series, including one interior resonance, and with independently fitted point sources on two disjoint disks.
+
+The 24 walls have independently drawn offsets within $0.045$ per coordinate, mean radius one, and harmonics of degrees two through five with amplitudes $0.072,0.057,0.035,0.018$ and random phases. For each case and noise magnitude both estimates use the same corrupted readings. Overlap is intersection area divided by union area on the grid. The last column counts cases with more than ten percent of solid pixels reached before the reporting operation.
+\begin{center}\small
+\begin{tabular}{lrrrrr}
+\toprule
+Rule & Error & Mean overlap & Median & Worst & Leaks \\
+\midrule
+Initial & $10^{-10}$ & .524 & .378 & .298 & 18 \\
+Revised & $10^{-10}$ & .971 & .983 & .903 & 0 \\
+Initial & $10^{-7}$ & .875 & .880 & .841 & 0 \\
+Revised & $10^{-7}$ & .971 & .974 & .957 & 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Smaller input errors do not ensure better segmentations. A severe continuation artifact can itself halt paths by crossing a rejection threshold. Even for the revised method some solid pixels were reached. The largest such fraction at the lower noise was $1.67\%$ to three significant digits. On a separate pair of radius-$0.43$ disks at $(\pm0.72,0)$ the overlaps were $.582$ and $.535$ for the revised method. In both cases the reconstruction incorrectly reported a single component. The small-deformation test distribution supplies no evidence of uniform topological recovery.
+
+Both studies retain the failure cases. Their records are \code{paths.json} and \code{buffered.json} in the benchmarks directory. Each program checks the hash of its settings file before generating data. The hashes identify the tested protocols. They do not establish independent preregistration.
