@@ -1,6 +1,6 @@
 # Walking through a convex polytope
 
-[The question](https://topp.openproblem.net/p29) · [Proofs and examples](#which-paper-should-i-read) · [Verification](#what-has-been-checked) · [All project results](README.md)
+[The question](https://topp.openproblem.net/p29) · [What remains](#what-would-settle-the-problem) · [Proofs and examples](#which-paper-should-i-read) · [Verification](#what-has-been-checked) · [All project results](README.md)
 
 **Can we cut every convex three-dimensional polytope into tetrahedra and walk through them all exactly once?** At each step we must cross an entire triangular face. We can use only vertices already on the polytope. We choose both the cuts and the walk.
 
@@ -39,6 +39,44 @@ One construction begins with triangles on the surface. Pick a vertex $p$ and loo
 **Middle and right.** Solid dots are neighbors of odd degree on the sphere. Suppose every vertex outside this neighborhood and $p$ has even degree. Color adjacent disk triangles black and white. Count the rim sides of each color, calling the smaller count $t$ and the larger $s$. Adding a triangle along each side of the less frequent color gives $s+2t$ sides. Six consecutive odd neighbors give **nine** sides. The two groups of three in the picture give **twelve**. The [nonagon theorem](nonagon.pdf) handles the first outcome. The second falls outside that argument. For the resulting surface cycle to give a tetrahedralization, Theorem 1.4 also imposes a condition on the triangulated facets. It holds automatically when every facet is triangular.
 
 ## Which paper should I read?
+
+### What has to change to get a walk?
+
+**[Visibility and Hamiltonian paths through tetrahedra](visibility.pdf)** · 10 pages · 3 figures
+
+Fix a viewpoint. Call a crossing forward if the cell you leave and the viewpoint are on the same side of the shared triangle. On one 14-vertex solid, even with a free choice of viewpoint and mesh, a path of forward crossings can cover at most **47/48 of the volume**. The four attaining orders up to symmetry each miss one cell. [Figure 2](visibility.pdf#page=7) shows the same repair in each case. Replacing a visit by three visits keeps the entrance and exit. Only one step goes backward. Nearby realizations of the very same graph allow an entirely forward walk. Three of their cells flatten in the limit.
+
+[LaTeX](visibility.tex) · [arXiv source](visibility-arxiv.tar.gz) · [Two independent searches and Lean scope](visibility/) · [Check the four repairs](visibility/example.py)
+
+**[Adjacent end faces in a cone on a disk with two interior vertices](adjacent-rim.pdf)** · 15 pages · 4 figures
+
+Suppose the rim has no chord and all edges at the two interior vertices are actual polytope edges. A single visit can always enter and leave by any two consecutive rim sides up to size seven, or nine when no four vertices are coplanar. At every larger size there is an obstruction. For a convex projected disk the answer is yes at every size, even with straight corners. In the [obstructing examples](adjacent-rim.pdf#page=9) the entire surrounding solid admits a traversal for every pair of ends at its triangular opening.
+
+[LaTeX](adjacent-rim.tex) · [arXiv source](adjacent-rim-arxiv.tar.gz) · [Checks and Lean scope](adjacent-rim/)
+
+### How much of the five-sided problem is proved?
+
+First solve any smaller four-sided regions that can provide all eight ways of joining their sides. Draw each of these regions as one quadrangle. The triangles left over are called **ordinary**. A direct solution keeps their cells and joins paths using the available connections inside the quadrangles. The following results use the precise degree and short-cycle conditions of the [pentagonal reduction](pentagonal-reduction.pdf#page=2).
+
+**[Extending forest colorings and routing paths through pentagonal regions](forest-extensions.pdf)** · 28 pages · 9 figures
+
+A red and blue coloring describes which sides the walk crosses. If each color induces a forest, its connections can be made into one circuit after the prescribed ends are joined outside. This works for all twenty requests through nine ordinary triangles, with no bound on the number of quadrangles. At eleven triangles [one request can fail directly](forest-extensions.pdf#page=24). An exchange restores it in every admissible geometry. A second example loses a two-path request as well.
+
+The underlying graph theorem permits a prescribed coloring on part of a graph and a list of allowed colors elsewhere. If the degree of each uncolored vertex is at most twice its list size, a polynomial algorithm decides extension to induced forests. A second version allows only specified triangles as monochromatic cycles and minimizes their number. The [nested examples](forest-extensions.pdf#page=17) have unbounded size and depth.
+
+[LaTeX](forest-extensions.tex) · [arXiv source](forest-extensions-arxiv.tar.gz) · [Algorithms and Lean scope](forest-extensions/) · [Two integer realizations](forest-extensions/example.py)
+
+**[Pentagonal openings with quadrangular regions in Hamiltonian tetrahedralizations](square-forests.pdf)** · 20 pages · 6 figures
+
+Place a temporary center in each solved quadrangle and a cap opposite the five rim vertices. Measure distance from the cap in this graph. If the sites at distance at least three induce a forest, all ten pairings of four sides and at least nine single pairs are possible. [Section 7](square-forests.pdf#page=16) explains when some cycles beyond the second layer can also be handled. The centers and cap aid the proof only.
+
+[LaTeX](square-forests.tex) · [arXiv source](square-forests-arxiv.tar.gz) · [Checks](square-forests/)
+
+**[Pentagonal insertions and Hamiltonian tetrahedralizations](pentagonal-insertions.pdf)** · 22 pages · 5 figures
+
+In the [polygonal block setting](polygon-blocks.pdf), choose nonadjacent degree-five sites with exactly two neighbors in the first ring about the center. Each opening left by their removal can take a disk supplying all twenty requests. Any original triangle untouched by the removals can still be used as an opening with any pair of ends. [Section 8](pentagonal-insertions.pdf#page=18) gives a family beyond repeated joins of forest pieces. The integer example includes a quadrilateral facet and a walk through 153 cells.
+
+[LaTeX](pentagonal-insertions.tex) · [arXiv source](pentagonal-insertions-arxiv.tar.gz) · [Checks and Lean scope](pentagonal-insertions/)
 
 ### Can different pieces use different centers?
 
@@ -568,7 +606,7 @@ One round of disjoint flips can leave an unbounded number of paths necessary at 
 
 ## What has been checked
 
-All sixty-seven papers above are author preprints. Each source contains its bibliography and vector figures. Each arXiv archive contains the standalone source, so no checkout is needed to typeset the paper. The separate checks link to the code and data needed to reproduce the computations. The [four figures in this guide](figures/) have their own source and a small exact test.
+All seventy-two papers above are author preprints. Each source contains its bibliography and vector figures. Each arXiv archive contains the standalone source, so no checkout is needed to typeset the paper. The separate checks link to the code and data needed to reproduce the computations. The [four figures in this guide](figures/) have their own source and a small exact test.
 
 Each of these manuscripts was reviewed in a separate Codex context. The programs were run again on copies of the release inputs. Both a clean direct build and a clean build from the unpacked archive produced the same PDF for each paper. The review is internal. The [Lean 4 record](lean/README.md) identifies exactly which statements have formal proofs. The general existence question has no formal proof here.
 
@@ -576,6 +614,20 @@ Nazeeh Abdul-Hadi developed the research framework, chose the problem, directed 
 
 ## What would settle the problem?
 
-A proof must produce a suitable mesh for **every** convex three-polytope in its given coordinates, or prove one exists. A counterexample must exclude **every** admissible mesh of one explicit polytope. Fixing a vertex, insisting that particular faces survive, or bounding how far the mesh may change adds conditions. Failure under any of these restrictions leaves the original question open.
+For a positive answer we need a walk in some vertex-only mesh of **every** convex three-polytope, in its given coordinates. For a negative answer we must exclude **all** legal meshes of one explicit polytope, with the ends free. The [eight-vertex seam](gluing/seam.md) shows that even two good walks may fail to join. The same polytope has a walk after a different local change.
 
-The main difficulty for insertion is to make the two required contacts work in an arbitrary piece. A local change that repairs one missed tetrahedron can consume a tetrahedron needed for another repair. The alternatives must fit together geometrically and leave a single path. The [literature record](literature.md) separates this question from results that allow extra vertices.
+### Two open steps in the reduction
+
+**P. Can we prescribe enough connections through a pentagon?** Start with a disk of the triangulated surface opposite a vertex. Each rim side gives a triangular contact by joining it to that vertex. Some smaller four-sided disks may already offer all eight ways of connecting their sides. For the graph test alone, put a temporary center in each of these and a cap joined to the five rim sites. Every three-cycle must be a face. Every chordless four-cycle must surround a lone temporary center on one side. The centers are pairwise nonadjacent and every other degree is at least five. No temporary vertex may be used in a tetrahedron.
+
+For **every** such remaining disk, one needs all ten ways to pair four sides without crossings, plus enough single pairs. Erase any one side from the cyclic order. No two consecutive sides in the shorter cycle may both be unavailable as partners of the erased side. The [exact transfer test](pentagonal-reduction.pdf#page=2) requires a suitable set of at least seventeen requests. A different mesh may serve each. Proving P would settle the simplicial case and the marked triangular insertion theorem.
+
+The [central component theorem](square-forests.pdf#page=16) pinpoints where the argument stops. Cut the polygon formed by sites two steps from the cap along its chords. A smallest failure would leave a central piece whose more distant sites contain a cycle. Its size, depth and internal degrees have no known bounds here. The [coloring method](forest-extensions.pdf#page=3) can already handle some such pieces. Its failure certifies a limit on joining the chosen pieces directly. A flip can change the answer.
+
+**U. Can we find even one passage in the remaining polygonal cases?** At a suitable vertex of a polytope with polygonal facets, the projected rim can have straight corners. In the [unmarked test, Definition 9.2](pentagonal-reduction.pdf#page=18) we need one pair of ends after the four-sided cuts. The only unbounded rim in the curvature list comes from a vertex with three triangular facets and one polygonal facet. The straight corners then lie on one side. The tests for one or two temporary end triangles do not handle an arbitrary chain. Theorem 9.3 proves that P and U together imply existence for all convex three-polytopes.
+
+### What would justify reopening this route?
+
+A useful step would be a rule that keeps the required pairings across an arbitrary cyclic central piece, a proof that the surrounding walk can always avoid its missing pairings, or a construction that passes a whole straight chain in the original coordinates. A different global construction could bypass both tests. Neither P nor U is known to be necessary for TOPP 29. Further enumerations of small disks alone do not give a bound on the first possible failure.
+
+The [literature record](literature.md) and [verification record](verification.md) distinguish external results, internal proofs, exact computations and the limited scope of the formal checks.

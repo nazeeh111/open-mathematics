@@ -1,0 +1,2293 @@
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass{amsart}
+\usepackage{amsmath,amssymb,booktabs,tikz}
+\usepackage[expansion=false]{microtype}
+\usetikzlibrary{calc,positioning,arrows.meta}
+\usepackage[pdfusetitle,hidelinks]{hyperref}
+\hypersetup{pdftitle={Extending forest colorings and routing paths through pentagonal regions},pdfauthor={Nazeeh Abdul-Hadi}}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\DeclareMathOperator{\rank}{rank}
+\newcommand{\paper}[2]{\href{https://github.com/nazeeh111/open-mathematics/blob/3364a7ecb4d820b76862dc5c50d70e1626c2c8a7/problems/16-hamiltonian-tetrahedralization/#1.pdf}{\emph{#2}}}
+\newcommand{\dc}{\mathcal D}
+\newcommand{\tc}{\mathcal T}
+\newcommand{\cc}{\mathcal C}
+\newcommand{\bb}{\mathcal B}
+\newcommand{\req}[2]{#1\mid #2}
+\definecolor{blueink}{RGB}{0,76,120}
+\definecolor{redink}{RGB}{160,51,24}
+\definecolor{pine}{RGB}{21,99,67}
+\tikzset{pic/.style={line width=.55pt,line join=round,line cap=round,font=\footnotesize},
+ dot/.style={circle,fill=black,inner sep=1.45pt},
+ pole/.style={circle,draw,fill=white,minimum size=14pt,inner sep=1pt},
+ rednode/.style={circle,fill=redink,inner sep=1.95pt},
+ bluenode/.style={rectangle,fill=blueink,inner sep=1.75pt},
+ rpath/.style={redink,line width=1.1pt},
+ bpath/.style={blueink,line width=1.1pt,dashed},
+ arr/.style={-{Stealth[length=4pt,width=4pt]}},
+ lbl/.style={fill=white,font=\scriptsize,inner sep=.8pt}}
+\title[Forest colorings and pentagonal regions]{Extending forest colorings and routing paths\\
+through pentagonal regions}
+\author{Nazeeh Abdul-Hadi}
+\date{January 1, 2027}
+\subjclass[2020]{Primary 05C15, 05C85. Secondary 05B35, 05C45, 52B45}
+\keywords{Vertex arboricity, list coloring, induced forest, graphic matroid,
+Hamiltonian path, tetrahedralization}
+
+\begin{document}
+\begin{abstract}
+Suppose some vertices of a graph are colored so that each color induces
+a forest. We give a polynomial algorithm to extend this coloring from
+lists when each uncolored vertex has degree at most twice its list size.
+The algorithm assigns to certain components of uncolored vertices
+a family of pairs of precolored trees. Extension is equivalent to
+choosing one pair per family so that the chosen edges form a forest.
+If specified triangles are permitted as the only monochromatic cycles,
+we can also minimize their number in polynomial time.
+
+We apply this criterion to prescribing one or two passages through a
+tetrahedralized region with five boundary contacts. The associated
+plane map has ordinary triangles and quadrangles with prescribed local
+routing capabilities. We prove that all twenty nonempty noncrossing
+requests can be served if the internal degrees after a deletion process
+are at most four. This includes maps of unbounded size and diameter.
+At most nine ordinary triangles guarantee all twenty requests.
+An example with eleven triangles loses one request under this
+joining rule. A local exchange restores it in every admissible
+geometry. We give an algorithm to minimize the number of
+such exchanges under a disjointness condition.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+Suppose two parts of a red forest are to be connected through
+vertices whose colors have yet to be chosen. A first connection
+between two trees is harmless. A second connection between the same
+trees creates a monochromatic cycle. The difficulty is to coordinate
+these choices when different uncolored components can make the
+connections independently.
+
+All graphs are finite. The input graph $G$ is simple. In a
+\emph{forest coloring}, each color class induces a forest. Adjacent
+vertices may have the same color. A \emph{terminal} is a connected
+component of one color in a precolored induced subgraph. It may be a
+single vertex. We distinguish terminals even when they have the same
+color.
+
+\begin{theorem}\label{th:extension}
+Let $A\subseteq V(G)$ have a fixed forest coloring. Give each
+$v\notin A$ a finite nonempty list $L(v)$ of colors, with
+\begin{equation}\label{eq:degree}
+                          d_G(v)\le 2|L(v)|.
+\end{equation}
+One can decide in polynomial time whether the coloring extends to a
+forest coloring from the lists, and construct an extension if it exists.
+
+More precisely, in polynomial time one can select a family $\cc$ of
+components of $G-A$ and give each $C\in\cc$ a set $E_C$ of pairs of
+distinct terminals of the same color. An extension exists precisely
+when one can choose one edge from each $E_C$ so that the chosen edges
+form a forest on the terminals.
+\end{theorem}
+
+An empty $E_C$ precludes an extension. Choosing the same pair twice
+counts as a cycle of length two. There is no restriction on the degrees
+of the precolored vertices. Figure~\ref{fig:choice} illustrates the
+global constraint even for two colors and isolated uncolored vertices.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[pic]
+\foreach \i/\name in {0/X,1/Y,2/Z}{
+ \node[pole] (u\i) at (1.68*\i,0) {$\name$};}
+\foreach \i in {0,1}{
+ \node[rednode,label=above:{$r_{\i}$}] (r\i) at (1.68*\i+.84,1.16){};
+ \node[bluenode,label=below:{$b_{\i}$}] (b\i) at (1.68*\i+.84,-1.16){};}
+\foreach \j in {0,1,2}\foreach \i in {0,1}{
+ \draw[black!52] (r\i)--(u\j) (b\i)--(u\j);}
+\draw[arr] (3.95,0)--(4.53,0);
+\begin{scope}[xshift=5.04cm]
+\foreach \i in {0,1}{
+ \node[rednode,label=above:{$r_{\i}$}] (rr\i) at (2.3*\i,.63){};
+ \node[bluenode,label=below:{$b_{\i}$}] (bb\i) at (2.3*\i,-.63){};}
+\draw[rpath] (rr0)--(rr1) node[midway,below,black] {$X$};
+\draw[bpath] (bb0)--(bb1) node[midway,above,black] {$Y$};
+\node[anchor=west] at (2.75,0) {$Z$?};
+\end{scope}
+\end{tikzpicture}
+\caption{Each of $X,Y,Z$ sees both red terminals and both blue
+terminals. A choice of color joins the corresponding pair.
+Only two of the three components can make a connection without a
+cycle. Crossings in the drawing are not vertices.}
+\label{fig:choice}
+\end{figure}
+
+There is a second version in which we permit certain triangles.
+A \emph{triangle-forest} is a graph all of whose cycles have length
+three. Cycles throughout are simple.
+
+\begin{theorem}\label{th:triangles}
+Fix arbitrary colors on $A\subseteq V(G)$.
+Give each $v\notin A$ a finite nonempty list satisfying
+\eqref{eq:degree}. Specify any collection $\tc$ of triangles
+of $G$. In polynomial time one can decide whether the coloring
+extends from the lists so that every monochromatic cycle belongs
+to $\tc$. If so, one can find such a coloring minimizing the number
+of monochromatic triangles.
+\end{theorem}
+
+The proof will give a formula for the minimum. In the geometric
+application each monochromatic triangle designates one cell to be
+absorbed by a neighbor.
+
+\subsection{The application}
+Problem~29 of the Open Problems Project~\cite{topp} asks for a
+tetrahedralization of each convex three-polytope on its original
+vertices, with a Hamiltonian path in the graph of tetrahedra
+adjacent across whole triangles. The tetrahedra must have positive
+volume, fill the polytope and meet face to face. We call such a
+tetrahedralization a \emph{mesh} and such a path a \emph{traversal}.
+
+One approach starts by coning the boundary facets missing a chosen
+vertex to that vertex. We may change the resulting mesh inside a
+region. An outside path can require one or two visits to that
+region, prescribing which entry goes with which exit. An instance
+of particular interest is a region bounded laterally by five
+triangular faces, called \emph{ports}. The twenty requests consist
+of the ten choices of two ports for one visit, and two noncrossing
+pairings for each choice of four ports.
+
+In the local problem of~\cite{pentagon}, the base is a disk with
+a pentagonal boundary. Its map has ordinary triangles, each
+representing one cell, and quadrangles representing disks for
+which all eight analogous requests on four ports are available.
+We specify the short-cycle and degree conditions in
+Definition~\ref{def:disk}. A \emph{direct} solution uses these local
+choices and joins paths across common ports, leaving every ordinary
+cell in place. Different requests may use different fillings inside
+a quadrangle.
+
+\begin{theorem}\label{th:pent}
+In the pentagonal maps of Definition~\ref{def:disk}, delete internal
+vertices of degree at most three repeatedly, keeping the rim. Let
+$h$ be the number of remaining internal vertices of degree at least
+five, and let $t$ count ordinary triangles before the deletions.
+\begin{enumerate}
+\item One can find all directly realizable requests in time
+$2^h$ times a polynomial in the size of the map. We have
+$h\le t+1$.
+\item If $h=0$, all twenty requests have direct solutions.
+\item If $t\le9$, all twenty requests have direct solutions.
+There is an example with $t=11$ for which exactly nineteen have
+direct solutions. The number $t$ is always odd.
+\end{enumerate}
+\end{theorem}
+
+Part~(2) has a proof by plane separation. Part~(3) uses a finite
+check after bounding the size of a minimal obstruction, independently
+of the number of quadrangles. In the example of part~(3) one exchange
+suffices to supply the last request in every admissible geometry.
+We make no assertion that an obstruction to the direct construction
+obstructs a traversal in another mesh.
+
+\subsection{Earlier work}
+The variable degeneracy theorem of Borodin, Kostochka and
+Toft~\cite{bkt} was extended by Schweser and Stiebitz~\cite{ss}
+to hypergraphs. It describes the case of no mergers.
+Karpov~\cite{karpov} considers~\eqref{eq:degree} without precolors
+and obtains a sufficient condition in terms of blocks.
+For algorithms under maximum degree conditions see
+Abu-Khzam, Feghali and Heggernes~\cite{afh} and
+Corsini et al.~\cite{corsini}. Here the choice of which trees
+to merge uses Rado's independent transversal theorem~\cite{rado}.
+
+Thomassen~\cite{thomassen} proved that every planar graph
+can be partitioned into two induced triangle-forests.
+Knauer, Rambaud and Ueckerdt~\cite{kru} rediscovered the
+theorem and treated precoloring on one triangle. Their result
+allows all triangles. In Theorem~\ref{th:triangles}
+we specify which triangles can occur and allow both lists and
+precoloring. The hypothesis is on degrees relative to list
+sizes, with no planarity assumption.
+
+Stein~\cite{stein} related two induced forests in a plane
+triangulation to a Hamiltonian cycle in its dual. The four-cycle
+method~\cite{cuts} uses the corresponding color changes at
+triangular and quadrangular openings. For a pentagonal opening,
+the reduction in~\cite{pentagon} identifies sufficient sets of
+seventeen of the twenty requests. For sparse plane maps a different
+approach uses collapsibility of the weak dual~\cite{trees}.
+The examples in Section~\ref{sec:family} exceed the edge bound
+of that method. A geometric approach in~\cite{joining} gives all
+twenty requests under a distance and forest condition on the
+augmented sphere. Our degrees are measured in the map with
+the auxiliary vertices removed. For triangular openings,
+the criterion in~\cite{corners} treats a round of disjoint
+flips. Theorem~\ref{th:adaptive} treats a pentagonal opening
+and minimizes exchanges in which a visited cell absorbs a
+single omitted neighbor.
+
+\section{Components that must join terminals}\label{sec:block}
+
+\subsection{When no connection is needed}
+Use $C$ for a connected component of $G-A$. Every edge to $A$
+is recorded at its endpoint in $C$ by the name of the terminal
+at its other end. Each occurrence of such a name is a \emph{stub}.
+It carries the color of the terminal. Multiplicities matter. Two
+stubs of the same name at a site correspond to two different edges
+to the same tree.
+
+A coloring of $C$ \emph{avoids mergers} if each of its monochromatic
+components is a tree incident with at most one stub of its own
+color. For the palette of colors occurring in the instance, put
+\[
+ f_i(v)=
+ \begin{cases}
+ \max\{0,2-a_i(v)\},&i\in L(v),\\
+ 0,&i\notin L(v),
+ \end{cases}
+ \qquad
+ a_i(v)=\#\{\text{stubs of color }i\text{ at }v\}.
+\]
+Then
+\begin{equation}\label{eq:f}
+                \sum_i f_i(v)\ \ge\ 2|L(v)|-\sum_i a_i(v)
+                       \ \ge\ d_C(v).
+\end{equation}
+An $f$-partition colors the vertices so that each nonempty subgraph
+of color $i$ has some vertex $v$ of degree strictly below $f_i(v)$
+in that subgraph. In particular each vertex uses a color from its
+list.
+
+\begin{lemma}\label{lem:no}
+A coloring from the lists avoiding mergers exists if and only if
+$C$ has an $f$-partition.
+\end{lemma}
+\begin{proof}
+Given an $f$-partition, delete vertices of each color in the
+indicated order of low degrees. In reverse order each vertex has at
+most one earlier neighbor of its color, counting the stubs of that
+color. This gives the desired property by induction. Conversely,
+root each monochromatic tree at the site of its stub of the same
+color if one exists, and arbitrarily otherwise. Order parents before
+children. Each vertex then satisfies the same inequality.
+\end{proof}
+
+\subsection{Block labels}
+Call a component \emph{hard} if no $f$-partition exists.
+We apply the hard-pair theorem of~\cite[Theorem~2]{ss} in the
+following form. A block is a maximal connected subgraph without a
+cut vertex, including a bridge with its two ends. An \emph{end
+block} contains at most one cut vertex of the connected graph.
+
+\begin{lemma}\label{lem:labels}
+A component $C$ is hard precisely under the following conditions.
+Both inequalities in~\eqref{eq:f} are equalities at each vertex.
+Each block $B$ with at least two vertices has a vector
+$(b_i(B))_i$ of nonnegative integers, the same at each of its
+vertices, of one of the following forms.
+\begin{enumerate}
+\item On a clique of order $m$, the entries belong to $\{0,1,2\}$
+and sum to $m-1$.
+\item On a cycle of length at least four, one entry is two and
+the others are zero. We call this a pure cycle.
+\item On an odd cycle of length at least five, two entries are
+one and the others are zero. We call this a mixed cycle.
+\end{enumerate}
+At each vertex $v$ the sum of the vectors of the incident blocks is
+$f(v)$. At a singleton this means $f(v)=0$.
+\end{lemma}
+
+\begin{proof}
+For a simple graph with~\eqref{eq:f}, the theorem cited above
+describes all unpartitionable pairs by merging blocks at cut
+vertices and adding their demands there. In a block with one
+nonzero coordinate its value is the degree in the block. Since
+all entries are at most two, such a block is an edge or a cycle.
+The other possibilities are a clique with entries summing to its
+degree or the mixed odd cycle. These are exactly the displayed
+possibilities. A triangle is treated as a clique here. The block
+degrees sum to $d_C(v)$, giving equality in~\eqref{eq:f}. A
+singleton can be colored precisely if some demand is positive.
+\end{proof}
+
+For a hard component every stub at $v$ has color in $L(v)$,
+no color occurs there more than twice, and
+\begin{equation}\label{eq:account}
+           a_i(v)+\sum_{B\ni v} b_i(B)=2\qquad(i\in L(v)).
+\end{equation}
+In particular, every positive entry of a block is in the lists
+of all its vertices. One can recognize the labels in polynomial
+time. In an end block the vector is forced by any vertex other
+than its cut vertex. Check all such vertices and subtract the
+vector at the cut vertex before continuing. At the last block
+one can retain an arbitrary vertex. The checks end with
+the zero vector at the final singleton.
+
+\begin{example}
+Take a triangle, with one red and one blue stub at each
+vertex and both colors allowed everywhere. Its block vector is
+$(1,1)$. Any coloring avoiding a monochromatic triangle uses some
+color twice, joining the corresponding two terminal stubs. The
+result is a forest precisely when the two names are distinct.
+\end{example}
+
+\section{A list of possible connections}\label{sec:offers}
+
+Fix a hard component $C$. To \emph{offer} two stub names means to
+include their unordered pair in $E_C$ if the names differ.
+The procedure below only compares stubs of the same color.
+The aim is to give enough choices, and to realize each choice
+without making any other merger.
+
+\subsection{The procedure}
+In an end block $B$, retain its cut vertex $v$, or an arbitrary
+vertex $v$ if $B$ is the last block. Write $U=V(B)-\{v\}$.
+For any $u\in U$ and any $i\in L(u)$ with $b_i(B)=0$,
+offer the two stubs of color $i$ at $u$. There are two by
+\eqref{eq:account}. Then use the following rules.
+
+\smallskip\noindent
+\emph{Clique.}
+For each $i$ with $b_i(B)=1$, every vertex of $U$ has
+one stub of color $i$. Order $U$ and offer the pairs of these
+stubs at consecutive vertices in the order.
+Choose a fixed coloring of $U$ with exactly $b_i(B)$ vertices
+of each color $i$. For each color used once, pass its stub at
+its chosen vertex to $v$. For each color used twice, put two
+stubs at $v$ of that color with a common new name, used nowhere
+else. These will be called dummy stubs.
+
+\smallskip\noindent
+\emph{Pure cycle.}
+If the positive entry is in color $i$, put a pair of dummy
+stubs of this color at $v$.
+
+\smallskip\noindent
+\emph{Mixed cycle.}
+Write the vertices of $U$ in their path order around the
+cycle. For each of the two colors of the block, offer the pairs
+of its stubs at successive vertices of this path. Color the path
+alternately in those two colors. It has even order, so the ends
+have different colors. From each end pass its stub of its
+assigned color to $v$.
+
+\smallskip
+Remove $U$ and repeat. At the final vertex offer the two names
+in each color of its list. The number of stubs of color $i$
+added to $v$ at each step is $b_i(B)$, so~\eqref{eq:account}
+is maintained. Dummy stubs always stay in a pair at one
+vertex. They contribute no nonloop offer.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[pic]
+\foreach \pos in {0,5.4}{
+\begin{scope}[xshift=\pos cm]
+\node[pole] (v) at (1.65,-1.22){$v$};
+\foreach \i in {1,...,4}{
+ \coordinate (u\i) at ({1.1*(\i-1)},0);
+ \node[rednode,label=above:{$r_{\i}$}] (r\i)
+       at ({1.1*(\i-1)-.25},.93){};
+ \node[bluenode,label=above:{$b_{\i}$}] (b\i)
+       at ({1.1*(\i-1)+.25},.93){};
+ \draw[black!45] (r\i)--(u\i)--(b\i);}
+\draw[black!52] (v)--(u1)--(u2)--(u3)--(u4)--(v);
+\ifdim\pos pt<1pt
+ \foreach \i in {1,3}{\draw[rpath] (r\i)--(u\i);
+      \node[rednode] at (u\i){};}
+ \foreach \i in {2,4}{\draw[bpath] (b\i)--(u\i);
+      \node[bluenode] at (u\i){};}
+ \draw[rpath] (u1)--(v);
+ \draw[bpath] (u4)--(v);
+ \node at (1.65,-1.95){Pass $r_1,b_4$ to $v$};
+\else
+ \draw[rpath] (r2)--(u2)--(u3)--(r3);
+ \draw[bpath] (b1)--(u1) (b4)--(u4);
+ \foreach \i in {2,3}\node[rednode] at (u\i){};
+ \foreach \i in {1,4}\node[bluenode] at (u\i){};
+ \node[rednode] at (1.65,-1.22){};
+ \node at (1.65,-1.95){Use the offer $r_2r_3$};
+\fi
+\end{scope}}
+\end{tikzpicture}
+\caption{An end block with five sites and vector $(1,1)$.
+The dots and squares denote red and blue, respectively.
+At left, two possible contacts with $v$ replace the chain.
+At right, the chosen defect on the chain joins two red trees.
+The remaining incidences at $v$ are outside this block.}
+\label{fig:chain}
+\end{figure}
+
+\subsection{The two properties of the procedure}
+For a color $i$ at an uncolored vertex, a stub represents an
+available edge to a tree of color $i$. In place of a real
+terminal tree we may use a temporary name for a path disjoint
+from the precolored graph. Such a path has two contacts at
+the retained vertex. Both contacts cannot be used together
+in a forest.
+
+\begin{lemma}\label{lem:default}
+Each removal can be reversed on any forest coloring of the
+reduced problem without changing which original terminals
+are connected.
+\end{lemma}
+\begin{proof}
+For a clique use the fixed coloring of $U$. A color used once
+has just one edge to its terminal and can carry that contact to
+$v$. Two vertices sharing a color form an edge with no contact
+of that color to any terminal. This realizes the dummy pair.
+On a pure cycle color all of $U$ with the block color, realizing
+the dummy pair by a path. On a mixed cycle use the alternating
+coloring. Every vertex of $U$ then has one incidence of its
+color to a terminal and no like-colored neighbor along the
+path. The possible connections to $v$ are exactly those
+recorded. Reversing successive removals proves the assertion.
+\end{proof}
+
+\begin{lemma}\label{lem:one}
+Each edge in $E_C$ can be realized by a coloring from the
+lists that joins its two terminals and makes no other merger.
+The resulting color classes are forests.
+\end{lemma}
+
+\begin{proof}
+Reverse all earlier removals at the end by Lemma~\ref{lem:default}.
+At a final singleton, giving it the selected color suffices.
+Otherwise consider the block $B$ making the offer. Reduce all
+other branches toward $v$, choosing the fixed colorings in
+Lemma~\ref{lem:default}. For each color $j$ of $B$ with positive
+entry, there are $2-b_j(B)$ stubs of that color at $v$ outside
+$B$. We can therefore check the selected block on its own.
+
+On a clique an offer using the two stubs of an unused color at
+one site $u\in U$ is realized by giving $u$ that color.
+Distribute the remaining vertices, including $v$, in the
+multiplicities $b_j(B)$. An offer using a color $i$ with entry one
+at two sites is realized by giving both sites color $i$ and
+distributing the remaining vertices with multiplicities $b_j(B)$
+for $j\ne i$. In either case a color with unchanged positive
+multiplicity occurs at one site with a single contact or two sites
+with no contact. The selected color joins exactly the two specified
+trees.
+
+On a pure cycle give the selected site its offered color, and
+give every other site the block color. On a mixed cycle,
+if the offer comes from a color with zero entry at one site,
+use it there and alternate the two block colors elsewhere.
+If the offer comes from two consecutive sites, give both the
+specified color and alternate on every other edge. This is
+possible since the cycle is odd. At $v$ the assigned color has
+one outside stub and the two neighbors on the cycle have the
+other colors. The only connection is the one prescribed.
+\end{proof}
+
+\begin{lemma}\label{lem:forced}
+Give each terminal the name of its connected component in the
+graph of all offers of $C$. In every extension through $C$ by
+induced forests, some monochromatic tree inside $C$ meets
+two terminal stubs of its own color carrying the same component
+name. Their original terminals are distinct.
+\end{lemma}
+
+\begin{proof}
+Suppose no such tree exists. In the reduction retain the
+component names of real terminals and give each dummy pair
+a new common name. We maintain the following weaker condition.
+Each monochromatic component on the residual uncolored part,
+with its colors fixed by the purported extension, meets at most
+one stub of its color of each name.
+
+At a removal a vertex of $U$ cannot use a color with zero
+entry, since its two corresponding stubs have the same name.
+In a clique a color with entry one cannot be used twice on $U$.
+The two stubs would have the same name by the consecutive
+offers. Three vertices cannot have one color, by acyclicity.
+Since the entries sum to $|U|$, the multiplicities on $U$
+are forced. A color used once passes the same name as in the
+fixed coloring. If a color is used twice then $v$ cannot also
+use it. Thus the dummy stubs preserve the condition.
+
+A pure cycle forces the entire path $U$ to use its one color,
+which excludes that color at $v$. On a mixed cycle any two
+consecutive sites of $U$ sharing a color would meet two stubs
+of the same name. The colors must therefore alternate. The
+stubs passed to $v$ have the same two component names for
+either alternating order. In every case a stub used at $v$
+represents an actual extension to a like-colored stub at a
+deleted site, or is a dummy pair whose color $v$ avoids.
+Hence the condition continues to hold.
+
+At the final site both stubs in each available color have the
+same name, a contradiction. In the original coloring two
+contacts with one and the same terminal would create a cycle,
+so the two terminals found are distinct.
+\end{proof}
+
+\section{Combining the connections}\label{sec:rank}
+
+For a set $E$ of edges on the terminals, let $\rank E$ denote the
+size of a maximal forest in these edges. It is the number of
+terminals minus the number of connected components, including
+isolated vertices.
+
+\begin{proof}[Proof of Theorem~\ref{th:extension}]
+Use all hard components as $\cc$. For each $C\in\cc$ use the
+offers $E_C$ of Section~\ref{sec:offers}. In any extension and for
+any subfamily $\bb\subseteq\cc$, Lemma~\ref{lem:forced} supplies
+one path in each member of $\bb$ between terminals connected in
+its offer graph. The interiors of these paths are disjoint.
+Contract the original terminal trees and shorten each chosen path
+to one edge. The chosen edges form a forest, since all unions in
+one color were forests and distinct colors are disjoint. Each
+edge lies within a component of the union of the offer graphs. Thus
+\begin{equation}\label{eq:rank}
+            \rank\Bigl(\bigcup_{C\in\bb} E_C\Bigr)\ \ge\ |\bb|
+             \qquad(\bb\subseteq\cc).
+\end{equation}
+This step allows the path for a component to join a pair not
+explicitly offered by it.
+
+By Rado's theorem~\cite{rado}, applied to the graphic matroid,
+\eqref{eq:rank} is equivalent to the existence of an independent
+transversal, here one edge from each $E_C$ forming a forest.
+Conversely, realize those choices using Lemma~\ref{lem:one}.
+Each merger joins two distinct trees even after the earlier
+choices, since the selected edges form a forest. Extend through
+the other components by Lemma~\ref{lem:no}.
+
+For completeness we give a polynomial procedure for the rank
+test below. All other steps use only decomposition into blocks,
+the checks in Lemma~\ref{lem:labels} and lists of offers of
+polynomial size. To construct a coloring using the decision test,
+choose one as yet uncolored site, try its list colors and keep
+one with a positive answer. Treat that site as precolored in
+subsequent tests. This preserves~\eqref{eq:degree} for all
+remaining sites. Repeat until all sites are colored.
+\end{proof}
+
+\subsection{Testing the rank inequalities}
+Suppose some of the sets already have representatives forming a
+forest $F$. Choose an unrepresented set $E_0$. The search states
+are this set and the represented sets. At a state $E_i$ try each
+edge $e\in E_i$. If it joins different components of $F$, declare
+this a successful end. Otherwise take the unique path between its
+ends in $F$. For each representative $f_j$ on that path allow a
+step from $E_i$ to $E_j$ labeled $e$.
+
+If no successful end is reachable, all edges in the reachable
+sets are spanned by the representatives of reachable sets.
+There is one fewer such representative than reachable sets, giving
+a violation of~\eqref{eq:rank}. Otherwise take a shortest successful
+sequence and number its states $E_0,\ldots,E_s$ in order. Write
+$e_i$ for the label used at state $i$, including the final success.
+Give $E_i$ the new representative $e_i$.
+
+To verify independence, use edge incidence vectors over the field
+of two elements. A set of these vectors is independent precisely
+for a forest. A cycle sums to zero and a nonempty forest has a
+leaf. For $i<s$, the vector of $e_i$ is the sum along its path
+in $F$. It uses $f_{i+1}$ but none of $f_{i+2},\ldots,f_s$,
+by shortestness. Thus the replacement of $f_1,\ldots,f_s$
+by $e_0,\ldots,e_{s-1}$ is triangular with diagonal entries
+one. Finally $e_s$ is outside the span of $F$. This increases
+the size by one, as in Figure~\ref{fig:exchange}. Breadth-first
+search and the elementary forest operations take polynomial time.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[pic]
+\foreach \off in {0,5.05}{
+\begin{scope}[xshift=\off cm]
+\foreach \j in {0,...,3}\coordinate (u\j) at (1.14*\j,0);
+\ifdim\off pt<1pt
+ \draw[black!38,dashed] (u1) to[bend right=34] (u3);
+ \draw[bpath] (u0)--(u1) node[midway,above=4pt,black] {$Y$};
+ \draw[rpath] (u1)--(u2) node[midway,above=4pt,black] {$Z$};
+ \draw[pine,line width=.85pt] (u0) to[bend right=38]
+       node[midway,below,black] {$X$} (u2);
+\else
+ \draw[bpath] (u1) to[bend right=66] node[midway,below,black] {$Y$} (u3);
+ \draw[rpath] (u1)--(u2) node[midway,below=1pt,black] {$Z$};
+ \draw[pine,line width=.85pt] (u0) to[bend left=51]
+       node[midway,above,black] {$X$} (u2);
+\fi
+\foreach \j/\v in {0/a,1/b,2/c,3/d}\node[pole] at (u\j) {$\v$};
+\end{scope}}
+\draw[arr] (3.9,0)--(4.56,0);
+\end{tikzpicture}
+\caption{Three sets of offers $X=\{ac\}$, $Y=\{ab,bd\}$ and
+$Z=\{bc\}$. The edge $ac$ would create a cycle on the left.
+Moving $Y$ to $bd$ lets us represent all three sets on the right.
+Edge styles here distinguish the sets. All four terminals have
+the same color.}
+\label{fig:exchange}
+\end{figure}
+
+\section{Allowing specified triangles}\label{sec:allow}
+
+We now prove Theorem~\ref{th:triangles}. The decisive point is
+that each hard component can still be dealt with by a single
+choice. It may join two trees, or it may use up one of the
+permitted triangles. The second choice has its own conflicts.
+
+\subsection{Triangles already present}
+Two different triangles of one color cannot share an edge in
+a triangle-forest. Their union would contain a four-cycle.
+Conversely, for a family of edge-disjoint monochromatic triangles,
+delete one side of each. If the result in each color is a forest,
+then the only monochromatic cycles before deletion were precisely
+the given triangles. Indeed, restore the deleted sides one at a
+time. The two remaining sides of the next triangle form a path
+of bridges in that color, since they are in none of the cycles
+already restored. Closing this path creates only the specified
+triangle.
+
+Apply this test to the members of $\tc$ already monochromatic
+on $A$. If they share an edge or the test fails, there is no
+extension. Otherwise write $t_A$ for their number, let $G'$
+be the graph after deletion and reserve \emph{all three} sides
+of each such triangle. None can be used in a further triangle
+of that color. The terminals in $A$ keep their vertex sets
+and are now trees. The degree condition off $A$ is unchanged.
+
+\subsection{An additional kind of choice}
+Use the hard components $\cc$ and the offers $E_C$ computed
+in $G'$. For $C\in\cc$ consider a triangle $D\in\tc$ with
+at least one vertex in $C$ and no reserved edge. Its vertices
+all belong to $A\cup V(C)$. We test whether this induced
+subgraph of $G'$ can be colored with just $D$ as a monochromatic
+cycle and no merger of distinct terminals.
+
+\begin{lemma}\label{lem:solo}
+This test can be made in polynomial time.
+\end{lemma}
+\begin{proof}
+Try each common color of the three sites consistent with
+their lists and precolors. Fix that color there. Delete one
+side of $D$ with an end in $C$. In each color, use additional
+edges between vertices of $A$ to join the original terminal
+trees into one tree. Use a path on their representatives,
+one vertex from each tree. These additional edges are new,
+since different terminals of the same color cannot be adjacent.
+
+Apply Theorem~\ref{th:extension}, rejecting a cycle among the
+now fixed vertices. The additional edges do not raise any
+unfixed degree. A forest extension before adding those edges
+remains a forest after adding them precisely if it made no
+merger. Deleting the chosen side of $D$ preserves connectivity
+in its color, and restoring it to a forest closes just $D$.
+\end{proof}
+
+Whenever the test succeeds give $C$ an auxiliary label.
+If $D$ has two sites in $A$, use their edge as the label.
+In all other cases use $D$ itself. Write $J_C$ for the set
+of labels so obtained, keeping these labels separate from
+terminal pairs. Two triangles chosen in different components
+can share an edge only when they have the same label.
+Figure~\ref{fig:label} illustrates this restriction.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[pic]
+\begin{scope}
+\coordinate (x) at (0,1.05);
+\coordinate (y) at (0,-1.05);
+\coordinate (a) at (-1.11,0);
+\coordinate (b) at (1.11,0);
+\draw[rpath] (a)--(x)--(b)--(y)--cycle (a)--(b);
+\foreach \name/\pos in {x/above,y/below,a/left,b/right}
+ \node[rednode,label={\pos:$\name$}] at (\name){};
+\node at (0,-1.98){One label twice};
+\end{scope}
+\begin{scope}[xshift=5.12cm]
+\coordinate (x) at (-1.42,1.05);
+\coordinate (a) at (-2.32,-.55);
+\coordinate (b) at (-.52,-.55);
+\coordinate (y) at (1.42,1.05);
+\coordinate (c) at (.52,-.55);
+\coordinate (d) at (2.32,-.55);
+\draw[rpath] (a)--(x)--(b)--cycle;
+\draw[bpath] (c)--(y)--(d)--cycle;
+\foreach \name/\pos in {x/above,a/below,b/below}
+ \node[rednode,label={\pos:$\name$}] at (\name){};
+\foreach \name/\pos in {y/above,c/below,d/below}
+ \node[bluenode,label={\pos:$\name$}] at (\name){};
+\node at (0,-1.98){Two different labels};
+\end{scope}
+\end{tikzpicture}
+\caption{Let $x,y$ each be adjacent to both ends of the red
+edge $ab$ and the blue edge $cd$, with no other edges. Only
+monochromatic edges in the triangles are shown. Choosing
+$abx$ and $aby$ creates the four-cycle $axby$. Choosing
+$abx$ and $cdy$ is valid when both triangles are permitted.}
+\label{fig:label}
+\end{figure}
+
+\subsection{Why one choice suffices}
+In $G'$ the remaining allowed triangles are those in $\tc$
+using no reserved side.
+
+\begin{lemma}\label{lem:trigger}
+Suppose a coloring of $A\cup V(C)$, $C\in\cc$, respects
+the lists and precolors and has only remaining allowed triangles
+as monochromatic cycles. At least one of the following holds.
+\begin{enumerate}
+\item A monochromatic path with interior in $C$ joins two
+distinct terminals in one connected component of $E_C$.
+\item Some monochromatic triangle of this coloring meeting $C$
+passes the test of Lemma~\ref{lem:solo}.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Run the same end block removals as in Section~\ref{sec:offers},
+following the given coloring as long as its choices allow.
+This time track the actual contacts as well as the component
+names in the offer graph.
+
+In detail, each real stub represents a path from the current
+site into $A$, with interior among previously removed sites.
+All vertices after the current site have the indicated color.
+A dummy pair represents the two contacts from the current
+site to the ends of one path disjoint from $A$. The path
+and its contacts have distinct edges. These representations
+have disjoint interiors, and paths to $A$ may end at the
+same vertex of $A$. For each site and color the real terminal
+names, read as component names in $E_C$, agree with those
+at the corresponding step of the offer procedure.
+
+Initially the contacts are the actual edges to $A$. To
+maintain the description, in a clique follow any assignment
+on $U$ with the indicated multiplicities. A color used once
+continues its contact to $v$. The name in the offer graph
+is independent of the site chosen, by the consecutive offers.
+Two vertices of one color with entry two have no previous
+contacts of that color. They form a new path for a dummy
+pair at $v$. On a pure cycle use the whole path $U$ in its
+block color. On a mixed cycle follow either alternating order.
+The two contacts passed to $v$ again have the same component
+names for either order. These operations use distinct paths
+for distinct contacts, except for the two ends represented
+as one dummy pair. In particular we never pass just one
+member of such a pair.
+
+Consider the first step at which the given coloring deviates
+from these possibilities. If there is no deviation before
+the final site, use the two contacts there of its assigned
+color. At a deviation one of the following occurs.
+\begin{enumerate}
+\item A site of $U$ uses a color with zero block entry.
+Use its two contacts of that color.
+\item Two sites in a clique use a color with entry one,
+or consecutive sites in a mixed path use the same block
+color. Use their edge and their two contacts of that color.
+\item Three sites in a clique use one color with entry two.
+They form a monochromatic triangle $D$. Give those three
+sites this color and distribute the remaining $m-3$ sites
+of the clique, including $v$, according to all the other
+entries. Reduce the other branches toward $v$ as in
+Lemma~\ref{lem:one}. The three sites have no other contacts
+of their color, and the other entries have their usual
+multiplicities. Reversing the earlier removals gives a
+coloring with just $D$ and no merger, as required.
+\end{enumerate}
+The list is exhaustive by the sum of the clique entries
+and the path rules.
+
+In the cases using two contacts, the names agree in the
+offer graph, or the contacts are one dummy pair. Distinct
+actual terminals give the first alternative. Two contacts to the same tree
+in $A$ close a cycle using the unique path there, possibly
+of length zero. A dummy pair closes a cycle wholly off $A$.
+By the hypothesis on the given coloring the resulting cycle
+is a remaining allowed triangle $D$.
+
+To see that this very triangle passes the test, retain the
+earlier removal choices just described. Complete the step
+using the construction in Lemma~\ref{lem:one}, with the
+selected site or pair. In a clique a pair with entry one
+can be chosen anywhere, even if the pair itself was not
+offered. As there, reduce every other branch toward $v$,
+or simply use the chosen color at the final singleton.
+The only change in the construction is that the two contacts
+close a cycle instead of joining distinct trees. All other
+color classes in the block use their prescribed multiplicities
+or alternate on the remaining paths. They make no other
+connection. Reinstating the earlier choices restores the
+actual paths of the two contacts. The triangle $D$ thus
+satisfies the second alternative of the lemma.
+\end{proof}
+
+\subsection{The optimal number}
+For $\bb\subseteq\cc$ write
+\[
+ \rho(\bb)=\rank\Bigl(\bigcup_{C\in\bb}E_C\Bigr),
+ \qquad
+ \lambda(\bb)=\Bigl|\bigcup_{C\in\bb}J_C\Bigr|.
+\]
+Here rank concerns ordinary terminal pairs only.
+
+\begin{proposition}\label{prop:budget}
+Suppose the test on $A$ succeeds. For each integer $b\ge0$,
+an extension with at most $t_A+b$ monochromatic triangles
+exists if and only if
+\begin{equation}\label{eq:quota}
+ |\bb|\le \rho(\bb)+\min\{b,\lambda(\bb)\}
+ \qquad\text{for all }\bb\subseteq\cc.
+\end{equation}
+In particular, when an extension exists the minimum equals
+\[
+ t_A+\max_{\bb\subseteq\cc}\bigl(|\bb|-\rho(\bb)\bigr).
+\]
+\end{proposition}
+
+\begin{proof}
+Seek one representative from $E_C\cup J_C$ for each hard
+component. The ordinary representatives must form a forest.
+The auxiliary ones must be distinct and number at most $b$.
+These are precisely the independent sets of the direct sum
+of the graphic matroid on ordinary edges and the uniform
+matroid of capacity $b$ on auxiliary labels, whose independent
+sets are all label sets of size at most $b$. Rado's
+theorem~\cite{rado} gives~\eqref{eq:quota} for this choice.
+
+Given an extension, in each hard component take one of the
+two alternatives of Lemma~\ref{lem:trigger}. Use the actual
+triangle in the second alternative. Its label cannot be
+repeated, since no two such triangles of the extension
+can share an edge. These choices use at most $b$ labels.
+For the other components take the actual paths of the first
+alternative. After contraction of the original terminals
+their edges form a forest. Indeed a shortest cycle, including
+a possible pair of parallel edges, lifts to a simple cycle
+by following the corresponding paths and joining the ends
+within the terminal trees. Each path has at least two edges,
+and at least two distinct components participate. This gives
+a monochromatic cycle of length at least four. The rank
+argument of Section~\ref{sec:rank} now gives a forest of
+ordinary representatives for these components.
+
+Conversely, realize the ordinary representatives as in
+Theorem~\ref{th:extension} and the auxiliary ones by their
+single-triangle tests. Delete one private side of each such
+triangle, with an end in its own component. The resulting
+forests combine because the ordinary representatives form
+a forest and there are no other mergers. Include the nonhard
+components by Lemma~\ref{lem:no}. The chosen triangles,
+including the original ones on $A$, are edge-disjoint.
+The restoration argument at the start of this section
+proves sufficiency. Finally, if any $b$ works, the constraints
+$|\bb|\le\rho(\bb)+\lambda(\bb)$ already hold. The remaining
+constraints give the stated minimum.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:triangles}]
+Try $b=0,\ldots,|\cc|$. The search of Section~\ref{sec:rank}
+works with two extra rules. A repeated auxiliary label
+allows a step to its current representative's set only.
+A new label succeeds if capacity remains, and otherwise
+allows a step to each set represented by a label. This
+includes the case of zero capacity, giving no step.
+
+For justification use signed edge incidence vectors over
+$\mathbb Q$ with an arbitrary orientation. In new coordinates
+represent the labels by the columns
+$(1,r,\ldots,r^{b-1})^{\mathsf T}$ with distinct positive
+integers $r$, or zero columns for $b=0$. By the Vandermonde
+determinant any $b$ distinct labels are independent. At
+capacity a new label depends on every current label, with
+all coefficients nonzero. The steps thus correspond exactly
+to nonzero coefficients. Both the unsuccessful search argument
+and the triangular change of representatives work over
+$\mathbb Q$ with nonzero diagonal entries. Only the combinatorial
+steps need to be computed.
+
+All single-triangle tests use polynomially many calls to
+Theorem~\ref{th:extension}. To construct an optimum coloring,
+precolor one more vertex at a time, retaining a list choice
+that preserves the computed minimum, including the updated
+$t_A$.
+\end{proof}
+
+\section{The five boundary contacts}\label{sec:map}
+
+\subsection{The geometric input}
+Let $o$ be a vertex of a convex three-polytope. Triangulate its
+facets missing $o$ with no additional vertices. Call their union
+the \emph{far surface}. On each ray from $o$ into the polytope,
+the inequalities strict at $o$ determine a unique last point.
+The far surface consists of the last points. Central projection
+to a plane separating $o$ from all other vertices therefore gives
+a straight triangulation of a convex polygon, possibly with
+additional sites on its sides. The cones on the triangles have
+positive volume, fill the polytope and meet face to face.
+Here a \emph{site} means a vertex of the map on the surface.
+
+Consider any subdisk with a simple pentagonal boundary in this
+triangulation. Its projection may be nonconvex. A side $xy$ of
+a region represents the triangular port $oxy$ in space.
+A request pairs some of the boundary ports, without repetitions
+or crossings in their cyclic order, using at least one pair.
+A solution consists of a face-to-face filling on the original
+vertices of the coned region, using positive tetrahedra, together
+with one path between the incident cells of each prescribed
+pair. The paths are disjoint and visit all cells between them.
+A single cell can be a path. Every lateral port must stay intact.
+
+Replace certain smaller disks with disjoint interiors by
+quadrangles, retaining all their sides. Each must supply solutions
+for all six single pairs and both noncrossing double pairs.
+A direct solution uses only those eight nonempty noncrossing
+requests at a quadrangle, even if other spatial routings exist.
+It uses one visit per remaining ordinary triangle. A side shared by two pieces is used on both
+or neither. We require exactly the prescribed paths, with no
+closed components. These are conditions on the glued paths.
+Replacing each visit by its supplied cells proves the geometric
+assertion. In particular the quadrangles need no planar realization
+in space.
+
+\begin{definition}\label{def:disk}
+We use the pentagonal class of~\cite[Definition~1.2]{pentagon}.
+Write $H$ for the disk map with five-sided rim $R$, ordinary
+triangles and the full quadrangles above. The following auxiliary
+triangulated sphere $T$ must be simple. Put a virtual site inside
+each quadrangle, joined to its four corners. Cap the outside by
+one further site $p$ joined to $R$. Require the following.
+\begin{enumerate}
+\item Every three-cycle is facial and each chordless four-cycle
+is the link of a virtual site with just this site on one side.
+\item The virtual sites are independent. All other sites,
+including the cap, have degree at least five.
+\end{enumerate}
+\end{definition}
+
+The cap and the virtual sites in this definition are
+combinatorial. In particular $o$ need not be a site of $T$.
+All claims about direct solutions also make sense on the
+abstract map alone.
+
+\begin{lemma}\label{lem:short}
+The rim of $H$ has no chord and each rim site has an interior
+neighbor in $H$. Every interior site has at most two rim
+neighbors, consecutive when there are two. Every three-cycle
+of $H$ is facial and every four-cycle has a side with no site
+of $H$ strictly on it. Any two sites have at most two common
+neighbors in $H$.
+\end{lemma}
+\begin{proof}
+A rim chord gives a nonfacial triangle at $p$. An interior
+site joined to two nonconsecutive rim sites gives a chordless
+four-cycle through $p$. The cap cannot be a neighbor of a
+virtual site. A rim site without an interior neighbor in $H$
+would see at most the two rim neighbors, the cap and one
+virtual site in $T$.
+
+A chord divides one side of a four-cycle into two facial
+triangles. For a chordless cycle of length four use the
+virtual site condition. Two adjacent sites have only the two
+possible facial neighbors in common. If two nonadjacent sites
+had three common neighbors, two of those would be nonadjacent,
+since four mutually adjacent sites would exhaust the sphere
+by faciality.
+They form a chordless quadrangle with the original two sites.
+Its virtual center and the third common neighbor now give
+a chordless quadrangle containing a virtual site, contrary to
+independence and the link condition.
+\end{proof}
+
+\subsection{Closing the paths outside}
+Color the rim sites in two colors, changing colors precisely
+across the marked sides. For a double request there are four
+monochromatic runs. Connect two runs of the same color by an
+arc in the exterior face. Choose the color so that the two
+resulting exterior faces pair the four marks in the
+\emph{other} noncrossing order. Joining one pair of runs or
+the other gives the two possibilities. Pick one endpoint of
+the added arc in each of the two runs it joins.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[pic]
+\foreach \off in {0,5.3}{
+\begin{scope}[xshift=\off cm]
+\foreach \i in {0,...,4}
+ \coordinate (x\i) at ({90-72*\i}:1.48);
+\draw (x0)--(x1)--(x2)--(x3)--(x4)--cycle;
+\foreach \i in {0,1,2,3}{
+ \pgfmathtruncatemacro{\j}{\i+1}
+ \coordinate (e\i) at ($(x\i)!.5!(x\j)$);
+ \node[lbl] at ($(0,0)!1.17!(e\i)$){$\i$};}
+\foreach \i in {0,2,4}\node[rednode] at (x\i){};
+\foreach \i in {1,3}\node[bluenode] at (x\i){};
+\ifdim\off pt<1pt
+ \draw[bpath] (x1)--(x3);
+ \draw[pine,line width=1pt] (e0) to[bend right=24] (e3)
+                 (e1) to[bend right=30] (e2);
+ \node at (0,-2.05){Inside request $\req{01}{23}$};
+\else
+ \draw[rpath] (x2)--(x4);
+ \draw[pine,line width=1pt] (e0) to[bend left=30] (e1)
+                 (e2) to[bend left=28] (e3);
+ \node at (0,-2.05){Inside request $\req{03}{12}$};
+\fi
+\end{scope}}
+\end{tikzpicture}
+\caption{The exterior face, drawn as the bounded pentagon.
+Dots and squares are the two site colors. The extra arc
+divides the exterior. Curves joining midpoints show the
+complementary pairing in the exterior.}
+\label{fig:closure}
+\end{figure}
+
+\begin{lemma}\label{lem:color}
+A request has a direct solution if and only if this rim
+coloring extends to two induced forests of $H$, including the
+extra exterior edge in the double case.
+\end{lemma}
+
+\begin{proof}
+In the sphere with the exterior closed as above, use the dual
+edges corresponding to sides of different endpoint colors.
+This mixed dual, including any isolated faces, is connected
+precisely when the monochromatic edges form a forest. Indeed,
+its components correspond to regions of the complement of
+the monochromatic graph. Each passage between face interiors
+can be taken across mixed sides, avoiding vertices. Euler's
+formula gives one such region plus one more for each independent
+cycle of the monochromatic graph.
+
+In the connected case each face has positive even degree, two
+or four, in the mixed dual. The exterior face or faces have
+degree two. Pair the incidences by noncrossing pairs at each
+face. If the circuits thus obtained are not all one circuit,
+two meet at a degree-four face. Switching to the other
+noncrossing pairing there merges them. Repeating gives one
+circuit, in which every interior face has its allowed visits.
+Remove the exterior. In the double case the remaining visits
+pair the marks without crossing. They cannot have the exterior
+pairing, since that would have produced two circuits.
+
+Conversely close the given direct paths by the stated exterior
+pairing. This gives a connected circuit visiting every face.
+Put a bit on each side recording whether the circuit crosses it.
+The sum around each face is even, so the sum around every simple
+cycle is even, by adding face boundaries modulo two. Integrating
+these bits along paths gives a coloring of the sites. Its rim
+colors are as prescribed up to a simultaneous reversal and the
+exterior arc, if present, has like-colored ends. The mixed dual
+is connected, as required.
+\end{proof}
+
+\subsection{Size of the search}
+Delete off-rim sites of degree at most three, as in
+Theorem~\ref{th:pent}. On restoring each in reverse order
+we can choose a color occurring at most once among the
+neighbors already present. Thus forest colorability is
+unchanged. Call the remaining subgraph the core.
+
+For any set $U$ off the rim for which the graph
+$K=H[U\cup V(R)]$ has internal degrees at least four, write
+\[
+ u=|U|,\quad e=|E(H[U])|,\quad q=|E(U,V(R))|,\quad
+ k=2e+q-4u.
+\]
+We count degrees in $K$ before any exterior edge is added.
+In particular $k$ is the total excess above four on $U$.
+
+\begin{lemma}\label{lem:count}
+If $K$ has $c$ components, then
+\begin{equation}\label{eq:bound}
+                  k+q+4(c-1)\le t+1 .
+\end{equation}
+The sum over all interior faces of $K$ of the excess of
+their lengths above four, counting only positive excesses,
+is at most the slack in~\eqref{eq:bound}. Equality in
+\eqref{eq:bound} implies $K=H$.
+\end{lemma}
+
+\begin{proof}
+The $u+5$ sites and $2u+5+(k+q)/2$ edges of $K$ give
+$4F-2|E(K)|=k+q-2+4(c-1)$, where $F$ counts all faces.
+Use all boundary walks of a face when computing its length.
+The outside pentagon contributes $-1$ to this difference.
+Every site has degree at least two, so every triangular face
+is a simple triangle. By Lemma~\ref{lem:short} such triangles
+are ordinary faces of $H$. This proves the bounds. In equality
+$K$ is connected and every interior face is triangular or
+quadrangular. Its boundary is simple since a repeated vertex
+on a walk of length at most four would force an immediate
+reversal. Any missing site of $H$ would give a separating
+short cycle.
+\end{proof}
+
+Apply the lemma to the core. The degree excess $k$ bounds
+$h$ from above. For each of the twenty requests, enumerate
+the colors of those $h$ sites, retaining only precolorings
+by induced forests. Apply Theorem~\ref{th:extension} with
+both colors allowed at each remaining vertex. Lemma~\ref{lem:color}
+proves Theorem~\ref{th:pent}(1).
+
+\section{No remaining high degree}\label{sec:family}
+
+We prove a slightly stronger assertion, also used in the
+finite reduction. Keep the original rim and take an induced
+subgraph $K$ as in Lemma~\ref{lem:count} whose off-rim sites all
+have degree four. Use any of the twenty prescribed rim colorings,
+including the exterior edge where specified.
+
+\begin{lemma}\label{lem:four}
+Every such coloring extends to two induced forests of $K$.
+\end{lemma}
+
+\begin{proof}
+A hard component $C$ off the rim has only edges and cycles as
+blocks by Lemma~\ref{lem:labels}, since $K$ has no four-clique.
+We treat triangles of vector $(1,1)$ as mixed cycles and other
+triangles as pure cycles. There is no singleton or leaf edge,
+since every site has at most two rim neighbors. Each end block
+is thus a cycle. Each of its noncut sites has two consecutive
+rim neighbors, using an edge of $R$. Different sites use distinct
+rim edges, by faciality in the original augmented sphere.
+A hard component therefore uses at least three rim edges, and
+there can be at most one.
+
+Suppose an end cycle is mixed. Leave its retained site $v$
+uncolored and use the fixed colorings from
+Lemma~\ref{lem:default} on all branches at $v$ away from that
+cycle. By~\eqref{eq:account}, the two contacts at $v$ away from
+the cycle are one of each color. This also holds when the
+cycle is the only block. The sites on the remaining even path
+each see a rim site of each color. Color the path alternately.
+If the two neighbors of $v$ of some color belong to distinct
+trees, $v$ can take this color.
+
+Assume this fails for both alternating orders. Let $u,w$ be
+the two neighbors of $v$ on the cycle. The red contacts at
+$u,w$ must both reach the red tree at $v$, since either site
+can be the red end of the alternating path. The same holds
+for blue. Here we can use the trees off the cycle itself.
+Each alternating path site is only a leaf in its own color.
+The two disjoint trees are on the side of the cycle containing
+the rim, since both reach it. They each have a contact at
+$u,v,w$. Contract the trees and shorten the arcs of the cycle
+between these three sites. The two resulting vertices on one
+side of a triangle cannot both be adjacent to all three
+corners. Indeed the three arcs to one vertex divide that
+side into regions each missing one corner
+(Figure~\ref{fig:outside}). This contradiction gives the
+desired coloring.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[pic]
+\foreach \s in {0,5.1}{
+ \begin{scope}[xshift=\s cm]
+ \coordinate (u) at (-1.7,-1);
+ \coordinate (w) at (1.7,-1);
+ \coordinate (v) at (0,1.65);
+ \draw (u)--(v)--(w);
+ \ifdim\s pt<1pt
+  \draw[black!55,dashed] (u) to[bend right=13] (w);
+ \else
+  \draw (u)--(w);
+ \fi
+ \coordinate (r) at (0,-.1);
+ \draw[rpath] (r)--(u) (r)--(v) (r)--(w);
+ \node[rednode] at (r){};
+ \ifdim\s pt<1pt
+  \foreach \x in {u,v,w}
+   \node[pole] at (\x){$\x$};
+  \node at (0,-1.83){A tree meeting all three sites};
+ \else
+  \coordinate (b) at (.02,-.68);
+  \draw[bpath] (b)--(u) (b)--(w);
+  \node[bluenode] at (b){};
+  \foreach \x in {u,v,w}
+   \node[pole] at (\x){$\x$};
+  \node at (0,-1.83){The second tree misses $v$};
+ \fi
+ \end{scope}}
+\end{tikzpicture}
+\caption{View the side containing the rim as the bounded disk.
+After contracting the first tree, a disjoint second one lies in
+just one of the three regions.}
+\label{fig:outside}
+\end{figure}
+
+If every end cycle is pure, each uses at least two unmarked
+rim edges. There are at most three unmarked edges. Hence
+there can be only one block, a triangle using three consecutive
+unmarked edges. The inner site opposite the middle edge is
+then surrounded by four facial triangles. They are the middle
+rim triangle, the inner triangle and the two triangles on the
+edges to the other inner sites at the corresponding shared
+rim ends. These exhaust its link in the augmented sphere $T$,
+giving degree four at an old site, a contradiction.
+All components other than the possible hard one extend
+without mergers by Lemma~\ref{lem:no}.
+\end{proof}
+
+Applying the lemma to the core proves Theorem~\ref{th:pent}(2).
+The flexibility in joining different trees is needed even in
+a small example.
+
+\begin{example}\label{ex:small}
+Take a rim $0,1,2,3,4$ and an inner triangle $u,v,w$.
+Join its vertices to the respective rim pairs $01,12,34$.
+The two quadrangles between these triangles are full.
+In the augmented sphere each old site has degree at least
+five and the only chordless four-cycles are the virtual links.
+These claims follow by inspecting the three inner neighbor
+sets and the rim. Give the rim colors red, blue, red, red, blue.
+The triangle is a mixed block, so no extension avoids mergers.
+In the double request whose exterior edge joins the red runs,
+blue may be used at $u,w$ to join the two blue trees.
+\end{example}
+
+\subsection{Both the size and depth can grow}
+Fix an even integer $m\ge2$ and $s\ge2$. Put $b=5m$.
+Use $s$ nested rows of $b$ sites, each forming a cycle.
+Join corresponding sites in successive rows. Each rim site
+sees a separate block of $m$ consecutive sites in the first
+row, in cyclic order around the rim.
+
+For the inside take a polygon $Y$ on $b-4$ sites, arranged
+as two rows of equal size joined by the rungs of a ladder.
+The four end sites of these rows are its corners. In cyclic
+order let each corner see two sites of the innermost cycle
+and every other site see one, partitioning the $b$ sites of
+that cycle into consecutive groups. As before put a virtual
+site in every quadrangle and add the outer cap.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[pic]
+\foreach \j in {0,...,4}{
+ \coordinate (r\j) at ({90-72*\j}:3.38);}
+\foreach \j in {0,...,9}{
+ \coordinate (a\j) at ({108-36*\j}:2.37);
+ \coordinate (b\j) at ({108-36*\j}:1.67);}
+\foreach \j/\a in {0/90,1/36,2/-18,3/-90,4/-144,5/162}
+ \coordinate (y\j) at (\a:.89);
+\foreach \j/\f/\g in {0/0/1,1/2/3,2/4/5,3/6/7,4/8/9}{
+ \fill[blueink!16] (r\j)--(a\f)--(a\g)--cycle;
+ \draw (r\j)--(a\f) (r\j)--(a\g);}
+\foreach \j/\f/\g in {0/0/1,2/3/4,3/5/6,5/8/9}{
+ \fill[blueink!16] (y\j)--(b\f)--(b\g)--cycle;
+ \draw (y\j)--(b\f) (y\j)--(b\g);}
+\draw (y1)--(b2) (y4)--(b7) (y1)--(y4);
+\foreach \j in {0,...,9}{
+ \pgfmathtruncatemacro{\k}{mod(\j+1,10)}
+ \draw (a\j)--(a\k) (b\j)--(b\k) (a\j)--(b\j);}
+\draw[blueink,line width=1pt] (r0)--(r1)--(r2)--(r3)--(r4)--cycle;
+\draw (y0)--(y1)--(y2)--(y3)--(y4)--(y5)--cycle;
+\foreach \j in {0,...,9}{\node[dot] at (a\j){};\node[dot] at (b\j){};}
+\foreach \j in {0,...,5}\node[dot] at (y\j){};
+\foreach \j in {0,...,4}\node[dot] at (r\j){};
+\draw[black!55] (2.07,1.14)--(3.24,1.6)--(3.78,1.6);
+\node[anchor=west] at (3.78,1.6){First row};
+\draw[black!55] (1.67,0)--(3.78,0);
+\node[anchor=west] at (3.78,0){Last row};
+\draw[black!55] (.84,-.24)--(3.24,-1.6)--(3.78,-1.6);
+\node[anchor=west] at (3.78,-1.6){Ladder $Y$};
+\end{tikzpicture}
+\caption{The case $m=s=2$. The shaded faces are the nine
+ordinary triangles. The remaining twenty-three faces inside
+the pentagon are full quadrangles. The auxiliary vertices
+are suppressed.}
+\label{fig:family}
+\end{figure}
+
+\begin{proposition}\label{prop:family}
+The maps just constructed satisfy Definition~\ref{def:disk}.
+All $b-1$ ordinary triangles can be kept in every direct
+solution supplied by Theorem~\ref{th:pent}(2). In the augmented
+sphere the distance of the cap from $Y$ is $s+2$.
+\end{proposition}
+
+\begin{proof}
+The strips give $b-5$ triangles at the rim and four more at
+$Y$. All other inner faces are quadrangles. Each internal
+site has degree four in the map and belongs to at least one
+quadrangle. Every rim site gains at least its two cycle
+neighbors, its $m$ neighbors in the first row and the cap
+in $T$.
+
+Here are the short-cycle checks. On two adjacent levels,
+the links between levels either form a matching or partition
+one level into consecutive groups, each group joined to one
+site of the other level. Two sites in a group form a triangle
+with that site exactly when consecutive. For a four-cycle
+using three sites on one level, both ends of the two-step
+path there would lie in the same group, giving a chord.
+For two sites on each level the only squares are the actual
+quadrangles between groups. Indeed one side of the links
+always has just one neighbor on the other level. An edge
+between groups at the ladder is possible only for consecutive
+sites in its cyclic order, since successive groups are nonempty.
+A cycle across three levels would require two distinct
+intermediate sites with common neighbors on both sides.
+At least one of the links to the next level is a matching.
+Inside the ladder the only squares are the individual faces.
+
+Each pair of opposite corners of a quadrangle has only its
+two facial common neighbors in the map. For a quadrangle of
+a strip the two corners are on different levels. Call them
+$x,y$ with $y$ in the partitioned row and $x$ a group center.
+On the row of $x$ the only candidate is the center of the
+group of $y$. On the row of $y$ only its neighbor in the
+group of $x$ qualifies. For a ladder face the other row contributes
+no common neighbor because its sites are partitioned. Thus
+no square through a virtual site is chordless. No virtual
+site sees nonconsecutive rim sites, nor does an old site
+off the rim. This verifies the assertions at the cap as
+well. Virtual sites have chordless links, so the triangle
+condition persists.
+
+Give the successive rows levels $2$ through $s+1$, the
+cap level zero, the rim level one and $Y$ level $s+2$.
+Assign each virtual site the lesser level of its corners.
+Each edge changes level by at most one. A path along
+consecutive links realizes the lower bound. The traversal
+assertion follows from the degrees in the map.
+\end{proof}
+
+The augmented spheres have convex realizations by Steinitz's
+theorem~\cite{ziegler}. Each virtual site may be an actual
+four-sector star, whose full table is available
+by~\cite[Lemma~2.1]{pentagon}. Thus we obtain examples on
+convex polytopes. The same application works on a triangulated
+boundary with polygonal facets when the incident facets at the
+coning vertex are triangulated by fans from it. This hypothesis
+ensures that the remaining triangles are exactly the far surface.
+The maps before augmentation have $N=(s+1)b+1$ sites and
+$2N-5+b/2$ edges. In particular they need not be
+$(2,3)$-sparse, a condition that would allow at most $2N-3$
+edges.
+
+\section{A bound independent of the number of quadrangles}
+\label{sec:threshold}
+
+For Theorem~\ref{th:pent}(3) suppose there is a map with $t\le9$
+and a request having no direct solution. Choose such a map with
+the fewest sites. Fix the rim coloring and exterior arc, if needed,
+for that request. Within this map choose an inclusion-minimal
+nonempty set $U$ outside $R$ on which the coloring fails to extend
+to two induced forests of $K=H[U\cup V(R)]$, with the exterior
+arc included in the coloring test. In all counts use the notation
+of Lemma~\ref{lem:count}, omitting the exterior arc.
+
+Each site in $U$ has degree at least four in $K$ by minimality.
+Call it low at degree four and high otherwise. Write $\ell$ and
+$m$ for the numbers of low and high sites. The low sites induce
+a cactus forest, meaning that each block with an edge is an
+edge or a cycle. In fact color the complement of one connected
+low component by minimality. The component must be hard for
+this coloring. Apply Lemma~\ref{lem:labels} and the exclusion of
+four-cliques. By Lemma~\ref{lem:four}, $k\ge1$.
+
+\begin{lemma}\label{lem:size}
+Let $z$ count the edges whose ends are both high together with
+those from high sites to $R$. If $\ell>0$, then
+\begin{equation}\label{eq:size}
+              u+3+2z\le5m+k+q.
+\end{equation}
+In every case $u\le 6k+q-3\le6t+3-5q$.
+\end{lemma}
+\begin{proof}
+The low sites span at most $3(\ell-1)/2$ edges. Indeed each
+cycle block added at a cut vertex contributes at most three
+edges per two new sites, and a bridge contributes one per site.
+The exact number of these edges is $e-4m-k+z$, by counting
+at the high sites. Using $2e+q=4u+k$ gives~\eqref{eq:size}.
+Now $m\le k$. The bound on $u$ follows also when $u=m$
+since $k\ge1$. Apply~\eqref{eq:bound} for the second inequality.
+\end{proof}
+
+\subsection{The outside of an internal subgraph}
+For a connected plane graph on $a$ sites with $d$ edges and
+exterior walk of length $b$, counting the inner faces of length
+three gives a lower bound
+\begin{equation}\label{eq:inner}
+                        4(1-a+d)-2d+b .
+\end{equation}
+We use this for graphs of minimum degree at least two, so
+there is no facial walk shorter than three. The bound follows
+by subtracting the sum of the inner face lengths from four
+times the number of inner faces. All interior triangles counted
+below are ordinary faces of $H$. If there is a site strictly
+off the outside walk, that walk has length at least five.
+Otherwise it would be a simple separating cycle of length
+at most four, with sites of $R$ on its other side.
+
+\begin{lemma}\label{lem:inside}
+Every induced subgraph on sites strictly off the rim can be
+colored by two induced forests without prescriptions. In fact
+no induced connected subgraph off the rim, or meeting the rim in
+just one site, can have minimum degree at least four and some
+degree above four.
+\end{lemma}
+\begin{proof}
+In such a connected subgraph a site must be off the outer walk,
+since outerplanar graphs have a vertex of degree at most two.
+Its positive degree excess $2d-4a$ gives at least
+$4+b+2d-4a\ge10$ triangles by~\eqref{eq:inner}.
+For the first assertion take an inclusion-minimal counterexample.
+It is connected and has minimum degree at least four. If all
+degrees are four, Lemmas~\ref{lem:no} and~\ref{lem:labels} with
+no precolored sites would force a cactus, impossible at minimum
+degree four. This proves both claims.
+\end{proof}
+
+\begin{lemma}\label{lem:range}
+The graph $H[U]$ is connected and $K$ is two-connected. Moreover,
+\begin{equation}\label{eq:range}
+       q\ge4,\qquad 1\le k\le q,\qquad k+q\le10,\qquad
+                                    k+q\equiv0\pmod2 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Each component of $H[U]$ needs at least four edges to $R$.
+Otherwise color that component by Lemma~\ref{lem:inside} and
+the rest by minimality. Choose the polarity on the component
+to make at most one link monochromatic. The combined coloring
+has no monochromatic cycle. This also works when the component
+is all of $U$.
+
+For each component its share of $k+q$ is even by the degree
+sum. It is at least six if there is any high site there. The
+same bound holds for a component of low sites, since it has
+at least three sites, and the cactus bound in
+Lemma~\ref{lem:size} applies separately. As $k+q\le10$
+by~\eqref{eq:bound}, there can only be one component.
+
+If $x$ cuts $K$, take a component $W$ of $K-x$ disjoint from
+$R$. By the same polarity argument $W$ has at least four
+edges to $x$. Thus $H[W\cup\{x\}]$ has minimum degree at
+least four. If all its degrees are four, every site of
+$W$ is low and the low graph on $W$ has minimum degree
+at least three, impossible. A higher degree contradicts
+Lemma~\ref{lem:inside}.
+
+Each site of $U$ has at least two neighbors in $U$ by
+Lemma~\ref{lem:short}. If all are on the outer walk of $H[U]$,
+then $e\le2u-3$, so $q\ge6+k$. Otherwise~\eqref{eq:inner}
+gives at least $4+b+k-q$ triangles, with $b\ge5$. This
+proves the remaining assertions.
+\end{proof}
+
+\subsection{The case of a single unit of excess and five links}
+
+\begin{lemma}\label{lem:onehigh}
+The pair $(k,q)=(1,5)$ cannot occur.
+\end{lemma}
+\begin{proof}
+We recall the low-site count of~\cite[Section~5]{cuts} in
+this setting. There is a unique high site $x$ and $e=2u-2$.
+The outer walk of $H[U]$ has length at least five, so the
+planar bound $e\le3u-3-5$ gives $u\ge6$. Write $d$ for the
+degree of $x$ within $U$. The low subgraph $L$ satisfies
+\[
+        2u-2-d=|E(L)|\le\tfrac32(u-2),\qquad
+        \lceil u/2+1\rceil\le d\le5 .
+\]
+Thus $u\le8$. At most two low sites miss $x$. Each of these
+sees at most two neighbors of $x$, by Lemma~\ref{lem:short},
+and at most one other site missing $x$. Each neighbor of $x$
+also has degree at most three in $L$. Thus the cycle blocks
+of $L$ are vertex-disjoint, and
+\[
+                     |E(L)|\le u-2+\lfloor (u-1)/3\rfloor .
+\]
+This excludes $u=8$ and $u=6$ with $d=4$. At $u=7$ one
+needs two disjoint triangles on six low sites and $d=5$.
+A whole triangle would see $x$, giving a four-clique.
+
+Hence $u=6,d=5$. The five sites other than $x$ have five
+edges among them and each has at most two neighbors there
+by the common-neighbor bound at $x$. They form a five-cycle,
+with one edge per site to $R$. Start by coloring each cycle
+site oppositely to its rim contact. Adjust at most one bit
+so that one of the two colors occurs exactly once on this
+cycle. Give $x$ that color. Both colors induce forests inside
+and at most one monochromatic link leaves the cycle.
+\end{proof}
+
+\subsection{A pentagon inside a pentagon}
+
+The following elementary part of the opening reduction
+in~\cite[Section~5]{pentagon} is useful because it asks for
+only one pairing on each set of four marks.
+
+\begin{lemma}\label{lem:innerpent}
+Let $C$ be a pentagonal cycle strictly inside the rim of our
+minimal map. Suppose it encloses an old site. For each choice
+of four of its sides, some noncrossing pairing of these four
+has a direct solution inside $C$.
+\end{lemma}
+
+\begin{proof}
+Work in $T$ inside $C$, keeping the virtual sites for the moment.
+The rim has no chord inside, since a triangle and a quadrangle
+could not contain an old site. A four-cycle inside the current
+disk with no diagonal there has just a virtual center inside.
+Indeed a diagonal on the exterior would force two facial
+triangles filling that exterior, which contains $p$ and the
+original rim. The four-cycle condition of $T$ then applies.
+Every old interior site has degree at least five.
+
+When a rim site $v$ has only one interior neighbor $y$, let
+$a,v,b$ be consecutive. Try replacing these three rim sites by
+$a,y,b$, removing the two triangles at $v$. If this leaves
+a chordless pentagon, continue. When the newly exposed site
+is virtual, process it next. It has only one remaining
+interior neighbor, since its degree was four. Each step reduces
+the number of sites.
+
+First suppose there is no site with just one interior neighbor.
+As the rim is chordless, each rim site has at least two.
+All rim sites are old by the priority rule. Cap the opening.
+All three-cycles are facial. A chordless four-cycle through
+the cap would use two nonconsecutive rim sites $a,c$ with
+a common interior neighbor $z$. With $b$ the intermediate
+rim site, the square $abcz$ either has diagonal $bz$ or
+encloses a single virtual center. In either case $b$ has only
+one interior neighbor, a contradiction. All remaining virtual
+stars are intact, and the other requirements of
+Definition~\ref{def:disk} are inherited. This smaller map has
+at most $t$ ordinary triangles. Use minimality.
+
+Otherwise an attempted replacement would produce a chord.
+Up to reflection write the current rim as $a,v,b,c,d$ with
+$yc$ the chord. Then $yav,yvb,ybc$ are faces. If $yd$ exists
+there is a five-sector wheel at $y$. Otherwise the quadrangle
+$aycd$ contains just a virtual center. For purposes of routing
+we can temporarily divide this full quadrangle along $yd$,
+again obtaining the wheel. On the wheel remove two disjoint
+edges of the cycle of sectors so that their four ends are the
+four specified sectors. This always works since removing the
+fifth sector from the cycle leaves a four-vertex path.
+
+It remains to reverse the successful steps. Each restores a
+pair of triangles on two consecutive sides. If both new sides
+are marked, use both triangles to pass to the corresponding
+old sides. If only one new side is marked, go through both
+triangles to the other old side. Thus there are always four
+specified old sides. The two extensions are disjoint when both
+are used, so a noncrossing pairing is preserved. At reversal
+a virtual site temporarily on the rim represents ordinary
+visits in its sectors. Once restored, the four sectors have
+a nonempty noncrossing restriction to their four boundary
+sides, served by the original quadrangle. The same holds
+for the temporarily divided quadrangle. This proves the lemma.
+\end{proof}
+
+\begin{lemma}\label{lem:balanced}
+The pairs $(k,q)=(4,4),(5,5)$ cannot occur.
+\end{lemma}
+\begin{proof}
+Neither graph $H[U]$ is outerplanar. Equality is necessary
+in $9\ge4+b+k-q$, so $b=5$ and all nine triangles of $H$
+lie in $H[U]$. Its exterior walk is a simple pentagon $C$.
+Indeed a nonsimple walk of length five in a simple graph
+has an immediate reversal, excluded by minimum degree two.
+The pentagon encloses an old site.
+
+Each link to $R$ has its inner end on $C$. These inner ends
+are distinct, since a repeat would give an ordinary triangle
+at the rim. When $q=5$ we have $K=H$ by
+Lemma~\ref{lem:count}, so the outer ends are also distinct.
+At each inner end propose the color opposite the corresponding
+rim color. When $q=4$ choose the last bit to make the five
+bits nonconstant. When $q=5$ this is automatic.
+
+Changing at most one bit of any nonconstant five-bit cyclic
+word gives a word with four changes. Indeed with a singleton
+minority add a second copy at a nonadjacent site. With two
+consecutive minority sites change the middle site of the
+three-site majority run. Already separated minorities need
+no change. Apply Lemma~\ref{lem:innerpent} on the four changed
+sides. By the coloring equivalence of Lemma~\ref{lem:color},
+after dropping the exterior edge and choosing the polarity,
+this gives two forests extending the new word inside $C$.
+Restrict to the sites in $U$. At most one monochromatic
+link to the prescribed exterior remains, a contradiction.
+\end{proof}
+
+\subsection{The remaining maps}\label{sec:finite}
+The eight remaining pairs are in Table~\ref{tab:cases}. We give
+the finite procedure, including the bounds needed to make it
+exhaustive. It operates on $K$ alone. In particular it never
+generates or bounds the number of sites in the disks omitted
+from $K$.
+
+\begin{table}[htbp]
+\centering
+\caption{Bounds for a minimal obstruction and the numbers of
+cases tested. The length allowance $D$ is summed over the inner
+faces. The last column counts generated instances reaching the
+coloring test, with repetitions allowed.}
+\label{tab:cases}
+\begin{tabular}{@{}cccrr@{}}
+\toprule
+$k$ & $q$ & $D=10-k-q$ & $u\le 6k+q-3$ & Tested\\
+\midrule
+1&7&2&10&182\\
+1&9&0&12&393\\
+2&4&4&13&71\\
+2&6&2&15&$3\,265$\\
+2&8&0&17&$5\,098$\\
+3&5&2&20&$42\,162$\\
+3&7&0&22&$32\,198$\\
+4&6&0&27&$67\,115$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proposition}\label{prop:finite}
+No case of Table~\ref{tab:cases} permits a minimal obstruction.
+\end{proposition}
+
+\begin{proof}
+The program \texttt{census.cpp} in~\cite{data} performs the
+following check. All faces of $K$ have simple boundaries by
+Lemma~\ref{lem:range}. Assign the $q$ incidences at the rim
+by each weak composition into five parts up to dihedral
+symmetry. With $D=0$ require each part positive by
+Lemmas~\ref{lem:count} and~\ref{lem:short}.
+
+At any time the unfilled regions are disks. Each has a simple
+rim with a nonnegative integer on each site counting the
+incidences still to be made in that disk. The two global
+allowances left are $K_0$ units of degree excess at new sites
+and $D_0$ units of face length above four. If every incidence
+count on a disk vanishes, it must be a single face. Charge
+the positive excess of its length over four. Otherwise choose
+a longest run of zero counts and take the arc from the preceding
+site to the following site. If all counts are positive use
+one edge. The whole chosen arc belongs to a single new face,
+since at a zero site both rim edges border the same face.
+Its ends must be distinct since a single site cannot separate
+a nonempty interior.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[pic]
+\foreach \i in {0,...,7}{
+ \coordinate (x\i) at ({135-45*\i}:1.85);}
+\fill[blueink!12] (x0)--(x1)--(x2)--(x4)--(x6)--cycle;
+\draw (x0)--(x1)--(x2)--(x3)--(x4)--(x5)--(x6)--(x7)--cycle;
+\draw[rpath] (x0)--(x1)--(x2);
+\draw[bpath] (x2)--(x4)--(x6)--(x0);
+\foreach \i in {0,...,7}\node[dot] at (x\i){};
+\node[above=3pt] at (x1){$0$};
+\node[above left=2pt] at (x0){$1$};
+\node[above right=2pt] at (x2){$1$};
+\node[below right=2pt] at (x4){$2$};
+\node[below left=2pt] at (x6){$2$};
+\begin{scope}[xshift=5.6cm]
+\foreach \i in {0,...,7}{
+ \coordinate (x\i) at ({135-45*\i}:1.85);}
+\coordinate (z) at (.15,-.1);
+\fill[blueink!12] (x0)--(x1)--(x2)--(x4)--(z)--cycle;
+\draw (x0)--(x1)--(x2)--(x3)--(x4)--(x5)--(x6)--(x7)--cycle;
+\draw[rpath] (x0)--(x1)--(x2);
+\draw[bpath] (x2)--(x4)--(z)--(x0);
+\foreach \i in {0,...,7}\node[dot] at (x\i){};
+\node[pole] at (z){$w$};
+\node[above=3pt] at (x1){$0$};
+\node[above left=2pt] at (x0){$1$};
+\node[above right=2pt] at (x2){$1$};
+\node[below right=2pt] at (x4){$2$};
+\node at (-.96,-.62){$2+j$};
+\end{scope}
+\end{tikzpicture}
+\caption{Two choices of a pentagonal face on the heavy arc.
+Only the counts at the touched old sites are shown. The dashed
+chain on the right introduces a new site $w$ of degree $4+j$,
+leaving $2+j$ incidences to assign in the lower disk.}
+\label{fig:enumerate}
+\end{figure}
+
+Complete the face with any chain giving a total length from
+three through $4+D_0$. Its intermediate sites are new sites
+or distinct sites of the complementary rim arc in their
+order there. This order follows from planarity. The face
+can follow existing rim edges along that complementary arc.
+Between successive contacts with the rim, a chain other
+than a single coincident edge cuts out a subdisk. The chain
+and its corresponding arc give that disk's boundary.
+Subtract incidences for the new edges. Distribute any
+remaining count at a touched site over the incident subdisks
+in every possible way. For every new site give it degree
+$4+j$, spending $j\ge0$ from $K_0$. It has two edges already,
+so its remaining count in its subdisk is $2+j$.
+Charge the length of the face against $D_0$ as before.
+This lists every possibility for the next face. Each application
+fills at least one face. The order bound in Table~\ref{tab:cases}
+limits the total number of sites in any accepted branch.
+
+Here are the additional tests for discarding branches.
+\begin{itemize}
+\item A triangular or quadrangular disk has no interior site
+by Lemma~\ref{lem:short}, since some original rim site is
+strictly outside it. It is either a face or has one diagonal.
+A remaining incidence total of one would imply a bridge and
+is forbidden by two-connectivity.
+\item For a disk of width $b'$ with incidence sum $a$ let
+$k'$ be the future sum of excesses above four at its interior
+sites. Then $a+k'$ is even. The number of its triangles is
+\[
+                 4+a+k'-b'+D',
+\]
+where $D'$ counts the future positive face length excess
+within the disk. This follows by the same count as
+Lemma~\ref{lem:count}. Reserve a unit of $K_0$ for each odd
+$a$ before checking that the remaining $K_0,D_0$ can cover
+the sum of the positive deficits. Empty disks with no
+pending incidences have their actual face charge.
+\item Exclude repeated edges, rim chords, three common
+neighbors and two nonconsecutive rim neighbors. Exclude
+a low site whose four neighbors already form a cycle,
+since the four triangles there would exhaust its link
+in $T$. Reject a second cycle using an edge of a cycle in
+the low graph. These restrictions persist on adding edges.
+\item If a low site has appeared, apply~\eqref{eq:size} with
+the present number of sites as a lower bound on $u$, the
+present value as a lower bound on $z$ and the number of high
+sites so far plus $K_0$ as an upper bound on $m$.
+\end{itemize}
+
+At completion require the specified degree excess and
+connectivity of $H[U]$. For each retained graph, try the
+nonconstant rim colorings up to color exchange, using each
+choice of exterior arc when there are four changes. Extend
+one site at a time by trying both colors. Give each connected
+monochromatic component its own name. A choice is rejected
+if two earlier neighbors of the chosen color carry the same
+name. Otherwise unite all those names at the new vertex.
+This is exactly the cycle test. All twenty extensions
+succeeded on each of the $150\,484$ retained instances.
+\end{proof}
+
+By~\eqref{eq:range} and
+Lemmas~\ref{lem:onehigh} and~\ref{lem:balanced},
+Proposition~\ref{prop:finite} exhausts the remaining cases.
+Thus $t\le9$ suffices. Counting incidences modulo two around
+the faces of $H$, including the five exterior sides, shows
+that $t$ is odd.
+
+\section{The first lost request and a geometric repair}\label{sec:example}
+
+We now show how a missing direct solution can be supplied by
+changing two neighboring cones. The example establishes sharpness
+of the triangle count in Theorem~\ref{th:pent}. A second example
+loses a double request.
+
+\subsection{One omitted triangle}
+A side between two ordinary triangles is \emph{free} if their
+union in the central projection is strictly convex. Otherwise
+point an arrow toward the endpoint of the side at which the two
+angles sum to at least $\pi$. This endpoint is unique.
+
+\begin{lemma}\label{lem:repair}
+Suppose $v$ is an interior site with $d\ge5$ neighbors, all
+its incident sectors being ordinary triangles. Fix a request.
+For each spoke at $v$, suppose there is a direct path cover
+serving the request on all but one ordinary triangle, where
+the omitted triangle is one of the two at that spoke.
+Then the request is realizable in the given coned disk.
+\end{lemma}
+
+\begin{proof}
+We recall the angle and exchange argument of~\cite{forest}.
+At most two arrows point toward $v$. Each requires two consecutive
+sectors totaling at least $\pi$. Disjoint pairs would leave
+no room for a fifth sector, and pairwise intersecting pairs on
+this cycle number at most two. An arrow pointing away from $v$
+marks a straight or reflex corner of its link polygon. This
+polygon is simple, so at least three of its corners are strictly
+convex. At most $d-3$ arrows point away. A free spoke exists.
+
+Write $xy$ for that spoke, $xyu$ for the visited triangle and
+$xyw$ for the omitted one in its corresponding cover. Their
+projected diagonals cross in their relative interiors. On the
+ray of that crossing the point on $uw$ is no farther from $o$
+than the point on $xy$, since $xy$ is on the far surface.
+In the strict case $uw$ therefore meets the relative interior
+of $oxy$. The two cells on that face form a triangular bipyramid.
+Replace them by the three cells on $uw$ in order
+\[
+                          oxuw,\quad xyuw,\quad oyuw .
+\]
+The hit point subdivides each old cell into three tetrahedra.
+Pairing them across the old interface gives the indicated
+positive cells. For equality on $xy$, a supporting plane there
+contains $u,w$ by convexity. Switch the far diagonal, using
+just the first and last cells. The two far triangles fill the
+neighborhood of the interior of that diagonal in the facet.
+
+The used ports of $xyu$ are $oxu,oyu$ since the other triangle
+was omitted. They belong to the end cells of the replacement,
+and all lateral boundary triangles stay intact. Substitute
+this order, reversed if necessary.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[pic,scale=1.13]
+\foreach \v/\x/\y in {b/-1.9/1.82,c/-2.76/-.28,d/0/-2.57,
+ e/2.76/-.28,f/1.9/1.82,g/0/.94,h/-1.24/.22,j/-.83/-.89,
+ k/.83/-.89,m/1.24/.22,n/0/-.02}{
+ \coordinate (\v) at (\x,\y);}
+\fill[blueink!12] (b)--(h)--(j)--(c)--cycle
+ (e)--(k)--(m)--(f)--cycle;
+\fill[redink!12] (b)--(f)--(g)--cycle
+ (g)--(m)--(n)--cycle (g)--(h)--(n)--cycle;
+\draw (b)--(c)--(d)--(e)--(f)--cycle
+ (b)--(h)--(j)--(c) (f)--(m)--(k)--(e)
+ (h)--(n)--(m) (n)--(j)--(k)--(n) (j)--(d)--(k);
+\foreach \v in {b,f,m,n,h}\draw[rpath] (g)--(\v);
+\foreach \a/\z/\y/\letter in {b/f/g/A,b/g/h/B,d/j/k/D,
+ f/g/m/F,g/m/n/G,g/h/n/H,h/j/n/I,j/k/n/J,k/m/n/K}{
+ \node[font=\footnotesize] at
+  (barycentric cs:\a=1,\z=1,\y=1) {$\mathsf{\letter}$};}
+\node[font=\footnotesize] at (-1.16,-1.19) {$\mathsf C$};
+\node[font=\footnotesize] at (1.16,-1.19) {$\mathsf E$};
+\node[blueink] at (-1.82,.06){$\mathsf P$};
+\node[blueink] at (1.82,.06){$\mathsf Q$};
+\foreach \v/\pos in {b/above left,c/left,d/below,e/right,f/above right,
+  g/above,h/above left,j/below,k/below,m/above right,n/below}
+  \node[dot,label={\pos:$\v$}] at (\v){};
+\foreach \u/\v/\idx in {b/c/0,c/d/1,d/e/2,e/f/3,f/b/4}
+ \node[lbl] at ($(\u)!.5!(\v)$) {$\idx$};
+\end{tikzpicture}
+\caption{Eleven ordinary triangles and the quadrangles
+$\mathsf P,\mathsf Q$. The three possible omissions
+$\mathsf A,\mathsf G,\mathsf H$ meet all five heavy spokes
+at $g$. The figure shows incidences.}
+\label{fig:eleven}
+\end{figure}
+
+\subsection{Eleven ordinary triangles}
+For Figure~\ref{fig:eleven} the rim $bcdef$ has its sides
+numbered from $bc$ in order. Give the eleven triangles
+the letters $\mathsf A$ through $\mathsf K$ in the order
+\[
+       bfg,\ bgh,\ cdj,\ djk,\ dek,\ fgm,\ gmn,\ ghn,\
+       hjn,\ jkn,\ kmn .
+\]
+Use $\mathsf P=bhjc$ and $\mathsf Q=ekmf$. Write $i,l$
+for their respective virtual centers, and $a$ for the cap.
+The sphere meets Definition~\ref{def:disk}. For example,
+the five rim sites have degrees $6,5,5,5,6$, and the sites
+$g,h,j,k,m,n$ have degrees $5,5,6,6,5,5$.
+For an incidence check, form the neighbor sets from the
+listed faces and the three added fans. For each edge its
+ends have just the two facial neighbors in common. For a
+nonadjacent pair any two nonadjacent common neighbors give
+exactly one of the two quadrangles displayed.
+
+\begin{proposition}\label{prop:eleven}
+The only request with no direct solution in this map is
+$03$. In any geometry satisfying the hypotheses on the
+quadrangles, all twenty requests can be served.
+\end{proposition}
+
+\begin{proof}
+For each rim coloring of Lemma~\ref{lem:color} try the
+$64$ colorings of the six interior sites. On like-colored edges
+unite the names of the two components if different, rejecting
+equal names. All but $03$ have a successful coloring.
+For $03$ there is a short obstruction. Give $b,f$ color red
+and $c,d,e$ color blue. The triangles $bfg,cdj,dek$ force
+$g$ blue and $j,k$ red. Then $jkn$ forces $n$ blue, and
+$ghn,gmn$ force $h,m$ red. The cycle $bfmkjhb$ is red,
+a contradiction. Lean checks this obstruction. The program
+\texttt{example.py}~\cite{data} checks the whole table.
+
+For $03$ the following orders start at $bc$ and finish at
+$ef$. A repeated letter represents two visits through a
+full quadrangle.
+\[
+\begin{array}{cl}
+\text{Omit}&\text{Order}\\
+\midrule
+\mathsf A&\mathsf{PBHGFQKJIPCDEQ}\\
+\mathsf G&\mathsf{PCDEQKJIHBAFQ}\\
+\mathsf H&\mathsf{PBAFGKJIPCDEQ}
+\end{array}
+\]
+Successive letters share a side. The two visits in a repeated
+quadrangle pair consecutive sides. For example, in the first
+row $\mathsf P$ pairs $bc$ with $bh$ and $hj$ with $jc$.
+These three omissions meet all five spokes at $g$.
+Use Lemma~\ref{lem:repair}.
+\end{proof}
+
+\begin{example}\label{ex:actual}
+On treating the two centers as actual sites, the following
+integer coordinates in order $a,\ldots,n$ realize the sphere.
+\[
+\begin{array}{rrrr@{\qquad}rrrr}
+\toprule
+ &x&y&z&&x&y&z\\
+\midrule
+a&20&10&-7 &h& 7&20&-6\\
+b&14&14&-8 &i& 8&11&-6\\
+c&13& 8&-6 &j& 0& 0& 0\\
+d&22& 5&-5 &k&50& 0& 0\\
+e&29& 8&-6 &l&31&11&-6\\
+f&22&14&-8 &m&23&20&-6\\
+g&13&24&-7 &n& 0&50& 0\\
+\bottomrule
+\end{array}
+\]
+Every listed face has strict supporting signs on the other
+sites, giving $24$ triangular facets. The cone from $a$ has
+$19$ cells and the sixfold volume is $29\,260$. The unmodified
+cone serves eighteen requests, missing $03$ and $12$.
+Exchange the two cells on $agm$ for the three on $fn$.
+They are $agfn,gmfn,amfn$. This second mesh serves both
+previously missing requests. The program \texttt{example.py}
+checks the determinant signs, the crossings at all five
+spokes, the cell incidences and the two tables by searching
+all simple paths with their required ends. Each path stops
+at its prescribed last cell. For a double request the
+second path must use exactly the unused cells of the first.
+
+For a nonsimplicial example change only $g$ to $(10,26,-6)$.
+There are now $22$ strict triangular facets and the supporting
+quadrangle $fgnm$ in cyclic order. Its two diagonals are $gm$ and $fn$.
+The absolute determinants on $afgm,agmn,agfn,amfn$ are
+$212,636,424,424$, respectively. The two cones both have
+$19$ cells and sixfold volume $28\,924$. The first misses
+$03,12$ and the second misses $01,04$. The same program
+checks both tables and the switch of the flat diagonal.
+\end{example}
+
+\subsection{A missing double request}
+A table with nineteen requests missing just a single pair
+is sufficient for the reduction in~\cite{pentagon}. The
+next example shows why even a table of seventeen requests
+can fail there.
+
+\begin{proposition}\label{prop:second}
+There is a disk of the class in Definition~\ref{def:disk}
+with thirteen ordinary triangles, one full quadrangle and
+exactly seventeen direct requests. A double request is missing.
+Each of the three missing requests can be supplied by one
+exchange in any admissible geometry.
+\end{proposition}
+
+\begin{proof}
+Keep the rim $bcdef$ and its numbering. The triangles
+$\mathsf A$ through $\mathsf M$ are now
+\[
+\begin{gathered}
+ bfg,\ bgh,\ bch,\ chi,\ cdi,\ dij,\ efl,\\
+ fgl,\ glm,\ ghm,\ him,\ ijm,\ jlm .
+\end{gathered}
+\]
+The quadrangle is $\mathsf Q=djle$. With cap $a$ and
+virtual site $k$, all links are cycles. The degree-four
+site is just $k$, and its link is the only chordless
+four-cycle. This follows by the same incidence test as
+before. Trying the $64$ colorings of the six off-rim sites
+$g,h,i,j,l,m$, as in Proposition~\ref{prop:eleven},
+gives exactly the three failures in Table~\ref{tab:repair}.
+The calculation is in \texttt{second.py}~\cite{data}.
+
+\begin{table}[htbp]
+\centering
+\caption{Orders for the three missing requests in the second
+example. The two parts of a double request are listed separately.
+For each request the three omitted triangles together meet every
+spoke at $m$.}
+\label{tab:repair}
+\begin{tabular}{@{}ccll@{}}
+\toprule
+Request & Omit & First path & Second path\\
+\midrule
+$02$ & $\mathsf I$ & $\mathsf{CDEFQMLKJBAHGQ}$ &\\
+     & $\mathsf L$ & $\mathsf{CBAHGQMIJKDEFQ}$ &\\
+     & $\mathsf K$ & $\mathsf{CDEFLMIJBAHGQ}$ &\\
+\addlinespace
+$\req{04}{13}$ & $\mathsf M$ & $\mathsf{CBJIHA}$ & $\mathsf{EDKLFQG}$\\
+               & $\mathsf L$ & $\mathsf{CDKJBA}$ & $\mathsf{EFQMIHG}$\\
+               & $\mathsf J$ & $\mathsf{CBA}$ & $\mathsf{EDKLFQMIHG}$\\
+\addlinespace
+$13$ & $\mathsf M$ & $\mathsf{EDCBAHIJKLFQG}$ &\\
+     & $\mathsf L$ & $\mathsf{EFQMIJKDCBAHG}$ &\\
+     & $\mathsf J$ & $\mathsf{EFLKDCBAHIMQG}$ &\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At $m$ the five neighbors are $g,l,j,i,h$ in order.
+For each request the three listed alternatives have the
+hypothesis of Lemma~\ref{lem:repair}, as can also be seen
+from the face triples. Thus each can be repaired.
+\end{proof}
+
+\subsection{Testing further omissions}
+There is an exact extension of the coloring calculation
+to any specified collection $M$ of ordinary triangles to be
+omitted, no two sharing a side. Require the corners of each
+such triangle to have the same color and suppress one side
+of each in the forest test. A suppressed side can be a rim
+edge only if it is unmarked.
+
+\begin{corollary}\label{cor:omit}
+With the stated suppressions and color equalities, a successful
+forest test is equivalent to a direct path cover of all faces
+other than $M$ serving the request. Protect the corners of $M$
+as well as the rim during peeling and let $h_M$ count the
+remaining unprotected sites of degree at least five. The test
+takes time $2^{h_M+|M|}$ times a polynomial in the input size.
+\end{corollary}
+
+\begin{proof}
+Removing one side of each monochromatic triangle does not
+disconnect its monochromatic component, since both remaining
+sides are present. The cycle rank decreases by exactly $|M|$.
+Thus by the region count of Lemma~\ref{lem:color} a forest
+after suppression is equivalent to one mixed dual component
+in addition to the isolated faces of $M$. The argument with
+the exterior gives exactly the asserted order in either
+direction.
+
+Enumerate the colors of those $h_M$ sites and the common
+color of each omitted triangle. Discard choices inconsistent
+with each other or with the rim. Use Theorem~\ref{th:extension}
+on the residual lists for each remaining choice. Deleting
+and restoring the unprotected low-degree sites works as
+before.
+\end{proof}
+
+\subsection{Choosing the omissions}
+
+There is a faster alternative when we may choose which
+triangles to omit. Call an ordinary triangle \emph{eligible}
+if it shares a free side with another ordinary triangle.
+Eligibility depends on the given geometry. A cover in the
+following statement uses the same visits as a direct solution
+except at the omitted triangles.
+
+\begin{theorem}\label{th:adaptive}
+Fix any subfamily $\tc$ of the ordinary triangles. In time
+$2^h$ times a polynomial in the map size one can find a
+smallest set $M\subseteq\tc$ of pairwise side-disjoint triangles
+whose omission permits a cover serving the request, or determine
+that none exists. The parameter $h$ is the original one of
+Theorem~\ref{th:pent}. If every member of $\tc$ is eligible,
+each such cover gives a solution in the original geometry by
+$|M|$ exchanges on disjoint pairs of cells.
+\end{theorem}
+
+\begin{proof}
+Close the request as in Lemma~\ref{lem:color}. Use the two
+rim colors and the exterior edge, when present. If a cover
+omits $M$, the forest test in Corollary~\ref{cor:omit}
+succeeds. Restoring the suppressed sides as in
+Section~\ref{sec:allow} shows that the only monochromatic
+cycles are exactly the triangles of $M$. Conversely, if the
+only monochromatic cycles are members of $\tc$, let $M$ consist
+of these cycles. They are side-disjoint, and removing one
+side of each leaves forests. Apply Corollary~\ref{cor:omit}
+in the reverse direction.
+
+Delete internal sites of degree at most three while protecting
+only the rim. Restriction to the remaining graph can only
+decrease the number of monochromatic cycles. Restoring a site
+in a color used at most once among its remaining neighbors
+creates none. The minimum is therefore unchanged when we
+restrict $\tc$ to surviving triangles. For each assignment
+of the $h$ high sites use Theorem~\ref{th:triangles} and
+take the best answer. All other steps are polynomial.
+
+For each omitted eligible triangle pick an ordinary neighbor
+across a free side. This neighbor is visited, since the
+omissions are side-disjoint. Its other two sides are both
+used, so it cannot also neighbor another omitted triangle
+across one of them. Thus all selected pairs are disjoint.
+Apply the substitution in the proof of Lemma~\ref{lem:repair}
+to each pair. The boundaries along which the pairs meet
+other cells are preserved.
+\end{proof}
+
+This minimum applies only to the stated exchange rule. We
+make no claim about solutions using other modifications.
+
+\section{Verification and scope}
+
+The program \texttt{extension.py} in~\cite{data} implements
+the decision and construction in Theorem~\ref{th:extension}.
+The selection step returns a forest or a violated rank
+inequality. Comparisons with exhaustive search covered $492$
+list instances and $500$ families of edge sets.
+
+The program \texttt{omissions.py} implements
+Theorems~\ref{th:triangles} and~\ref{th:adaptive}.
+We compared its minimum with exhaustive coloring and a
+separate simple-cycle test on $1\,042$ choices for cliques
+of orders three through five, $720$ tight blocks with exterior
+contacts, $1\,200$ other list instances and $560$ requests
+from the examples. We checked $2\,000$ selections with
+auxiliary label capacities, including rank obstructions.
+
+The programs \texttt{pentagon.py} and \texttt{family.py} test
+the requests on five members of the family through $460$ sites.
+The bounded search in \texttt{census.cpp} tests generated maps
+as in Proposition~\ref{prop:finite}. The small examples are
+reproduced in \texttt{example.py} and \texttt{second.py}.
+We found them using \texttt{plantri}~\cite{plantri}.
+The coordinates in Example~\ref{ex:actual} use a scaled harmonic
+drawing and lifting as in~\cite{bent}. Exact integer signs
+verify the realization.
+
+With Lean~4.19.0 and the standard library,
+\texttt{ForestExtensions.lean} checks the arithmetic
+of~\eqref{eq:size}, the alternatives in~\eqref{eq:range},
+the five-bit calculation, the numerical free-spoke bound
+and the obstruction in Proposition~\ref{prop:eleven}.
+The block argument, geometry and complete enumeration
+are outside these formal statements.
+
+We leave open whether every disk of Definition~\ref{def:disk}
+in its original geometry has enough requests for~\cite{pentagon}.
+The unrestricted tetrahedralization question also remains open.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi selected the problem, developed the research
+framework, directed the investigation and specified the
+requirements on exact geometry, verification and publication.
+OpenAI Codex developed the proofs, computations, formal checks,
+diagrams and manuscript. The checks reported here are internal
+to the project.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{corners}
+N.~Abdul-Hadi, \paper{corner-assignments}{Corner assignments,
+cycles in cubic plane graphs and marked tetrahedralizations},
+Open Mathematics, Problem~16, preprint (2026).
+
+\bibitem{bent}
+N.~Abdul-Hadi, \paper{bent-layers}{Crossings between layers in
+Hamiltonian tetrahedralizations}, Open Mathematics, Problem~16,
+preprint (2027).
+
+\bibitem{trees}
+N.~Abdul-Hadi, \paper{five-trees}{Five tree deletions and
+prescribed paths in a pentagonal disk}, Open Mathematics,
+Problem~16, preprint (2027).
+
+\bibitem{cuts}
+N.~Abdul-Hadi, \paper{four-cycle-cuts}{Four-cycle cuts and
+Hamiltonian tetrahedralizations of convex three-polytopes},
+Open Mathematics, Problem~16, preprint (2026).
+
+\bibitem{forest}
+N.~Abdul-Hadi, \paper{blue-forests}{Hamiltonian
+tetrahedralizations of five-connected polytopes with a forest
+outside a two-step neighborhood}, Open Mathematics, Problem~16,
+preprint (2027).
+
+\bibitem{pentagon}
+N.~Abdul-Hadi, \paper{pentagonal-reduction}{Pentagonal openings
+and Hamiltonian tetrahedralizations of convex three-polytopes},
+Open Mathematics, Problem~16, preprint (2027).
+
+\bibitem{joining}
+N.~Abdul-Hadi, \paper{pentagonal-gluing}{Prescribed pairs and
+pentagonal gluing in Hamiltonian tetrahedralizations}, Open
+Mathematics, Problem~16, preprint (2027).
+
+\bibitem{afh}
+F.~N. Abu-Khzam, C.~Feghali and P.~Heggernes,
+\href{https://doi.org/10.1016/j.ejc.2019.103015}{\emph{Partitioning a
+graph into degenerate subgraphs}}, European J. Combin.
+\textbf{83} (2020), 103015.
+
+\bibitem{bkt}
+O.~V. Borodin, A.~V. Kostochka and B.~Toft,
+\href{https://doi.org/10.1016/S0012-365X(99)00221-6}{\emph{Variable
+degeneracy: extensions of Brooks' and Gallai's theorems}},
+Discrete Math. \textbf{214} (2000), 101--112.
+
+\bibitem{plantri}
+G.~Brinkmann and B.~D. McKay, \emph{Fast generation of planar
+graphs}, MATCH Commun. Math. Comput. Chem. \textbf{58} (2007),
+323--357. \href{https://users.cecs.anu.edu.au/~bdm/plantri/}{Software,
+version 5.8} (2026).
+
+\bibitem{corsini}
+T.~Corsini, Q.~Deschamps, C.~Feghali, D.~Gon\c{c}alves,
+H.~Langlois and A.~Talon,
+\href{https://doi.org/10.1016/j.ejc.2023.103771}{\emph{Partitioning
+into degenerate graphs in linear time}}, European J. Combin.
+\textbf{114} (2023), 103771.
+
+\bibitem{karpov}
+D.~V. Karpov,
+\href{https://www.mathnet.ru/eng/znsl7589}{\emph{List vertex
+arboricity: an analog of Borodin's theorem on $d$-colorings}},
+Zap. Nauchn. Sem. POMI \textbf{543} (2025), 119--125
+(in Russian).
+
+\bibitem{kru}
+K.~Knauer, C.~Rambaud and T.~Ueckerdt,
+\href{https://arxiv.org/abs/2401.15394v3}{\emph{Partitioning
+a planar graph into two triangle-forests}}, arXiv:2401.15394v3
+(2024).
+
+\bibitem{data}
+Open Mathematics, \href{https://github.com/nazeeh111/open-mathematics/tree/main/problems/16-hamiltonian-tetrahedralization/forest-extensions}{\emph{Verification
+materials for this article}}, Problem~16, directory
+\texttt{forest-extensions} (2027).
+
+\bibitem{topp}
+The Open Problems Project,
+\href{https://topp.openproblem.net/p29}{\emph{Hamiltonian
+tetrahedralizations}}, Problem~29, accessed January 1, 2027.
+
+\bibitem{rado}
+R.~Rado,
+\href{https://doi.org/10.1093/qmath/os-13.1.83}{\emph{A theorem on
+independence relations}}, Quart. J. Math. Oxford Ser.
+\textbf{13} (1942), 83--89.
+
+\bibitem{ss}
+T.~Schweser and M.~Stiebitz,
+\href{https://doi.org/10.1002/jgt.22575}{\emph{Partitions of
+hypergraphs under variable degeneracy constraints}},
+J. Graph Theory \textbf{96} (2021), 7--33.
+
+\bibitem{stein}
+S.~K. Stein,
+\href{https://msp.org/pjm/1971/37-1/pjm-v37-n1-p20-p.pdf}{\emph{$B$-sets
+and planar maps}}, Pacific J. Math. \textbf{37} (1971), 217--224.
+
+\bibitem{thomassen}
+C.~Thomassen,
+\href{https://doi.org/10.1006/jctb.1995.1057}{\emph{Decomposing
+a planar graph into degenerate graphs}}, J. Combin. Theory
+Ser.~B \textbf{65} (1995), 305--314.
+
+\bibitem{ziegler}
+G.~M. Ziegler,
+\href{https://doi.org/10.1007/978-1-4613-8431-1}{\emph{Lectures
+on Polytopes}}, Graduate Texts in Mathematics \textbf{152},
+Springer, 1995.
+\end{thebibliography}
+\end{document}

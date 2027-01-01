@@ -6,6 +6,17 @@
 
 Two triangles can meet the same rim edge, one at each pole of the star. The formal proof checks the local diagonal choice, a distinctness test on four cells, the counting bound on the tree of pieces and an abstract bound for the number of flips. The geometry, the dissection hypothesis, the passage through the pieces and the construction of the infinite family are proved in the article. The five reported declarations used only propositional extensionality and quotient soundness, or no axioms.
 
+## Forest colorings, insertions and visibility
+
+These four files use Lean 4.19.0 and its standard library. All 18 dependency reports contain at most propositional extensionality, classical choice and quotient soundness. None adds a problem-specific axiom.
+
+* [ForestExtensions.lean](../forest-extensions/ForestExtensions.lean) checks the bounded parameter cases, two numerical estimates, the approximation of five boundary colors and the obstruction to one direct request on the eleven-triangle example.
+* [PentagonalInsertions.lean](../pentagonal-insertions/PentagonalInsertions.lean) checks the request count, two table identities and two distance estimates.
+* [AdjacentLadders.lean](../adjacent-rim/AdjacentLadders.lean) verifies the ordered traversal of the two odd ladders for arbitrary lengths, given their abstract graph.
+* [ViewShelling.lean](../visibility/ViewShelling.lean) verifies seven statements for one 22-cell order. These include the directions of the shared faces, the shelling incidences, the sum of the absolute determinants and 231 separating forms.
+
+The interpretation of these calculations as geometric meshes, the two large enumerations and the general theorems are outside these files. The [quadrangular regions paper](../square-forests.pdf) has separate exact computations and no Lean claim.
+
 ## Pentagonal gluing and the cost of changing ends
 
 The following Lean 4.19.0 checks use only the standard library.

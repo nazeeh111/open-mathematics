@@ -11,6 +11,20 @@
 
 The general problem remains open. For an overview, see [simple polytopes](simple/), [two planes](two-plane-join.md), [maximum degree four](noncofacial.pdf) and the [computer-assisted theorem through 21 vertices](four-cycle-cuts.pdf). Degrees in the maximum-degree theorem count the original edges of the polytope.
 
+### Where the proof stops
+
+The [reduction to pentagons](pentagonal-reduction.pdf) gives two sufficient local assertions. The [handoff](guide.md#what-would-settle-the-problem) states both and explains why they are still open.
+
+| What can be proved | Where to look |
+|---|---|
+| The five-sided pieces support all twenty connections with up to nine ordinary triangles and arbitrarily many already solved four-sided regions. At eleven a connection can need a geometric change. | [Forest extensions](forest-extensions.pdf#page=3) |
+| When the sites farther than two steps from the cap induce a forest, all ten two-path requests and at least nine single pairs work. A smallest failure of sufficiency would have a cyclic component in the central region of the dissection. | [Quadrangular regions](square-forests.pdf#page=16) |
+| Under the polygonal block conditions, simultaneous insertions can preserve all three pairs of ends at an untouched triangular opening. | [Pentagonal insertions](pentagonal-insertions.pdf#page=2) |
+| A prescribed pair of adjacent sides can fail in a subdisk with two interior sites. Convex projection restores the guarantee at every rim size. | [Adjacent end faces](adjacent-rim.pdf#page=2) |
+| A path moving forward from one viewpoint can cover at most 47/48 of a particular solid. One flip gives a complete walk with one backward step. | [Visibility and Hamiltonian paths](visibility.pdf#page=2) |
+
+The last two results concern extra restrictions. Every negative example there admits an unrestricted traversal. The [verification record](verification.md) separates proofs from finite computations and Lean checks.
+
 ### Which pieces can be joined through five faces?
 
 The [gluing theorem](pentagonal-gluing.pdf) supplies **all twenty noncrossing requests on five faces** at any degree-five vertex incident only with triangular facets, when the graph is five-connected and the vertices beyond two steps from a suitable center induce a forest. The mesh may depend on the requested connections. The local theorem joins trees of such pieces, with different centers, through independent degree-five sites. It also handles a triangular section where one side already has a walk.

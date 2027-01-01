@@ -1,0 +1,1596 @@
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass{amsart}
+\usepackage{amsmath,amssymb,booktabs,tikz}
+\usepackage[expansion=false]{microtype}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage[pdfusetitle,hidelinks]{hyperref}
+\hypersetup{pdftitle={Pentagonal openings with quadrangular regions in Hamiltonian tetrahedralizations},pdfauthor={Nazeeh Abdul-Hadi}}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\source}[2]{\href{https://github.com/nazeeh111/open-mathematics/blob/52d968c4dd975603535b17c999f46ca6d901a885/problems/16-hamiltonian-tetrahedralization/#1}{\emph{#2}}}
+\newcommand{\later}[2]{\href{https://github.com/nazeeh111/open-mathematics/blob/3364a7ecb4d820b76862dc5c50d70e1626c2c8a7/problems/16-hamiltonian-tetrahedralization/#1}{\emph{#2}}}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\QQ}{\mathcal Q}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\YY}{\mathcal Y}
+\newcommand{\UU}{\mathcal U}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\JJ}{\mathsf J}
+\newcommand{\SSS}{\mathsf S}
+\newcommand{\cut}{\mathbin{\vert}}
+\definecolor{greenink}{RGB}{15,98,63}
+\definecolor{redink}{RGB}{153,57,23}
+\definecolor{blueink}{RGB}{6,73,123}
+\tikzset{
+plan/.style={line cap=round,line join=round,font=\footnotesize,line width=.45pt},
+greenpoint/.style={rectangle,fill=greenink,inner sep=1.55pt},
+redpoint/.style={circle,fill=redink,inner sep=1.65pt},
+bluepoint/.style={circle,fill=blueink,inner sep=1.8pt},
+hollow/.style={circle,draw,fill=white,inner sep=1.75pt,line width=.7pt},
+rim/.style={draw=greenink,line width=1.15pt},
+arc/.style={draw=redink,line width=.9pt},
+bridge/.style={draw=blueink,line width=1pt},
+tag/.style={font=\scriptsize,inner sep=1.15pt,fill=white}}
+\title[Pentagonal openings with quadrangular regions]{Pentagonal openings with quadrangular regions
+in Hamiltonian tetrahedralizations}
+\author{Nazeeh Abdul-Hadi}
+\date{January 1, 2027}
+\subjclass[2020]{Primary 52B45, 05C45. Secondary 05C10, 52B10}
+\keywords{Hamiltonian tetrahedralization, prescribed endpoints,
+noncrossing matching, plane triangulation, convex polytope}
+
+\begin{document}
+\begin{abstract}
+A traversal of a tetrahedral mesh may enter a region twice. At five
+boundary triangles this gives ten possible single visits and ten
+noncrossing ways to prescribe two visits. We prove that a class of
+pentagonal regions admits every double visit and at least nine of
+the single visits. The table suffices to restore a four-sided
+opening with arbitrary prescribed contacts.
+
+The regions can contain quadrangular subregions already known to
+admit all eight local requests. In the capped triangulation recording
+these subregions by independent sites of degree four, we impose the
+short-cycle conditions of the pentagonal reduction and require
+the sites beyond distance two from the cap to induce a forest.
+We locate a center of a tree of pieces using the five boundary
+sides. The finite calculation uses at most seven contacts and
+three strips of at most eleven triangles each. A recursive
+extension also gives examples with arbitrarily many disjoint
+cycles beyond distance two and all twenty requests. The construction
+uses the given vertices in their original positions.
+\end{abstract}
+\maketitle
+
+\section{What must pass through an opening?}
+
+Problem~29 of the Open Problems Project~\cite{topp} asks for a
+tetrahedralization of a convex three-polytope with a Hamiltonian
+path in its face-adjacency graph. Only the original vertices may
+be used. An ordering of the tetrahedra is a \emph{traversal} if
+successive tetrahedra share a whole triangular face. When replacing
+one part of a traversal, one needs to know which faces to enter
+and leave by, and which entrances to connect to which exits.
+
+Take a vertex $o$ of the polytope and triangulate each facet
+missing $o$ on its own vertices. The triangles form a disk, called
+the \emph{far disk}. Coning them from $o$ gives a mesh. Let $D$
+be a closed subdisk bounded by a simple cycle, its \emph{rim}.
+We seek fillings of the coned region over $D$ by positive-volume
+tetrahedra, face to face, preserving the triangular face $oab$ on
+each rim edge $ab$. These faces are the \emph{ports}. Juxtaposition
+of points denotes convex hull.
+
+A \emph{request} is a nonempty noncrossing matching on a subset of
+the cyclically ordered ports. To \emph{serve} it we give a filling
+and one path in its dual per pair. The paths partition the
+tetrahedra and terminate at the cells on the paired ports. A cell
+joining two of its ports can be a whole path. A \emph{table} lists
+requests that can be served, allowing different fillings for
+different requests. A table containing every request is \emph{full}.
+
+A pentagon has ten single and ten double requests.
+Write $ij\cut kl$ for the two pairs $ij$ and $kl$. The two
+possible double requests on the same four ports are generally
+not interchangeable, as illustrated in Figure~\ref{fig:orders}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[plan,scale=.88]
+\foreach \i/\req in {0/{02},1/{01\cut23},2/{03\cut12}}{
+ \begin{scope}[xshift=\i*4.55cm]
+ \foreach \j in {0,...,4}{
+  \coordinate (p\j) at (90-\j*72:1.03);
+  \node at (90-\j*72:1.39) {$\j$};
+ }
+ \draw (126:1.273)--(54:1.273)--(-18:1.273)--(-90:1.273)--(-162:1.273)--cycle;
+ \ifcase\i
+    \draw[bridge] (p0)--(p2);
+ \or
+    \draw[bridge] (p0)--(p1);
+    \draw[arc,densely dashed] (p2)--(p3);
+ \or
+    \draw[bridge] (p0)--(p3);
+    \draw[arc,densely dashed] (p1)--(p2);
+ \fi
+ \foreach \j in {0,...,4} \fill (p\j) circle (1.6pt);
+ \node at (0,-1.85) {$\req$};
+ \end{scope}
+}
+\end{tikzpicture}
+\caption{Each segment represents a path through cells. The two
+requests on the right use the same ports. Completing them with
+the outside pairing $01\cut23$ gives two circuits in the middle
+picture and one in the last.}
+\label{fig:orders}
+\end{figure}
+
+\subsection{The local result}
+Permit some subdisks of $D$ to have been solved earlier. Each such
+subdisk has four sides and a full table, comprising six single and
+two double requests. Replace it by a \emph{square}, meaning a
+four-sided face carrying this table. The subdisks have disjoint
+interiors, and every shared side is retained. No metric condition
+on a square is intended. All other faces are ordinary triangles.
+
+We call the vertices of the resulting map \emph{sites}. Insert a
+\emph{virtual} site in every square, adjacent to its four corners.
+All sites that were already present are \emph{old}. Add a
+\emph{cap} $p$ adjacent to all five rim sites. Neither the cap
+nor the virtual sites need positions in space.
+
+\begin{definition}\label{def:class}
+Call this pentagonal disk \emph{admissible} if the resulting
+simplicial sphere satisfies both conditions below.
+\begin{enumerate}
+\item Every three-cycle is facial. Every chordless four-cycle
+has precisely one site on one side, and that site is virtual.
+\item Virtual sites are independent. Every old site has degree
+at least five.
+\end{enumerate}
+These are the hypotheses in \cite[Definition~1.2]{reduce}.
+\end{definition}
+
+\begin{theorem}\label{th:main}
+Suppose that in the augmented sphere of an admissible pentagonal
+disk the sites at distance at least three from the cap induce a
+forest. Then the disk serves every double request. At most one single
+request can fail to be served.
+\end{theorem}
+
+In particular every port has at least three available partners
+for a single visit. The theorem makes no assertion that any request must
+be absent. Its geometric content applies in the given realization
+and allows polygonal facets.
+
+A table is \emph{sufficient} in the sense of~\cite{reduce} if
+it contains every double and passes the following test. For each
+port $x$, delete $x$ from the cyclic order. Two consecutive ports
+in the remaining four-cycle may not both be missing as partners
+of $x$. Theorem~\ref{th:main} implies sufficiency. All minimal
+sufficient tables have just seventeen requests.
+
+\begin{corollary}\label{cor:cuts}
+Consider a disk of triangles with a chordless quadrangular rim, at
+least one interior site and only facial three-cycles. Run the
+reduction of~\cite[Theorem~1.3]{reduce}, including its recursive
+calls. If at every final pentagon the forest hypothesis of
+Theorem~\ref{th:main} holds, the original disk has a full table.
+\end{corollary}
+\begin{proof}
+The reduction needs only sufficient tables at those pentagons.
+Process proper subdisks first. A square in any remaining call
+then represents a full table, as required.
+\end{proof}
+
+There is also a direct use at a degree-five opening. Suppose
+$o$ is incident with exactly five facets, all triangles. The
+whole far disk has five ports, precisely those facets. If after
+solving some quadrangles it satisfies Theorem~\ref{th:main}, we
+obtain a Hamiltonian tetrahedralization with one prescribed
+end facet and at least three choices for the other. We may also
+prescribe two disjoint visits with either noncrossing pairing.
+In the latter assertion the two paths together cover all cells.
+
+\subsection{Prior work}
+Arkin, Held, Mitchell and Skiena~\cite{arkin} studied Hamiltonian
+triangulations. Coning without changes can fail at every apex
+\cite{chin,esc}. Escalona, Fabila-Monroy and Urrutia~\cite{esc}
+give an existence theorem using additional points. Vertex-only
+constructions for simple polytopes and for polytopes with their
+vertices in two planes are discussed in~\cite{notes}. The example
+in~\cite{marks} shows why a boundary prescription can obstruct a
+particular splice.
+
+For five-connected graphs the forest hypothesis was used
+in~\cite{forest}. The gluing theorem in~\cite{glue} gives
+\emph{all twenty} requests for the corresponding five-connected
+sphere, allowing a forest center different from the deleted site
+and simultaneous replacements at independent degree-five sites
+by full pentagonal disks. Our cap is fixed and the guarantee is
+weaker. The difference in hypotheses is important. We allow
+isolated degree-four sites representing solved quadrangles, the
+ones left by the reduction in~\cite{reduce}. Such sites cannot
+occur in a five-connected sphere.
+
+The five tree deletions in~\cite{five} give another way to
+organize disks with these degree-four sites. A characterization
+there gives all twenty requests in a sparse map when each local
+face permits the needed pairings. A fan obtained by grouping
+ordinary triangles need not have that property. Here we use
+only actual full quadrangles, individual triangles and local
+changes of the mesh proved possible in the given geometry.
+
+\subsection{Proof outline}
+We count the five rim edges in the branches of a tree. A suitable
+node sees at most two rim edges in each branch. At a red chord
+these two edges lead back to a smaller pentagon, sometimes with
+an exceptional terminal table. At a blue edge one needs six
+contacts. To close a ring at a blue node we allow a seventh
+contact. Only short runs of ordinary triangles require us to
+look inside these tables. Their geometry is small enough to
+test using just three necessary conditions on blocked edges.
+
+\section{Paths and changes of mesh}\label{sec:geo}
+
+A triangle has three requests, one for each pair of sides. Write
+$\TT$ for this table and $\QQ$ for a full square. When combining
+pieces, identify the ports along each shared side. Choose one
+request per piece, using each shared side twice or never. Reject
+any choice creating a circuit of paths. Read the remaining paths
+between exterior ports. We call the resulting table the
+\emph{join}. Each recorded path through a piece can be substituted
+literally by a path of cells. The resulting paths cover all the
+cells and cross each shared side only at its retained triangular
+face. In particular joins are monotone in all input tables. When
+we exhibit a table contained in the true one, it suffices to
+continue with the exhibited table alone.
+
+A useful convention concerns virtual sites. While making joins we
+may split a square temporarily into the four triangular sectors
+at its virtual site. Every resulting valid cover uses those four
+sectors in a nonempty collection of paths between square ports.
+A closed component was excluded, and the induced pairing is
+noncrossing by planarity. Replace the sectors by a solution of
+that request in the original square. This argument also works
+for several squares sharing sides.
+
+\subsection{A two-triangle operation}
+Let $E$ attach two triangles on two consecutive sides $L,R$ of a
+pentagon. The triangles share a side and leave two new exterior
+sides, again denoted by $L,R$ in the same order.
+
+\begin{lemma}\label{lem:E}
+The operation $E$ preserves sufficiency. If the missing singles
+form a matching and all doubles are served, both properties are
+preserved.
+\end{lemma}
+\begin{proof}
+We recall the calculation in~\cite{reduce}. In a double request
+at least one new side occurs. Pass straight through both triangles
+if both occur, and pass from the one used side through both
+triangles to the opposite old side otherwise. This transports the
+double to a double in the old pentagon.
+
+A single request outside $L,R$ can be served using a double
+inside and joining the old $L,R$ through the new triangles.
+A request between the new $L,R$ uses the old pair $LR$.
+A request from the new $L$ to an outside port $x$ uses the old
+pair $Rx$, and likewise with $L,R$ exchanged. Thus one may
+discard missing pairs disjoint from $\{L,R\}$ and transpose
+$L,R$ in those remaining. This preserves a matching. For
+sufficiency, partners of the new $L$ have the same cyclic order
+as partners of the old $R$ after exchanging labels. At $x$
+the only possible missing partners are $L,R$, and those two
+could not both have been absent.
+\end{proof}
+
+\subsection{Inserting omitted triangles}
+Project from $o$ to a plane strictly separating it from all other
+vertices. Every point of the far disk is the last point on its
+ray in the polytope. The inequalities of the facets missing $o$
+give this last point on every ray of the tangent cone. Thus
+projection is a straight triangulation of a convex polygon,
+possibly with extra sites on its sides. Subdisks may have
+nonconvex boundaries.
+
+An internal side of two ordinary triangles is \emph{free} when
+the projected quadrangle is strictly convex and \emph{blocked}
+otherwise. The following is the local exchange used
+in~\cite{forest,glue}.
+
+\begin{lemma}\label{lem:omit}
+Suppose paths serve a request on all but a set of ordinary
+triangles, no two omitted triangles sharing a side. If each
+omitted triangle has a free side with a visited ordinary triangle
+then the original region can serve the request.
+\end{lemma}
+\begin{proof}
+Suppose $abc$ is visited and $abd$ is omitted, with $ab$ free.
+The projected diagonals cross strictly. The point of $cd$ on
+the crossing ray is no farther from $o$ than the point of $ab$.
+Thus $cd$ hits $oab$ away from $oa,ob$. For a hit interior to
+$oab$ replace the two cones by the three tetrahedra
+\[
+                       oacd,\qquad abcd,\qquad obcd .
+\]
+To see that these fill exactly the same region, subdivide each
+cone from the hit point in its face $oab$ into three tetrahedra.
+Regrouping these six positive pieces in pairs gives the displayed
+cells, around the new edge $cd$. For a hit on $ab$, a supporting
+plane there contains $c,d$ as well. Switch the far diagonal and
+use just the first and last displayed cells. Both are positive.
+The two used faces $oac,obc$ lie on the two end cells of the
+replacement path.
+
+The visited triangle uses two sides. Its one unused side allows
+at most one exchange. All chosen pairs consequently have disjoint
+interiors. Their replacements preserve every outside port and
+every shared lateral triangle.
+\end{proof}
+
+\begin{lemma}[Angle conditions]\label{lem:angles}
+In a disk of ordinary triangles with simple boundary of length
+$b$, suppose that every interior site has degree at least five.
+Direct any tested blocked side to the endpoint where the two
+projected angles sum to at least $\pi$. Then
+\begin{enumerate}
+\item at most two sides point to any site, and two such sides
+bound a common triangle,
+\item at most $b-3$ boundary sites receive arrows, and
+\item at most $d-3$ sides point out of an interior site of
+degree $d$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+As in~\cite{glue}, the other two vertices of the projected
+quadrangle have positive angles smaller than $\pi$, so the
+direction is unique. Two incoming sides not bounding a common
+triangle exhaust at least $2\pi$ in four angles. This is
+impossible at the boundary, and in the interior there is at
+least one more positive angle. Three pairwise consecutive sides
+would require an interior link of length three. The boundary
+polygon has at least three strictly convex corners, none of
+which can receive an arrow. In the link polygon of an interior
+site an outgoing side leads to a straight or reflex corner.
+The same three-corner observation proves the last bound.
+\end{proof}
+
+\section{Centering a tree at five boundary sides}\label{sec:center}
+
+We work throughout in the augmented sphere. Color the five rim
+sites green, their neighbors at distance two from $p$ red and
+the remaining sites other than $p$ blue. Use the cyclic order
+given by the disk.
+
+\begin{lemma}\label{lem:red}
+The red sites occur once each on a simple polygon, in order
+around the greens. Every red site sees one or two consecutive
+greens. Precisely five red sites see two. The red polygon and
+the rim bound an annulus filled by triangles with one or two
+green sites.
+\end{lemma}
+\begin{proof}
+A chord between two nonconsecutive greens would produce a
+nonfacial triangle at $p$. A common red neighbor of two such
+greens would give a chordless four-cycle through $p$. Its single
+virtual site would be adjacent to $p$, which has only old
+neighbors. Hence a red site sees only consecutive greens, at
+most two. Those seeing two are exactly the third sites of the
+five triangles on rim sides, by faciality.
+
+The inside neighbors of each green form a red path with at
+least two sites since the green has degree at least five.
+These paths meet only at the just specified sites, one at each
+junction. Concatenation gives the polygon and the link triangles
+give the annulus.
+\end{proof}
+
+Call a junction at which the adjacent green changes a \emph{flag}.
+It contributes the triangle on the rim side between the two
+greens. There are exactly five flags. For each red polygon edge
+there is also one triangle above it towards its common green.
+We refer to this triangle as a \emph{leaf}. We will account for
+triangles in virtual squares before using either description.
+
+\begin{lemma}\label{lem:tree}
+Dissect the polygon by all chords between red sites. Each
+piece is a red triangle or contains one nonempty blue tree.
+In the latter case each blue edge has a red site opposite it
+in each of its two triangles.
+\end{lemma}
+\begin{proof}
+A triangle with three blue sites would give a cycle. Thus blue
+edges have two red opposites. In a piece with nonempty interior
+there is no triangle with three red sites, since that would
+cut off a triangle by a red chord or fill the entire piece.
+Every triangle has at least one blue site. Triangles sharing
+an internal edge share a blue site, and two blue sites of a
+triangle are adjacent. The triangle dual of the piece is
+connected, proving connectedness of its blue graph. Apply the
+forest hypothesis.
+\end{proof}
+
+Form a tree $T$ with nodes the red triangles and the blue sites.
+Use the blue edges. Across each red chord join the two incident
+nodes, taking the opposite blue site when the face is not a
+red triangle. The weak dual of a polygon dissection is a tree.
+Expanding each nontriangular node into its blue tree proves the
+assertion for $T$. A site opposite a blue edge has two blue
+neighbors, two red polygon neighbors and at least one green
+neighbor. It is therefore old.
+
+\subsection{Where a virtual red site can occur}
+Let $r$ be virtual with red polygon neighbors $y,z$. Its link
+has length four. All its neighbors are old.
+\begin{enumerate}
+\item With two green neighbors $a,b$, the face $yrz$ is an ear.
+The ear, flag and two leaves constitute the square on $a,y,z,b$.
+The node $yrz$ meets the rest of $T$ only across $yz$.
+\item With one green neighbor $a$, write $y,h,z$ for the
+interior path of the link. If $h$ is red, the two red triangles
+at $rh$ give adjacent nodes. Both $yh$ and $hz$ are chords.
+Indeed, if $yh$ were an outer edge then $y$ would have just
+two red neighbors, no blue neighbor and at most two green
+neighbors, contrary to its being old. Contract the pair in $T$
+to one node of degree two, representing the square on
+$a,y,h,z$.
+\item If instead $h$ is blue, the two consecutive polygon
+edges $yr,rz$ have the same blue site below and the same green
+above. Their four triangles form the square on $a,y,h,z$.
+The site $r$ disappears inside this square.
+\end{enumerate}
+The three cases in Figure~\ref{fig:virt} account for every
+virtual red site. After contraction every red chord still
+indexing an edge of $T$ has old ends.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[plan]
+\foreach \i in {0,1,2}{
+ \begin{scope}[xshift=\i*4cm]
+ \coordinate (y) at (-1.18,0);
+ \coordinate (z) at (1.18,0);
+ \coordinate (r) at (0,0);
+ \ifnum\i=0
+  \coordinate (a) at (-.95,1.03);
+  \coordinate (b) at (.95,1.03);
+  \coordinate (y) at (-1,-.78);
+  \coordinate (z) at (1,-.78);
+  \filldraw[fill=blueink!7] (a)--(b)--(z)--(y)--cycle;
+  \draw[rim] (a)--(b);
+  \draw[dashed] (a)--(r)--(b);
+  \node[greenpoint,label=above:$a$] at (a) {};
+  \node[greenpoint,label=above:$b$] at (b) {};
+  \node at (0,-1.62) {Ear};
+ \else
+  \coordinate (a) at (0,1.03);
+  \coordinate (h) at (0,-.85);
+  \filldraw[fill=blueink!7] (a)--(y)--(h)--(z)--cycle;
+  \draw[dashed] (a)--(h);
+  \node[greenpoint,label=above:$a$] at (a) {};
+  \ifnum\i=1
+    \node[redpoint,label=below:$h$] at (h) {};
+    \node at (0,-1.62) {Red pair};
+  \else
+    \node[bluepoint,label=below:$h$] at (h) {};
+    \node at (0,-1.62) {Blue sector};
+  \fi
+ \fi
+ \draw[arc] (y)--(r)--(z);
+ \node[hollow] at (r) {};
+ \ifnum\i=0 \node at (0,.32) {$r$};\else \node at (.23,.25) {$r$};\fi
+ \node[redpoint,label=left:$y$] at (y) {};
+ \node[redpoint,label=right:$z$] at (z) {};
+ \end{scope}
+}
+\end{tikzpicture}
+\caption{Each shaded region is a full square. The thick segments
+from $y$ to $z$ follow the red polygon through the virtual
+site $r$. In the middle and right pictures, $h$ is red and blue,
+respectively.}
+\label{fig:virt}
+\end{figure}
+
+\subsection{How much of the rim lies in a branch?}
+Cut $T$ at a red chord $yz$. On either side take the arc of the
+red polygon from $y$ to $z$, with both endpoints excluded in
+counting flags. The number of flags is the \emph{width} on
+that side. In terms of regions, include the leaves and flags
+above this arc but no flag at either end. At a blue edge $xw$
+the two incident triangles have red opposites $y,z$. Removing
+their interiors and their common edge separates the polygon
+into two parts with the same two red endpoints. Use the same
+width rule. This is a partition along the simple paths
+$yxz$ and $ywz$. In particular descendant arcs are subarcs of
+their ancestors' arcs. At either kind of cut the two widths sum
+to five minus the flags at the ends.
+
+\begin{lemma}\label{lem:center}
+Both widths at every cut are positive. One can choose a node
+of $T$, other than a two-green virtual ear, such that all the
+branches pointing away from it have width at most two.
+\end{lemma}
+\begin{proof}
+Width zero at a red chord would make the same green neighbor
+visible from both ends. The triangle consisting of the chord
+and that green would not be facial.
+
+For a blue edge $xw$ consider the $w$ side and induct on its
+size. A red chord or a further blue edge there contributes
+positive width by the preceding argument or by induction.
+Otherwise the remaining $\deg(w)-2$ triangles at $w$ are
+all on polygon edges. A missing flag between successive
+edges makes their common red site have degree four. If $w$
+is old there are at least three such edges, so two consecutive
+absences would give adjacent virtual sites. If $w$ is virtual
+there are two such edges, and the common site is old. In
+either case there is a flag.
+
+Direct an edge toward a side of width at least three if there
+is one. At most one direction is prescribed. Direct the edge
+of a two-green virtual ear away from the ear even if no
+direction was prescribed. Such an ear has width one. Two
+such ears cannot share a chord, since then the red polygon
+would have just four sides. A finite tree with these partial
+directions has a node with no outgoing arrow. This is the
+desired center. All further cuts away from the center also
+have width one or two by containment of arcs.
+\end{proof}
+
+\section{What can lie above a red edge?}\label{sec:red}
+We prove Theorem~\ref{th:main} by strong induction on the number
+of sites of the augmented sphere. Thus the theorem is available
+for smaller admissible pentagons with a forest. The next lemma
+is the only use of this induction.
+
+At a red edge $yz$, take its branch away from the center and
+include the annular triangles as above. If $yz$ itself is a
+polygon edge use just its leaf. In all cases there are three
+ports besides the rim sides, namely the lateral side from a
+green $a$ to $y$, the bottom side $yz$ and the lateral side from
+$z$ to a green $b$. List these three first, then the rim sides
+from $b$ back to $a$. At width zero $a=b$.
+
+Let $\PP$ consist of the inclusion-minimal sufficient pentagonal
+tables. There are fifteen, all of size seventeen
+\cite[Section~3]{reduce}. We will also use two tables $M_+,M_-$.
+Each is the join of a triangle below two branches, a leaf and
+a full square, with a flag between them. Interchanging the two
+branches exchanges the tables.
+
+\begin{lemma}\label{lem:y}
+For a red branch outside the squares already grouped in
+Section~\ref{sec:center}, its table contains a member of the
+following family, according to width.
+\[
+  \YY_0=\{\TT\},\qquad \YY_1=\{\QQ\},\qquad
+  \YY_2=\PP\cup\{M_+,M_-\}.
+\]
+In order $0,1,2,3,4$ the requests omitted by $M_+,M_-$ are
+respectively
+\[
+ \{02,03,14,12\cut34\},
+ \qquad
+ \{02,13,24,01\cut34\}.
+\]
+\end{lemma}
+\begin{proof}
+The leaf case is immediate. At a red chord of width one the
+branch has rim $a,y,z,b$. Neither $az$ nor $by$ is present
+since a triangle on $ab$ would force the flag at an excluded
+end. This chordless four-cycle cannot have a lone virtual site
+on the side containing $p$. The inside is a square.
+
+At width two the boundary is $a,y,z,b,c$ where $c$ is the
+intermediate green. There is no chord. An edge $cy$ or $cz$
+would force an end flag, $ab$ joins nonconsecutive greens and
+$az,by$ would give a red site with nonconsecutive green
+neighbors. All five sites are old. The two flags at $ac,cb$
+lie at distinct red sites inside the branch, so $c$ has at least
+two interior neighbors.
+
+We give the details of applying the pentagonal reduction
+\cite[Section~5]{reduce} to this smaller disk. Call a rim site
+\emph{low} when it has just one interior neighbor. At a low
+site $v$ with rim neighbors $u,w$ and interior neighbor $t$,
+remove $uvt,vwt$, replacing $v$ by $t$ on the rim. Reverse this
+move by $E$. Stop just before a move would produce a chord.
+
+After a successful move the newly exposed $t$ has at least two
+interior neighbors if old. If virtual it is low and must be
+processed next. Every chordless four-cycle in the current disk
+has a single virtual site inside. An exterior diagonal would
+force two triangular faces to fill the side containing $p$,
+and without a diagonal the original short-cycle hypothesis
+applies.
+
+Suppose we reach a chordless rim without low sites. Capping it
+produces an admissible pentagon. Indeed a chordless four-cycle
+through the new cap would use two nonconsecutive rim sites with
+a common inside neighbor. These two sites, their intermediate
+rim site and the common neighbor bound a quadrangle. A diagonal
+from the intermediate site would force two faces. With no
+diagonal there is a lone virtual site inside. Either way the
+intermediate site is low, a contradiction. The remaining
+conditions follow from faciality, unchanged interior degrees
+and the absence of low sites.
+
+In this new sphere every surviving original red site is still
+within distance two of the cap. It had a green neighbor on the
+initial branch rim. When a green neighbor is removed, every
+neighbor still present is then on the rim or has just been
+promoted to it. No move sends a rim site to the interior.
+Thus the new distant set is contained in the original blue
+forest. The new sphere is smaller, since the branch omitted
+at least two original greens. Induction gives a sufficient
+table, and Lemma~\ref{lem:E} restores the peels.
+
+If a chord is about to arise, the terminal calculation in
+\cite[Section~5]{reduce} applies without its final contraction.
+For clarity, number the current rim $0,1,2,3,4$, with $1$ low
+and the proposed chord from its inside neighbor $t$ to $3$.
+There are three triangles at $t$ on the arc $0,1,2,3$.
+The remaining quadrangle either has the diagonal from $t$
+to $4$, giving a wheel of five triangles, or is a full square.
+In the latter arrangement the only sites that are not low are
+$0,3$. Reversing a move at either of them by $E$ leaves just
+two missing singles, $01,24$ or $03,12$. If $1$ was just exposed
+and virtual, reversing its exposure instead restores a second
+square and gives a full table. In a wheel every site is low.
+The most recent exposure, if any, was therefore virtual, and its
+reversal gives the three triangles and one square just treated.
+Any preceding exposure was old by the priority rule. These
+small joins can be checked on the sector lists
+\[
+  u0v,\quad v1w,\quad w2s,\quad s34u,
+   \qquad\text{or}\qquad u01v,\quad v2w,\quad w34u,
+\]
+with equal letters identifying shared sides.
+
+An initial wheel is impossible since $c$ is not low. Only the
+initial three triangles with one square can still require a
+new table, including this arrangement after undoing an initial
+virtual exposure. Site $c$ is one of the two non-low sites,
+so the other is $y$ or $z$. The corresponding joins are exactly
+$M_+,M_-$, with the listed omissions.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[plan,scale=1.04]
+\foreach \i in {0,1}{
+ \begin{scope}[xshift=\i*5.75cm]
+ \coordinate (a) at (-1.6,1.3);
+ \coordinate (b) at (1.6,1.3);
+ \coordinate (c) at (0,2.15);
+ \coordinate (y) at (-1.1,-.35);
+ \coordinate (z) at (1.1,-.35);
+ \coordinate (t) at (0,.65);
+ \ifnum\i=0
+   \fill[blueink!10] (t)--(z)--(b)--(c)--cycle;
+   \draw (a)--(t)--(c);
+   \node at (.98,.99) {$\QQ$};
+   \node at (0,-1.16) {$M_+$};
+ \else
+   \fill[blueink!10] (t)--(y)--(a)--(c)--cycle;
+   \draw (b)--(t)--(c);
+   \node at (-.98,.99) {$\QQ$};
+   \node at (0,-1.16) {$M_-$};
+ \fi
+ \draw (a)--node[left] {$0$} (y)--node[below] {$1$} (z)--node[right] {$2$} (b);
+ \draw[rim] (a)--node[above left] {$4$} (c)--node[above right] {$3$} (b);
+ \draw[arc] (y)--(t)--(z);
+ \foreach \k in {a,b,c} \node[greenpoint,label=above:$\k$] at (\k) {};
+ \node[redpoint,label=below left:$y$] at (y) {};
+ \node[redpoint,label=below right:$z$] at (z) {};
+ \node[redpoint,label=below:$t$] at (t) {};
+ \end{scope}
+}
+\end{tikzpicture}
+\caption{The exceptional branches of width two. The colors mark
+adjacency in the displayed pieces. A square carries its whole
+table, with the rest of its geometry hidden.}
+\label{fig:M}
+\end{figure}
+
+\section{Reading strips at a blue site}\label{sec:strips}
+
+A \emph{strip} at a blue site $w$ follows an interval in its
+link, starting and ending at red sites $y,z$. Include the
+corresponding branches out to the green rim. Keep the first and
+last flags outside the strip. Its \emph{weight} is the number
+of triangles at $w$ in the interval, counted in the augmented
+sphere. Its width $d$ is the number of rim sides included.
+List its $4+d$ ports in the following order.
+\[
+    ay,\quad yw,\quad wz,\quad zb,\quad
+    \text{rim sides from }b\text{ back to }a.
+\]
+Call $yw,wz$ the lower contacts and $ay,zb$ the lateral contacts.
+
+To concatenate two strips around $w$, identify the adjacent lower
+contacts. Identify the adjacent lateral contacts as well, or
+place a flag triangle between them. The latter has the two
+contacts and a new rim side. Thus the width of the result is
+the sum of the widths plus the intervening flag, counted as
+zero or one. To make a ring do the same between last and first.
+All the lower contacts then disappear into the join.
+
+\begin{lemma}\label{lem:letters}
+At an old blue site the strips required by the rooted tree are
+concatenations of the following pieces, called letters.
+\begin{enumerate}
+\item A member of $\YY_i$ above one triangle, for $i=0,1,2$.
+Its width is $i$ and weight one. Write $\JJ$ for the $i=0$
+letter.
+\item A square $\SSS$ of width zero and weight two, formed by
+grouping two leaves and the two triangles below them.
+\item A branch from a blue child, of width one or two and
+weight two. Its construction is given below.
+\end{enumerate}
+A flag is mandatory between any two letters in
+$\{\JJ,\SSS\}$. At other joints we allow either choice.
+\end{lemma}
+
+\begin{proof}
+Two consecutive blue neighbors in the link would give a blue
+triangle. Hence each blue child takes two sectors at $w$.
+The remaining sectors have a red edge opposite $w$, and
+Lemma~\ref{lem:y} gives the region above it unless it lies in
+a grouped square. Two adjacent leaf sectors with no flag at
+the common site make this red site virtual. They give exactly
+the last square of Figure~\ref{fig:virt}. Consecutive missing
+flags among leaves are impossible by independence. This proves
+both the list and the mandatory flag rule.
+\end{proof}
+
+For each blue edge $xw$, call the two triangles on it the
+\emph{bridge}. The strip on the $w$ side excluding the bridge
+is an \emph{open branch}. When $w$ is old its weight is
+$\deg(w)-2\ge3$ and its width is one or two. Write $\UU_d$ for
+the families of tables for such open branches. Write $\KK_d$
+for the letters of the third kind in Lemma~\ref{lem:letters}.
+They include the bridge. Their construction depends on the
+child.
+
+\begin{enumerate}
+\item If $w$ is old and the parent $x$ is old, attach the
+two bridge triangles along the lower contacts of the open
+branch. They meet at $xw$, leaving $yx,xz$ as lower contacts.
+We call this operation \emph{closing} the branch. For three
+consecutive $\JJ$ we will sometimes include the bridge directly
+in the geometric calculation.
+\item Suppose $w$ is virtual. Its parent $x$ is old. If its
+other three neighbors are red, take two $\YY$ branches above
+two adjacent sides of the full square at $w$, with a possible
+flag between them. Two leaves require a flag since their common
+red neighbor cannot be virtual. The other two square sides
+form the lower contacts.
+
+\item Otherwise the virtual $w$ has one blue neighbor besides
+$x$, necessarily an old site $u$ opposite $x$ in the link of
+$w$. Take the open branch at $u$ and attach the full square
+along its lower contacts. The remaining two sides give the new
+lower contacts. All four triangles at $w$ have now been
+accounted for.
+\end{enumerate}
+
+At a virtual blue center with no parent we similarly place
+$\YY_i$ branches and open branches from old children around
+the square. They occupy respectively one and two sides.
+In every case we have used a virtual site's entire square, even
+when the cut in the auxiliary tree ran through it.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[plan,scale=.93]
+\foreach \i in {0,1,2}{
+ \begin{scope}[xshift=\i*4.3cm]
+ \coordinate (a) at (-1.28,1.83);
+ \coordinate (b) at (1.28,1.83);
+ \coordinate (y) at (-1.28,0);
+ \coordinate (z) at (1.28,0);
+ \coordinate (x) at (0,-.94);
+ \coordinate (u) at (0,.78);
+ \draw (y)--(a) (z)--(b);
+ \draw[rim] (a)--(b);
+ \ifnum\i=0
+   \draw[bridge] (x)--(u);
+   \node[bluepoint,label=above:$w$] at (u) {};
+   \node at (0,1.48) {$\UU_d$};
+   \node at (0,-1.81) {Ordinary bridge};
+ \else
+   \fill[blueink!10] (y)--(u)--(z)--(x)--cycle;
+   \node at (0,0) {$\QQ$};
+
+   \ifnum\i=1
+     \draw (u)--(0,1.83);
+     \node[redpoint] at (u) {};
+     \node at (-.64,1.26) {$\YY_i$};
+     \node at (.64,1.26) {$\YY_j$};
+     \node at (0,-1.81) {Two red branches};
+   \else
+     \node[bluepoint,label=above:$u$] at (u) {};
+     \node at (0,1.48) {$\UU_d$};
+     \node at (0,-1.81) {One blue grandchild};
+   \fi
+ \fi
+ \draw[arc] (y)--(u)--(z);
+ \draw[bridge] (y)--(x)--(z);
+ \node[bluepoint,label=below:$x$] at (x) {};
+ \node[redpoint,label=left:$y$] at (y) {};
+ \node[redpoint,label=right:$z$] at (z) {};
+ \end{scope}
+}
+\end{tikzpicture}
+\caption{The three ways to obtain a blue branch letter at $x$.
+The lower contacts become $yx,xz$. In the middle picture the
+two red branches have a common lateral side. A flag can also
+be inserted there. The top segments represent whole rim arcs.}
+\label{fig:bridges}
+\end{figure}
+
+\subsection{The three geometric calculations}
+At an ordinary blue site $w$ take $n=3$ or $4$ consecutive
+$\JJ$ letters. The triangles including the mandatory flags are
+\begin{align*}
+  g_i r_i r_{i+1},\quad w r_i r_{i+1}
+       &\qquad (0\le i<n),\\
+  g_{i-1}g_i r_i &\qquad (1\le i<n).
+\end{align*}
+For $n=3$ consider also a closed branch by adding $xwr_0$ and
+$xwr_n$ for an old parent $x$. These are the only configurations
+in the basic computation where we omit triangles.
+
+The listed triangles are ordinary. In particular a virtual red
+site below leaves would have been grouped into $\SSS$. The
+green sites are distinct since the internal flags follow
+successive rim sides, and $r_0,\ldots,r_n$ are distinct since
+the red polygon has at least five sites. The open strip is a
+disk bounded in order by
+\[
+      g_0,r_0,w,r_n,g_{n-1},g_{n-2},\ldots,g_1 .
+\]
+In the closed strip replace $w$ on this list by $x$. Its
+interior sites are the internal $r_i$ and, when closed, $w$.
+All have degree five.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[plan]
+\foreach \i in {0,1}{
+ \begin{scope}[xshift=\i*6cm]
+ \coordinate (w) at (0,-.65);
+ \foreach \j in {0,...,3}{
+  \coordinate (r\j) at ({(\j-1.5)*1.5},{.4+.27*\j*(3-\j)});
+ }
+ \foreach \j in {0,1,2}{
+  \coordinate (g\j) at ({(\j-1)*1.5},2.05);
+  \pgfmathtruncatemacro{\nextj}{\j+1}
+  \draw (r\j)--(g\j)--(r\nextj);
+  \draw[arc] (r\j)--(r\nextj);
+ }
+ \draw[rim] (g0)--(g2);
+ \ifnum\i=1
+  \coordinate (x) at (0,-1.58);
+  \fill[blueink!10] (r0)--(w)--(r3)--(x)--cycle;
+  \draw (r0)--(x)--(r3) (w)--(x);
+  \node[bluepoint,label=below:$x$] at (x) {};
+ \fi
+
+ \foreach \j in {0,...,3} \draw (w)--(r\j);
+ \foreach \j in {0,1,2} \node[greenpoint,label=above:$g_{\j}$] at (g\j) {};
+ \node[redpoint,label=below left:$r_0$] at (r0) {};
+ \node[redpoint,label=above:$r_1$] at (r1) {};
+ \node[redpoint,label=above:$r_2$] at (r2) {};
+ \node[redpoint,label=below right:$r_3$] at (r3) {};
+ \node[bluepoint] at (w) {};
+ \node at (.32,-.79) {$w$};
+ \end{scope}
+}
+\end{tikzpicture}
+\caption{Three ordinary letters with their two flags. The open
+strip on the left has eight triangles. The shaded bridge on the
+right brings the count to ten. Both have six ports, but the two
+lower contacts differ.}
+\label{fig:triple}
+\end{figure}
+
+\begin{lemma}\label{lem:small}
+There are families of $11$, $26$ and $16$ tables for the open
+three-letter, open four-letter and closed three-letter strips,
+respectively. Each strip in the given realization serves every
+request in some one member of the corresponding family.
+\end{lemma}
+\begin{proof}
+For a subset $A$ of the triangles, require every internal side
+incident to at least one triangle of $A$ to be blocked. Call
+$A$ feasible if these sides can be directed in compliance with
+Lemma~\ref{lem:angles}. Use the following finite procedure.
+\begin{enumerate}
+\item List every subset $O$ of at most two triangles, no two
+sharing a side. On the triangles outside $O$ compute the table
+$H_O$ by joining copies of $\TT$, leaving every side towards
+$O$ unused.
+
+\item For every feasible $A$ form
+\[
+                   \bigcup_{O\cap A=\varnothing} H_O .
+\]
+Keep just the distinct inclusion-minimal tables.
+\end{enumerate}
+For the actual strip, take $A$ to be all triangles whose
+internal sides are all blocked. This is a feasible set. Each
+omitted triangle outside $A$ has a free internal side. As no
+two omissions are adjacent the neighbor there is visited.
+Lemma~\ref{lem:omit} supplies every request in the union.
+This proves validity of the lower bounds simultaneously for
+all requests, although the omissions used for one may differ
+from those for another.
+
+There are $8,11,10$ triangles in the three cases, hence at most
+$2^{11}$ candidate sets $A$. To reproduce the counts, branch in
+the two directions on each required side, rejecting a partial
+assignment as soon as any of the three angle conditions fails.
+For $H_O$, assign one of three pairs to each surviving triangle
+and apply the join test. The counts in the statement result.
+The implementation and a second enumeration are described in
+Section~\ref{sec:verify}.
+\end{proof}
+
+\section{Closing the tree}\label{sec:check}
+
+This section describes the finite part of the proof. We specify
+the computation using families of matchings, so no geometric
+coordinates or precomputed tables are inputs.
+
+\subsection{Which prefixes have to be stored?}
+A prefix is a nonempty open sequence of letters with the intervening
+flags specified. We first keep only those with no three consecutive
+$\JJ$ letters, whether or not flags are shown. Each prefix is indexed by two kinds of data.
+\begin{enumerate}
+\item width $d\le3$ and weight $c$, replacing a weight above
+five by five,
+\item at each end, one of four types, according as the end is
+a positive-width letter, $\SSS$, a single $\JJ$ or a run
+$\JJ\JJ$.
+\end{enumerate}
+Use the longest run in this rule. The data suffice for adjoining
+a letter at the right. A third consecutive $\JJ$ is forbidden,
+and the flag rule uses only the two meeting types. The left
+type can change only by extending a lone $\JJ$ into two, detected
+by weight one and left type $\JJ$.
+
+For each possible record store just the distinct inclusion-minimal
+tables. This reduction is safe because future joins preserve
+inclusion. We mean that any actual prefix permits all requests
+in some one stored table. We do not claim that every stored table
+is attained. In particular one can replace a larger table by a
+smaller table of the same type without replacing any actual
+geometric piece.
+
+Apply the following rules until the lists no longer change.
+\begin{enumerate}
+\item Start with the letters over red branches and $\SSS$. Add
+the letters formed from two red branches and a virtual child's
+square. Use width one or two for these blue branches.
+\item For an open branch consisting of three $\JJ$ letters
+use the eleven open tables of Lemma~\ref{lem:small} in
+$\UU_2$. Attach a square below each of them to form members of
+$\KK_2$. Also put the sixteen closed tables directly in $\KK_2$.
+\item Start a prefix with any letter and extend any prefix by
+one letter, subject to the recorded constraints. Use a flag
+whenever required and test both choices when optional.
+\item Each prefix of width $d\in\{1,2\}$ and weight at least
+three supplies a table for $\UU_d$. Close this prefix by the
+two ordinary triangles or attach a square, giving letters for
+$\KK_d$. Only the resulting letters need be compared with
+those from step~2.
+\end{enumerate}
+In the last rule it is important to close ordinary prefixes by
+two triangles \emph{before} comparing them to the eleven special
+open tables. The special calculation with an ordinary bridge uses
+the sixteen closed tables instead.
+
+\begin{lemma}\label{lem:sat}
+This procedure terminates and covers the required open branches
+and blue letters. The numbers of retained tables are
+\[
+\begin{array}{c|rrrr}
+\text{Width} &0&1&2&3\\ \hline
+\text{Prefixes, summed over records}&2&37&879&6309\\
+\text{Open branches }\UU_d&&7&318&\\
+\text{Blue letters }\KK_d&&6&230&
+\end{array}
+\]
+\end{lemma}
+
+\begin{proof}
+On $s=3,4,5,6,7$ ports there are respectively $3,8,20,50,126$
+nonempty noncrossing partial matchings. At each record a change
+strictly enlarges the upward closure of the stored family in a
+finite set. The same holds for the letter and open branch families.
+
+Induct on the sizes of actual branches, then on prefix length.
+Each child contribution has smaller size than the parent branch
+before it is closed. The recipes of Section~\ref{sec:strips}
+construct every contribution from red branches and smaller blue
+branches. In a strip of width at most two a run of three
+$\JJ$ letters occupies the entire strip. Its two flags use
+the entire width, and an additional zero-width letter would
+force a further flag. Thus step~2 covers the runs excluded
+from ordinary open branches. Monotonicity proves the induction
+after reduction to minima. The displayed counts follow from the
+four rules. One can put each new table on a list of pending
+changes and join it, when removed, to the existing tables of
+the other kind. A discarded table need no longer be processed.
+\end{proof}
+
+\subsection{Centers with at most four sectors}
+There are three finite lists of joins with a specified central
+triangle or square. Use only total width five, counting the flags.
+\begin{enumerate}
+\item At a red triangle use three branches $\YY_i$ and a possible
+flag at each joint. Two zero-width branches would leave their
+common red site with just two red neighbors and at most two
+green neighbors. It would have been a virtual ear.
+
+\item At a contracted pair of red triangles use a full square
+on $a,y,h,z$ as in Figure~\ref{fig:virt}. Put positive-width
+$\YY$ branches on $yh,hz$. Allow a flag at each of $y,h,z$.
+The lateral sides of the square are $ay,az$.
+\item At a virtual blue site use a ring of $\YY_i$ and $\UU_d$
+occupying four sides of the full square, one side for each
+$\YY_i$ and two consecutive sides for each $\UU_d$. Two
+consecutive $\YY_0$ require a flag.
+\end{enumerate}
+A flag in the last list is inserted only between successive
+branches. The two sides occupied by an open branch meet at
+a blue site.
+
+\subsection{An old blue center}
+The weight of the ring is at least five. We can cut it into two
+strips as follows.
+
+\begin{lemma}\label{lem:split}
+Every such ring falls under one of these tests, where flags at
+the two cuts are included in the total width but not in the
+individual strip widths.
+\begin{enumerate}
+\item With no three consecutive $\JJ$ in cyclic order, take two
+prefixes of widths $a,b$ with following flags $f,g$, such that
+$a+f=2$ and $b+g=3$.
+\item With a longest run of three $\JJ$ take those three as
+one strip. The other is a prefix of width at most three, weight
+at least two and neither end $\JJ$.
+\item With at least four consecutive $\JJ$ take four as one
+strip. The remaining prefix has width at most two and positive
+weight.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+In the first case count a letter together with its following
+flag. Each contributes at most three, and the total is five.
+A contribution of two or three gives a cut immediately. If all
+positive contributions are one, take consecutive letters up
+to the second unit of contribution. For the join check that
+neither joint creates three consecutive $\JJ$. Both strips
+have positive width. Hence neither is a single $\JJ$ and a
+run of three can always be detected at one joint.
+
+Two distinct maximal runs of length at least three would use at
+least four internal flags and at least one more in each of the
+two intervening arcs. Each such arc contains a positive letter
+or a square $\SSS$ requiring a flag next to $\JJ$. This proves
+the second case. For four consecutive $\JJ$, three flags are
+already used. A remaining strip with another three would have
+to consist exactly of those three. It would require flags at
+both joints. Thus the remainder is again a prefix. It is
+nonempty by the weight bound.
+\end{proof}
+
+In the second and third tests use the open tables from
+Lemma~\ref{lem:small} on the designated run. In the last test
+set aside the ring of exactly five $\JJ$ letters. It has all
+five flags. We handle it directly below.
+
+\begin{table}[htbp]
+\centering
+\caption{Tests on ordered choices of tables and flags. The
+last column is the smallest size before reopening any pieces.}
+\label{tab:centers}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Center or run & Tests & Full & Least size\\
+\midrule
+Red triangle &$3\,933$&$3\,933$&20\\
+Red square &$970$&$970$&20\\
+Blue square &$365\,266$&$365\,246$&19\\
+Old blue, no run of three &$4\,163\,248$&$4\,160\,297$&19\\
+Three ordinary letters &$26\,191$&$26\,041$&18\\
+Four ordinary letters &$7\,878$&$7\,778$&19\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{lemma}\label{lem:results}
+The six tests give Table~\ref{tab:centers}. Every output contains
+all ten doubles. Four outputs in the three-letter test lose
+two singles. Each of them has a remainder of width two, with
+exactly one of the two joining flags present. Its weight is two
+and both end types are positive-width letters.
+\end{lemma}
+\begin{proof}
+Use the three lists of fixed centers and the three tests in
+Lemma~\ref{lem:split}. To make the calculation explicit, label
+the exterior ports $A,B,\ldots$ in order. Each internal label
+occurs twice. A flag between sides $s,t$ is a triangle on
+$s,t$ and its rim side. When absent, identify $s,t$ directly.
+
+For example, in the three-letter test when the flag after the
+first strip is absent and the last flag present, take the port
+lists
+\[
+               pqrkBA,\qquad trqlDC,\qquad lpE.
+\]
+Use the first strip, the second strip and a triangle respectively,
+identifying $k,t$. Equal labels $q,r$ implement the two lower
+contacts in reverse order. Other joins use the same rule with
+the appropriate rim sides in reverse order on each strip.
+For each choice retain only matching pairs of uses on shared
+sides. Trace the resulting paths, rejecting any circuit. Take
+the union of the exterior requests over these choices and
+compare with the ten doubles and ten singles. This gives the
+counts displayed. The four two-loss tables omit
+\[
+      \{04,13\},\quad \{04,12\},\quad \{04,12\},\quad \{03,12\}.
+\]
+The support of these four exceptions is checked along with
+the counts in the accompanying programs.
+\end{proof}
+
+\subsection{The ring of five leaves}
+Take a strip of four consecutive $\JJ$ and a single $\JJ$.
+Both joining flags are present. Join each of the $26$ four-letter
+tables to this last letter. The twelve requests common to all
+these products include representatives of both rotation classes
+of doubles. By selecting the starting point for the strip, any
+given double can therefore be served.
+
+Each product lacks at most two singles. When two are absent the
+set of missing singles is one of
+\[
+           \{03,14\},\qquad\{13,24\},\qquad\{03,24\}.
+\]
+If two fixed singles were impossible in the actual region, the
+pair of missing singles would have to occur for all five choices
+of starting point. Those choices produce five distinct rotations
+of the set. Indeed any nonidentity rotation generates the cyclic
+group of order five, and no set of two singles is invariant
+under that group. This contradicts the list of three. Thus at
+least nine singles can be served.
+
+\subsection{The remaining four products}
+\begin{lemma}\label{lem:repair}
+In each of the four two-loss cases of Lemma~\ref{lem:results}
+at most one single request need be lost.
+\end{lemma}
+\begin{proof}
+The record of the complementary strip is the same for all four
+products. Both its ends have positive width, its width is two
+and its weight is two. This last number is exact since we
+only cap weights at five. There are two possible forms.
+
+If the strip consists of two letters, they are both stations
+with one $\YY_1$ branch above one triangle. There is no flag
+between them. Join this actual pair to each of the eleven
+three-letter tables with the one joining flag at either joint.
+All $22$ joins are full.
+
+Otherwise the strip is a single blue branch. Write $x$ for
+the center and $w$ for the child. Move the center to $w$.
+The branch looking back to $x$ has width two. Every other
+branch at $w$ lies in the previous width-two branch. Thus
+the new center still has the required width bounds.
+If $w$ is virtual the blue square test applies. If $w$ is old
+then the branch at $x$ contributes a closed three-letter
+strip. No run at $w$ passes through this positive-width letter.
+Its complementary strip has width two, so it contains three
+consecutive $\JJ$ only if these constitute the entire strip.
+Without such a run the ordinary center test applies. In the
+remaining case join one of the sixteen closed three-letter
+tables to one of the eleven open three-letter tables with
+either position of the joining flag. Of the $352$ products,
+$344$ are full and eight miss just one single request. This
+calculation uses the same three port lists as in
+Lemma~\ref{lem:results}, or their reflections.
+\end{proof}
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+Choose the center of Lemma~\ref{lem:center}. Use
+Lemma~\ref{lem:y} on red branches, invoking the induction
+hypothesis only for strictly smaller admissible pentagons.
+Lemmas~\ref{lem:letters} and~\ref{lem:sat} give all remaining
+input tables. The fixed centers and Lemma~\ref{lem:split} exhaust
+the possibilities. Apply Lemma~\ref{lem:results}, the calculation
+for the ring of five leaves, and Lemma~\ref{lem:repair}. Every double request and all but at most
+one single request are served.
+
+All uses of an open or closed strip are confined to its
+actual subregion. Moving the center replaces
+its previous calculation completely. Thus no geometric operation
+is required to work on top of an incompatible earlier choice.
+The port joins and restoration of any virtual sectors give the
+assertion for the original coned disk.
+\end{proof}
+
+\section{When the distant graph has cycles}\label{sec:more}
+
+\subsection{A recursive test}
+The argument above does not need to inspect a blue cycle hidden
+behind a short red branch. This gives a reduction for admissible
+pentagons without a forest hypothesis.
+
+Form a smaller tree $T_0$ by using the dissection of the red
+polygon and contracting the red pairs of Figure~\ref{fig:virt}.
+Leave each piece containing blue sites as a single node, whether
+or not those sites induce a tree. Its blue graph is connected
+by the same triangle-dual argument as in Lemma~\ref{lem:tree}.
+All edges of $T_0$ correspond to red chords with old ends.
+
+\begin{lemma}\label{lem:both}
+If both widths at a red chord are at most two and both branches
+admit the tables of Lemma~\ref{lem:y}, then the disk has all
+twenty requests.
+\end{lemma}
+\begin{proof}
+The two widths are positive and sum to at least three. With
+widths $1,2$ there are two end flags. With widths $2,2$ there
+is one. Orient the drawing to put a flag at the last joint.
+
+With the label conventions of Lemma~\ref{lem:results}, the two
+joins have port lists
+\[
+\begin{array}{c|ccll}
+\text{Widths}&\text{First branch}&\text{Second branch}
+ &\multicolumn{2}{c}{\text{Flag triangles}}\\ \hline
+1,2 & pqrA&tqsDC&rtB&spE\\
+2,2 & pqrBA&rqsDC&spE&
+\end{array}
+\]
+Every one of the $17+17^2=306$ products is full. Reversal
+preserves the input families, since it interchanges $M_+,M_-$
+and preserves the definition of sufficiency.
+\end{proof}
+
+\begin{theorem}\label{th:reduce}
+Consider a smallest admissible pentagon failing to have a
+sufficient table, if one exists. Size is the number of sites in
+the augmented sphere. At every edge of $T_0$ exactly one side
+has width at least three. Direct the edge toward that side.
+There is a unique node without an outgoing arrow and its blue
+graph contains a cycle.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:y} used induction only to supply a sufficient
+table at a smaller admissible pentagon. By minimality this
+is available even when the smaller distant graph has cycles.
+Thus Lemma~\ref{lem:both} rules out an edge with two small
+widths. Two large widths are impossible. At a node the branches
+away from it count disjoint rim edges. Hence at most one of
+them has width at least three. Since a tree has one edge
+fewer than nodes there is exactly one node with no outgoing
+edge.
+
+A red sink cannot be a virtual ear, whose own width is one.
+At either other kind of red sink the fixed-center calculation
+already gives fullness. If instead the sink has an acyclic
+blue graph, expand just this node into its tree of blue sites.
+Apply Lemma~\ref{lem:center} within that tree. External red
+branches retain their original widths and are all directed
+inward. The resulting blue center has small widths in all
+branches. Any move in Lemma~\ref{lem:repair} is along a blue
+edge of this same tree. Applying the proof of
+Theorem~\ref{th:main} now gives at least nineteen requests.
+This contradicts minimality in each case.
+\end{proof}
+
+The proof gives a recursive sufficient condition as well.
+If an edge has two small sides, use those two branches.
+Otherwise, at the unique sink use all the incident branches,
+requiring the blue graph there to be acyclic if the sink is
+blue. Each width-two branch gives only the smaller pentagonal
+test in Lemma~\ref{lem:y}, unless it terminates directly.
+At a smaller test apply the same rule or any other proof of
+sufficiency. Success throughout gives at least nineteen requests
+at the original pentagon. No assumption is made about blue
+cycles discarded by the peels. In particular the existence of
+a cycle far from the current cap need not stop the recursion.
+
+\subsection{An iterated example}
+Take a sufficient table on an admissible
+pentagon with rim $a,y,z,b,c$. Extend it by putting in a vertex $x$
+joined to the six sites
+\[
+                       y,z,d,h,e,f
+\]
+in that cyclic order, including the six triangles at $x$.
+Add the eight triangles
+\[
+           zdb,\quad dht,\quad het,\quad efs,\quad fya,\quad
+           dbt,\quad ets,\quad fsa.
+\]
+Here $d,h,e,f,x,t,s$ are new. The four sectors at $h$ stand
+for a full square. The new rim is $a,s,t,b,c$. Figure~\ref{fig:frame}
+shows the change.
+
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[plan,scale=1.3]
+\coordinate (a) at (-3,.55);
+\coordinate (b) at (3,.55);
+\coordinate (c) at (0,2.15);
+\coordinate (s) at (-1.7,-2.1);
+\coordinate (t) at (1.7,-2.1);
+\coordinate (y) at (-.95,.32);
+\coordinate (z) at (.95,.32);
+\coordinate (f) at (-1.58,-.7);
+\coordinate (d) at (1.58,-.7);
+\coordinate (h) at (.84,-1.08);
+\coordinate (e) at (0,-1.28);
+\coordinate (x) at (0,-.35);
+\fill[greenink!8] (a)--(y)--(z)--(b)--(c)--cycle;
+\fill[blueink!12] (x)--(d)--(t)--(e)--cycle;
+\draw[rim] (a)--(s)--(t)--(b)--(c)--cycle;
+\draw[arc] (y)--(z)--(d)--(h)--(e)--(f)--cycle;
+\draw (a)--(y) (z)--(b) (a)--(f)--(s)--(e)--(t)--(d)--(b);
+\foreach \v in {y,z,d,e,f} \draw (x)--(\v);
+\draw[dashed] (x)--(h)--(t);
+\foreach \v in {a,b,c,s,t} \node[greenpoint] at (\v) {};
+\foreach \v in {y,z,d,e,f} \node[redpoint] at (\v) {};
+\node[bluepoint] at (x) {};
+\node[hollow] at (h) {};
+
+\foreach \v in {c,y,z} \node[above] at (\v) {$\v$};
+\foreach \v in {s,t} \node[below] at (\v) {$\v$};
+\node[left] at (a) {$a$};
+\node[right] at (b) {$b$};
+\node at (0,-.03) {$x$};
+\node at (-1.83,-.86) {$f$};
+\node at (1.83,-.86) {$d$};
+\node at (0,-1.56) {$e$};
+\node at (1.18,-1.13) {$h$};
+\node at (0,1.13) {Earlier pentagon};
+\end{tikzpicture}
+\caption{One extension. The old rim $ayzbc$ and the new rim
+$astbc$ share the arc $bca$. The quadrangle with dashed
+spokes is full. Replacing $s,t$ at the next
+step leaves the triangle $hex$ beyond distance two from
+the new cap.}
+\label{fig:frame}
+\end{figure}
+
+\begin{proposition}\label{prop:frame}
+The extended pentagon is admissible. Whenever the extension occurs
+in a far disk with the stated input tables, it has all twenty
+requests.
+\end{proposition}
+\begin{proof}
+All old rim sites lose the old cap but gain at least one neighbor.
+Of the new sites only $h$ has degree four. Its neighbors are
+$d,t,e,x$, all old in the sense of Definition~\ref{def:class}.
+The new cap also has degree five.
+
+There is no chord of the old rim on either side. A path of
+length two through the old interior between nonconsecutive
+old rim sites would give a chordless four-cycle through the
+old cap. A chordless four-cycle meeting the interiors on both
+sides of the old rim is therefore impossible. A triangle cannot
+meet both interiors. The old short cycles remain valid.
+On the added side, including the new cap, the only chordless
+four-cycle is $d,t,e,x$ and all triangles are facial. For a
+short check, take the neighbor sets from the fourteen listed
+triangles and the five cap triangles. On each edge every common
+neighbor completes a listed triangle. For nonedges the only
+pairs having two nonadjacent common neighbors are $de$ and $tx$.
+
+The original disk forms a width-two red branch above $yz$
+with no end flags. The remaining strip at $x$ is
+$\JJ,\SSS,\JJ,\JJ$ with its three intervening flags.
+The successive joins of these four letters give a table on
+seven contacts of size $64$. To check the final join, put
+each of the fifteen tables of $\PP$ above one triangle to
+give a strip on six contacts. Take these six contacts in order
+$pqrkBA$ and the seven contacts of the other strip in order
+$krqpEDC$. Each of the fifteen joins is full. This calculation
+uses only the displayed triangles and the one full square.
+\end{proof}
+
+\begin{corollary}\label{cor:infinite}
+For every integer $k\ge0$ there are simplicial convex polytopes
+on $12+7k$ vertices with a specified degree-five apex at which
+all twenty requests are served, in every realization. They have
+$k$ vertices of degree four. Outside distance two of the apex
+there are at least $\lfloor k/2\rfloor$ vertex-disjoint triangles.
+The diameters are at least $2+\lfloor k/6\rfloor$.
+\end{corollary}
+\begin{proof}
+Start with the icosahedral sphere with the open star of one
+vertex removed. Its inside consists of the ring of five
+$\JJ$ letters. All twenty requests are available, either
+by~\cite{glue} or by the extra direct check described below.
+Apply Proposition~\ref{prop:frame} successively, with the
+vertices of degree four retained as actual vertices. Their
+four sectors give full tables by the four-wheel lemma
+\cite[Lemma~2.1]{reduce}.
+
+Keep five positions on the rim numbered modulo five. At a step
+starting at position $i$, replace $y,z$ in positions $i,i+1$
+by $s,t$. Repeat the starting positions
+\[
+                            0,0,2,2,4,4 .
+\]
+For each consecutive pair of steps with the same starting position
+the first creates the triangle $h,e,x$. Its only neighbors on
+the new rim lie in $\{s,t\}$. Both are removed from the rim
+at the next step. No later step connects the triangle to a
+rim vertex. This proves the cycle count after capping. In
+each six steps every rim position is replaced. The initial
+rim and the rims after every six steps are pairwise disjoint
+and each separates the opposite icosahedral vertex from the
+final cap. This gives the distance bound.
+
+The final capped triangulation is a simple triangulated sphere,
+hence realizable by a convex three-polytope by Steinitz's
+theorem~\cite{ziegler}. Its triangular faces, including the
+five at the cap, are fixed by the triangulation. Apply the
+construction inside its actual far disk from the innermost
+region outwards. The proof uses neither a chosen embedding of
+an intermediate cap nor a change of coordinates.
+\end{proof}
+
+\section{Verification and limitations}\label{sec:verify}
+
+The finite calculations are part of the proof. The accompanying
+files~\cite{data} contain a C++17 checker taking no input and a
+separate enumeration. A request is a string of sorted pairs in
+order of first entry. For example $03\cut12$ is written
+\texttt{0312}. Enumerate matchings by taking the first unused
+port, either leaving it free or pairing it with each possible
+partner, rejecting crossings. In lexicographic order the empty
+word has index zero. It is used only for optional identifications.
+A set of requests on at most seven ports fits in $127$ bits.
+
+The primary checker \texttt{verify.cpp} generates all tables
+from triangles and full squares. It tests the $2^{10}$ choices
+of singles with all doubles present, recovering $51$ sufficient
+tables and the fifteen minima. The join calculation follows
+path ends. Adding a pair between two ends of one path is
+rejected, and after the join no path may end at an internal
+label. The checker computes the three strip families, saturates
+the prefix lists, verifies Table~\ref{tab:centers}, checks the
+rotations and the change of center, and verifies the $306$
+red chord joins.
+
+For a second calculation, \texttt{small\_check.py} lists paths
+by two-coloring the vertices. A side is used when its endpoints
+have different colors. A monochromatic triangle is omitted.
+Every legal pattern occurs, since its used sides meet each
+triangle evenly and thus meet every cycle evenly. To recover
+the coloring, take parity along any path from one fixed vertex.
+The second angle test enumerates the admissible sets of incoming
+arrows at each vertex and checks edge consistency. As an
+additional check, direct application to the full ring of five
+$\JJ$ letters gives all twenty requests with at most two
+omissions.
+
+The independently written \texttt{width.mjs} processes strips
+in increasing order of width. It reproduces the family sizes,
+the six rows and the change-of-center count. The small joins
+at that change are checked directly in \texttt{move.py}.
+The script \texttt{frame.py} verifies the extension from every
+minimal sufficient input, checks all short cycles of the added
+piece, and tests the explicit construction through $24$ steps.
+The proof for arbitrary length is the induction above. These
+are reproducible program checks. The geometric lemmas and the
+completeness of the decompositions are mathematical arguments,
+and the result has not been formalized in a proof assistant.
+
+Theorem~\ref{th:reduce} still leaves the case of
+a connected blue graph with several cycles and no red chord
+at all. The strip proof depends on separating each blue branch
+from its parent. An edge on a blue cycle need not separate a
+branch. We have neither proved sufficiency for such a general
+central piece nor excluded meshes outside the construction.
+The additional local test for general polygonal facets
+in~\cite{reduce} is also not settled by this result. The
+unrestricted question of Problem~29 remains open here.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi selected the problem, developed the research
+framework, directed the investigation and specified the requirements
+for exact geometry, verification and publication. OpenAI Codex
+developed the proofs, examples, finite calculations, verification
+programs, figures and manuscript. The independent enumerations
+were performed within the project.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{five}
+N.~Abdul-Hadi, \later{five-trees.pdf}{Five tree deletions and prescribed
+paths in a pentagonal disk}, companion preprint, Open Mathematics (2027).
+
+\bibitem{forest}
+N.~Abdul-Hadi, \source{blue-forests.pdf}{Hamiltonian
+tetrahedralizations of five-connected polytopes with a forest
+outside a two-step neighborhood}, companion preprint,
+Open Mathematics (2027).
+
+\bibitem{marks}
+N.~Abdul-Hadi, \source{marked-contacts.pdf}{Marked contacts in
+Hamiltonian tetrahedralizations of convex three-polytopes},
+companion preprint, Open Mathematics (2026).
+
+\bibitem{reduce}
+N.~Abdul-Hadi, \source{pentagonal-reduction.pdf}{Pentagonal openings
+and Hamiltonian tetrahedralizations of convex three-polytopes},
+companion preprint, Open Mathematics (2027).
+
+\bibitem{glue}
+N.~Abdul-Hadi, \later{pentagonal-gluing.pdf}{Prescribed pairs and
+pentagonal gluing in Hamiltonian tetrahedralizations}, companion
+preprint, Open Mathematics (2027).
+
+\bibitem{arkin}
+E.~M. Arkin, M.~Held, J.~S.~B. Mitchell and S.~S. Skiena,
+\href{https://doi.org/10.1007/BF01782475}{\emph{Hamiltonian
+triangulations for fast rendering}}, The Visual Computer
+\textbf{12} (1996), 429--444.
+
+\bibitem{chin}
+F.~Chin, Q.-H. Ding and C.~A. Wang,
+\href{https://www.aporc.org/LNOR/5/ISORA2005F16.pdf}{\emph{On
+Hamiltonian tetrahedralizations of convex polyhedra}},
+Operations Research and Its Applications, Lecture Notes in
+Operations Research \textbf{5} (2005), 206--216.
+
+\bibitem{esc}
+F.~Escalona, R.~Fabila-Monroy and J.~Urrutia,
+\href{https://arxiv.org/abs/1210.5484}{\emph{Hamiltonian
+tetrahedralizations with Steiner points}}, Bol. Soc. Mat. Mex.
+\textbf{23} (2017), 537--547.
+
+\bibitem{notes}
+Open Mathematics, \emph{Hamiltonian tetrahedralizations},
+Research Problem~16, notes on
+\source{simple/README.md}{simple polytopes},
+\source{two-plane-join.md}{vertices on two planes} and
+\source{gluing/seam.md}{a marked seam} (2026).
+
+\bibitem{data}
+Open Mathematics,
+\href{https://github.com/nazeeh111/open-mathematics/tree/main/problems/16-hamiltonian-tetrahedralization/square-forests}{\emph{Verification
+materials for this article}}, Research Problem~16, directory
+\texttt{square-forests} (2027).
+
+\bibitem{topp}
+The Open Problems Project,
+\href{https://topp.openproblem.net/p29}{\emph{Hamiltonian
+tetrahedralizations}}, Problem~29, accessed January 1, 2027.
+
+\bibitem{ziegler}
+G.~M. Ziegler, \href{https://doi.org/10.1007/978-1-4613-8431-1}{\emph{Lectures
+on Polytopes}}, Graduate Texts in Mathematics \textbf{152},
+Springer, New York (1995).
+\end{thebibliography}
+\end{document}

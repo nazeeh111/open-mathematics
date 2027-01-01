@@ -24,7 +24,7 @@ cmp nonagon.tex "$out/nonagon.tex"
 )
 ~~~
 
-For this release, each source and each extracted archive was built separately using pdfLaTeX in TeX Live 2026. Both builds gave identical PDF bytes on that installation. The final logs had no warnings, missing characters or overfull or underfull boxes. Font embedding was checked and each page was inspected after rendering. Other installations can change PDF bytes. The [SHA-256 list](illustrated.sha256) covers the 67 PDFs, sources, archives, their companion directories, the guide figures and the new Lean sources and replay programs. From this directory run `shasum -a 256 -c illustrated.sha256`.
+For this release, each source and each extracted archive was built separately using pdfLaTeX in TeX Live 2026. Both builds gave identical PDF bytes on that installation. The final logs had no warnings, missing characters or overfull or underfull boxes. Font embedding was checked and each page was inspected after rendering. Other installations can change PDF bytes. The [SHA-256 list](illustrated.sha256) covers the 72 PDFs, sources, archives, their companion directories, the guide figures and the new Lean sources and replay programs. From this directory run `shasum -a 256 -c illustrated.sha256`.
 
 | Paper | Pages | Figures | Reproduction instructions |
 | --- | ---: | ---: | --- |
@@ -95,7 +95,12 @@ For this release, each source and each extracted archive was built separately us
 | [one-retained](one-retained.pdf) | 21 | 8 | [one-retained](one-retained/) |
 | [five-trees](five-trees.pdf) | 15 | 5 | [five-trees](five-trees/) |
 | [pentagonal-gluing](pentagonal-gluing.pdf) | 33 | 7 | [pentagonal-gluing](pentagonal-gluing/) |
-| **Total** | **1291** | **391** | |
+| [pentagonal-insertions](pentagonal-insertions.pdf) | 22 | 5 | [pentagonal-insertions](pentagonal-insertions/) |
+| [adjacent-rim](adjacent-rim.pdf) | 15 | 4 | [adjacent-rim](adjacent-rim/) |
+| [square-forests](square-forests.pdf) | 20 | 6 | [square-forests](square-forests/) |
+| [forest-extensions](forest-extensions.pdf) | 28 | 9 | [forest-extensions](forest-extensions/) |
+| [visibility](visibility.pdf) | 10 | 3 | [visibility](visibility/) |
+| **Total** | **1386** | **418** | |
 
 ## Which computations enter a proof?
 
@@ -222,6 +227,16 @@ The [gluing replay](pentagonal-gluing/) compares path matching with a second imp
 The [five tree checks](five-trees/) verify 250 orders of fan additions. The [integer hull](five-trees/tube.py) has fourteen facets. Each of the 64 triangulations at the fixed apex gives fifteen cells and sixfold volume 1,832.
 
 The [retention checks](one-retained/) use two coordinate constructions at each of three sizes. For 137 vertices the two realizations have 1,727 and 1,875 minimizing meshes with the specified cell retained. In the second realization the [walk omitting the cell](one-retained/erase.py) has 297 cells. These are conditions on one exit face. All of the examples have a traversal with free ends.
+
+## Five-sided openings and the visibility test
+
+The [forest extension](forest-extensions/) census regenerated 150,484 instances across eight parameter choices. They include repetitions. Every instance passed all twenty direct requests. Section 8 of the paper proves why those cases suffice for the bound of nine ordinary triangles, independent of the number of quadrangles. The [checker for the first lost request](forest-extensions/example.py) verifies both a flip and a change of diagonal on a true quadrilateral facet in two different realizations. Independent review included the bounded reduction, a separate small enumeration and the coloring and geometry checks.
+
+For [quadrangular regions](square-forests/), two implementations reproduce the strip and center counts, including the change of center for the four exceptional products. [Pentagonal insertions](pentagonal-insertions/) uses a separate recurrence. It recovered 1,921 minimal sector tables and verified all 152 transitions of the 81-vertex example.
+
+The [adjacent end-face checker](adjacent-rim/check.py) enumerated 21 fillings of the eight-sided patch and 49 of the ten-sided patch. None works at the specified corner. It also checked the surrounding traversals. The obstruction applies to a visit with fixed ends.
+
+The [visibility searches](visibility/) use two different geometric tests for compatible pairs and two constructions of the viewpoint regions. The 25 length rows, including maximum volumes, and the four equality orders agreed. The 226,312,825 ordered lists include candidates that may fail to extend to a mesh. This is valid for the upper bound. The separate [positive check](visibility/example.py) verifies that all four maximizing lists extend. [The deformation check](visibility/limit.py) tests polynomial signs on the whole interval. Lean treats one positive order. It does not certify the negative search.
 
 ## Review and limits
 
