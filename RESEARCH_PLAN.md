@@ -1080,11 +1080,13 @@ The paper leaves IDs 0, 1, 2, 3, 4, 5, 7, 9 and 10 undecided. A [separate report
 <a id="hadwiger-nelson"></a>
 ## Hadwiger–Nelson · The chromatic number of the Euclidean plane
 
-The problem is open. [OpenAI, family 158](https://github.com/openai/math/blob/main/lean/docs/158.md) rules out five colours, and the classical hexagonal construction uses seven. A six-colouring of the entire plane or a finite unit-distance graph of chromatic number seven would decide the problem.
+The answer is **seven**. [OpenAI, family 158](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/lean/docs/158.md) gives a proper Borel seven-colouring and proves that every assignment of six colours to the plane has a monochromatic pair at distance exactly one.
 
-[**Six-colourings of unit-distance graphs in the plane**](problems/hadwiger-nelson/unit-circles.pdf). Every unit-distance graph on at most [11,160 vertices](problems/hadwiger-nelson/points.md) or with at most [315,528 edges](problems/hadwiger-nelson/star.md) is six-colourable. In the equivalent [open-set formulation](problems/hadwiger-nelson/regular.md), a six-colouring requires a [two-label circular boundary](problems/hadwiger-nelson/necessity.md) at a point of multiplicity at least four.
+[**Seven colours in the plane and a sharp bound for the auxiliary orbits**](problems/hadwiger-nelson/seven.pdf) explains the two obstructions and classifies the 22 possible sizes of the auxiliary orbits. The largest has 420 directed edges. [Upper bound](problems/hadwiger-nelson/lean/Darts.lean) and [equality example](problems/hadwiger-nelson/lean/Sharp.lean) in Lean 4.
 
-[LaTeX source](problems/hadwiger-nelson/unit-circles.tex) · [Certificates](problems/hadwiger-nelson/checks/) · [Partial Lean formalization](problems/hadwiger-nelson/lean/) · [Sources](problems/hadwiger-nelson/audit.md)
+[**Six-colourings of unit-distance graphs in the plane**](problems/hadwiger-nelson/unit-circles.pdf) proves six-colourability through [11,160 vertices](problems/hadwiger-nelson/points.md) or [315,528 edges](problems/hadwiger-nelson/star.md). Compactness gives a finite obstruction. Finding explicit coordinates is a separate computational problem.
+
+[Research notes](problems/hadwiger-nelson/) · [Verification](problems/hadwiger-nelson/formal/) · [Certificates](problems/hadwiger-nelson/checks/) · [Sources](problems/hadwiger-nelson/audit.md)
 
 <a id="balan-wang"></a>
 

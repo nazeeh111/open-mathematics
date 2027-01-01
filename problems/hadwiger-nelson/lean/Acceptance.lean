@@ -1,3 +1,10 @@
+import DiscreteCurvature
+import Darts
+import Sharp
+import Examples
+import Sheets
+import Triangular
+import FiniteWitness
 import Proportions
 import PathCut
 import Slots
@@ -68,3 +75,34 @@ example : ∃ f : Set.range (pos 5 42) → Fin 5,
 #print axioms PlaneSix.Residue.realEleven
 #print axioms PlaneSix.Residue.realFive
 #print axioms PlaneSix.Residue.from_congruences
+
+example : ∃ c : ℝ × ℝ → Fin 7, ∀ x y : ℝ × ℝ,
+    (x.1-y.1)^2+(x.2-y.2)^2=1 → c x ≠ c y :=
+  Triangular.seven
+
+example (R : (ℝ × ℝ) → (ℝ × ℝ) → Prop)
+    (h : ∀ c : ℝ × ℝ → Fin 6, ∃ x y, R x y ∧ c x = c y) :
+    ∃ V : Finset (ℝ × ℝ), ∀ c : (↥V) → Fin 6,
+      ∃ x y : (↥V), R x.val y.val ∧ c x = c y :=
+  finite_witness R (by decide : 0 < 6) h
+
+#print axioms PlaneSix.Triangular.cover
+#print axioms PlaneSix.Triangular.proper
+#print axioms PlaneSix.Triangular.seven
+#print axioms PlaneSix.finite_witness
+
+open Function in
+example {D : Type*} (r s : D → D) (hr : ∀ i, r^[10] i = i)
+    (hs : Involutive s) (ht : ∀ i, (r ∘ s)^[3] i = i)
+    (sep : ∀ i, r^[5] i = i ∨ r^[5] (s i) = s i) (a : D) :
+    ∃ V : Finset D, V.card ≤ 420 ∧ ∀ b,
+      b ∈ V ↔ Relation.ReflTransGen (fun x y => y = r x ∨ y = s x) a b :=
+  Darts.orbit_bound r s hr hs ht sep a
+
+#print axioms PlaneSix.DiscreteCurvature.Triangulation.Height.depth
+#print axioms PlaneSix.Darts.euler
+#print axioms PlaneSix.Darts.orbit_bound
+#print axioms PlaneSix.Darts.divides_sheet_count
+#print axioms PlaneSix.Darts.size_gap
+#print axioms PlaneSix.Sharp.sharp
+#print axioms PlaneSix.Examples.all_attained

@@ -34,9 +34,12 @@ def saved(name):
 
 def basic():
     for name in ("compass", "band", "sectors", "switches", "arms",
-                 "wave", "walk", "propagate", "residue"):
+                 "wave", "walk", "propagate", "residue", "orbit", "sizes"):
         require(json.loads(replay(name)) == saved(name), name)
         print("Matched", name, flush=True)
+    require(replay("sharp") == (HERE.parent/"lean/Sharp.lean").read_text().strip(), "Sharp.lean")
+    require(replay("examples") == (HERE.parent/"lean/Examples.lean").read_text().strip(), "Examples.lean")
+    print("Matched the witness tables for all 22 orbit sizes", flush=True)
     print(replay("crosscheck"), flush=True)
 
 
@@ -78,6 +81,7 @@ def moving():
 
 def javascript():
     print(execute("node", "explorer.mjs"), flush=True)
+    print(execute("node", "orbit.mjs"), flush=True)
     for file in ("star-audit.mjs","point-audit.mjs"):
         print("Second arithmetic replay", execute("node", file), flush=True)
 

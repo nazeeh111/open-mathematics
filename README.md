@@ -8,11 +8,11 @@ Public repository for open research in mathematics.
 
 When is a 100-unit question cheaper than a one-unit question? [Try the six switches](https://nazeeh111.github.io/research/decision-tree-learning/guards/) or [read the proof](problems/23-decision-tree-learning/gate-rank/guards.pdf). A new learner handles hidden groups of tests that share inputs. The full monotone problem remains open.
 
-## [Six-colourings of unit-distance graphs in the plane](problems/hadwiger-nelson/)
+## [Seven colours in the plane and a sharp bound for the auxiliary orbits](problems/hadwiger-nelson/)
 
-Every unit-distance graph in the Euclidean plane with at most 11,160 vertices or at most 315,528 edges is six-colourable. The preprint also gives a necessary condition on circular colour boundaries. The choice between six and seven for the whole plane remains open.
+[OpenAI’s proof of the Hadwiger–Nelson theorem](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-chromatic-number-of-the-Euclidean-plane-is-seven-December-9-2026/paper.pdf) applies to arbitrary colourings. We classify all 22 possible orbit sizes in the curvature argument. The two largest are 420 and 240. A separate preprint proves that every finite unit-distance graph requiring seven colours has at least 11,161 vertices and 315,529 edges.
 
-[Preprint](problems/hadwiger-nelson/unit-circles.pdf) · [LaTeX source](problems/hadwiger-nelson/unit-circles.tex) · [Certificates](problems/hadwiger-nelson/checks/) · [Lean 4](problems/hadwiger-nelson/lean/)
+[Paper](problems/hadwiger-nelson/seven.pdf) · [Finite bounds](problems/hadwiger-nelson/unit-circles.pdf) · [Lean 4](problems/hadwiger-nelson/formal/) · [Interactive figure](problems/hadwiger-nelson/orbit.html)
 
 ## Research queue
 

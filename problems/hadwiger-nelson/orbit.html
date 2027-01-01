@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>An orbit of 420 directed edges</title>
+<style>
+:root { color-scheme:light; --ink:#111; --paper:#fff; --hair:#999; --grey:#444 }
+* {box-sizing:border-box}
+body {margin:0; color:var(--ink); background:var(--paper);
+  font:18px/1.48 "Latin Modern Roman","Computer Modern",Georgia,"Times New Roman",serif}
+main {max-width:908px; margin:auto; padding:38px 34px 56px}
+header {text-align:center; margin:0 auto 20px; max-width:720px}
+h1,h2,p,figure {margin:0}
+h1 {font-size:clamp(27px,4vw,35px); font-weight:400; line-height:1.23}
+header p {margin:14px auto 0; max-width:655px}
+h2 {font-size:23px; margin:26px 0 10px; line-height:1.25}
+p+p {margin-top:11px}
+a {color:inherit;text-underline-offset:3px}
+.drawings {display:grid; grid-template-columns:1.16fr 1fr; gap:0 16px; align-items:center}
+.drawings div {min-width:0; text-align:center}
+svg {width:100%; height:auto; display:block; overflow:visible; font-family:inherit}
+#globe {max-width:363px; margin:auto}
+#link {max-width:334px; margin:auto}
+small,footer {font-size:15px}
+figcaption,.key,.controls,.math,.item,.row,.note {font-size:16px}
+.caption {text-align:center; margin:4px 0 7px}
+.key {display:flex; justify-content:center; gap:4px 24px; flex-wrap:wrap; margin:12px 0 6px}
+.key span {white-space:nowrap;display:flex;align-items:center;gap:7px}
+.key i {width:9px; height:9px; border:1.6px solid #111; border-radius:50%}
+.key .solid {background:#111; width:7px; height:7px}
+.key .dash {border:0; width:19px; height:0; border-top:2px dashed #333; border-radius:0}
+.key .patch {border:0; width:17px; height:11px; border-radius:0; background:#d0d0d0}
+.controls {display:flex;justify-content:center;gap:6px 10px;flex-wrap:wrap; margin:15px 0}
+button,input {font:inherit; color:inherit; accent-color:#111}
+button {line-height:1.2;padding:7px 12px; border-radius:0; border:1px solid #888; background:#fff; cursor:pointer}
+button:enabled:hover {background:#eee}
+button:disabled {opacity:.48;cursor:default}
+:focus-visible {outline:2px solid #111;outline-offset:3px}
+output,.math,.item {font-variant-numeric:tabular-nums}
+.item {text-align:center; min-height:4.65em; padding:10px 6px; border-block:1px solid var(--hair)}
+.item p+p {margin-top:2px}
+.item b {font-size:17px}
+sub,sup {line-height:0}
+figcaption {margin:12px 0 0}
+.math {font-size:20px;text-align:center; margin:13px 0; overflow-wrap:anywhere}
+.bound {border-block:1px solid var(--hair); margin:18px 0; padding:14px 0}
+.row {display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
+.row input {flex:1; min-width:128px; height:28px}
+.row label {white-space:nowrap; min-width:122px}
+#conclusion {text-align:center}
+#sizeDetail {text-align:center; line-height:1.36}
+.choices {display:flex;flex-wrap:wrap;justify-content:center;gap:2px;margin:11px 0}
+.choices button {padding:7px 10px;min-width:44px;border:1px solid transparent;font-variant-numeric:tabular-nums}
+.choices button[aria-pressed=true] {font-weight:bold; border-color:currentColor}
+.note {margin-top:12px}
+footer {border-top:1px solid var(--hair); margin-top:22px; padding-top:12px}
+@media(max-width:660px) {
+  main {padding:24px 18px 44px}body {font-size:17px}
+  .drawings {grid-template-columns:1fr 1fr;gap:10px}
+  .key {gap:5px 16px}.controls {gap:6px}.controls button{flex:auto}
+  .item {min-height:0}.math{font-size:18px}
+  .row input {order:1;flex-basis:100%}
+}
+@media(max-width:530px) {
+  .drawings {grid-template-columns:1fr;gap:5px}
+  #globe {max-width:255px}
+  #link {max-width:270px}
+  .key {margin:8px 0 0; font-size:15px}
+}
+@media(pointer:coarse) {button,input[type=range] {min-height:44px}}
+@media print {.controls,.row{display:none} main{padding:0} figure, .bound {break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>An orbit of 420 directed edges</h1>
+<p>One case of the proof that six colours fail in the plane would produce an infinite orbit. The local rules force every orbit to be finite. Here is the largest possible example.</p>
+</header>
+<figure>
+<div class="drawings">
+<div><svg id="globe" viewBox="0 0 360 360" role="img" aria-label="Triangulated truncated dodecahedron and selected directed edge"></svg>
+<div class="caption"><i>(a)</i> The triangulated sphere</div></div>
+<div><svg id="link" viewBox="0 0 340 340" role="img" aria-label="The cyclic order around the initial vertex"></svg>
+<div class="caption" id="linkCaption"></div></div>
+</div>
+<div class="key"><span><i class="solid"></i>Ordinary vertex</span><span><i></i>Centre</span><span><i class="dash"></i>Next turn</span><span><i class="patch"></i>Selected face</span></div>
+<div class="controls" aria-label="Moves on directed edges">
+<button id="turn">Turn <i>r</i></button>
+<button id="reverse">Reverse <i>s</i></button>
+<button id="face">Follow face <i>rs</i></button>
+<button id="five">Five turns <i>r</i><sup>5</sup></button>
+<button id="back" disabled>Undo</button>
+<button id="start">Start over</button>
+</div>
+<div class="item" role="status" aria-live="polite">
+<p id="current"></p>
+<p id="statement"></p>
+</div>
+<figcaption><b>Figure 1.</b> The arrow marks an oriented edge, also called a dart. A turn moves its tip to the next neighbour. Reversal exchanges its two ends. Reverse and then turn to follow the shaded triangular face. Three such steps return to the starting dart.</figcaption>
+</figure>
+<h2>1. Why one end has period five</h2>
+<p>Each open circle is the centre of a decagon. Its ten neighbours are ordinary vertices. Every ordinary vertex has five neighbours. Try five turns, reverse the edge, then try five turns again. At least one end must return, since no edge joins two centres.</p>
+<p>At an ordinary vertex the neighbours form a pentagon. Consecutive neighbours are adjacent, so at most two of the five can be centres. Let <i>a</i> darts start at ordinary vertices and <i>b</i> at centres. Reversing the latter gives <i>b</i> darts among the first <i>a</i>. Counting five positions at a time gives</p>
+<div class="math">5<i>b</i> ≤ 2<i>a</i>, &emsp; <i>a</i> ≥ 5<i>n</i>/7, &emsp; <i>n</i> = <i>a</i> + <i>b</i>.</div>
+<h2>2. Why the count stops at 420</h2>
+<p>The <a href="seven.pdf#page=5">shortest-path argument</a> first proves finiteness. Now count the cycles of turns, reversals and face steps. Their sum is at most <i>n</i> + 2 by the Euler inequality. The periods also give a lower bound for that sum.</p>
+<div class="bound">
+<div class="row">
+<label for="size">Darts <i>n</i> = <output id="sizeOut" for="size">420</output></label>
+<input type="range" min="1" max="840" value="420" id="size" aria-describedby="sizeDetail">
+<button id="gap">360</button>
+<button id="max">420</button>
+<button id="more">421</button>
+</div>
+<div class="math" id="sum"></div>
+<p id="conclusion" role="status" aria-live="polite"></p>
+<p id="sizeDetail" class="note"></p>
+</div>
+<p>In order, the three lower bounds are (<i>n</i> + <i>a</i>)/10, <i>n</i>/2 and <i>n</i>/3. The calculation above rounds each up to a whole cycle. Even before rounding, their sum is at least <i>n</i> + <i>n</i>/210. Hence <i>n</i>/210 ≤ 2. The sphere in Figure 1 attains equality with 72 vertices, 210 edges and 140 triangles.</p>
+<h2>3. Why some smaller sizes fail</h2>
+<p>Follow each turn and reversal simultaneously on an icosahedron with 60 darts. Each dart there has the same number <i>k</i> of lifts. The combined orbit has 60<i>k</i> elements, a multiple of the original size. The 420 bound gives <i>k</i> ≤ 7. Counting centres over triangular faces and their corners leaves <i>k</i> = 1, 2, 4 or 7. Shorter periods account for a further restriction.</p>
+<p>The <a href="seven.pdf#page=9">classification in Section 6</a> leaves exactly 22 sizes. Choose a size to check its cycle count above.</p>
+<div id="possible" class="choices" aria-label="All attainable sizes"></div>
+<p class="note">These 420 darts belong to the auxiliary surface. The existence of a finite seven-chromatic unit-distance graph follows separately by compactness. The labels <i>C</i> and <i>N</i> index vertices as in Section 5 of the paper. Dart numbers follow the Lean certificate, starting at zero.</p>
+<footer><a href="seven.pdf">Paper</a> &nbsp;·&nbsp; <a href="lean/Sharp.lean">Lean certificate</a> &nbsp;·&nbsp; <a href="circles.html">Two-circle figures</a> &nbsp;·&nbsp; <a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-chromatic-number-of-the-Euclidean-plane-is-seven-December-9-2026/paper.pdf">Original proof by OpenAI</a></footer>
+</main>
+<script>
+'use strict';
+function makeSurface(){
+  const plus=(a,b)=>a.map((v,i)=>v+b[i]), scale=(a,k)=>a.map(v=>v*k);
+  const dot=(a,b)=>a.reduce((q,v,i)=>q+v*b[i],0);
+  const normal=a=>scale(a,1/Math.sqrt(dot(a,a)));
+  const cross=([x,y,z],[a,b,c])=>[y*c-z*b,z*a-x*c,x*b-y*a];
+  const rot=([i,j,k])=>[[i,j,k],[j,k,i],[k,i,j]];
+  const A=i=>1+(i+5)%5, B=i=>6+(i+5)%5;
+  const xyz=[[0,0,1]], ico=[], arcs=[], leftBase=new Map();
+  const key=(i,j)=>i*100+j;
+  const labels=Array.from({length:12},(_,i)=>['C',String(i)]);
+  for(let j=0;j<2;j++) for(let i=0;i<5;i++){
+    const t=(i+j/2)*2*Math.PI/5;
+    xyz.push(normal([2*Math.cos(t),2*Math.sin(t),1-2*j]));
+  }
+  xyz.push([0,0,-1]);
+  for(let i=0;i<5;i++) ico.push([0,A(i),A(i+1)],[A(i+1),A(i),B(i)],
+    [B(i),A(i),B(i-1)],[11,B(i),B(i-1)]);
+  for(const face of ico){
+    const z=normal(face.map(i=>xyz[i]).reduce(plus));
+    for(const [i,j] of rot(face)){
+      leftBase.set(key(i,j),z);
+      arcs.push([i,j]);
+    }
+  }
+  arcs.sort(([i,j],[k,l])=>i-k||j-l);
+  const N=new Map();
+  for(const [i,j] of arcs){
+    N.set(key(i,j),xyz.length);
+    labels.push(['N',i+','+j]);
+    xyz.push(normal(plus(scale(leftBase.get(key(i,j)),2),leftBase.get(key(j,i)))));
+  }
+  const n=(i,j)=>N.get(key(i,j)), faces=[], left=new Map();
+  for(const face of ico){
+    const [i,j,k]=face;
+    faces.push([n(i,j),n(j,k),n(k,i)]);
+    for(const [u,v,w] of rot(face)) faces.push([n(v,w),n(u,v),v]);
+  }
+  for(const [i,j] of arcs) faces.push([n(i,j),n(j,i),j]);
+  for(const f of faces) for(const [i,j,k] of rot(f)){
+    if(left.has(key(i,j))) throw new Error('duplicate oriented edge');
+    left.set(key(i,j),k);
+  }
+  const R=([u,v])=>[u,left.get(key(v,u))], S=([u,v])=>[v,u];
+  const darts=[[0,12]], numbers=new Map([[key(0,12),0]]);
+  for(let i=0;i<darts.length;i++) for(const d of [R(darts[i]),S(darts[i])]){
+    const k=key(...d);
+    if(!numbers.has(k)){numbers.set(k,darts.length);darts.push(d)}
+  }
+  const id=d=>numbers.get(key(...d));
+  const r=i=>id(R(darts[i])), s=i=>id(S(darts[i])), t=i=>r(s(i));
+  const iterate=(f,i,m)=>{for(let j=0;j<m;j++)i=f(i);return i};
+  if(darts.length!==420||left.size!==420) throw new Error('wrong orbit');
+  for(let i=0;i<420;i++){
+    if(iterate(r,i,10)!==i||s(s(i))!==i||iterate(t,i,3)!==i||
+       (iterate(r,i,5)!==i&&iterate(r,s(i),5)!==s(i)))throw new Error('local rule');
+  }
+  function link(u){
+    const start=darts.filter(d=>d[0]===u).sort((a,b)=>a[1]-b[1])[0], list=[];
+    let d=start;
+    do {list.push(d[1]);d=R(d)} while(d[1]!==start[1]);
+    return list;
+  }
+  return {xyz,labels,faces,darts,id,r,s,t,link,iterate,dot,normal,plus,scale,cross};
+}
+const allowed=[1,5,6,7,10,12,15,20,24,30,35,42,60,70,80,84,105,120,140,210,240,420];
+function explanation(n){
+  if(allowed.includes(n)){
+    const source=n===240||n===80?'expanded cube':n===120||n===24?'antiprism':
+      [1,5,6,10,12,15,20,30,60].includes(n)?'icosahedron':'triangulated truncated dodecahedron';
+    const m=source==='icosahedron'?60:source==='antiprism'?120:source==='expanded cube'?240:420;
+    return 'A construction uses the '+source+(m===n?' directly.':' with '+(m/n)+' darts in each symmetry class.');
+  }
+  if(n>420)return 'The upper bound holds for every orbit, including ones with repeated corners.';
+  if(n===360)return 'Six lifts per icosahedral dart would leave a total deficit of two. Any deficient vertex forces three different base vertices to contribute at least one each.';
+  if(n===40)return 'The two marked darts would both have to be fixed by a face step. The cycle count permits only one such dart.';
+  if(n===48)return 'A fixed turn would use the entire deficit at six vertices, disconnecting the lifted action.';
+  const all=[1,2,3,4,5,6,7].filter(k=>(60*k)%n===0);
+  if(!all.length)return 'No positive multiple of '+n+' up to 420 is divisible by 60.';
+  if(all.every(k=>[3,5,6].includes(k)))return 'The centre counts on the icosahedron exclude every available value of k ('+all.join(', ')+').';
+  return 'The available periods cannot meet the cycle equations in Section 6.2.';
+}
+function cycleBounds(n){
+  const a=Math.ceil(5*n/7), R=Math.ceil((n+a)/10), S=Math.ceil(n/2), T=Math.ceil(n/3);
+  return {R,S,T,min:R+S+T,max:n+2};
+}
+</script>
+<script>
+'use strict';
+const mesh=makeSurface();
+const {xyz,labels,faces,darts,r,s,t,link,iterate,dot,normal,plus,scale,cross}=mesh;
+const el=id=>document.getElementById(id);
+const startDart=2, historyDarts=[];
+let active=startDart, view, right;
+const setView=(d,reset=false)=>{
+  const [u,v]=darts[d], w=darts[t(d)][1], next=darts[r(d)][1];
+  const focus=normal([u,v,w].map(i=>xyz[i]).reduce(plus));
+  if(reset||[u,v,w,next].some(i=>dot(xyz[i],view)<.45)){
+    const old=reset?[0,1,0]:right;
+    view=focus;
+    right=normal(plus(old,scale(view,-dot(old,view))));
+    if(!right.every(Number.isFinite)) right=normal(cross([0,0,1],view));
+  }
+};
+function label(i){
+  const [a,b]=labels[i];
+  return '<i>'+a+'</i><sub>'+b+'</sub>';
+}
+const pt=p=>p.map(q=>q.toFixed(2)).join(',');
+function line(a,b,style){
+  return '<path d="M'+pt(a)+' L'+pt(b)+'" '+style+'/>';
+}
+function polygon(points,style){
+  return '<polygon points="'+points.map(pt).join(' ')+'" '+style+'/>';
+}
+function mark(p,i,large=false){
+  const size=i<12?(large?7:4.6):(large?4.6:2.9);
+  return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+size+'" stroke="#111" stroke-width="'+
+    (i<12?1.9:.8)+'" fill="'+(i<12?'#fff':'#111')+'"/>';
+}
+function arrow(a,b,dashed,large){
+  const v=normal(plus(b,scale(a,-1))), side=[-v[1],v[0]];
+  const tip=plus(b,scale(v,large?-10:-7));
+  const base=plus(tip,scale(v,large?-13:-10)), shaft=plus(a,scale(v,large?8:5));
+  const width=large?5:4, color=dashed?'#505050':'#080808';
+  return line(shaft,base,'stroke="'+color+'" stroke-width="'+(dashed?2.3:3.6)+'" '+
+    (dashed?'stroke-dasharray="6 4"':''))+
+    polygon([tip,plus(base,scale(side,width)),plus(base,scale(side,-width))],'fill="'+color+'"');
+}
+function sphere(i){
+  const [u,v]=darts[i], w=darts[t(i)][1], next=darts[r(i)][1];
+  const up=cross(view,right);
+  const projected=xyz.map(q=>[180+173*dot(right,q),180-173*dot(up,q)]);
+  const seen=new Set(), edges=new Map();
+  let pic='';
+  for(const f of faces){
+    const [a,b,c]=f.map(j=>projected[j]);
+    const area=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+    if(area>=0)continue;
+    const selected=[u,v,w].every(j=>f.includes(j));
+    const fill=selected?'#ccc':f.includes(u)?'#f2f2f2':'#fff';
+    pic+=polygon([a,b,c],'fill="'+fill+'"');
+    for(let j=0;j<3;j++){
+      const x=f[j], y=f[(j+1)%3], key=Math.min(x,y)*100+Math.max(x,y);
+      seen.add(x);
+      edges.set(key,[x,y,edges.has(key)]);
+    }
+  }
+  for(const [a,b,inside] of edges.values()){
+    if((a===u&&b===next)||(b===u&&a===next))continue;
+    const selected=a===u||b===u;
+    pic+=line(projected[a],projected[b],'stroke="'+(selected||!inside?'#111':'#666')+
+        '" stroke-width="'+(selected?1.6:inside?.95:1.25)+'"');
+  }
+  pic+=arrow(projected[u],projected[next],true,false)+arrow(projected[u],projected[v],false,false);
+  for(const j of seen) pic+=mark(projected[j],j);
+  el('globe').innerHTML=pic;
+}
+function textLabel([x,y],i){
+  const [base,index]=labels[i];
+  return '<text x="'+x+'" y="'+(y+5)+'" text-anchor="middle" font-size="18" font-style="italic">'+
+    base+'<tspan dy="5" font-size="13" font-style="normal">'+index+'</tspan></text>';
+}
+function star(i){
+  const [u,v]=darts[i], w=darts[t(i)][1], next=darts[r(i)][1];
+  const center=[170,170], ring=link(u), pos=new Map(), places=new Map();
+  ring.forEach((j,k)=>{
+    const angle=-Math.PI/2+2*Math.PI*k/ring.length;
+    const vec=[Math.cos(angle),Math.sin(angle)];
+    pos.set(j,plus(center,scale(vec,116)));
+    places.set(j,plus(center,scale(vec,143)));
+  });
+  let pic=polygon([center,pos.get(v),pos.get(w)],'fill="#d0d0d0"');
+  pic+=polygon(ring.map(j=>pos.get(j)),'fill="none" stroke="#111" stroke-width="1.45"');
+  for(const j of ring){
+    if(j===v||j===next)pic+=arrow(center,pos.get(j),j===next,true);
+    else pic+=line(center,pos.get(j),'stroke="#555" stroke-width="1.2"');
+    pic+=mark(pos.get(j),j,true)+textLabel(places.get(j),j);
+  }
+  el('link').innerHTML=pic+mark(center,u,true);
+  el('linkCaption').innerHTML='<i>(b)</i> The '+ring.length+' neighbours of '+label(u);
+  el('link').setAttribute('aria-label','The initial '+(u<12?'centre':'ordinary vertex')+
+    ' has '+ring.length+' neighbours including '+ring.filter(x=>x<12).length+' centres.');
+}
+function draw(i,reset=false){
+  const [u,v]=darts[i];
+  setView(i,reset);
+  active=i;
+  sphere(i); star(i);
+  el('current').innerHTML='<b>Dart '+i+'</b> &nbsp; '+label(u)+' → '+label(v)+
+    ' &emsp; <i>r</i> has period '+link(u).length+' at the tail and '+link(v).length+' at the tip.';
+  const k=iterate(r,i,5);
+  el('statement').innerHTML=k===i?
+    'Five turns fix this dart. '+(v<12?'Reversing it first gives a turn of period ten.':'They also fix the reversed dart.'):
+    'Five turns reach dart '+k+'. The reversed dart is fixed by five turns.';
+  el('back').disabled=!historyDarts.length;
+}
+function move(f){
+  historyDarts.push([active,view,right]);
+  draw(f(active));
+}
+el('turn').addEventListener('click',()=>move(r));
+el('reverse').addEventListener('click',()=>move(s));
+el('face').addEventListener('click',()=>move(t));
+el('five').addEventListener('click',()=>move(i=>iterate(r,i,5)));
+el('back').addEventListener('click',()=>{
+  if(historyDarts.length){
+    const [previous,oldView,oldRight]=historyDarts.pop();
+    view=oldView;right=oldRight;draw(previous);
+  }
+});
+el('start').addEventListener('click',()=>{historyDarts.length=0;draw(startDart,true)});
+function count(n){
+  const {R,S,T,min,max}=cycleBounds(n);
+  el('size').value=String(n);
+  el('sizeOut').value=String(n);
+  el('sum').textContent=R+' + '+S+' + '+T+' = '+min+
+    (min===max?' = ':' '+(min>max?'>':'<')+' '+max+' = ')+n+' + 2';
+  el('conclusion').textContent=n===420?'Equality is attained by the sphere above.':
+    min>max?'Impossible. The least allowed cycle count exceeds the Euler bound by '+(min-max)+'.':
+    allowed.includes(n)?'This size occurs.':'The cycle inequality holds, but the full set of local rules excludes this size.';
+  el('sizeDetail').textContent=explanation(n);
+  for(const b of choices)b.setAttribute('aria-pressed',String(Number(b.textContent)===n));
+}
+el('size').addEventListener('input',e=>count(Number(e.target.value)));
+const choices=allowed.map(n=>{
+  const b=document.createElement('button');
+  b.type='button';
+  b.textContent=String(n);
+  b.setAttribute('aria-label','Select '+n+' darts');
+  b.addEventListener('click',()=>count(n));
+  el('possible').appendChild(b);
+  return b;
+});
+el('gap').addEventListener('click',()=>count(360));
+el('max').addEventListener('click',()=>count(420));
+el('more').addEventListener('click',()=>count(421));
+draw(startDart,true);
+count(420);
+</script>
+</body>
+</html>

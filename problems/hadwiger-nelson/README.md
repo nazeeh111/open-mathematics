@@ -1,16 +1,48 @@
-# Six-colourings of unit-distance graphs in the plane
+# Seven colours in the Euclidean plane
 
-[Preprint (PDF)](unit-circles.pdf) · [LaTeX source](unit-circles.tex) · [Source archive](unit-circles-source.zip) · [Computational verification](#reproduce-the-calculations) · [Lean 4](lean/) · [Literature and dependencies](audit.md)
+[Paper](seven.pdf) · [LaTeX source](seven.tex) · [Source archive](seven-source.zip) · [Interactive figure](orbit.html) · [Lean proof and verification](formal/) · [Sources](audit.md)
 
-**Abstract.** Every unit-distance graph in the plane with at most 11,160 vertices or at most 315,528 edges admits a proper six-colouring. The edge bound uses simultaneous recolourings of a randomly placed periodic pattern. The vertex bound uses the relation between a crossing-number estimate and the directions of the incident edges. We also give a necessary condition on colour boundaries in an equivalent open-set formulation of the Hadwiger–Nelson problem.
+**Theorem (OpenAI, 9 December 2026).** The chromatic number of the Euclidean plane is seven. For every function $c:\mathbb R^2\to\{1,\ldots,6\}$ there are $x,y$ with $\|x-y\|_2=1$ and $c(x)=c(y)$. The theorem covers arbitrary colour classes. There is a Borel seven-colouring.
 
-The exact chromatic number of the Euclidean plane remains open between six and seven. A finite graph forcing seven colours would need at least 11,161 vertices **and** 315,529 edges.
+The [original article](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-chromatic-number-of-the-Euclidean-plane-is-seven-December-9-2026/paper.pdf) and [complete Lean proof](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/lean/OAI/Geometry/PlaneColoring/Erdos508.lean) are by OpenAI. The [unrestricted lower bound](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/lean/OAI/Geometry/PlaneColoring/Main.lean) combines a transfer theorem with the impossibility of a stationary probability law on certain colour covers. One case of the obstruction uses winding about two holes. The other produces an infinite orbit of directed edges on a triangulated surface.
 
-## Results
+## Seven colours in the plane and a sharp bound for the auxiliary orbits
+
+We give a quantitative version of the last step in the second case. If permutations $r,s$ satisfy
+
+$$
+ r^{10}=s^2=(rs)^3=1,\qquad
+ \forall x\quad (r^5x=x\ \text{or}\ r^5sx=sx),
+$$
+
+then **the only possible sizes above 140 are 210, 240 and 420**. All three occur. In total there are [22 possible orbit sizes](seven.pdf#page=9). Turn about a vertex by $r$ and reverse the edge by $s$. The 420-dart example comes from truncating a dodecahedron and joining the centre of each decagon to its ten corners. The [interactive figure](orbit.html) follows these two moves and the triangular faces. Download the file to view it locally.
+
+The proof first bounds the weighted diameter, then counts cycles. Following the same moves on an icosahedron gives further restrictions on the number and placement of centres. The 420 elements are directed edges of an auxiliary surface. A seven-chromatic unit-distance graph is a different object.
+
+| Result | Proof or check |
+|---|---|
+| Every orbit is finite, with weighted diameter at most 290 | [Discrete curvature](lean/DiscreteCurvature.lean), adapted from [OpenAI](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/lean/OAI/Geometry/DiscreteCurvature.lean) |
+| Euler inequality and 420 bound, allowing shorter periods | [Counting argument](lean/Darts.lean) |
+| Every orbit size divides $60k$ for some $1\le k\le7$ | [Simultaneous action on an icosahedron](lean/Sheets.lean) |
+| All 22 possible orbit sizes | [Classification](seven.pdf#page=9), [arithmetic and examples](checks/sizes.py), [tables](checks/sizes.json), [Lean witnesses](lean/Examples.lean) |
+| Connected example on 420 elements | [Lean certificate](lean/Sharp.lean), [construction](checks/orbit.py) |
+| Seven colours on every real coordinate pair | [Triangular lattice](lean/Triangular.lean) |
+| A finite induced obstruction follows from the unrestricted lower bound | [Ultrafilter proof](lean/FiniteWitness.lean) |
+| 29 propositional checks from the ribbon argument | [Proofs](formal/independent/ribbon-proofs.zip), [Python](formal/independent/verify_ribbon.py) and [C++](formal/independent/rup.cpp) checkers |
+
+The [verification notes](formal/) separate the local Lean 4.19 checks from the upstream proof environment. The paper gives a proof of the orbit theorem and an exposition of the plane theorem with explicit references for its two main inputs.
+
+## Six-colourings of unit-distance graphs in the plane
+
+[Preprint](unit-circles.pdf) · [LaTeX source](unit-circles.tex) · [Source archive](unit-circles-source.zip) · [Interactive figures](circles.html)
+
+By compactness a finite unit-distance graph requiring seven colours exists. We prove it must have **at least 11,161 vertices and 315,529 edges**. We do not give coordinates for an obstruction.
+
+The edge estimate uses simultaneous recolourings of a randomly placed periodic pattern. The vertex estimate relates the crossing number to the directions of incident edges. We also classify three-colourability of neighbourhoods of two unit circles. The boundary result below is a conditional lemma proved independently of the global impossibility theorem.
 
 | Theorem | Statement | Proof |
 |---|---|---|
-| A | Six-colourability under either finite bound above. | [Periodic pattern](wave.md), [edge bound](star.md), [vertex bound](points.md) |
+| A | Six-colourability if there are at most 11,160 vertices or at most 315,528 edges. | [Periodic pattern](wave.md), [edge bound](star.md), [vertex bound](points.md) |
 | B | In every six-colour patch system, some point belongs to at least four colour closures. Two of those labels constitute the full list on an open arc of its unit circle. | [Open-set reduction](regular.md), [fourfold point](multiplicity.md), [circular boundary](necessity.md) |
 | C | Two unit circumferences at centre distance $d$ have a three-colourable open neighbourhood exactly when $d$ lies outside $[d_0,\sqrt{7}]$, where $d_0=0.6301192196\ldots$. | [Lower threshold](small.md), [upper threshold](bicycle.md), [stability](collars.md), [separation one](tangent.md) |
 
@@ -29,7 +61,7 @@ For a closed colour support, a connected part of it excludes the same colour at 
 3. [At least four closures must meet](multiplicity.md). [Two outside colours cannot cover the circle](binary.md) under the stated multiplicity condition. [Five or more labels](five.md) and [local recolouring](necessity.md) yield the required two-label arc. [Crossings](crossings.md) are the case of two disjoint pairs at a fourfold point.
 4. The earlier [map proof](trivalent.md) and [sector enumeration](switches.md) are alternative arguments with extra hypotheses. The main proof does not need those hypotheses.
 
-A remaining problem is to exclude, or consistently realise across the plane, the required circular interfaces. The existence of a fourfold point alone gives no contradiction.
+The fourfold point alone gives no contradiction. OpenAI’s proof uses additional information on the unit circles of the exceptional points and the global topology of the resulting map.
 
 ## Reproduce the calculations
 
@@ -43,10 +75,10 @@ For a subset use one or more group names after the script name.
 
 | Group | Scope |
 |---|---|
-| `basic` | Integer and rational checks of proportions, frequency band, two-circle sectors, angular words, wave, path, propagation and residue classes |
+| `basic` | Integer and rational checks of proportions, frequency band, two-circle sectors, angular words, wave, path, propagation, residue classes and the 22 auxiliary actions |
 | `graphs` | Rebuild exact unit incidences and verify the two compressed colour assignments |
 | `moving` | Compile the C++ interval checker, recompute the wave data, and check the edge and vertex bounds |
-| `javascript` | Test the interactive geometry formulas and independently replay both finite bounds |
+| `javascript` | Test the interactive figures and independently replay both finite bounds |
 
 [The star checker](checks/stars.py) takes a compiled copy of [moving.cpp](checks/moving.cpp). It recomputes the angular histogram from the wall data. The [JavaScript replay](checks/star-audit.mjs) evaluates the knots at high precision as a consistency check, accumulates signed angular differences and directly evaluates all three branches. The proof of the outward rounding belongs to the primary checker. The [vertex checker](checks/points.py) uses [a second C++ calculation](checks/tilt.cpp). Its [independent replay](checks/point-audit.mjs) locates minima by cumulative derivatives and binary search. The visualization test checks the embedded geometry functions.
 
@@ -60,7 +92,7 @@ lake build
 lake env lean Acceptance.lean
 ~~~
 
-[Proportions](lean/Proportions.lean) proves the proposed and optimal inequalities, [PathCut](lean/PathCut.lean) the scalar step of a translated test, [Slots](lean/Slots.lean) the forced unit collision in a restricted real rectangle, [Patches](lean/Patches.lean) the pointwise completion, straddling and diameter assertions, and [Residue](lean/Residue.lean) the five-colour rules for two infinite sets of points and a sufficient congruence condition. [Acceptance](lean/Acceptance.lean) restates interfaces and prints theorem dependencies. These are partial formal results.
+[Proportions](lean/Proportions.lean) proves the proposed and optimal inequalities, [PathCut](lean/PathCut.lean) the scalar step of a translated test, [Slots](lean/Slots.lean) the forced unit collision in a restricted real rectangle, [Patches](lean/Patches.lean) the pointwise completion, straddling and diameter assertions, and [Residue](lean/Residue.lean) the five-colour rules for two infinite sets of points and a sufficient congruence condition. [Acceptance](lean/Acceptance.lean) restates interfaces and prints theorem dependencies. These results formalize parts of the second paper. The sharp orbit theorem in the first paper has both directions formalized.
 
 ## Search programs
 
