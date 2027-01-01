@@ -19,6 +19,7 @@ The development run used CPython 3.12.16, NumPy 2.5.5, SciPy 1.18.1 and Node 24.
 ~~~sh
 python3 -B tools/verify.py
 python3 -B proofs/ball.py
+python3 -B proofs/order.py
 python3 -B proofs/noisy_wave.py
 python3 -B proofs/mask.py
 python3 -B proofs/separation.py
@@ -27,7 +28,7 @@ python3 -B -m inverse_physics examples/bridge.json --observe tap4 1/4 --fixed
 node tests/ui.test.cjs
 ~~~
 
-The first command checks the supplied records and runs the core examples, plus archive hashes when a manifest is present. The following checks rerun integer and rational margins and the polynomial identities of the scattering proof. The JavaScript harness executes the scripts embedded in the actual single-file app against a minimal document fixture. It compares exact policy paths, greedy paths and all ten views, including 18 independent comparisons of JavaScript and Python area estimates. Optional native canvas rendering uses the RENDER_CHARTS environment flag and a separately installed @napi-rs/canvas. These tests do not run a browser layout engine.
+The first command checks the supplied records and runs the core examples, plus archive hashes when a manifest is present. The following checks rerun integer and rational margins and the polynomial identities of the scattering proof. The JavaScript harness executes the scripts embedded in the actual single-file app against a minimal document fixture. It compares exact policy paths, greedy paths and all twelve views, including 18 independent comparisons of JavaScript and Python area estimates. Optional native canvas rendering uses the RENDER_CHARTS environment flag and a separately installed @napi-rs/canvas. These tests do not run a browser layout engine.
 
 ## Continuous size proof
 
@@ -57,6 +58,9 @@ Run a row with python -B -m benchmarks.NAME using the first column. The order be
 | enclosure | Continuous collinear parameter boxes, outer hulls and retention of a jointly feasible example. This uses both earlier readings after each subdivision. |
 | spread | Six rounded power readings. The higher-order pair intervals and rational variance inequalities certify the displayed enclosure. |
 | ellipses | Compare the Mathieu forward solver to independent point sources, with three rotated ellipses and a 12 versus 180 split. Complex angular growth under known parameters is a separate numerical control. |
+| paths | Replays the initial pressure-path rule, with point sources, twelve development shapes and pilot failures. |
+| buffered | Changes forward solver, uses 24 new shapes plus a negative control, and saves the lab replay under work/buffered-views.json. |
+| crossed | Evaluates two switched pairs, the analytic angular modes, contact drift and a directional null example. |
 | preview | Generate the exterior pressure display and verify the spectrum against the archived point-source data. Creates work/preview.json. |
 | wave_validation | Writes waves.json. Analytic partial waves, source collocation on separate boundary grids, a phase alias and a radial counterexample that is not plane-wave incidence. |
 | flow | Reads wave_protocol.json. Generates data with point sources, reconstructs with another basis and preserves the instability at excessive cutoff. Includes fixed-amplitude-error phase draws, backward paths and corrugated pairs. |
@@ -76,7 +80,7 @@ Run a row with python -B -m benchmarks.NAME using the first column. The order be
 | plans | Requires the preceding file. Writes the exact count policies and examples/tank.json. |
 | real_tank | See below. Requires pinned water-tank files. |
 | real_comparison | Reads the frozen plan. Writes tank_comparison.json for 128 random equal-budget designs. |
-| build_demo | Combines computed files, the three working data tables and the demo sources into demo/index.html. |
+| build_demo | Combines computed files, the working data tables and the demo sources into demo/index.html. |
 | maxwell | Optional independent LIGHTCONE test below. |
 
 ## Pinned real data
@@ -97,12 +101,15 @@ The first step fits water and chooses the drive set using a seeded group split. 
 python -B -m benchmarks.cross_solver
 python -B -m benchmarks.plans
 python -B -m benchmarks.preview
+python -B -m benchmarks.paths
+python -B -m benchmarks.buffered
+python -B -m benchmarks.crossed
 python -B -m benchmarks.build_demo
 node tests/ui.test.cjs
 sh paper/build.sh
 ~~~
 
-Building the demo needs work/tank_visual.json produced by the real-data step, as well as work/tank_demo.json and work/preview.json. The shipped HTML works without those tables. Open it as a local file in a browser. The optional rebuild of paper illustrations additionally needs Pillow and ReportLab, the preview table, the real-data visual table and the benchmark records. Run python -B paper/figures.py before sh paper/build.sh. The supplied vector illustrations are already typeset. The build writes the main monograph plus schiffer.pdf, one-current.pdf and contact-scan.pdf. To build one of them, supply main, schiffer, one-current or contact-scan after the shell script name. The build uses pdfLaTeX with standard packages including Latin Modern, microtype, geometry, booktabs and hyperref. Shell escape is off. To redraw the repository animation after the preview calculation, run python -B tools/cover.py with Pillow and NumPy. It takes the chart from the archived complex amplitudes, labels and pressure field. Fonts depend on the host.
+The new wave path comparison uses work/buffered-views.json from benchmarks.buffered and the records in benchmarks/crossed.json. Building the demo also needs work/tank_visual.json produced by the real-data step, as well as work/tank_demo.json and work/preview.json. The shipped HTML works without those tables. Open it as a local file in a browser. The optional rebuild of paper illustrations additionally needs Pillow and ReportLab, the preview table, the new wave comparison, the real-data visual table, NumPy and the benchmark records. Run python -B paper/figures.py before sh paper/build.sh. The supplied vector illustrations are already typeset. The build writes the main monograph plus schiffer.pdf, one-tone.pdf, two-drives.pdf, one-current.pdf and contact-scan.pdf. To build one of them, supply main, schiffer, one-tone, two-drives, one-current or contact-scan after the shell script name. The build uses pdfLaTeX with standard packages including Latin Modern, microtype, geometry, booktabs and hyperref. Shell escape is off. To redraw the repository animation after the preview calculation, run python -B tools/cover.py with Pillow and NumPy. It takes the chart from the archived complex amplitudes, labels and pressure field. Fonts depend on the host.
 
 ## Electromagnetic integration
 
@@ -118,6 +125,6 @@ Compare source_sha256, reciprocity, the independent sparse residual and the meas
 
 ## Packaging
 
-Each stand-alone paper has a separate source ZIP. Extract it to an empty directory and run `pdflatex -no-shell-escape -halt-on-error schiffer.tex` there three times, replacing the filename with `one-current.tex` or `contact-scan.tex` for the other two. Use a current TeX distribution with the AMS classes and the packages listed above. The figures are included. Run `python3 -B tools/articles.py` from the project root to regenerate all three archives.
+Each stand-alone paper has a separate source ZIP. Extract it to an empty directory and run `pdflatex -no-shell-escape -halt-on-error schiffer.tex` there three times, replacing the filename with the relevant root filename for the other four. Use a current TeX distribution with the AMS classes and the packages listed above. The figures are included. Run `python3 -B tools/articles.py` from the project root to regenerate all five archives.
 
 Run python3 -B tools/package.py to create a local, deterministic source ZIP under release/. It includes the paper, standalone demo, reviewed sources, benchmarks, examples, tests and a SHA-256 file manifest. It excludes environments, working data, raw measurements, review packet snapshots and other private working state. Extract the archive into a clean directory and run tools/verify.py from its project root before regenerating any files. Generated output changes will intentionally change their hashes.

@@ -2,6 +2,8 @@
 
 The [acceptance file](Accept.lean) uses the original finite tournament relation on `Fin n`. An arc reversal changes the two orientations of one unordered pair. A simple directed cycle is the **set of arcs** of a list with distinct vertices, length at least three and a closing arc. The successor of each vertex is determined by that set, so different starting positions count only once. [PathBridge.lean](PathBridge.lean) proves the path identity for this convention, including the correction for the direct arc.
 
+The later standalone [Windows.lean](../Windows.lean) uses Lean 4.33.1 and Std. It has its own [replay and scope](../../windows.md#what-was-checked), including a direct proof of the strict half-threshold implication on a cycle count rooted according to the two distinguished vertices. Its correspondence with the arc-set definition is explained in Section 9 of the [paper](../../windows.pdf). The eleven standalone reports are separate from the dense project below.
+
 ## What is proved
 
 * [Backwards.lean](Backwards.lean) proves strict cycle descent for a shortcut-free arc with a return triangle. It proves existence of a decreasing arc in **every nontransitive tournament having an order with triangle-free backward graph**. Two versions take respectively failure of transitivity and positive cycle count. The argument minimizes the number of backward pairs among admissible orders. If a longest backward arc has no return triangle, exchanging its endpoints in the order removes exactly one backward pair. The original tournament is unchanged. The file also proves descent on the specified cut when its backward arcs are a matching of size at least two.

@@ -24,7 +24,7 @@ cmp nonagon.tex "$out/nonagon.tex"
 )
 ~~~
 
-For this release, each source and each extracted archive was built separately using pdfLaTeX in TeX Live 2026. Both builds gave identical PDF bytes on that installation. The final logs had no warnings, missing characters or overfull or underfull boxes. Font embedding was checked and each page was inspected after rendering. Other installations can change PDF bytes. The [SHA-256 list](illustrated.sha256) covers the 56 PDFs, sources, archives, their companion directories, the guide figures and the new Lean sources and replay programs. From this directory run `shasum -a 256 -c illustrated.sha256`.
+For this release, each source and each extracted archive was built separately using pdfLaTeX in TeX Live 2026. Both builds gave identical PDF bytes on that installation. The final logs had no warnings, missing characters or overfull or underfull boxes. Font embedding was checked and each page was inspected after rendering. Other installations can change PDF bytes. The [SHA-256 list](illustrated.sha256) covers the 58 PDFs, sources, archives, their companion directories, the guide figures and the new Lean sources and replay programs. From this directory run `shasum -a 256 -c illustrated.sha256`.
 
 | Paper | Pages | Figures | Reproduction instructions |
 | --- | ---: | ---: | --- |
@@ -84,7 +84,9 @@ For this release, each source and each extracted archive was built separately us
 | [paired-seams](paired-seams.pdf) | 20 | 3 | [paired-seams](paired-seams/) |
 | [four-connected-loss](four-connected-loss.pdf) | 21 | 8 | [four-connected-loss](four-connected-loss/) |
 | [radius-two](radius-two.pdf) | 23 | 10 | [radius-two](radius-two/) |
-| **Total** | **1052** | **296** | |
+| [deeper-layers](deeper-layers.pdf) | 24 | 10 | [deeper-layers](deeper-layers/) |
+| [changing-centers](changing-centers.pdf) | 17 | 7 | [changing-centers](changing-centers/) |
+| **Total** | **1093** | **313** | |
 
 ## Which computations enter a proof?
 
@@ -175,6 +177,14 @@ python3 -B octahedron.py
 ~~~
 
 [geometry.py](radius-two/geometry.py) checks near alignments down to a displacement of $2^{-500}$. It also reconstructs the coordinates of the [eight ten-vertex examples](radius-two/wheel.md) and independently checks all 32 printed paths, with 2,504 pair tests. [junction.py](radius-two/junction.py) tests both positions of the chord at the upper pair and both positions of the later crossing. [octahedron.py](radius-two/octahedron.py) checks two strict pivots and the two choices of aligned diagonal at a watched face. The latter two tests include 148 mesh checks and 2,338 tetrahedron-pair checks.
+
+## Third-layer vertices and different centers at four-cycles
+
+The [third-layer programs](deeper-layers/) rebuild the transfer tables using two algorithms. The search on 1,150 states gives 54 needing a stronger certificate. A reduction to 290 words handles arbitrarily many sectors. Of these words, 19 use the central quadrangle, 266 pass individual orientation tests and five use a joint test. The checker counts distinct boundary sites receiving a charge. Two incoming sides to the same site count once. The independent computation also reproduces the 44,216 quadrangle substitutions and 20,374 open bands.
+
+The [icosahedron calculation](deeper-layers/icosahedron.py) excludes one of eight local requests with the outer cells fixed. It enumerates four signed candidates and shows how to supply the missing request by a change crossing the boundary. This example has no obstruction to an unrestricted traversal.
+
+The [changing-centers programs](changing-centers/) recover the 11,914 central quadrangle products. The ordered tree calculation stabilizes in eleven passes with 1, 1, 9 and 168 inclusion-minimal profiles. It verifies 532 final joins. Example chains reach 714 vertices. The [Lean record](lean/README.md#three-layers-and-changing-centers) specifies exactly which calculations have been formalized.
 
 ## Review and limits
 

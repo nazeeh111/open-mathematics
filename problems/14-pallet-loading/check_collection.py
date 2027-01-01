@@ -4,6 +4,7 @@ import re
 import tarfile
 
 from packet_figure import draw
+from pinwheel_figure import drawing
 from verify_61 import check
 
 
@@ -36,10 +37,11 @@ def collection():
         if actual!=seen:
             raise ValueError((suffix,sorted(actual^seen)))
     check((here/"packet-example.svg").read_bytes()==draw().encode())
+    check((here/"pinwheel.svg").read_bytes()==drawing().encode("utf-8"))
     return len(seen)
 
 
 if __name__=="__main__":
     count = collection()
     print(count,"papers | all PDF and TeX links present | all single-source archives match")
-    print("The figure matches the 61-bit word.")
+    print("Both the 61-bit example and the 24-tile illustration match.")

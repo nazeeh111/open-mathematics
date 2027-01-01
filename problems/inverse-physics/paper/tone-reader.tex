@@ -1,0 +1,92 @@
+\section{A finite reconstruction rule}\label{sec:tonereader}
+
+A model below is a complex harmonic polynomial in $\R^{n+1}$. Its prediction at a spatial point $y$ is its value at $(y,0)$. Use the following parameters, deliberately conservative to make the proof transparent:
+\[
+ \begin{split}
+ B&=\log_2 m,\qquad L=\lfloor B/10^7\rfloor,\qquad
+ R=\lceil B^{1/(2n)}\rceil,\qquad h=2^{-4L},\qquad \tau=2^{-L},\\
+ q_0&=\lfloor\sqrt m\rfloor,\qquad q_{i+1}=\lfloor q_i/16\rfloor,\qquad
+ \zeta_m=2^{-m^{1/4}} .
+ \end{split}
+\]
+When $L<2$ use the empty estimate. The theorem is asymptotic. The constants in this schedule serve to demonstrate a finite procedure and bound its cost. They should not be used as laboratory settings.
+
+\subsection{Initialization from a small receiver aperture}
+
+Choose a closed interval, or in space an angular rectangle, of positive side lengths at most $\pi$ strictly inside the aperture in regular angular coordinates. Take $2m+1$ equally spaced points including the endpoints in each angular coordinate and form the tensor trigonometric interpolant of degree $m$ in each coordinate from the noisy complex data. Use these same coordinates to evaluate it on the full sphere, ignoring any ambiguity at poles or chart cuts of measure zero. Project onto angular degrees $0\le j\le\lfloor m/2\rfloor$ by integration over the full sphere. In the plane degree $j$ groups modes $\pm j$, with zero used just once. In space take the usual full spherical harmonic projections.
+
+Write $A_j$ for the projected functions. Make an approximate total field
+\[
+          U_m(y)=e^{ikp\cdot y}+\sum_{j\le m/2}P_j(|y|)A_j(y/|y|),
+\]
+where
+\[
+ P_j(r)=
+ \begin{cases}
+  (\pi k/2)^{1/2}e^{i(j\pi/2+\pi/4)}H_j^{(1)}(kr), & n=2,\\
+   k i^{j+1} h_j^{(1)}(kr),& n=3.
+ \end{cases}
+\]
+Here $h_j^{(1)}$ is spherical. The leading outgoing coefficient of each factor is one. Set $z_0=R e_1$, in the chosen spatial frame. Our first model is the Taylor polynomial of $e^{kt}U_m(y)$ at $(z_0,0)$ through total degree $q_0$. Write $\mathbb B(z,r)$ for the ball in the lifted space about $(z,0)$ and $B(z,r)$ for the spatial ball.
+
+\begin{lemma}[Accuracy at the starting point]\label{lem:toneseed}
+For all sufficiently large $m$, uniformly over the class and the errors,
+\[
+             \sup_{\mathbb B(z_0,512)} |e^{kt}U_m(y)-V(y,t)|\le C e^{-c m},
+               \qquad V(y,t)=e^{kt}u(y).
+\]
+\end{lemma}
+\begin{proof}
+The exterior representation gives $F$ as an integral of $e^{-ik\theta\cdot y}$ against a complex measure of uniformly bounded total variation on a fixed ball, using the wall normal derivative of the total field. The formula follows also from the single layer of the jump in normal derivative after extending $u$ by zero through $D$. Taylor expansion in $\theta$ gives uniform polynomial error at degree $m$ of at most $C^{m+1}/(m+1)!$. Each coordinate of $\theta$ has trigonometric degree at most one in each angular parameter.
+
+For one interval of length $a$ multiply the interpolant by $e^{im\theta_1}$ in its angular parameter $\theta_1$. This reduces interpolation to polynomial interpolation of degree $2m$ in $e^{i\theta_1}$. The Lagrange denominator at node $j$ has modulus at least
+\[
+                (a/(\pi m))^{2m}j!(2m-j)!
+\]
+by the chord bound. Each numerator is bounded by $2^{2m}$. The interpolation norm on the full parameter circle is at most $C_a^{m+1}$ and tensoring retains this form. The full interpolated error is therefore at most $\exp(-m\log m+O(m))$. The degree projections cost at most a polynomial in the degree by the addition formula. The same formula and approximation by polynomials of degree $j-1$ bound the true degree $j$ projection by $C^{j+1}/j!$.
+
+For clarity, on $r\ge r_b$ with a sufficiently large fixed $r_b$,
+\[
+           |P_j(r)|\le C_b (j+1)^C j!\big(2/(k_{\min} r_b)\big)^j ,
+           \qquad k_{\min}=\min I .
+\]
+Use monotonicity of the Hankel modulus in positive argument by Nicholson's integral and the fixed-argument large-order formula, including the half-integer orders \cite[10.9.30 and \S10.19]{DLMF}. The coefficient $C_b$ may depend on $r_b$. First choose $r_b$ so that the true tail past $m/2$ is exponentially small. The retained errors after continuation are at most $\exp(-\tfrac12m\log m+O(m))$. The full outgoing expansion represents the scattered field there by separation and uniqueness. Eventually the indicated lifted ball projects entirely into $r\ge r_b$. The lift factor is bounded there for $|t|\le512$.
+\end{proof}
+
+\subsection{The search}
+
+Use sequences of at most $L$ spatial balls, starting with $B(z_0,1)$. The allowed radii are $r=2^{-j}$ for $0\le j\le L$, with centers on $(r/8)\mathbb Z^n$ inside $[-R-2,R+2]^n$. Consecutive radii have ratio between $1/2$ and 2. Require the balls to meet. We make no test involving the true exterior. A model travels with each occurrence of a ball in a sequence. Given the preceding model, recenter it at the next lifted center and discard all terms above degree $q_i$ for the new index $i$. This is again harmonic since each homogeneous term of a harmonic polynomial about any center is harmonic.
+
+Use the normalized root mean square norm over a ball, with the mean taken in $n+1$ dimensions. Keep a sequence only when both checks hold:
+\begin{enumerate}
+\item Each model at $(z,r)$ has norm at most $B$ on $\mathbb B(z,32r)$.
+\item For any two models for the same $(z,r)$ in the sequence the norm of their difference on that ball is at most $\zeta_m$.
+\end{enumerate}
+On each spatial ball use all grid points of $h\mathbb Z^n$ in it. Retain points at which the predicted modulus is at least $2\tau$. Two retained points in the same ball are adjacent if their coordinate differences are each at most $h$. A transition between consecutive balls is allowed only at a grid point retained in both. Starting at $z_0$, travel in sequence order, using arbitrary finite paths of adjacent points within each ball. Keep as witnesses \emph{all} attainable endpoints for all retained sequences, including prefixes. This is a finite graph search. Let $A_m$ be the set of witnesses together with the complement of $(-R,R)^n$.
+
+Define $a_m=1/B$ and $g_m=\sqrt n\, h$. At every $x\in h\mathbb Z^n\cap[-R,R]^n$ satisfying
+\begin{equation}\label{eq:tonereport}
+                        \operatorname{dist}(x,A_m)\ge a_m-g_m ,
+\end{equation}
+place the closed spatial ball of radius $a_m+g_m$ centered at $x$. Their union is $K_m$. A small witness-free hole cannot by itself generate a spurious ball. The chosen radius tends to zero slower than any inverse power of $m$.
+
+\paragraph{Finiteness and cost.}
+There are a bounded number of choices for each next center and radius given the last ball, so the number of sequences is at most $C^L$. Grids of spacing $h$ in the stated box, even enumerated afresh for each step, have polynomial size. One can find all reachable vertices by graph traversal, without listing the paths. Polynomial translations and norm tests cost polynomially many operations for fixed dimension, by integrating monomials on balls. The angular projections use finite integrals of trigonometric polynomials with the sine Jacobian in space. Each integral is evaluated by the elementary exponential integrals on fixed angular intervals. Spherical harmonics can equally be computed by their homogeneous polynomial formulas. Taylor coefficients of the starting field are finite polynomial series operations using the Bessel recurrences at a positive argument. These facts prove the stated operation bound in the indicated model, with exact comparisons. No oracle for a field inside the box is used.
+
+\subsection{True exterior paths pass the tests}
+
+We use a basic estimate for harmonic expansion. On a lifted ball a harmonic function of supremum norm $M$ has degree $j$ term bounded on the concentric ball scaled by a factor $b$ by $C(j+1)^C M b^j$. For an individual term $b$ may be larger than one. This follows by projecting onto the degree on an interior sphere, using the addition formula and homogeneity, and passing to the radius of the ball.
+
+Suppose a sequence has $B(z,1024r)\subset\Omega$ at all its steps. For all large $m$, every model at index $i$ in it differs from $V$ by at most $2^{-q_i}$ on $\mathbb B(z,64r)$. The initial estimate follows from Lemma~\ref{lem:toneseed} and the expansion estimate at ratio $1/8$. In the induction step the new lifted ball of radius $4r$ lies inside the preceding one of radius $64r_{\rm prev}$. The propagated error after truncation on the new $64r$ ball is at most
+\[
+          C(q_i+1)^C 16^{q_i} 2^{-q_{i-1}} .
+\]
+The true tail on that ball is at most $C(q_i+1)^C 8^{-q_i}$, using the new $512r$ ball and the uniform bound on $V$ there. Their sum is below $2^{-q_i}$ since $q_{i-1}\ge16q_i$ and even the smallest degree is at least $m^{2/5}$ for all large $m$. This proves the induction. Uniform boundedness and this error estimate imply both model tests, including repeated visits.
+
+Now take
+\[
+                               s=2^{-\sigma L}
+\]
+for a sufficiently small fixed $\sigma>0$ chosen in the proof, never used by the algorithm. Lemma~\ref{lem:amplitude} supplies a path for each point in a fixed bounded region of $\Omega$ with $|u|\ge s$, outside the specified frequency intervals. Extend its far end through the region $|x|>R_*$ to $z_0$, and reverse it. This takes at most $C(1+R)$ additional balls. To see this, go around a fixed large sphere then along a ray. Use the same radius and lattice rule on uniformly clear bounded portions and radius one once the clearance exceeds $4096$, doubling through intermediate scales as needed. Points outside the fixed large region but in the box can be reached by the same construction, taking a radial segment toward the fixed sphere and staying in the enlarged box. The large region can be chosen once to contain the fixed ball on which the lemma is needed, with the far path extensions made inside $[-R-2,R+2]^n$ for large $m$.
+
+Since $R=o(L)$, by choosing $\sigma$ small we obtain a sequence of at most $L$ balls of radius at least $2^{-L}$, with pressure on the path at least $c s^2\gg \tau$. Round each arc to the grid. More precisely the grid cubes of side $h$ centered on grid points and meeting the arc give a connected graph under contact of closures. The centers lie within $g_m$ of the arc and stay inside the respective ball by the half-radius margin. At each junction use one common rounding. By the uniform gradient bound and the model estimates, all these points are retained in their respective balls. Thus every such point of the exterior with $|u|\ge s$ lies within $g_m$ of a witness, or belongs to $A_m$ already.

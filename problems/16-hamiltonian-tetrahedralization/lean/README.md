@@ -6,6 +6,13 @@
 
 Two triangles can meet the same rim edge, one at each pole of the star. The formal proof checks the local diagonal choice, a distinctness test on four cells, the counting bound on the tree of pieces and an abstract bound for the number of flips. The geometry, the dissection hypothesis, the passage through the pieces and the construction of the infinite family are proved in the article. The five reported declarations used only propositional extensionality and quotient soundness, or no axioms.
 
+## Three layers and changing centers
+
+* [DeeperLayers.lean](../deeper-layers/DeeperLayers.lean) checks the 17 records, the 866 triangle products and induction over expressions assembled by the verified rules. A result for a patch supplying one of the records applies when that input is available. [Protected.lean](../deeper-layers/Protected.lean) checks two identities allowing longer repeated sequences. The 21 dependency reports contain at most `propext` and `Quot.sound`. See the [separate scope statement](../deeper-layers/VERIFICATION.md) for the computations outside Lean, including the geometric case analysis and the 290 representative words.
+* [ChangingCenters.lean](../changing-centers/ChangingCenters.lean) checks 148 local witnesses and proves the positive inclusions for all 11,914 admissible inputs to the central quadrangle rule. One theorem allows uncapped natural widths. Its [five dependency reports](../changing-centers/LEAN.md) use at most `propext`, `Classical.choice` and `Quot.sound`. The calculation when the opening removes the center, the incidence argument and the geometric assembly are outside this file.
+
+Both developments use Lean 4.19.0 at zero trust. Neither includes an unproved problem-specific axiom or an admission.
+
 ## Two layers from a center
 
 [RadiusTwo.lean](../radius-two/RadiusTwo.lean) checks an induction over all finite expressions for patches with four or five contacts. At width at least two a four-sided patch admits all six choices of two ends, and both noncrossing ways to pair all four ends. The proof gives a derivation for each request. A different request may use different local moves.

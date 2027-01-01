@@ -12,6 +12,10 @@ For every ellipse in the plane and every ellipsoid in space, the [scattering pap
 
 Save the HTML file and open it locally. It runs offline. Start with **One wave**, fit the twelve complex readings and test the predictions. The rotating signal is a computed field. The estimator receives only marked far-field samples, the illumination and an initial guess.
 
+**Try to break the reconstruction.** In **Pressure paths**, reveal shape 02. The search slips through a gap and reaches 57% of the solid by mistake. Widen the guard band with the same measurements. Overlap rises from 32.4% to 97.0%. Now try the two disks. The revised algorithm still joins them. [See every trial](benchmarks/buffered.json) · [Read the finite-data proof](paper/one-tone.pdf)
+
+**Switch experiments.** In **Two drives**, select **Hidden from A**. A conductivity change has been arranged across a region where drive A cannot see it. Switch to B. The second reading separates the two states, even with imperfect contacts. The [electrical paper](paper/two-drives.pdf) shows why two fixed drives suffice for comparison of ordered conductors and what a single drive can miss.
+
 ## Where the proof ends
 
 **Unrestricted Schiffer uniqueness remains open here.** The argument does not cover every pair of connected smooth obstacles at a prescribed frequency. [Wu and Yang, §7](https://arxiv.org/pdf/2612.38266v2#page=54) state the conjecture. The [literature audit](docs/literature.md) explains why counterexamples with a separate reflector, reentrant corners or a different boundary condition leave it unsettled.
@@ -20,11 +24,13 @@ The scattering paper also gives **one reconstruction rule for every fixed object
 
 These are research manuscripts with reproducible computations and bounded independent AI reviews. They have not undergone external peer review. The exact algebra and interval programs verify specified steps. They do not formalize the continuum proofs. See the [proof guide](docs/results.md) for assumptions and the [review record](review/dispositions.md) for corrections.
 
-## Four ways into the research
+## Six ways into the research
 
 | Start with | What you can learn |
 |---|---|
 | [One wave and a hidden shape](paper/schiffer.pdf) · [TeX](paper/schiffer-source.zip) | Recognize ellipses and ellipsoids, recover their centers and differences of squared semiaxes, and see the limits of a general reconstruction rule. |
+| [One noisy wave](paper/one-tone.pdf) · [TeX](paper/one-tone-source.zip) | Follow paths from infinity, learn why a guard band matters and see how one extra low-frequency amplitude can control all compatible shapes in a compact family. |
+| [Two drives, four electrodes](paper/two-drives.pdf) · [TeX](paper/two-drives-source.zip) | Compare a rough conductor before and after an interior increase. Two fixed power measurements control the largest normalized boundary signal. |
 | [One electrical current](paper/one-current.pdf) · [TeX](paper/one-current-source.zip) | Recover an unknown planar tank of unit conductivity from arclength-labelled voltages. See how the number of readings and the noise determine the best possible area error. |
 | [Two metal terminals](paper/contact-scan.pdf) · [TeX](paper/contact-scan-source.zip) | Recover 28 effective conductances from 28 switched powers. See why doubling a contact step distinguishes two shapes that defeat every mask at the first step. |
 | [Full inverse physics manuscript](paper/inverse-physics.pdf) | Work through the experiment-selection principle, inverse scattering, electrical resolution, adversarial examples, estimates with errors, adaptive decisions and physical measurements. |
@@ -33,7 +39,7 @@ The [engine guide](docs/engine.md) shows how to program an experiment and connec
 
 ## More experiments to try
 
-Inside the extracted project open [demo/index.html](demo/index.html) in a modern browser. All ten views share the same offline file.
+Inside the extracted project open [demo/index.html](demo/index.html) in a modern browser. All twelve views share the same offline file.
 
 1. In **Blind tank**, inspect the predictions before taking a measurement. Ask about count, then refine the location. Reduce the available electrodes or try the sample outside the model library. With no compatible world the engine rejects the model.
 2. In **Resolution**, switch from a dipole to the mixed current. The two prediction intervals separate at the original error level. Increase the error until they touch.

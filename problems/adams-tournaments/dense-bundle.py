@@ -54,6 +54,35 @@ def contents():
     files = {"00README.json": (json.dumps(options, indent=2)+"\n").encode(),
              BASE+".tex": (ROOT/(BASE+".tex")).read_bytes(),
              "anc/README.txt": NOTE.encode()}
+    if BASE == "windows":
+        files["anc/README.txt"] = b"""Local matchings and cycle-decreasing arc reversals in tournaments
+
+Compile the top-level windows.tex with XeLaTeX. The four figures are
+drawn by the source using the xdvipdfmx driver. The files here give
+independent checks and are not inputs to the typesetter.
+
+From this directory run python3 -B windows-replay.py with Python 3.10
+or newer and a C++17 compiler supporting __int128. Set CXX to select
+it. The replay compares all entries, including every reversal of both
+small tournaments and the original two basin computations. It also runs
+an independent inclusion-exclusion check and a second interval audit.
+
+With Lean 4.33.1 available, add --lean to the command. Set LEAN to the
+compiler path if needed. Windows.lean uses Std. It checks the sufficient
+half-threshold comparison, path endpoint counting, a swap test, numerical
+steps and one complete small example. The quantitative theorem and the
+infinite constructions have written proofs. The program enumerations and
+the equivalence of the cycle encodings are outside Lean.
+"""
+        for name in ("windows.cpp", "windows-counts.txt", "windows-check.py",
+                     "windows-walks.cpp", "windows-audit.py", "windows-scores.py",
+                     "windows-check.txt", "windows-replay.py", "windows-axioms.txt",
+                     "score-basin-W.cpp", "score-basin-W.txt",
+                     "score-basin-harden-all.cpp", "score-basin-harden-all.txt",
+                     "score-basin-harden-check.txt"):
+            files["anc/"+name] = (ROOT/name).read_bytes()
+        files["anc/Windows.lean"] = (ROOT/"lean"/"Windows.lean").read_bytes()
+        return files
     if BASE == "long-arcs":
         files["anc/README.txt"] = b"""Long backward arcs and decreasing reversals in tournaments
 
@@ -183,16 +212,18 @@ def archive(files):
 
 
 def main():
-    global BASE
+    global BASE, STAMP
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--paper", choices=["dense-cuts", "unbounded-shores",
-                                            "chain-packing", "long-arcs"],
+                                            "chain-packing", "long-arcs", "windows"],
                         default="dense-cuts")
     parser.add_argument("--engine", choices=["tectonic", "xelatex"], default="tectonic")
     parser.add_argument("--bundle", type=Path)
     parser.add_argument("--work", type=Path, default=ROOT/".build")
     args = parser.parse_args()
     BASE = args.paper
+    if BASE == "windows":
+        STAMP = 1798675200
     if args.bundle and args.engine != "tectonic":
         parser.error("--bundle requires Tectonic")
     files = contents()

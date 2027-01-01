@@ -1,11 +1,11 @@
-"""Assemble the three self-contained pdfLaTeX source bundles."""
+"""Assemble the self-contained pdfLaTeX source bundles."""
 
 import re
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 PAPER = Path(__file__).resolve().parents[1] / "paper"
-ARTICLES = ("schiffer", "one-current", "contact-scan")
+ARTICLES = ("schiffer", "one-tone", "two-drives", "one-current", "contact-scan")
 
 
 def dependencies(name):

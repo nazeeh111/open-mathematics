@@ -39,6 +39,9 @@ Each title opens a PDF. The **TeX** column opens its editable source. Each **arc
 
 | Paper | TeX | Archive |
 |---|---|---|
+| [Return levels and cyclic arrays in pallet loading](return-levels.pdf) | [TeX](return-levels.tex) | [Archive](return-levels-arxiv.tar.gz) |
+| [Inverse intervals and perimeter bounds in pallet loading](inverse-intervals.pdf) | [TeX](inverse-intervals.tex) | [Archive](inverse-intervals-arxiv.tar.gz) |
+| [A sharp two-fifths limit for binary pallet loading](two-fifths.pdf) | [TeX](two-fifths.tex) | [Archive](two-fifths-arxiv.tar.gz) |
 | [Smaller uniform length thresholds for pallet loading](threshold.pdf) | [TeX](threshold.tex) | [Archive](threshold-arxiv.tar.gz) |
 | [A uniform one-tile bound for pallet loading](uniform-walls.pdf) | [TeX](uniform-walls.tex) | [Archive](uniform-walls-arxiv.tar.gz) |
 | [One tile below the area bound in pallet loading](below-area.pdf) | [TeX](below-area.tex) | [Archive](below-area-arxiv.tar.gz) |
