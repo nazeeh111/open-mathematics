@@ -1,0 +1,53 @@
+\subsection{Forecasting an entire law on 256 outcomes}\label{sec:words}
+What if one path is observed in eight regions at once? Let $H$ be the subset of regions it visits at least once. For any deletion mask $S$ write $p(S)$ for the chance of avoiding the union of its regions. Without seeing any polymer answers in this new experiment, use the three rules above on every such union. Inclusion and exclusion give the forecast
+\begin{equation}\label{eq:invpred}
+       \widehat{\Prb}(H=B)=
+            \sum_{C\subseteq B}(-1)^{|B|-|C|}\widehat p(C^{\rm c}).
+\end{equation}
+Indeed $p(C^{\rm c})=\Prb(H\subseteq C)$. This predicts interactions of all orders. It can also produce negative numbers, so we report signs before interpreting any distances.
+
+Use the uncut rectangle at $k=2,4,6,8$. In the following description number bands from zero. The first two bands start at rows $\max(1,\lfloor k/4\rfloor)$ and $k+\lfloor k/4\rfloor$, each with $k/2$ rows. Reflect these to make the last two bands. A band contains one region of $k$ columns on the left and one of $3k/2$ on the right, reversing the widths in odd bands. Number the regions from one in row order, left before right. Move only the top port, by $-1,0,1$ port pitches. The 3,072 forecast rows were saved and hashed before calculating these pattern probabilities. This test follows the single-cut exploration. Its parameters are in \file{notes/words-protocol.md}.
+
+\workpic{words}{.99}
+
+For the polymer calculation keep a four-bit record below the middle seam and an independent four-bit index in the reverse transfer from above. Each occupied site takes the bitwise union with the bit of its region. If the seam state is $s$, write $u_i(s)$ and $v_j(s)$ for the resulting forward vector and reverse covector. The unnormalized edge-weighted sum with lower pattern $i$ and upper pattern $j$ is
+\[
+                x_0^{-1}\sum_s u_i(s)v_j(s).
+\]
+The transpose of each cut transition accounts for every compatible upper completion. The seam state retains its specified connectivity and the two records concern disjoint sets of sites. This is a sum of nonnegative terms. It computes all $16^2$ outcomes by one pair of half transfers and a matrix product, instead of 256 complete polymer calculations. The largest seam had 1,503,312 states. The forecast used sparse walk and magnetic solves. One source suffices for all three ports by symmetry of each two-point function.
+
+\begin{center}\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$k$ & Centered joint & Shift $-1$ & Shift $+1$ & Port change $-1$ & Port change $+1$\\
+\midrule
+2 & .033490 & .032221 & .033399 & .285231 & .306410\\
+4 & .015838 & .017361 & .015904 & .257130 & .177629\\
+6 & .009181 & .010001 & .008568 & .252776 & .143564\\
+8 & .004798 & .005304 & .004664 & .144436 & .109105\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first three distances compare joint prediction and polymer. The last two compare the shifted and centered polymer laws. The distance is half the sum of absolute differences, equal for probability laws to the largest possible discrepancy on any collection of patterns. All joint predictions in these boxes were positive. The experiment is sensitive to moving one endpoint. The bounds of Theorem~\ref{thm:move} concern fixed macroscopic collars. The rounding of the eight regions also matters here.
+
+At $k=8$ with centered marks the walk and magnet distances were $0.037643$ and $0.028875$. Combining the two channels gave $0.0047982$. The product distribution with \emph{the same eight predicted one-region probabilities} had distance $0.355204$, about 74 times as large. For instance, the set of 57 patterns on which the forecast exceeds the count attains this total variation. Thus much of the successful prediction is in the dependence. The maximum error on any single pattern was $0.000479$ or less. For the 28 pairwise covariances the largest absolute error was $0.000611$ or less. The mean number of regions visited was $3.06938$, with a joint forecast high by $0.00488$.
+
+The two most probable patterns were $\{2,4,6\}$ and $\{3,5,7\}$, interchanged by a half-turn. Each had probability $0.0454243$ against $0.0457169$ forecast. With region $i$ represented by bit $i-1$ these are 42 and 84. The symmetry is exact since the half-turn preserves the graph and weights, and reversing the path restores the endpoints. The top pattern was not always predicted correctly. For instance at $k=4$ and shift $+1$, the joint rule picked 170 and the count picked 42. At $k=2$ the walk-only rule had $9,17,10$ strictly negative entries for shifts $-1,0,1$, respectively. It cannot be a probability law on those patterns. All numerical failures are retained in the data. Section~\ref{sec:leaf} gives a different obstruction for the combined rule.
+
+\subsection{Checks on the complete forecast}
+At $k=2$ independent enumeration gave 68,096, 62,656 and 68,096 simple paths for the three endpoint positions. The weighted sums agreed in every pattern with the direct transfer. The original row code with literal deletions was also checked on all subsets through $k=4$ and selected subsets thereafter.
+
+For every small-box forecast, \file{src/word_exact.py} computes the walk Green function by integer determinants. On bordering $M=3I-\mathcal A$ by $-b$ with new diagonal three, update $D=\det M$, $V=\operatorname{adj}M$ by
+\[
+ y=Vb,\quad D'=3D-b^\top y,\qquad
+ V'=\begin{pmatrix}(D'V+yy^\top)/D&y\\y^\top&D\end{pmatrix}.
+\]
+This is the block inverse formula and each division is checked for exactness. For the magnet sum outgoing edge choices with a bit for future vertex parity and one for the parity of edge count. Use $t^2=1/3$ to keep integer coefficients after clearing a common power of three. On the bipartite graph every open configuration between opposite colors has an odd number of edges and the vacuum has even edge count. The common extra $t$ cancels in ratios. Integer powers then bracket each rational root to width $10^{-36}$. Inversion by \eqref{eq:invpred} with outward endpoints fixes all 2,304 signs strictly. In particular the negative values are real failures of the forecast.
+
+For a second large check we recomputed the 256 centered post-deletion sums at $k=8$ by independent lower and upper subgraph calculations, without any visit bits, then inverted them. A separate magnetic parity calculation and dyadic Green residuals as above checked the sparse forecasts on all those graphs. The direct calculation places the distance in $[0.00479819905,0.00479820041]$. Independent inversion gives $[0.00479796,0.00479844]$. Both calculations put it strictly between $0.00479$ and $0.00481$ and leave only the two symmetry-related patterns as possible maxima. The source \file{src/word_bound.py} records the resulting entrywise intervals. The bounds are for the finite networks under the arithmetic assumptions below.
+
+\notehead{Roundoff accounting}
+Assume IEEE binary64 operations with round-to-nearest, correctly rounded square roots, no reassociation or contraction and the supplied compilation flags. Put $u=2^{-53}$. The magnet input $1/\sqrt3$ as evaluated has relative error at most $1.22u$. This follows by squaring the dyadic number with significand $\mathtt{1279a74590331d}$ in hexadecimal and exponent $-53$, and also holds one representable number below it. For four positive magnetic sums in a ratio, each term sees at most 992 weight multiplications and 480 two-term additions per sum. The \emph{common} input error enters with exponent in $[-1984,1984]$ since two sums occur on each side and the common extra $t$ cancels. Including divisions and decimal serialization at 17 significant digits, the ratio is enclosed using relative factors $1\pm10^{-12}$. For instance the total error in logarithms is bounded by
+$(4(992+480)+1984\cdot1.22+20)u/(1-2u)<9.4\cdot10^{-13}$.
+
+For the positive polymer transfers each ordinary pair gate has at most $1+17^2$ predecessors at a fixed output. Inverting a toggle needs at most the choice of the two old partners among slots or the source. Union with a mask of at most two bits increases this by at most four. The transpose before bit recording has at most two choices. There are at most 528 gates across both halves and at most 1,503,312 terms in a final inner product. The separate subgraph check uses positive sums in blocks of at most 1,024 terms. Every nonzero term is at least of order $x_0^{992}$, far above underflow, and there are at most $2^{480}$ choices per initial state before summing. For the magnet the analogous lower bound is $t^{992}$ and there are two initial states. In particular no tiny signed cancellation is used in a transfer. Allowing 20 units of error per occupied site for evaluation of the weight and multiplications, fewer than $2.2\cdot10^6$ elementary error factors per polymer sum suffice. Nonnegative addition preserves the enclosing relative bounds of its inputs apart from the rounding of that addition. Including normalization, the log error is therefore less than $4.5\cdot10^6u/(1-2u)<5.1\cdot10^{-10}$. The code uses $1\pm10^{-9}$ factors and outward rational inversion. Root powers are bracketed by integers with denominator $10^{20}$.

@@ -1,0 +1,3 @@
+# Extension F
+
+Try oriented loop states on a three-state link, with phases chosen so a closed loop summed over orientations has fugacity n. At n=0 the exact answer uses cancellation. Compress by cutting off singular values (matrix product states). No truncation or continuum error is presumed small. Check against finite contraction data at several sizes, the n=1 magnetic sector, vacuum normalization, and multiple bond dimensions. The test cases beyond the exact size are exploratory until these checks. Signed or complex leakage must be reported. Keep raw outputs for convergence and false convergence checks. First extend the original walk, magnet and joint formulas to larger k, unchanged.

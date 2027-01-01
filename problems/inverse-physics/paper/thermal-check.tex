@@ -1,0 +1,15 @@
+\subsection{Two independent forward calculations}
+
+The decision rule needs no numerical heat solver. We tested the strip prediction against actual solutions of the boundary problem with $N=15$, $h=1/128$ and sensor positions $i/30$ for $i=1,\ldots,29$. Each slot has width $1/30$ and is centered at $(2j-1)/30$, $1\le j\le15$. We used a triangular excess density of unit area in each slot, first symmetric, then skew with peak fraction drawn from $\{1,2,3,5,6,7\}/8$ with seed 13073. The rule using the skew cases knows only support and total excess. It does not use their shape or peak positions.
+
+We integrated from the insulated end with unit provisional value, then normalized at the heated end, using a high-order adaptive Runge--Kutta method on the linear pieces. A second solver used linear finite elements with cell-average capacity, a consistent mass matrix and a tridiagonal solve. We computed its flux by integrating the reaction term from the observation site to the insulated end. The two discretizations enter only in validation.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.99\linewidth]{heat-budget}
+\caption{A sensor through slot eight divides the fifteen known symmetric profiles into three possible responses. Dots show simulated fluxes before noise at $x=1/2$. Bars include the model allowance and measurement error from \eqref{eq:rodstrip}. The table on the right gives the exact costs under the hypotheses of Theorem~\ref{th:rod}.}
+\label{fig:heatbudget}
+\end{figure}
+
+All 870 computed shooting fluxes were in the predicted strips, with smallest slack greater than $10^{-6}$ in unscaled flux. The maximum absolute difference between solvers over the same cases was $2.75\cdot10^{-9}$ or less at 480 cells and below $4.6\cdot10^{-11}$ at 3840 cells. The discrepancy decreased by a factor above $3.4$ at each of three doublings. A solver comparison alone cannot certify the true numerical error.
+
+Each of the 30 profiles was replayed at $\gamma=1/8$ and $1/3$, with the two opposite extreme measurement errors maintained separately throughout. All 120 adaptive histories retained the true slot and stopped with it alone. For known symmetric profiles and the lower noise the maximum depth was three. The other cases took at most four. The source \code{benchmarks/thermal.py} records the tests. For a seven-slot instance, the finite exact decision solver also gives two adaptive readings or three fixed readings for known medians at $\gamma=1/8$. Its table uses rational bounds and no numerical flux input.

@@ -163,6 +163,37 @@ for(let j=12;j<28;j++) nodes.portAdvance.onclick();
 assert.match(fixed.screen.innerHTML,/Complete terminal response/);
 nodes.portSite.onchange({target:{value:4}});chart("portMap","strip1");
 nodes.portReset.onclick();nodes.portAll.onclick();assert.match(fixed.screen.innerHTML,/Complete terminal response/);
+page("heat");chart("heatMap","heatStart");
+assert.equal(run("rodPlan().idx"),15);
+nodes.heatRead.onclick();chart("heatMap","heatNext");
+assert.equal(run("rodPlan().alive.length"),7);
+nodes.heatProbe.onchange({target:{value:2}});
+nodes.heatRead.onclick();
+assert.ok(run("rodPlan().alive.includes(13)"));
+nodes.heatReset.onclick();
+for(const profile of ["centered","skew"]){
+  nodes.heatProfile.onchange({target:{value:profile}});
+  for(const ratio of ["low","wide","shared"]){
+    nodes.heatNoise.onchange({target:{value:ratio}});
+    for(let j=1;j<=15;j++){
+      run("heatTrial.slot="+j);
+      nodes.heatReset.onclick();
+      for(let i=0;i<4&&!run("rodPlan().done");i++){
+        nodes.heatRead.onclick();
+        assert.ok(run("rodPlan().alive.includes("+j+")"));
+      }
+      if(ratio==="shared"){
+        assert.equal(run("rodPlan().alive.length"),15);
+      }else{
+        assert.equal(run("rodPlan().alive.length"),1);
+        assert.ok(run("heatTrial.history.length")<=(profile==="centered"&&ratio==="low"?3:4));
+        nodes.heatRead.onclick();
+        assert.equal(run("heatTrial.history.length"),0);
+      }
+    }
+  }
+}
+chart("heatMap","heatShared");
 page("walls");chart("wallMap","wall12");chart("wallSignal","wallSignal","#f5f7f6");
 const checked=JSON.parse(read("benchmarks/shape.json"));
 for(const [name,rec] of Object.entries(checked)){
@@ -221,4 +252,4 @@ nodes.crossType.onchange({target:{value:"different_fixed_contacts"}});
 nodes.crossNoise.onchange({target:{value:4}});
 assert.match(fixed.screen.innerHTML,/readings separate/);
 nodes.crossFlip.onclick();assert.match(fixed.screen.innerHTML,/intervals overlap/);
-console.log("All 12 views and primary interactions completed. Native drawing:",!!native);
+console.log("All 13 views and primary interactions completed. Native drawing:",!!native);

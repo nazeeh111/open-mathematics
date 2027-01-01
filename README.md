@@ -2,11 +2,11 @@
 
 Public repository for open research in mathematics.
 
-[Research plan and target index](RESEARCH_PLAN.md) · [Research engine · methods project](RESEARCH_PLAN.md#m20) · [Inverse Physics · interactive lab](problems/inverse-physics/) · [Prior work](#prior-work)
+[Research plan and target index](RESEARCH_PLAN.md) · [Research engine · methods project](RESEARCH_PLAN.md#m20) · [Inverse Physics · interactive lab](problems/inverse-physics/) · [Can a magnet predict a polymer?](problems/critical-transport/) · [Prior work](#prior-work)
 
-**[Featured study · Learning a decision tree from its answers](problems/23-decision-tree-learning/gate-rank/guards/)**
+**[Featured study · Which group can the tree skip?](problems/23-decision-tree-learning/gate-rank/paired/)**
 
-When is a 100-unit question cheaper than a one-unit question? [Try the six switches](https://nazeeh111.github.io/research/decision-tree-learning/guards/) or [read the proof](problems/23-decision-tree-learning/gate-rank/guards.pdf). A new learner handles hidden groups of tests that share inputs. The full monotone problem remains open.
+Every one of twelve votes can matter. Yet the learned tree skips a group of three on every input. [Try the tree](https://nazeeh111.github.io/research/decision-tree-learning/skipped-votes/) and [see the proof](problems/23-decision-tree-learning/gate-rank/paired.pdf). The polynomial-time guarantee covers nested rules with bounded overlap and a limit on the complicated conditions per row. The general monotone problem remains open.
 
 ## Research queue
 
@@ -27,10 +27,16 @@ Draw four points in a square. Keep the first two if both others lie inside the q
 - [39 · Birch–Swinnerton-Dyer rank conjecture](RESEARCH_PLAN.md#m39)
 - [41 · Length-333 Legendre pairs](RESEARCH_PLAN.md#m41)
 - [42 · Ten Layers — optimal sorting depth on 18 inputs](RESEARCH_PLAN.md#m42)
-- [Balan–Wang stability at the minimum measurement count](RESEARCH_PLAN.md#balan-wang) · [Open · 47-block certificate](problems/balan-wang/#a-certificate-for-47-sensors) · [Noise comparison](problems/balan-wang/tilt/)
+- [Balan–Wang stability at the minimum measurement count](RESEARCH_PLAN.md#balan-wang) · [Open · Two blocks out of 16 trillion](problems/balan-wang/#a-certificate-for-47-sensors) · [Noise comparison](problems/balan-wang/tilt/)
 - [Inverse physics · Schiffer’s single-wave problem](RESEARCH_PLAN.md#inverse-physics) · [Partial results and open cases](problems/inverse-physics/docs/results.md)
+- [Self-avoiding walks and dilute loops](RESEARCH_PLAN.md#critical-transport) · [Conditional path theorem and open step](problems/critical-transport/output/pdf/ordered-walks.pdf)
 
 ## Results
+
+**[Can a magnet predict a polymer?](problems/critical-transport/)** Pick any of eight regions on a honeycomb lattice. Which will a self-avoiding path visit? A magnet and an ordinary random walk predict all 256 patterns without fitting polymer data. On the centered 992-site graph the largest error over any combination of patterns was **0.480 percentage points**. A second test asks which side of the path two points will occupy. It also shows where the rule breaks.
+
+[Try the offline lab](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/critical-transport/Lab.html) · [See the forecast before the count](problems/critical-transport/FORECAST.md) · [Read the study](problems/critical-transport/output/pdf/critical-transport.pdf) · [Reproduce the results](problems/critical-transport/verification.md)
+
 
 [01 · A 21-point representation of relation algebra 61₆₅](problems/01-relation-algebra-61-65/) gives an explicit Heawood-line-graph description of a 21-point representation; a representation on the same group of order 21 was found earlier by Peter Jipsen (communicated by R. Maddux). All 7,056 product cases pass the repository's checker and a second, separately written checker (neither is a third-party check). The existence of a representation on fewer than 27 points is Lean-verified in Lean 4 (RA6165.smaller_than_27, standard axioms only); the identification of the table with Atkins' 61₆₅ rests on the repository's mapping, which its checker cross-checks. The minimal number of points is not determined.
 
@@ -146,7 +152,7 @@ The [disk theorem](problems/16-hamiltonian-tetrahedralization/disk-crossings.pdf
 
 [09 · Map folding](problems/09-map-folding/) · **Two rows in cubic time. Three rows are NP-complete.** Both results use fully labelled unit grids and ask for a single noncrossing stack. [Try your own map](https://nazeeh111.github.io/research/map-folding/) or [follow the proof](problems/09-map-folding/two-rows.md).
 
-The [two-row paper](problems/09-map-folding/two-rows.pdf) gives an $O(n^3)$-time, $O(n^2)$-space interval test. Lean proves both directions on raw bits, the exact scheduled loop count and the [two-height classification](problems/09-map-folding/lean/TwoRows.lean) on polynomially clocked one-tape machines. [LaTeX](problems/09-map-folding/two-rows.tex) · [arXiv source](problems/09-map-folding/two-rows-arxiv.tar.gz) · [Kernel replay](problems/09-map-folding/joint-replay.md) · [Offline package](problems/09-map-folding/two-rows-replay.tar.gz)
+The [two-row paper](problems/09-map-folding/two-rows.pdf) gives an $O(n^3)$-time, $O(n^2)$-space interval test. Lean verifies both directions on raw bits, the exact scheduled loop count, the [six-bit table entries](problems/09-map-folding/lean/FlatChart.lean) and the [two-height classification](problems/09-map-folding/lean/TwoRows.lean) on polynomially clocked one-tape machines. [LaTeX](problems/09-map-folding/two-rows.tex) · [arXiv source](problems/09-map-folding/two-rows-arxiv.tar.gz) · [Kernel replay](problems/09-map-folding/joint-replay.md) · [Offline package](problems/09-map-folding/two-rows-replay.tar.gz)
 
 The [three-row reduction](problems/09-map-folding/grid-hardness.pdf) encodes 3SAT in the crease labels alone. Both seams can be fixed. The comparison to textbook NP is written out in the paper. [LaTeX](problems/09-map-folding/grid-hardness.tex) · [Source](problems/09-map-folding/grid-hardness-arxiv.tar.gz) · [Lean and certificates](problems/09-map-folding/verification.md) · [Corrections](problems/09-map-folding/#corrections-of-20-december-2026) · [Counting paper](problems/09-map-folding/changing-page.pdf) · [Earlier crossing moments, PR 11](https://github.com/nazeeh111/open-mathematics/pull/11)
 
@@ -233,6 +239,8 @@ The [converse for repeated blocks](problems/10-golay-pairs/dyadic/dyadic.pdf) re
 The earlier [parity-extension paper](problems/23-decision-tree-learning/paper.pdf) gives the exact correlation $t/2^k$ between small trees and extensions of a fixed parity character on a subspace. A binary-digit count determines $t$. Lean checks supporting lemmas for that paper. These manuscripts are unrefereed.
 
 **Monotone targets in Section 4 remain open.** The [learner near the extremal-point bound](problems/23-decision-tree-learning/gate-rank/) takes only a size bound, accuracy, dimension and membership oracle. Let $L$ be the minimum leaf count and $H$ the number of minimal ones and maximal zeros together. The [certificate algorithm](problems/23-decision-tree-learning/gate-rank/profiles.pdf) takes $2^{O(\log^2(2+L-H))}\operatorname{poly}(n,s,1/\epsilon)$ time and uses at most $s$ leaves when $L=H$. Separate results cover [hidden gate symmetries](problems/23-decision-tree-learning/gate-rank/monotone.pdf) and [superpolynomial cost for two combined split rules](problems/23-decision-tree-learning/gate-rank/greedy.pdf). [Forgetting tests](problems/23-decision-tree-learning/gate-rank/restrictions.pdf) gives a learner when the functions remaining on paths admit short descriptions by restrictions. The [sampling paper](problems/23-decision-tree-learning/gate-rank/faces.pdf) gives a family for which one set chosen using oracle answers suffices per node, while sampling laws fixed in advance need a growing number. [Code, formal scope and checks](problems/23-decision-tree-learning/gate-rank/verification.md)
+
+[Learning by accounting for failed tests](problems/23-decision-tree-learning/gate-rank/paired.pdf) gives a deterministic learner for overlapping rules nested to any depth under two local bounds. [Follow a tree through twelve votes](https://nazeeh111.github.io/research/decision-tree-learning/skipped-votes/) or [check all 15,560 small trees](problems/23-decision-tree-learning/gate-rank/code/evidence/paired_tables.jsonl).
 
 [Which switch should you check first?](problems/23-decision-tree-learning/gate-rank/guards.pdf#page=8) Testing a switch that costs 100 saves a unit in the worst case compared with either switch that costs one. [Try the six choices](https://nazeeh111.github.io/research/decision-tree-learning/guards/). A [new learner](problems/23-decision-tree-learning/gate-rank/code/README.md#nested-bounded-occurrence-gates) handles hidden, nested groups of tests with shared inputs. Its polynomial bound requires extra structure. The full monotone question stays open.
 
@@ -453,7 +461,7 @@ The [earlier 700-coordinate code](problems/40-shannon-capacity-c7/paper/main.pdf
 
 [Real phase retrieval at the minimum measurement count](problems/balan-wang/) · **Open.** With $2m-1$ sensors in dimension $m$, the [universal stability bound](problems/balan-wang/gain.pdf) is $O(m^{-2-2/55})$. The [design software](problems/balan-wang/gain/) certifies row weights and checks when a noisy fit survives arbitrary outliers. [Two-circle designs](problems/balan-wang/elliptic.pdf) force any exponential base to exceed 0.4784266948571. A [stronger limit for symmetric arrays](problems/balan-wang/symmetry.pdf) explains how [seven explicit designs](problems/balan-wang/symmetry/) beat every competitor with more projective symmetries than sensors.
 
-**47 blocks out of 16 trillion.** In a [24-dimensional example](problems/balan-wang/#a-certificate-for-47-sensors), one of 47 listed blocks has volume below $1/4096$ of the root mean square under *any* positive sensor gains. The [general theorem](problems/balan-wang/dispersion.pdf) works for arbitrary designs. The conjecture needs a bound on a single singular value. [Check the certificate](problems/balan-wang/dispersion/) · [Compare worst-case and average errors](problems/balan-wang/tilt.pdf)
+**Two blocks out of 16 trillion.** Choose two groups of 24 sensors before setting the gains. In a [47-sensor example](problems/balan-wang/#a-certificate-for-47-sensors), one of their volumes always falls below $1/79{,}000$ of the root mean square across all groups. The [two-block theorem](problems/balan-wang/pairs.pdf) works for every sufficiently large critical design. A separate [pair of signals](problems/balan-wang/pairs/witness/mod-24-1-omega.json) gives identical readings at 46 of 47 unit sensors. [At 22 bits](problems/balan-wang/rounding.md), two signals more than 1.36 apart in the unit ball produce identical codes. [Verify the certificates](problems/balan-wang/pairs/) · [Compare errors in noise](problems/balan-wang/tilt.pdf)
 
 [Finding weak sets of sensors](problems/balan-wang/spread.pdf) gives a randomized search with a guarantee for every fixed design. A separate construction shows how well a design can perform on a preselected list while failing on an omitted block. [Try seven sensors](https://nazeeh111.github.io/research/balan-wang/#neighbors) · [Algorithms and exact checks](problems/balan-wang/spread/)
 

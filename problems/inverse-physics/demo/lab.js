@@ -450,6 +450,125 @@ function water(){
   $("method").onchange=e=>{real.strategy=e.target.value;water()};
   draw();
 }
+const heatTrial={slot:13,profile:"centered",ratio:"low",history:[],manual:null};
+function rodPlan(){
+  const st=heatTrial,T=DATA.rod,n=T.n,h=1/128;
+  const gamma=({low:1/8,wide:1/3,shared:1/2})[st.ratio];
+  const known=st.profile==="centered", blocked=gamma===.5, ternary=known&&gamma<.25;
+  function band(slot,idx){
+    const mid=2*slot-1;
+    const p=idx===mid ? .5 : idx<mid?1:0,x=idx/(2*n);
+    return [Math.max(0,1-x+p-4*h)-gamma,1-x+p+gamma];
+  }
+  let alive=Array.from({length:n},(_,j)=>j+1);
+  for(const row of st.history)alive=alive.filter(j=>{
+    const [a,b]=band(j,row.idx);return row.flux>=a&&row.flux<=b;
+  });
+  const done=alive.length===1;
+  const best=ternary?2*alive[Math.floor(alive.length/2)]-1:2*alive[Math.floor((alive.length-1)/2)];
+  const idx=done?2*alive[0]-1:st.manual||best;
+  const choices=Array.from({length:2*n-1},(_,i)=>i+1).filter(i=>ternary||i%2===0);
+  const rows=[];
+  for(const j of alive){
+    const [lo,hi]=band(j,idx),mid=2*j-1;
+    const side=idx===mid?"At the probe":idx>mid?"To the left":"To the right";
+    if(!rows.some(r=>r.side===side))rows.push({lo,hi,side});
+  }
+  return {n,h,gamma,known,blocked,ternary,alive,done,best,idx,rows,choices};
+}
+function heat(){
+  const st=heatTrial,{n,h,gamma,known,blocked,ternary,alive,done,best,idx,rows,choices}=rodPlan();
+  const names=i=>i%2?"Slot "+(i+1)/2:"Gap after "+i/2;
+  const log=st.history, last=log.at(-1);
+  const adaptive=blocked?"∞":ternary?"3":"4",fixed=blocked?"∞":ternary?"7":"14";
+  const titleText=done?"The extra capacity is in slot "+alive[0]:blocked?"All positions can agree":ternary?"One flux, three outcomes":"One flux, two outcomes";
+  const desc=done?"Every other slot conflicts with at least one reading. Try the same experiment with a different noise allowance.":blocked?
+    "At this noise level a shared answer can keep all fifteen slots alive at every probe. Try it, then lower the error.":
+    ternary?"Each possible bump has a known median. A probe through the middle slot can distinguish left, center and right.":"A gap splits the remaining slots in two. The flux reveals how much heat capacity lies to the right.";
+  const places=select("heatProfile","Profile",[
+    opt("centered","Known median",known),opt("skew","Unknown profile",!known)]);
+  const noise=select("heatNoise","Flux error ÷ h",[
+    opt("low","± 1/8",gamma===.125),opt("wide","± 1/3",st.ratio==="wide"),opt("shared","± 1/2",blocked)]);
+  render(title("Find the hidden store of heat","The rod looks uniform at equilibrium. Warm its left end exponentially, then choose where to measure the heat flow.",places+noise)+
+    '<div class="layout"><section class="board"><div class="board-head"><h3>Fifteen possible locations</h3><span class="minor">Rate h = 1/128</span></div>'+
+    '<div class="figure">'+canvas("heatMap","Rod with surviving slots, flux probe and each predicted range before the reading")+'</div>'+
+    '<div class="legend">'+key(hot,"Possible slot")+key(cool,"Probe")+key("#687c7e","Excluded")+'</div></section>'+
+    '<section class="sheet">'+grid([["Readings",log.length],["Possible",alive.length],["Error ÷ h",fmt(gamma,3)]])+
+    '<div class="prompt" aria-live="polite"><h2>'+titleText+'</h2><p>'+desc+'</p></div>'+
+    (done?"":'<label class="stack">Next flux probe<select id="heatProbe">'+choices.map(i=>opt(i,names(i)+(i===best&&!blocked?" · suggested":""),i===idx)).join("")+'</select></label>'+
+      rows.map(r=>'<div class="entry">'+r.side+'<span class="mono">'+fmt(r.lo,3)+' to '+fmt(r.hi,3)+'</span></div>').join("")+
+      '<span class="minor">Predicted flux ÷ h, including instrument error. Values rounded for display.</span>')+
+    '<div class="actions">'+btn("heatRead",done?"New location":blocked?"Take shared reading":"Measure flux",true)+btn("heatReset","Reset")+'</div></section></div>'+
+    '<div class="details split"><div class="stacked"><h2>'+ (blocked?"No guaranteed decision":adaptive+" adaptive or "+fixed+" fixed readings")+'</h2><p>'+
+    (blocked?"At any allowed rate and position, the largest possible flux change is h. At ±h/2, all the error intervals have a common point.":"These are worst-case counts for the recommended strategy and the best fixed list. Each probe costs one. Choosing a different probe can require more readings.")+
+    '</p><p>Each simulation adds a unit of heat capacity to one slot. The drive is reset for each reading. A differential equation solver supplies the flux. Only integral bounds and the chosen noise level enter the predictions.</p></div>'+
+    '<div><h3>Evidence · flux ÷ h</h3>'+(log.length?log.slice().reverse().map(r=>'<div class="entry">'+names(r.idx)+'<span class="mono">'+fmt(r.flux,5)+'</span></div>').join(""):'<p>The first probe is ready. Its predicted ranges appear above.</p>')+'</div></div>',
+    "Heat equation · Simulated measurements");
+  draw=()=>{
+    const [c,w,H]=area("heatMap",null);
+    const bar=H*.26, left=18, right=w-18, step=(right-left)/n;
+    const probe=left+idx*step/2;
+    const xx=z=>left+(z+.55)/3.1*(right-left);
+    const pale="#96adae";
+    label(c,"HEATED",left,bar-48,hot,"left",10);
+    label(c,"INSULATED",right,bar-48,pale,"right",10);
+    line(c,left,bar,right,bar,"#516a6c",3);
+    for(let l=1;l<=n;l++){
+      const col=alive.includes(l)?hot:"#405456",x=left+(l-.5)*step;
+      c.fillStyle=col;c.fillRect(x-.33*step,bar-10,.66*step,20);
+      if(w>=359||l%2===1||alive.includes(l)&&done)label(c,String(l),x,bar+23,alive.includes(l)?hot:pale,"center",w>=430?12:10);
+    }
+    if(!done){
+      line(c,probe,bar-35,probe,bar+10,cool,2);
+      disk(c,probe,bar-30,4,cool);
+    }else{
+      disk(c,probe,bar,4,"#193234");
+    }
+    const y0=H*.51;
+    line(c,left,y0-18,right,y0-18,"#395053");
+    if(done){
+      label(c,"SLOT "+two(alive[0])+"  /  LOCATED",w/2,y0+26,hot,"center",16);
+      label(c,log.length+" readings",w/2,y0+59,light,"center",13);
+      return;
+    }
+    label(c,"PREDICTED FLUX / h",left,y0,pale,"left",10);
+    const y1=H-25;
+    const hrow=(y1-y0-9)/3;
+    for(let tick=0;tick<=2;tick++){
+      const x=xx(tick);
+      line(c,x,y0+14,x,y1,"#354d50",1);
+      label(c,String(tick),x,y1+12,pale,"center",11);
+    }
+    rows.forEach((row,i)=>{
+      const y=y0+11+(i+.5)*hrow;
+      const x=xx(row.lo),u=xx(row.hi);
+      line(c,x,y,u,y,i===1?cool:hot,6);
+      const txt=row.side==="To the left"?"Left":row.side==="To the right"?"Right":"Here";
+      const tail=right-u>=46;
+      label(c,txt,tail?u+7:x-7,y,light,tail?"left":"right",11);
+    });
+    if(last)label(c,"Last  "+fmt(last.flux,3),right,y0,light,"right",10);
+  };
+  const reset=()=>{st.history=[];st.manual=null;heat()};
+  if($("heatProbe"))$("heatProbe").onchange=e=>{st.manual=Number(e.target.value);heat()};
+  $("heatProfile").onchange=e=>{st.profile=e.target.value;reset()};
+  $("heatNoise").onchange=e=>{st.ratio=e.target.value;reset()};
+  $("heatReset").onclick=reset;
+  $("heatRead").onclick=()=>{
+    if(done){st.slot=st.slot%n+1;reset();return}
+    const data=DATA.rod[st.profile].data;
+    let flux;
+    if(blocked){
+      const replies=data.map(r=>r.flux[idx-1]/h);
+      flux=(Math.min(...replies)+Math.max(...replies))/2;
+    }else{
+      flux=data[st.slot-1].flux[idx-1]/h+gamma*(log.length%2===0?1:-1);
+    }
+    st.history.push({idx,flux});st.manual=null;heat();
+  };
+  draw();
+}
+
 const study={weak:6,n:8,err:.1,log:[],manual:null};
 function design(){
   const n=study.n,eps=study.err;
@@ -1131,7 +1250,7 @@ function crossed(){
   draw();
 }
 
-const pages={scattering,passage,crossed,tank,resolution,reconstruct,waves,data:water,design,bead,strip,walls};
+const pages={scattering,passage,crossed,tank,resolution,reconstruct,waves,data:water,heat,design,bead,strip,walls};
 function route(){
   const name=Object.hasOwn(pages,location.hash.slice(1))?location.hash.slice(1):"scattering";
   for(const a of document.querySelectorAll("nav a")){
@@ -1142,7 +1261,7 @@ function route(){
   pages[name]();window.scrollTo(0,0);
 }
 $("about").onclick=()=>{
-  $("copy").innerHTML="<h2>How the instrument decides</h2><p>One wave replays an ellipse fit. Pressure paths compares two stopping rules on the same measured signal. Two drives tests before and after readings with one active electrode pair at a time. The field image is computed from the known simulator. The estimator received only the 12 indicated complex amplitudes, the incidence, the frequency and an initial parameter guess.</p><p>In the tank library, each candidate predicts an interval of readings for each experiment. A measurement rules out exactly the candidates whose intervals miss it. The count is known within the library when all survivors have the same number of inclusions.</p><p>In Blind tank, the 25 candidates use a Fourier and electrode-panel solver. The hidden readings use an independent triangular mesh, with shifts in geometry, conductivity and contacts. The uncertainty allowance was calibrated on four other simulations. A larger noise setting widens the allowance on the same observations.</p><p>The ring shows a background field computed before any reading. It does not display the hidden material. Check the candidate comparison below the evidence log for a direct disagreement test.</p><p>Wave imaging searches a radial wall or traces an energy current. External probe compares a separate point-source solver against an angular expansion. Two wires replays 28 scalar readings and a passive matrix inversion. Tank shape inverts the selected raw voltages directly in this browser. Its ambiguity test uses a separate model with unknown contact and physical arc lengths.</p><p>Resolution uses rational error bounds for two specified physical models. Real data uses archived water-tank voltages. Neither the translated disks nor the radial sound example answers the connected plane-wave conjecture.</p>";
+  $("copy").innerHTML="<h2>How the instrument decides</h2><p>One wave replays an ellipse fit. Pressure paths compares two stopping rules on the same measured signal. Two drives tests before and after readings with one active electrode pair at a time. The field image is computed from the known simulator. The estimator received only the 12 indicated complex amplitudes, the incidence, the frequency and an initial parameter guess.</p><p>In the tank library, each candidate predicts an interval of readings for each experiment. A measurement rules out exactly the candidates whose intervals miss it. The count is known within the library when all survivors have the same number of inclusions.</p><p>In Blind tank, the 25 candidates use a Fourier and electrode-panel solver. The hidden readings use an independent triangular mesh, with shifts in geometry, conductivity and contacts. The uncertainty allowance was calibrated on four other simulations. A larger noise setting widens the allowance on the same observations.</p><p>The ring shows a background field computed before any reading. It does not display the hidden material. Check the candidate comparison below the evidence log for a direct disagreement test.</p><p>Wave imaging searches a radial wall or traces an energy current. External probe compares a separate point-source solver against an angular expansion. Two wires replays 28 scalar readings and a passive matrix inversion. Tank shape inverts the selected raw voltages directly in this browser. Its ambiguity test uses a separate model with unknown contact and physical arc lengths.</p><p>Resolution uses rational error bounds for two specified physical models. Real data uses archived water-tank voltages. Heat flow compares a flux prediction bound with a separate ODE simulation. At the highest noise the lab returns the midpoint of the simulated range. Neither the translated disks nor the radial sound example answers the connected plane-wave conjecture.</p>";
   $("guide").showModal();
 };
 window.addEventListener("hashchange",route);

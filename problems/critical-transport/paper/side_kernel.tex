@@ -1,0 +1,74 @@
+\section{The metric in a pair of side measurements}\label{sec:side_metric}
+Take a simple chordal Schramm--Loewner evolution (SLE) in a simply connected domain $D$ with two distinct end prime ends. A conformal map $f:D\to\HH$ sends them in order to $0,\infty$. The two sides of the curve correspond to the two real half-axes. Let $I_z$ be the indicator of the side adjacent to the positive axis. The fixed interior points we use lie off the curve almost surely.
+
+\subsection{Two points and no unknown endpoint factors}
+First take $\kappa=8/3$. For $u=f(z)$ and $v=f(w)$ define
+\[
+  \sigma=\left|\frac{u-v}{u-\bar v}\right|^2,\qquad
+  P(z)=\frac{1+\cos\arg u}{2},\qquad
+  F(s)=1-s\,{}_2F_1(1,4/3;5/3;1-s).
+\]
+Here \({}_2F_1\) is the Gauss hypergeometric function. The one-point formula of Schramm \cite{passage} gives $\E I_z=P(z)$. The Simmons--Cardy prediction, proved by Beliaev and Johansson Viklund \cite[Thm.~2.1]{twoobs}, takes the particularly useful form
+\begin{equation}\label{eq:pearson}
+   \operatorname{Corr}(I_z,I_w)=F(\sigma).
+\end{equation}
+Indeed their correction to the product of probabilities is
+$\frac14\sin(\arg u)\sin(\arg v)F(\sigma)$ and the standard deviation at $z$ is $\frac12\sin(\arg u)$. Normalizing by both standard deviations removes all endpoint factors. The number $\sigma$ is unchanged even if we change the two end prime ends, since the modulus of the fraction is invariant under every half-plane automorphism.
+
+With $G_D$ the Dirichlet Green function normalized by singular part $-(2\pi)^{-1}\log|z-w|$, one has $\sigma=\exp(-4\pi G_D(z,w))$. The correlation thus gives the walk kernel back. For a direct proof of invertibility let $X$ have density proportional to $x^{1/3}(1-x)^{-2/3}$ on $(0,1)$. Euler's integral (or termwise integration of the geometric series) gives
+\begin{equation}\label{eq:euler}
+ F(s)=\E\left[\frac{(1-X)(1-s)}{1-X(1-s)}\right]
+     =\sum_{j\ge0} a_j(1-s)^{j+1},\qquad
+ a_0=\tfrac15,\quad \frac{a_{j+1}}{a_j}=\frac{3j+4}{3j+8}.
+\end{equation}
+Here $a_j=\E[(1-X)X^j]$. Thus $F$ decreases strictly from one to zero, is continuous at both ends by domination, and has inverse with Lipschitz constant at most five. Recovering $G_D$ further requires taking a logarithm, which loses uniform conditioning as $\sigma\to0$. After terms $0$ through $N-1$ the remaining sum is at most $a_N(1-s)^{N+1}/s$.
+
+\notehead{A fast evaluation near coincident points}
+If $Y(s)={}_2F_1(1,4/3;5/3;s)$, its series coefficients satisfy $c_0=1$ and $c_{j+1}/c_j=(3j+4)/(3j+5)$. Thus $s(1-s)Y'(s)+\tfrac23(1-2s)Y(s)=2/3$. Adding the reflected solution cancels the source in this first-order equation. It follows that $[s(1-s)]^{2/3}(Y(s)+Y(1-s))$ is constant, and the integral below evaluates this constant. This allows the entire calculation to use series arguments at most $1/2$. The truncation error after degree $m$ in $Y(x)$ is at most $x^{m+1}/(1-x)$. The routine in \file{src/fast_side.py} agreed with the direct special-function call to within $4.1\cdot10^{-15}$ on the 6,912 recorded inputs.
+
+\subsection{Can the data come from any conformal placement?}
+The angles of observation follow from one-point measurements. The remaining unknowns are the log distances from zero in the conformal chart.
+
+\begin{theorem}[Side data in a conformal chart]\label{thm:chart}
+For distinct points, let $p_i\in(0,1)$ be their proposed right-side probabilities and $r_{ij}\in(0,1)$ the proposed off-diagonal correlations. Put $\alpha_i=\arccos(2p_i-1)$, $s_{ij}=F^{-1}(r_{ij})$, and
+\[
+ C_{ij}=\cos\alpha_i\cos\alpha_j+
+          \sin\alpha_i\sin\alpha_j\,\frac{1+s_{ij}}{1-s_{ij}} .
+\]
+Assume symmetry. These one- and two-point data can be realized by one chordal $\mathrm{SLE}_{8/3}$ with some placement of the points if and only if all $C_{ij}\ge1$ and $d_{ij}=\operatorname{arcosh} C_{ij}$, with zero diagonal, are distances on a line, allowing coincidence of the line coordinates. A finite test for the latter is positive semidefiniteness and rank at most one of
+\[
+                 B_{ij}=\tfrac12(d_{i1}^2+d_{j1}^2-d_{ij}^2).
+\]
+The line coordinates are determined up to translation and reflection. For two points with probabilities $p,q$ the sharp upper bound on their correlation is
+\begin{equation}\label{eq:ceiling}
+ r\le F\left(\left(\frac{\sqrt{q(1-p)}-\sqrt{p(1-q)}}
+                            {\sqrt{q(1-p)}+\sqrt{p(1-q)}}\right)^2\right).
+\end{equation}
+When $p=q$ the upper bound one is a supremum for distinct points.
+\end{theorem}
+\begin{proof}
+Write $f(z_j)=\exp(\ell_j+i\alpha_j)$. Expanding the two squared moduli in $\sigma$ gives $C_{ij}=\cosh(\ell_i-\ell_j)$. Thus $B$ must be the Gram matrix of $(\ell_i-\ell_1)$ on the real line. Conversely a rank-at-most-one positive semidefinite factorization gives such real numbers, including the all-zero case. Its squared distances agree by the diagonal and off-diagonal entries. These coordinates together with the specified angles realize the data in $\HH$ by \eqref{eq:pearson}. Distinctness follows from $s_{ij}>0$. The two-point extremum occurs at equal radii by monotonicity of $F$. Substituting equal radii gives \eqref{eq:ceiling}. When the angles coincide, take unequal radii tending to equality.
+\end{proof}
+
+This is a test of the first two orders. Passing it does not prove that a supplied joint law is an SLE side law. A failing test is more decisive. Moving points, changing endpoints or changing the simply connected domain cannot repair those exact one- and two-point numbers. When two anchors have distinct log radii the remaining coordinates are read from their distances to the two anchors by subtraction of squared distances. Thus, subject to this model, a linear number of pair measurements predicts all the others.
+
+\subsection{A small separation constant}\label{sec:smallsep}
+Let $S_D(z,w)=\Prb(I_z\ne I_w)$. With $p=P(z),q=P(w)$ one obtains
+\[
+ S_D(z,w)=(\sqrt{p(1-q)}-\sqrt{q(1-p)})^2+
+          2\sqrt{p(1-p)q(1-q)}\,(1-F(\sigma)).
+\]
+As $s\downarrow0$,
+\[
+ 1-F(s)\sim
+ \frac{\Gamma(2/3)\Gamma(5/3)}{\Gamma(4/3)}s^{1/3}.
+\]
+In the Euler integral for $1-F(s)$ set $1-x=sy$. After division by $s^{1/3}$ the integrand without the beta normalizer is
+$(1-sy)^{1/3}y^{-2/3}/(1+(1-s)y)$ on $(0,1/s)$. For $s<1/2$ this is bounded by $2y^{-2/3}/(1+y)$, which is integrable, giving the displayed equivalent. Consequently on compact subsets, uniformly over unit directions $v$,
+\begin{equation}\label{eq:explicitb}
+  S_D(z,z+h v)\sim b_{8/3}\,
+       h^{2/3}\left(\frac{|f'(z)|}{\Im f(z)}\right)^{2/3}
+             \sin^2\arg f(z),\qquad
+  b_{8/3}=\frac{\Gamma(2/3)\Gamma(5/3)}{2^{5/3}\Gamma(4/3)} .
+\end{equation}
+Indeed the first square is $O(h^2)$, and $\sigma\sim h^2|f'(z)|^2/(4\Im f(z)^2)$. The next argument explains the direction independence even when no two-point formula is available.

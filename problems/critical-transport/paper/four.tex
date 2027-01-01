@@ -1,0 +1,59 @@
+\subsection{Four tests and a cubic}\label{sec:four}
+The fourth order has an algebraic answer too. We give a computer-assisted proof with a rational certificate. Let $h_3=(13+5\sqrt5)/44$ and let $h_4$ be the unique root in $(h_3,5/8)$ of
+\begin{equation}\label{eq:cubich}
+                    128h^3-160h^2+48h+1=0 .
+\end{equation}
+The cubic is strictly decreasing on this interval. Its signs at
+$L=0.57886220172689$ and $U=0.57886220172690$ are positive and negative respectively, by direct integer evaluation.
+
+Order the four locations by increasing modulus, use positive scaling to make the greatest modulus one, and write them as
+\[
+              (\epsilon_1 abc,\ \epsilon_2 bc,\ \epsilon_3 c,\ \epsilon_4),
+             \qquad a,b,c\in(0,1],\quad \epsilon_i\in\{-1,1\}.
+\]
+Here $a,b,c$ are adjacent modulus ratios. Multiply $P_4/h$ by
+\[
+          D=\prod_{i<j}(1-x_i/x_j)^2 .
+\]
+The result $G$ is a polynomial in $a,b,c,h$ extending to the closed box. To construct it, take each partition into ordered chains in \eqref{eq:partition}. For each unordered pair $i<j$ leave the factor of $D$ in place if unused. Replace it by one for an edge $i\to j$, or by $(x_i/x_j)^2$ for $j\to i$. Multiply by $\prod_{\ell=1}^{k-1}(h-\ell)$ for $k$ chains and add. One can enumerate by breaking each permutation at any subset of its three spaces, retaining the result only if the minima of the resulting chains are in increasing order. There is no denominator in this algorithm.
+
+At signs $+-+- $ or $+--+$ and $a=c=1$, the locations are two opposite pairs. Write $y=b^2+b^{-2}$. The polynomial on this line is
+\begin{align*}
+ G(1,b,1,h)&=b^4\{A y^2+B y+C-2A\},\\
+ A&=4h(1-2h)^2,\qquad B=-16(1+9h-20h^2+4h^3),\\
+ C&=-480+1304h-608h^2+96h^3.
+\end{align*}
+Its quadratic discriminant is $256$ times the cubic in \eqref{eq:cubich}. For $h_3\le h\le U$, $-B/(2A)$ decreases and is greater than two. This follows from the positive increasing $A$ and positive decreasing $-B$ there. The quadratic therefore attains its negative minimum at an admissible $b$ whenever $h_3\le h<h_4$. This proves the lower bound.
+
+At $h_4$ the double root has $b=b_*\in(5/32,21/128)$ by inserting $L,U$ in the formula for $y$ and using monotonicity. The gradient of $G$ in $(a,b,c)$ vanishes at $(1,b_*,1)$. To see this without assuming optimality, simultaneous exchange within the two pairs followed by global sign reversal preserves $P_4$. The configuration is fixed by this operation, so the derivatives with respect to log moduli agree within each pair. Varying $b$ gives zero derivative by the double root. Scaling all moduli gives zero too. Thus all log-modulus derivatives vanish. The factor $D$ is strictly positive here, so multiplication by it preserves stationarity at the zero.
+
+\notehead{Certificate of the global upper bound}
+It remains to exclude another, worse configuration. Global sign reversal changes nothing. Inversion $x_i\mapsto 1/x_i$ reverses the directed factors on every chain, so together with relabeling it permits reversal of the sign list. Equal signs throughout are covered by one-sided restriction \cite{lsw,fw}. This leaves the five rows below. Write $I=[0,1]$, $s=63/64$, $v=5/32$, $w=21/128$. In the first three cases certify $G\ge0$ on $I^3\times[L,5/8]$. In the last two use the same $h$ range on the four spatial boxes
+\[
+ [0,s] I I,\qquad [s,1] I [0,s],\qquad
+ [s,1][0,v][s,1],\qquad [s,1][w,1][s,1],
+\]
+where juxtaposition denotes a Cartesian product. The remaining spatial box is $J=[s,1][v,w][s,1]$. There certify $\partial_h G>0$ for $h\in[L,5/8]$, and a positive definite spatial Hessian for $h\in[L,U]$. Convexity at $h_4$, the stationary zero, and then monotonicity in $h$ prove the result on $J$.
+
+Here are the full arithmetic checks needed for reproducibility. On each box convert the polynomial to the tensor product Bernstein basis, taking the individual degrees in each variable. In a coordinate on $[p,q]$ the coefficients for the monomial of degree $r$ in degree $n$ are
+\[
+       \frac{1}{\binom nr}
+          \sum_{j=0}^r\binom ij\binom{n-i}{r-j}q^j p^{r-j},
+                     \qquad 0\le i\le n.
+\]
+These are the expected products from sampling $r$ balls without replacement among $i$ labeled $q$ and $n-i$ labeled $p$. Binomially randomizing $i$ gives the monomial, which proves the formula. Bernstein basis functions are nonnegative and sum to one. Thus nonnegative coefficients are sufficient. When a coefficient is negative bisect the spatial box, cycling through $a,b,c$ starting with $a$ on each initial box. Each half's coefficients come from successive averages along that axis. Equivalently the left coefficient at index $k$ is $2^{-k}\sum_{i\le k}\binom ki B_i$, and the right one is $2^{k-n}\sum_{i\ge k}\binom{n-k}{i-k}B_i$. These formulas follow by retaining a random half of the indicated trials. Only integer arithmetic after clearing common positive denominators is needed.
+\begin{center}\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Signs&Accepted boxes for $G$ & Maximum depth\\
+\midrule
+$+++\!-$&1&0\\
+$++-\!+$&13&6\\
+$++-\!-$&1&0\\
+$+-+- $&67,\ 508,\ 1,\ 1&20\\
+$+--+$&26,\ 267,\ 1,\ 1&20\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For both remaining derivative checks no bisection was needed. Use the maximum degree in each variable across the six Hessian entries for all of them. Check the three leading principal minors of each symmetric \emph{coefficient matrix} for strict positivity. The same basis then expresses the Hessian as a convex combination of positive definite matrices. The derivative in $h$ has strictly positive coefficients in its own basis. The source \file{src/ward_four.py} checks the line identity and all these signs, and \file{results/ward_four.json} records the counts. This proves $A_4=[h_4,\infty)$. The known two-sided restriction law supplies the range above $5/8$.

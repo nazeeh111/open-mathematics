@@ -21,6 +21,13 @@ The manuscript is a research draft. The following were bounded independent readi
 | Gaussian trap | The coefficient must hold both at the contact point and on the two unbounded pieces. | Check the discriminant, rational lower polynomial and four Bernstein lists separately. |
 | Zonotopes | Deletion probabilities come from a tiling. Individual signs are dependent. The projection comparison can reverse for an individual segment. | Bound each projected tile center by an operator norm and use all the segment directions. The curvature calculation and final count are checked in [Lean](../formal/Surplus.lean). |
 | Fixed extra factor | With an additional polytope, two tiles having the same free indices may have different endpoint signs. | Index the signed sum by the entire tile. Take limits of the joint index and sign probabilities. |
+| One extra coordinate | A plateau at the density maximum can give an atom in the original information variable. The conditional right tail must be estimated above the minimum. | Work above height eight, verify the recovery identity on both sides of the cutoff and specify the variance ceiling on each subsequence. |
+| Separate temperatures | A smooth bump in the variation of the potential must also be even. A two-coordinate product test challenges the proposed inverse of a sum. | Use a radial bump. Give an explicit finite parameter and a strict rational separation for the counterexample. |
+| Moving sections | For a ball section changing radius, its full block accounts for all the volume change. A single coordinate accounts for a fraction $1/n$. | State the multiplicity convention and the contribution from the axial weight. Check the constants at 24 box directions and ball dimension 15. |
+| Test using conditional covariance | Rotating a uniform square through 45 degrees changes the axis test. A negative coefficient would not transfer the sign. | Specify the changes of variables preserving the axis and the sign of the coefficient needed for the inference. |
+| Finite-power comparison | An arbitrarily small perturbation can have an entropy gap below the fixed scalar difference from the Gaussian output bound. | Use the periodic test with an error proportional to the entropy gap. Check both constraints and the normalization of the attaining input. |
+| Near uniform laws | A nonuniform density with rare fluctuations can lose information on truncation. The unsupported lower tail also causes trouble for direct conditioning. | Bound the lost second moment using a fourth moment after clipping, reapply the body comparison separately, and handle each of the remaining bounded dimensions by radial contraction. |
+| Comparing scales | The rate parameter must vary while the dimension and the underlying law remain fixed. The product inequality goes in the wrong direction for fixed-dimensional transfer. | Use a common exponential sample and pointwise monotonicity. State exactly where $N=d+2$ is used. |
 | Statement audit | Conditional results can have only the standard Lean axioms. | Explain inputs independently of axiom lists. The normalization, conditional event, equivalences and multiplication of ratios have separate public statements. |
 
 ## What to inspect first
@@ -44,4 +51,10 @@ The short identifiers below are prefixes of content digests. The underlying pack
 | Symmetry and transport stability | b39c3776f91c, 61479a4640c0, f7e20e65e016, 3684b4a2f5f6 |
 | Gaussian sampling | eb53745a7615, 2f4a8369219b |
 | Fixed surplus, scalar proof and mixed tiles | d59618c86913, 9bdb264a9920, 9d2dd9a03f82 |
+| One extra coordinate and second variation | 5a9b2f16db4c, e60c0fbd9f00 |
+| Changing temperatures and varying separate potentials | 68be2955976a, 90542d071cc9 |
+| Moving sections and the scalar tilt bound | 85cb26225dec, 72ee2059b3d5 |
+| Finite power and conditional covariance | 2b7e017f053b, fe97bd11ac72 |
+| Same-dimensional neighborhood and positive-rate integral | fb4583a57a8e, 21fe69480c09 |
+| Coupled heights and contraction scales | d42612af29c3, d64e9b0a0e18, 7e95bfd27648 |
 | Formal statements and their meaning | 85c0c5177c52, 85ccf14ebfd4 |

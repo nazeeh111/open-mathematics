@@ -1,0 +1,10 @@
+Reviewed the pinned `BRIEF.md`, `paper/budget.tex`, and `paper/thermal.tex`. No blocking proof error under the intended measurement model. The sharp thresholds hold for strict inequalities, with equality left open. The heat rod counts and continuous localization rates hold uniformly over the stated profiles for positive \(h\).
+
+**Two scope clarifications matter for the finite measurement guarantees.**
+
+- **Medium if separate grids are permitted** — `paper/budget.tex:57`. Both endpoints must use the same receiver net. Take \(X=\{0,1/n:n\ge1\}\cup\{3\}\), \(a=2\), \(Q=[0,1]\), \(F(3,t)=0\), \(F(0,t)=t\), and \(F(1/n,t)(q)=t-\cos(2\pi nq)/n\). Then \(b(a)=1\). At \(h=1/n\), measuring \(+h\) on \(k/n\) and \(-h\) on \((k+1/2)/n\) gives identical samples for worlds \(1/n\) and \(3\). Both meshes tend to zero. Explicitly requiring the same net at both endpoints resolves this.
+- **Medium if baseline points may depend on the response** — `paper/budget.tex:7,45`. The finite union argument needs each action’s baseline evaluation locations fixed independently of \(f\). For instance, \(b(f)=f(f(0))\) uses two adaptive evaluations. On \(Q=\{0\}\cup[1,2]\), let \(f(0)=z\in[1,2]\), let \(f|_{[1,2]}\) be any \([0,1]\)-valued 1-Lipschitz function, and let the slope be an unknown bit. The one-reading width is one. For any fixed finite baseline grid, choose a missed \(z\). A tent of height \(s\) at \(z\) with slope zero and the zero function with slope one give identical samples and new readings for sufficiently small \(h\). Specifying fixed finite coordinates for each action resolves this.
+
+**Minor standalone clarification** — `paper/thermal.tex:15` could repeat \(h>0\) from `paper/budget.tex:11`. At zero all readings coincide.
+
+For known profiles, I also verified the stronger width formulas by induction and checked the recurrence for 2–9 slots using five possible within-slot tail masses. The adaptive width is one for \(N\le2^j\), one-half for \(2^j<N\le2^{j+1}-1\), and zero otherwise. The fixed width is one for \(N-1\le j\), one-half for \(j<N-1\le2j\), and zero otherwise. The manuscript’s stated bounds follow. No files changed.

@@ -38,7 +38,9 @@ def sources():
                     "one-current-source.zip",
                     "contact-scan-source.zip",
                     "schiffer-source.zip",
+                    "one-sided-source.zip",
                     "one-tone-source.zip",
+                    "second-look-source.zip",
                     "two-drives-source.zip",
                 }:
                     continue

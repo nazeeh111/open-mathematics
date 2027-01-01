@@ -12,6 +12,7 @@ Use Python 3.10 or later. The learners use only the standard library. Run comman
 
 | Call | Use |
 | --- | --- |
+| `paired.learn(n, size, epsilon, ask)` | [Accounting for failed tests](#accounting-for-failed-tests). Handles overlapping rows without a private mark under the paper's conditions. |
 | `alternatives.learn(n, size, epsilon, ask)` | Deterministic [learner for nested groups](#nested-bounded-occurrence-gates). `guards.learn` is a simpler option marking positions that occur only once. |
 | `pair_votes.learn(n, size, epsilon, ask)` | Deterministic [learner from changing edges](#learning-from-changing-edges). Use `minimal=True` for the additional bounded-occurrence guarantee. |
 | `markers.learn(n, size, ask)` | Exact [search by comparing small rules](#comparing-small-rules). Efficient for bounded overlap with logarithmic control length plus group size. |
@@ -126,6 +127,43 @@ python3 -B replay.py --only incidence incidence_large incidence_stress selector
 ```
 
 To split the five-bit census into independent ranges, run `python3 -B verify_fractional.py --dimension 5 --start 0 --stop 100` and continue with `--start 100` through the exclusive stop 7581. [verify_incidence.py](verify_incidence.py) and [verify_partial_gates.py](verify_partial_gates.py) use the same zero-based indices. Counts add over disjoint ranges and extrema take maxima. The default partial-composition census ends at four bits. The [frequency check](verify_frequency.py) works with exact ratios, rounding outwards to intervals in units of $10^{-8}$ only in the report. The [selector check](verify_selector.py) uses small set systems with the stated collision budgets. It compares two actual trees, the explicit padded rows and a direct simulation. These systems test the proof without imposing the asymptotic SAT parameters.
+
+## Accounting for failed tests
+
+[Paper](../paired.pdf) · [Algorithm](paired.py) · [Twelve-vote example](../paired/) · [Formal coverage](../lean/README.md#accounting-for-failed-tests)
+
+Run with Python 3.10 or later from this directory. Each query is an integer whose set bits give the one positions of the input. The answer must be zero or one. The input below has four hidden three-vote majorities and a leaf bound of 126. Each majority has three exits per answer. Testing the second group first leaves either of two rules with 21 leaves, so six copies give the bound. The learner receives no groups or prices.
+
+```python
+from fractions import Fraction
+from paired import learn
+from trees import predict, leaves
+
+def ask(word):
+    a, b, c, d = ((word >> (3*j) & 7).bit_count() >= 2 for j in range(4))
+    return int(a and b or b and c or c and d)
+
+info = {}
+tree = learn(12, 126, Fraction(1, 32), ask, stats=info)
+assert info["queries"] == 462
+assert (info["leaves"], info["depth"]) == (110, 8)
+assert sum(1 for _ in leaves(tree)) == 110
+assert sum(predict(tree, x) != ask(x) for x in range(4096)) == 128
+```
+
+Use a positive leaf bound and an error allowance strictly between zero and one. Each internal node of the returned ordinary tree has a singleton bit mask and two separate children. A leaf is an integer. `stats` is optional. The reported `error` is an upper bound on the fraction of wrong labels. The stopping test counts all deep positive leaves and all interruptions. The [guide](../paired/) links the exact tree arrays used for the demonstration.
+
+The basic scan and the version using prices are offered with the same child programs. Each position in a priced scan must pass the check, including positions beyond the first observed zero. The algorithm does not need the comparison rank. It can run for exponential time outside the guarantees of Theorems 1.1, 5.3 and 9.1.
+
+```sh
+python3 -B skipped_demo.py --summary
+python3 -B replay.py --only paired_skip paired_stop paired_cap paired_demo
+python3 -B replay.py --only paired_prefix paired_overlap paired_fees
+python3 -B replay.py --only paired_games paired_votes paired_stars paired_lifts
+python3 -B replay.py --only paired_tables reuse
+```
+
+The full census has 15,560 returned trees. Resume any half-open range of the five-bit truth tables by changing the two endpoints in `python3 -B verify_paired.py tables --dimension 5 --start 0 --stop 500`. The five-bit indices run from 0 to 7,580. The [weighted verifier](verify_weighted_play.py) compares the subset recursion with explicit smaller truth tables. The [scan verifier](verify_price_scan.py) exercises cases where the zero used for comparison occurs after the actual failed test. The graph experiments use prescribed logical fees. The twelve-vote experiment uses the actual query learner and checks all raw words.
 
 ## Nested bounded-occurrence gates
 

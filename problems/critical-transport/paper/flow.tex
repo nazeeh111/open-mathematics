@@ -1,0 +1,127 @@
+\section{Two trees with the same critical curve}\label{sec:types}
+
+The input consists of a branching number, a type transition matrix and two rows of gate probabilities. All gates, including the one with a discontinuous transition, have the same linear response at a given control and type matrix. Competition between positive and negative feedback within the two types gives three decay exponents and a jump. The algebra is small enough to verify the critical window and the first correction.
+
+\subsection{The microscopic rules}
+Call the two types $+$ and $-$. Each child independently keeps the parent's type with probability $(1+\rho)/2$, where $0<\rho<1$. At a parent with $j$ active children out of $m$, use activation probability
+\begin{equation}\label{eq:gates}
+ q_j^\pm=\lambda\frac jm\ \pm A\frac{\binom j2}{\binom m2}
+        -B\frac{\binom j3}{\binom m3}
+        -D\frac{\binom j6}{\binom m6}.
+\end{equation}
+Use $B=1/5$, and either three children with $D=0$ (omit the last term) or six with $D=1/40$. Take $A=1/10$, except in the jump test where $m=3$, $A=11/100$. The tables are increasing in $j$ for $0.99\le\lambda\le1.01$. Indeed the successive increments are at least $(\lambda-2A-3B-6D)/m>0$ in these cases and the upper endpoints are at most one. Also $q_0^\pm=0$ so the inactive configuration is absorbing.
+
+Write $x$ for the mean of the two conditional probabilities and $u_0$ for half their difference. Put $r_0=1/\rho$ and $z=\rho u_0$. Child probabilities are $x\pm z$. The positive and negative updates are
+\[
+ f_\pm(x\pm z),\qquad f_\pm(y)=\lambda y\pm A y^2-B y^3-D y^6 .
+\]
+This follows by counting ordered subsets of active children in the binomial law, or just by multiplying the local tables. Thus the eigenvalues are $\lambda,\rho\lambda$. At $\lambda=1$ replacing $z$ by zero in the mean equation suggests cubic decay. That substitution discards the dominant effect of the second mode.
+
+\subsection{The global fixed point test}
+For three children the exact updates take the form
+\begin{align}
+  x'&=\lambda x+2Axz-Bx^3-3Bxz^2,\nonumber\\
+  r_0 z'&=\lambda z+A(x^2+z^2)-B(3x^2z+z^3).
+  \label{eq:twotype}
+\end{align}
+Any nonzero fixed point in the probability square has $x>0$ and $|z|\le\rho x<x$. Eliminate $\lambda$ to get
+\[
+   (r_0-1)z=(A-2Bz)(x^2-z^2).
+\]
+Consequently $0<z<A/(2B)$ for $A>0$. With $t=1-2Bz/A\in(0,1)$ we obtain
+\begin{equation}\label{eq:param}
+ x^2=z^2+\frac{(r_0-1)(1-t)}{2Bt},\qquad
+ \lambda=1-\frac{A^2}{B}(1-t)t+\frac{(r_0-1)(1-t)}{2t}.
+\end{equation}
+Conversely any such solution with $0\le x\pm r_0 z\le1$ gives a physical fixed point.
+
+Take $r_0=11/10$. At $A=1/10$ the second expression is strictly greater than one for $0<t<1$. There is no positive fixed point at or below $\lambda=1$. The six-child map is coordinatewise smaller, so it too flows to zero. For $\lambda>1$ the Perron test gives positive activation for both. Right continuity shows that both transitions are continuous.
+
+For $A=11/100$ the second expression has a unique interior minimum at $t=t_*$, where
+\[
+     (2A^2/B)t_*^2(2t_*-1)=r_0-1 .
+\]
+Indeed the derivative is negative on $(0,1/2]$ and strictly increasing thereafter, with positive value at one. The solution satisfies $.95<t_*<.96$. The first equation of \eqref{eq:param} shows that the probabilities $x\pm r_0z$ are strictly between zero and one there. Thus at the minimum there is exactly one nonzero fixed point and below it there is none. The activity jumps. By the positive second derivative, the larger-mean solution grows away from its positive value by a constant times the square root of the increase in control, to leading order. Both $x$ and $z$ decrease strictly in $t$, and the largest fixed point must have the larger mean. Substitution gives
+\[
+ \lambda_*=1-\frac{2A^2}{B}t_*(1-t_*)^2
+    =0.9997559194327477\ldots,\qquad x_*=0.11049750165865\ldots .
+\]
+The brackets in \file{results/flow_jump.json} have denominator $10^{25}$. They follow by rational bisection and integer square root. The change in the local rule is small and the local linearization is identical. Yet the reference eigenvalue $\lambda$ is still less than one when the activation jumps.
+
+\subsection{The hidden fifth degree}
+For either main rule at $\lambda=1$, solving the transverse fixed point equation as a series gives
+\[
+       z=Lx^2+O(x^4),\qquad L=A/(r_0-1).
+\]
+The mean drift therefore has cubic coefficient $2A^2/(r_0-1)-B$. By \eqref{eq:normal} it is the cubic coefficient of the reduced map. The quadratic coefficient is zero and the transverse solution has no cubic term. At $r_0=11/10$ with $A=1/10$ we have $L=1$. Solving one more order gives $z=x^2-5x^4+O(x^6)$. Substitution into the mean equation gives
+\[
+       x'-x=-\tfrac85 x^5-D x^6+O(x^7).
+\]
+To check that the sixth coefficient is also the one in \eqref{eq:normal}, on this transverse solution $\Phi=x+O(x^3)$ and $\partial_x\Phi=1+O(x^2)$ because $Q_2$ vanishes on the principal axis. The transverse coordinate does not move in this substitution. Replacing $x$ by $\Phi$ thus affects neither coefficient through degree six. The independent finite algebra in \file{src/flow_discover.py} takes only the rational tables and $\rho$ into the elimination and checks the identity through degree seven. For a control with both update polynomials $y-y^2/5$ it finds degree two. With $A=D=0$ it finds degree three. The main models both have degree five, and the jump model gives a positive cubic, $21/500$, warning against continuous onset at one.
+
+\begin{theorem}[Scaling profile and first distinction]\label{thm:twoflow}
+Set $A=1/10$ and
+\[
+     \lambda_N=1+v/N,\qquad r_{0,N}=11/10+u/\sqrt{N}
+\]
+for fixed real $u,v$. Denote the mean at step $\lfloor Nt\rfloor$ by $x^{(D)}_N(t)$, with initial state $(1,1)$ in the conditional probabilities. For $D=0,1/40$, uniformly on compact subintervals of $t>0$,
+\begin{align}
+ N^{1/4}x^{(D)}_N(t)
+  &=Y(t)^{-1/4}-N^{-1/4}\tfrac14Y(t)^{-5/4}Z_D(t)+o(N^{-1/4}),\label{eq:distinguish}\\
+ Y'&=V(Y)=4(8/5+2u\sqrt Y-vY),\qquad Y(0)=0,\nonumber\\
+ Z_D'&=V'(Y)Z_D+4D Y^{-1/4},\qquad Z_D(0)=0.\nonumber
+\end{align}
+Thus the first correction distinguishes the two arities even though their leading profiles coincide. At $t=1,u=v=0$,
+\[
+   \lim_{N\to\infty}\sqrt N\big(x_N^{(0)}(1)-x_N^{(1/40)}(1)\big)
+          =\frac{1/40}{3(8/5)\sqrt{4(8/5)}} .
+\]
+\end{theorem}
+
+\begin{proof}
+Use \eqref{eq:normal} through degree six, with mean and transverse coordinates. By the cubic formula at $\lambda=1$ we have $a_3=-2u/\sqrt N+O(N^{-1})$. There is no quadratic term. Through degree five the update commutes with $(x,z)\mapsto(-x,z)$. The uniqueness of the normalized homogeneous equations makes the amplitude and its scalar evolution odd in the mean variable through these degrees. Thus $a_4=0$. The last two coefficients are $-8/5+O(N^{-1/2})$ and $-D+O(N^{-1/2})$ by analyticity. Theorem~\ref{thm:window} gives the leading profile.
+
+For the correction we give the uniform estimates near the initial singularity. Let $j$ count steps in a given experiment, $y_j$ be its scalar amplitude and $U_j=y_j^{-4}/N$. At late times, uniformly as $j,N\to\infty$, $z_j=O(x_j^2)$. Indeed $|z_{j+1}|\le\theta |z_j|+C x_j^2$ for a fixed $\theta<1$, and $x_{j+1}/x_j\to1$ by the mean equation and $|z_j|\le x_j$. Divide by $x_{j+1}^2$ and iterate a strict contraction, starting at a sufficiently large fixed index where $x_j$ is bounded below for all large $N$. Hence $y_j=x_j+O(x_j^3)$.
+
+For each fixed $T$ choose a sufficiently large fixed $J$. The proof of Theorem~\ref{thm:window} gives $U_j\le C_T$ for $J\le j\le NT$. It also gives $U_j\ge c_T j/N$. Indeed $N(U_{j+1}-U_j)$ is bounded below by a positive constant when $U_j$ is sufficiently small and $j,N$ sufficiently large. Use $U_J\asymp_J 1/N$ and the uniform bound on the increments divided by $1/N$ to see that after reaching this small level the values cannot fall below half that level for large $N$. The upper bound on increments similarly gives $U_j\le C_T j/N$.
+
+Putting $\epsilon=N^{-1/4}$, direct expansion now gives
+\begin{equation}\label{eq:inversedrift}
+ N(U_{j+1}-U_j)=V(U_j)+4D\epsilon U_j^{-1/4}
+              +O_T\big(N^{-1/2}(1+U_j^{-1/2})\big).
+\end{equation}
+For example, the residual $O(y_j^7)$ gives $O(y_j^2)=O(N^{-1/2}U_j^{-1/2})$ after the inverse-power difference. The quadratic Taylor error contributes $O_T(y_j^4)$, since $(y_{j+1}-y_j)/y_j=O_T(y_j^4)$ in this window. The coefficient errors give $O_T(N^{-1/2})$. All these errors are summable with time step $1/N$, with sum $O_T(N^{-1/2})$.
+
+Write $Y_j=Y(j/N)$. Its Euler residuals have total absolute cost $O_T(N^{-1})$ because $V(Y)$ has integrable derivative bounded by $C_T(1+t^{-1/2})$. On the interval between $Y_j$ and $U_j$ the derivatives of $V$ have the same first derivative bound with $t=j/N$, using $Y(t)\asymp_T t$. The product of the corresponding factors $1+C_T(1+(j/N)^{-1/2})/N$ is uniformly bounded. Iterating the difference inequality from $J$ in \eqref{eq:inversedrift} shows $\sup |U_j-Y_j|=O_T(\epsilon)$, since the inhomogeneous term costs at most $C_T\epsilon\sum (j/N)^{-1/4}/N$.
+
+After division by $\epsilon$ the differences tend to $Z_D$ uniformly on compact subintervals of positive times. To see the initial condition, up to time $\delta$ the same estimate bounds the divided differences by $O_T(\delta^{3/4})+o(1)$, starting from $O_J(N^{-3/4})$. On $[\delta,T]$ the difference quotients of $V$ converge uniformly to $V'(Y)$, the forcing converges to $4D Y^{-1/4}$ and the remaining accumulated errors vanish. Ordinary linear Euler convergence there, followed by $\delta\downarrow0$, proves the assertion since the linear coefficient is integrable at zero. Taking inverse fourth powers and using the $O(x_j^3)$ amplitude error gives \eqref{eq:distinguish}. At zero detuning $Y=4(8/5)t$, so explicit integration gives the last formula.
+\end{proof}
+
+\subsection{Predictions and finite enclosures}
+The \href{https://github.com/nazeeh111/open-mathematics/blob/cb3570eea00a3dc2a2be9ba965e380a9e887c7fc/problems/critical-transport/FOLLOWUP.md}{prospective record cb3570e} specifies the two trees, their nine common predictions at $t=1$, the jump control and the tolerances before the deep iterations. The first-correction calculation followed inspection of these outcomes. No such correction is used in the table.
+
+\begin{center}\small
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$N$ & Three children & Six children & Largest scaled difference\\
+\midrule
+256 &19.522\%&18.795\%&.004532\\
+4,096 &6.312\%&6.189\%&.000904\\
+65,536 &1.736\%&1.707\%&.000323\\
+1,048,576 &.450\%&.439\%&.000147\\
+\bottomrule
+\end{tabular}
+\end{center}
+Entries bound the maximum absolute relative error of $N^{1/4}x_N(1)$ from the common profile over $u=-1/4,0,1/4$, $v=-1,0,1$, and the largest absolute difference between the two scaled means. At the last depth and $u=v=0$, the prediction was $0.628716715$ against $0.629965922$ and $0.629898279$ to displayed precision. The rescaled difference in the theorem was approximately $0.00216459$ against its predicted limit $0.00205877$. The first correction has itself not settled at that depth.
+
+\workpic{flow}{.99}
+
+The forecast integrates the reciprocal differential equation. For a proposed positive amplitude $a$ the time at which $Y=a^{-4}$ is
+\[
+         \int_0^{a^{-2}}\frac{r\dd r}{2(8/5+2ur-vr^2)} .
+\]
+On a subinterval with center $c$ and half-width $h$, expand the denominator's reciprocal about its central value $q>0$. Bisect until $z=(|2u-2vc|h+|v|h^2)/q\le1/12$. Integrate the first 13 geometric terms exactly and bound the omitted absolute integral by $ch z^{13}/(q(1-z))$. The two endpoints of every proposed bracket are tested on opposite sides of time one. The finite-precision differential solver proposes endpoints only.
+
+For the finite recursion use intervals with denominator $2^{57}$. Evaluate the update at lower and upper input endpoints by monotonicity. At fixed arguments the input average rounds down by less than one unit. The new probability changes by less than $1.3$ units from this, by the derivative bound of $f_\pm$. With that rounded input, the errors on its square, cube and sixth power are less than one, two and five units. Including their coefficients and the final integer division, fewer than four units cover the error. All products fit the signed 128-bit intermediates, since even a product of two scaled probabilities is at most $2^{114}$ and the weighted sum is below $2^{90}$. The finite checks include 108 independent exact evaluations from the binomial tables. The scripts use stored forecasts and retain the raw endpoints of every interval.
+
+Experiments on other systems have long exhibited transitions with different nonlinear orders, including directed and bootstrap percolation \cite{tricritical,bootstrap}. The roots, exponents and profiles here belong to the stated tree model, where independent subtrees make the recursion exact.

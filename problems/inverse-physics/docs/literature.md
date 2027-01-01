@@ -1,6 +1,6 @@
 # What the experiments actually determine
 
-This is a targeted primary-source audit through 31 December 2026. The preprints are claims of their authors. A citation records the scope used here. It does not certify a whole paper or establish priority for this project. The issue that most often changes the answer is the order of the quantifiers.
+This is a targeted primary-source audit through 31 December 2026, with the scattering question and version numbers revisited on 1 January 2027. The preprints are claims of their authors. A citation records the scope used here. It does not certify a whole paper or establish priority for this project. The issue that most often changes the answer is the order of the quantifiers.
 
 ## The exact scattering question
 
@@ -18,6 +18,10 @@ Work in dimension two or three at a prescribed positive wavenumber. The incident
 The interior Schiffer or Pompeiu problem has an overdetermined interior eigenfunction and different boundary conditions. Penetrable media have transmission conditions. A boundary datum selected after being given a pair can distinguish it even when a fixed prescribed datum does not work for all pairs. These distinctions exclude several apparent solutions to the question. See [the interior preprint](https://arxiv.org/abs/2612.38035), [Wu and Yang, II](https://arxiv.org/abs/2612.38270) and [Liimatainen, Lin and Ola](https://arxiv.org/abs/2610.12206).
 
 The most delicate external inputs in the current wave proofs are [Kenig and Zhao, Theorem 1.1 and appendix](https://arxiv.org/pdf/2107.06324) for finite-order boundary expansion and local upper bounds on the order, [Taylor, §2](https://mtaylor.web.unc.edu/wp-content/uploads/sites/16915/2018/04/dton.pdf) for the boundary principal symbol, and [Lagacé and St-Amant, §2](https://arxiv.org/pdf/2003.02143#page=13) for the nonzero lower-order term in dimension two. The latter is essential. The leading symbol is linear on each frequency ray in one boundary dimension and would yield a zero double commutator symbol. The ball calculation uses the [large-order formulas](https://dlmf.nist.gov/10.19), [Nicholson integral](https://dlmf.nist.gov/10.9#E30) and [Mellin integral](https://dlmf.nist.gov/10.43#E19).
+
+### What a change of frequency adds
+
+The [one-sided criteria](../paper/one-sided.pdf) use the hidden-domain eigenfunction argument on only one candidate, through a screened potential or a translated enclosing ball. For the screened comparison see also the [integral representation of the modified Bessel function](https://dlmf.nist.gov/10.32#E9). The [adjacent-frequency analysis](../paper/second-look.pdf) studies distinguishability after another physical intervention. It explicitly uses a slope or a second frequency and therefore cannot settle the connected single-frequency conjecture. Its example of a strict price for preselecting a receiver quadrature uses the separated-component result of [Wu and Yang](https://arxiv.org/abs/2612.38266v2). It restricts the receiver aperture away from the forward direction.
 
 ### Reading the angular spectrum
 

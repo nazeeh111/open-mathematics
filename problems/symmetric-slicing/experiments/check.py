@@ -9,13 +9,14 @@ import re
 
 PROJECT=Path(__file__).resolve().parents[1]
 EXACT=("powers","strips","mixtures","level_average","sections",
-       "curvature","spherical","symmetry","transport_fourth","entropy_scalar")
-NUMERIC=("limits","profiles","witnesses")
+       "curvature","spherical","symmetry","transport_fourth","entropy_scalar","temperature","axis","capacity")
+NUMERIC=("limits","profiles","witnesses","slopes","uniform_channel","rays")
 
 
 def execute(name,full=False):
-    cmd=([sys.executable,"-B","experiments/"+name+".py"]
-         if name!="demo" else ["node","demo/check.mjs"])
+    controllers={"demo":"demo/check.mjs","capacity_demo":"demo/check-capacity.mjs"}
+    cmd=(["node",controllers[name]] if name in controllers else
+         [sys.executable,"-B","experiments/"+name+".py"])
     if full:
         cmd.append("--full")
     output=run(cmd,cwd=PROJECT,capture_output=True,text=True)
@@ -27,7 +28,7 @@ def execute(name,full=False):
             raise RuntimeError("missing reduced zonotope comparison")
         print("PASS",name,output.stdout.strip().splitlines()[-1],flush=True)
         return
-    if name in ("limits","witnesses"):
+    if name in ("limits","witnesses","slopes","uniform_channel","rays"):
         # Assertions in the scripts test tolerances or deterministic counts.
         # No platform-specific floating rounding is required.
         if len(output.stdout.strip().splitlines())!=len(expected.strip().splitlines()):
@@ -44,10 +45,10 @@ def check_lean_record():
     report=(PROJECT/"evidence"/"lean.txt").read_text()
     noted=dict(re.findall(r"^checking (\S+\.lean) ([a-f0-9]{64})$",report,re.M))
     actual={p.name:sha256(p.read_bytes()).hexdigest() for p in (PROJECT/"formal").glob("*.lean")}
-    if noted!=actual or len(noted)!=13:
+    if noted!=actual or len(noted)!=15:
         raise RuntimeError("Lean sources differ from the recorded run")
     if ("negative control: rejected 1/73 in place of 1/72" not in report
-        or not report.rstrip().endswith("13 modules, 84 axiom reports passed")):
+        or not report.rstrip().endswith("15 modules, 95 axiom reports passed")):
         raise RuntimeError("incomplete Lean transcript")
     print("PASS source hashes against Lean transcript (use formal/replay.py to run Lean)",flush=True)
 
@@ -68,6 +69,7 @@ def main():
             execute(name)
     if args.demo:
         execute("demo")
+        execute("capacity_demo")
     check_lean_record()
 
 

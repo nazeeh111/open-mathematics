@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Compare the capacity of a rotated uniform square and covariance-matched Gaussian noise at the same power. Offline calculator and interactive curve.">
+<title>The last fraction of a bit · Open Mathematics</title>
+<style>
+:root{--ink:#16384b;--muted:#45606b;--paper:#fbfaf6;--blue:#075772;--warm:#ad3714;--rule:#bdcdd1;--serif:Georgia,'Times New Roman',serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1152px;padding:28px 40px 48px;margin:auto}
+nav,.controls,.pair,label{display:flex;align-items:center;justify-content:space-between;gap:8px}
+nav{padding-top:12px;border-top:3px solid var(--blue);font-size:14px}
+nav a:first-child{text-decoration:none;font-weight:600}
+a,summary{color:var(--blue);text-underline-offset:4px}
+h1,h2,h3,p,dl,dd,figure{margin:0}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.12}
+h1{font-size:clamp(36px,5vw,60px);margin:28px 0 12px}
+h2{font-size:28px}
+h3{font-size:24px}
+.intro{max-width:72ch;font-size:clamp(17px,2vw,20px);line-height:1.45;color:var(--muted)}
+section{display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);gap:36px;align-items:start;border-top:1px solid var(--rule);margin-top:28px;padding-top:20px}
+figure,.values{min-width:0}
+.controls{flex-wrap:wrap}
+fieldset{min-width:0;margin:0;padding:0;border:none;display:flex;gap:4px}
+button,input{font:inherit;cursor:pointer}
+button{background:transparent;border:1px solid var(--rule);border-radius:8px;color:var(--blue);padding:8px 12px;min-height:40px;font-size:14px;font-weight:500}
+button[aria-pressed=true]{color:white;background:var(--blue);border-color:var(--blue)}
+button:hover{border-color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:3px solid var(--warm);outline-offset:4px}
+svg{width:100%;height:auto;display:block}
+#graph{margin:12px 0 4px}
+figcaption,.sub,footer{font-size:14px;color:var(--muted)}
+label{font-weight:500}
+#powerValue{font:32px/1.2 var(--serif);font-variant-numeric:tabular-nums;color:var(--blue)}
+input[type=range]{width:100%;height:32px;margin:4px 0 0;accent-color:var(--blue)}
+#presets{justify-content:space-between;gap:8px}
+#presets button{flex:1;padding:4px 8px}
+.values h2{margin:24px 0 8px}
+dl,.line{font-variant-numeric:tabular-nums}
+.pair{padding:8px 0;border-bottom:1px solid var(--rule);align-items:baseline;font-size:15px}
+dt{color:var(--muted)}
+dd{font-variant-numeric:tabular-nums}
+#gainHeading{display:block;margin-top:16px;color:var(--muted);font-size:14px}
+#gainValue{display:block;font:clamp(32px,3.4vw,44px)/1.18 var(--serif);font-variant-numeric:tabular-nums;color:var(--blue);margin-bottom:8px}
+#missing{color:var(--warm);font-weight:600;white-space:nowrap}
+#scope{font-size:15px;min-height:5em;margin-top:16px}
+details{border-top:1px solid var(--rule);margin:28px 0 0;padding:16px 0}
+summary{cursor:pointer;font-weight:600}
+details p{margin:12px 0 0;max-width:80ch}
+footer{border-top:1px solid var(--rule);padding-top:16px}
+@media(max-width:860px){main{padding:20px 24px 36px;max-width:720px}section{display:block}.values{padding-top:16px;margin-top:20px;border-top:1px solid var(--rule)}#scope{min-height:0}.pair{font-size:16px}#gainValue{font-size:40px}}
+@media(max-width:480px){main{padding:16px}.controls{gap:8px}button{padding:8px 12px;font-size:14px}fieldset{gap:4px}section{margin-top:20px;padding-top:16px}#graph{margin-top:4px}.intro{font-size:17px}nav{font-size:13px}}
+@media print{fieldset,input,nav a:last-child{display:none}section{display:block}main{padding:0}#graph{max-width:660px}#scope{min-height:0}}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="https://github.com/nazeeh111/open-mathematics/tree/main/problems/symmetric-slicing">Open Mathematics</a><a href="https://github.com/nazeeh111/open-mathematics/blob/main/problems/symmetric-slicing/paper/finitepower.tex">Read the proof</a></nav>
+<h1>The last fraction of a bit</h1>
+<p class="intro">Rotate a square by 45 degrees and sample noise uniformly inside it. Its coordinates are dependent. How much more information can you send than with Gaussian noise of the same covariance?</p>
+<section aria-label="Capacity comparison">
+<figure>
+<div class="controls">
+<fieldset aria-label="Vertical axis">
+<button id="gap" aria-pressed="true">Gap to limit</button>
+<button id="gain" aria-pressed="false">Gain</button>
+</fieldset>
+<fieldset aria-label="Information unit">
+<button id="nats" aria-pressed="true">Nats</button>
+<button id="bits" aria-pressed="false">Bits</button>
+</fieldset>
+</div>
+<div id="graph"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 424" role="img" aria-labelledby="capacity-title capacity-desc" font-family="Helvetica, Arial, sans-serif"><title id="capacity-title">Gap to limit for uniform diamond noise</title><desc id="capacity-desc">The distance to the limiting advantage drops approximately exponentially with power, reaching 7.180 × 10⁻⁸ nats at power 4.00.</desc><rect width="800" height="424" fill="#fbfaf6"/><text x="68.00" y="24.00" text-anchor="start" fill="#16384b" font-size="16">Gap to limit (nats)</text><rect x="422" y="48" width="354" height="316" fill="#e2eeed"/><line x1="68.00" y1="48.00" x2="776.00" y2="48.00" stroke="#b8cbd0" stroke-opacity=".8"/><text x="56.00" y="52.00" text-anchor="end" fill="#45606b" font-size="14">1</text><line x1="68.00" y1="118.22" x2="776.00" y2="118.22" stroke="#b8cbd0" stroke-opacity=".8"/><text x="56.00" y="122.22" text-anchor="end" fill="#45606b" font-size="14">10⁻³</text><line x1="68.00" y1="188.44" x2="776.00" y2="188.44" stroke="#b8cbd0" stroke-opacity=".8"/><text x="56.00" y="192.44" text-anchor="end" fill="#45606b" font-size="14">10⁻⁶</text><line x1="68.00" y1="258.67" x2="776.00" y2="258.67" stroke="#b8cbd0" stroke-opacity=".8"/><text x="56.00" y="262.67" text-anchor="end" fill="#45606b" font-size="14">10⁻⁹</text><line x1="68.00" y1="328.89" x2="776.00" y2="328.89" stroke="#b8cbd0" stroke-opacity=".8"/><text x="56.00" y="332.89" text-anchor="end" fill="#45606b" font-size="14">10⁻¹²</text><line x1="68.00" y1="364.00" x2="776.00" y2="364.00" stroke="#16384b" /><line x1="68.00" y1="364.00" x2="68.00" y2="369.00" stroke="#45606b" /><text x="68.00" y="386.00" text-anchor="middle" fill="#45606b" font-size="14">0</text><line x1="156.50" y1="364.00" x2="156.50" y2="369.00" stroke="#45606b" /><text x="156.50" y="386.00" text-anchor="middle" fill="#45606b" font-size="14">1</text><line x1="245.00" y1="364.00" x2="245.00" y2="369.00" stroke="#45606b" /><text x="245.00" y="386.00" text-anchor="middle" fill="#45606b" font-size="14">2</text><line x1="333.50" y1="364.00" x2="333.50" y2="369.00" stroke="#45606b" /><text x="333.50" y="386.00" text-anchor="middle" fill="#45606b" font-size="14">3</text><line x1="422.00" y1="364.00" x2="422.00" y2="369.00" stroke="#45606b" /><text x="422.00" y="386.00" text-anchor="middle" fill="#45606b" font-size="14">4</text><line x1="510.50" y1="364.00" x2="510.50" y2="369.00" stroke="#45606b" /><text x="510.50" y="386.00" text-anchor="middle" fill="#45606b" font-size="14">5</text><line x1="599.00" y1="364.00" x2="599.00" y2="369.00" stroke="#45606b" /><text x="599.00" y="386.00" text-anchor="middle" fill="#45606b" font-size="14">6</text><line x1="687.50" y1="364.00" x2="687.50" y2="369.00" stroke="#45606b" /><text x="687.50" y="386.00" text-anchor="middle" fill="#45606b" font-size="14">7</text><line x1="776.00" y1="364.00" x2="776.00" y2="369.00" stroke="#45606b" /><text x="776.00" y="386.00" text-anchor="middle" fill="#45606b" font-size="14">8</text><text x="422.00" y="416.00" text-anchor="middle" fill="#16384b" font-size="15">Power per coordinate</text><line x1="422.00" y1="48.00" x2="422.00" y2="364.00" stroke="#075772" stroke-dasharray="4 4" stroke-opacity=".6"/><text x="776.00" y="24.00" text-anchor="end" fill="#075772" font-size="14">Optimal in class for s ≥ 4</text><line x1="422.00" y1="48.00" x2="422.00" y2="364.00" stroke="#ad3714" stroke-opacity=".7" stroke-dasharray="2 3"/><polyline points="68.00,65.63 68.16,66.92 68.35,67.59 68.63,68.27 68.98,68.97 69.40,69.68 69.91,70.40 70.49,71.14 71.15,71.90 71.89,72.67 72.70,73.46 73.60,74.26 74.57,75.08 75.61,75.91 76.74,76.76 77.94,77.62 79.22,78.50 80.58,79.40 82.02,80.31 83.53,81.24 85.12,82.18 86.79,83.14 88.54,84.12 90.36,85.11 92.26,86.12 94.23,87.15 96.27,88.19 98.39,89.24 100.59,90.31 102.85,91.40 105.18,92.49 107.57,93.63 110.04,94.75 112.56,95.89 115.15,97.05 117.80,98.21 120.51,99.39 123.26,100.58 126.08,101.78 128.94,102.98 131.84,104.20 134.80,105.43 137.79,106.66 140.83,107.90 143.90,109.15 147.01,110.41 150.15,111.67 153.32,112.94 156.52,114.21 159.75,115.49 163.00,116.78 166.28,118.07 169.57,119.36 172.89,120.65 176.23,121.95 179.59,123.26 182.96,124.56 186.34,125.87 189.74,127.18 193.15,128.50 196.57,129.81 200.01,131.13 203.45,132.45 206.90,133.77 210.36,135.10 213.83,136.42 217.30,137.74 220.78,139.07 224.27,140.40 227.76,141.73 231.25,143.06 234.75,144.39 238.25,145.72 241.76,147.05 245.27,148.38 248.78,149.71 252.30,151.05 255.82,152.38 259.34,153.72 262.86,155.05 266.38,156.38 269.91,157.72 273.44,159.06 276.96,160.39 280.49,161.73 284.02,163.06 287.56,164.40 291.09,165.73 294.62,167.07 298.15,168.41 301.69,169.74 305.22,171.08 308.76,172.42 312.29,173.76 315.83,175.09 319.37,176.43 322.91,177.77 326.44,179.10 329.98,180.44 333.52,181.78 337.06,183.12 340.59,184.45 344.13,185.79 347.67,187.13 351.21,188.47 354.75,189.80 358.29,191.14 361.83,192.48 365.37,193.82 368.91,195.15 372.45,196.49 375.98,197.83 379.52,199.17 383.06,200.50 386.60,201.84 390.14,203.18 393.68,204.52 397.22,205.86 400.76,207.19 404.30,208.53 407.84,209.87 411.38,211.21 414.92,212.54 418.46,213.88 422.00,215.22 425.54,216.56 429.08,217.89 432.62,219.23 436.16,220.57 439.70,221.91 443.24,223.25 446.78,224.58 450.32,225.92 453.86,227.26 457.40,228.60 460.94,229.93 464.48,231.27 468.02,232.61 471.56,233.95 475.10,235.29 478.64,236.62 482.18,237.96 485.72,239.30 489.26,240.64 492.80,241.97 496.34,243.31 499.88,244.65 503.42,245.99 506.96,247.33 510.50,248.66 514.04,250.00 517.58,251.34 521.12,252.68 524.66,254.01 528.20,255.35 531.74,256.69 535.28,258.03 538.82,259.37 542.36,260.70 545.90,262.04 549.44,263.38 552.98,264.72 556.52,266.05 560.06,267.39 563.60,268.73 567.14,270.07 570.68,271.40 574.22,272.74 577.76,274.08 581.30,275.42 584.84,276.76 588.38,278.09 591.92,279.43 595.46,280.77 599.00,282.11 602.54,283.44 606.08,284.78 609.62,286.12 613.16,287.46 616.70,288.80 620.24,290.13 623.78,291.47 627.32,292.81 630.86,294.15 634.40,295.48 637.94,296.82 641.48,298.16 645.02,299.50 648.56,300.84 652.10,302.17 655.64,303.51 659.18,304.85 662.72,306.19 666.26,307.52 669.80,308.86 673.34,310.20 676.88,311.54 680.42,312.88 683.96,314.21 687.50,315.55 691.04,316.89 694.58,318.23 698.12,319.56 701.66,320.90 705.20,322.24 708.74,323.58 712.28,324.91 715.82,326.25 719.36,327.59 722.90,328.93 726.44,330.27 729.98,331.60 733.52,332.94 737.06,334.28 740.60,335.62 744.14,336.95 747.68,338.29 751.22,339.63 754.76,340.97 758.30,342.31 761.84,343.64 765.38,344.98 768.92,346.32 772.46,347.66 776.00,348.99" fill="none" stroke="#075772" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6"/><path d="M 422.00 208.22 l 7 7 -7 7 -7 -7 Z" fill="#ad3714" stroke="#fbfaf6" stroke-width="1.6"/><text x="434.00" y="201.22" text-anchor="start" fill="#ad3714" font-size="15">7.180 × 10⁻⁸</text></svg></div>
+<figcaption id="caption">Each step down is a thousandfold decrease in the remaining gap. The shaded range starts at power 4, where the optimality theorem applies.</figcaption>
+</figure>
+<div class="values">
+<label for="power">Power per coordinate <output id="powerValue" for="power">4.00</output></label>
+<input id="power" type="range" min="0" max="8" step=".05" value="4" aria-describedby="model">
+<fieldset id="presets" aria-label="Set the power">
+<button id="one">1</button><button id="four">4</button><button id="eight">8</button>
+</fieldset>
+<h2>Capacity</h2>
+<div class="sub" id="unit">Nats per coordinate per use</div>
+<dl>
+<div class="pair"><dt>Uniform diamond</dt><dd id="uniform">0.981204093</dd></div>
+<div class="pair"><dt>Matched Gaussian</dt><dd id="gaussian">0.804718956</dd></div>
+</dl>
+<div class="line" role="status" aria-live="polite" aria-atomic="true">
+<span id="gainHeading">Gain in nats</span>
+<output id="gainValue">0.176485137</output>
+<p class="sub"><span id="missing">7.180 × 10⁻⁸</span> below the limit of <span id="limit">0.176485208</span></p>
+</div>
+<p id="scope">At this power, the diamond achieves the greatest capacity among linear images of independent symmetric log-concave noise with this covariance.</p>
+</div>
+</section>
+<noscript>Enable JavaScript to change power or units. The static comparison uses power four per coordinate.</noscript>
+<details>
+<summary>Why a rotated square works</summary>
+<p id="model">The two noise coordinates have unit variance and zero covariance. Each channel use adds a fresh independent noise vector. The input is independent of that noise, with total average squared length at most twice the power shown. All rates here are per coordinate.</p>
+<p>Undo the rotation at the receiver and rotate the input at the transmitter. The power stays the same and the noise becomes two independent uniform intervals. This gives exactly the scalar uniform-noise capacity per coordinate. Independence in the rotated basis explains why dependence alone cannot account for the advantage.</p>
+<p>Adding uniform interval noise makes the output uniform modulo the interval length. The optimal output is a Gaussian divided by a periodic correction. The calculator solves for the variance parameter numerically and averages that correction over one period. The limiting gain is half the natural logarithm of πe/6 in nats. Dividing by the natural logarithm of 2 converts nats to bits.</p>
+<p>At power 4 the gap to the limiting gain is between 7.179463 and 7.180975 times 10⁻⁸ nats. The <a href="https://github.com/nazeeh111/open-mathematics/blob/main/problems/symmetric-slicing/experiments/capacity.py">rational certificate</a> gives independent enclosures. The curves use numerical integration.</p>
+</details>
+<footer>From <a href="https://github.com/nazeeh111/open-mathematics/tree/main/problems/symmetric-slicing">Two extra points in symmetric slicing</a>. The calculator uses <a href="https://arxiv.org/abs/2607.14352">Yihan Zhang’s scalar capacity formula</a>. The comparison class and its limits are in Section 24 of the paper.</footer>
+</main>
+<script>
+"use strict";
+const side=Math.sqrt(12), tau=2*Math.PI/side, limitNats=Math.log(Math.PI*Math.E/6)/2;
+const log2=Math.log(2);
+const samples=128;
+const phase=Array.from({length:samples},(_,i)=>(i+.5)/samples);
+const trig=phase.map(x=>[Math.cos(Math.PI*x),Math.sin(Math.PI*x),
+    Math.cos(2*Math.PI*x),Math.sin(2*Math.PI*x),Math.cos(3*Math.PI*x),
+    Math.sin(3*Math.PI*x),Math.cos(4*Math.PI*x),Math.sin(4*Math.PI*x)]);
+// Low power: sum translates and first remove the nearest Gaussian factor.
+// High power: pair antipodal residues, so the leading Fourier terms
+// cancel symbolically before averaging log(1+z), even below 1e-12.
+function point(v){
+  if(v===0)return {s:0,gain:0,gap:limitNats};
+  if(v<1.25){
+    let s=0, mean=0;
+    for(const r of phase){
+      let den=1, num=0;
+      for(let j=-5;j<=5;j++){
+        if(j===0)continue;
+        const diff=12*j*(j+2*r-1);
+        const e=Math.exp(-.5*diff/v);
+        den+=e;num+=e*diff;
+      }
+      s+=num/den;mean+=Math.log(den);
+    }
+    s/=samples;
+    const gain=s/(2*v)+mean/samples-Math.log1p(s)/2;
+    return {s,gain,gap:limitNats-gain};
+  }
+  const q=Math.exp(-Math.PI*Math.PI*v/6);
+  const a=2*q,b=2*q**4,c=2*q**9,d=2*q**16;
+  let deriv=0, mean=0;
+  for(const t of trig){
+    const odd=a*t[0]+c*t[4], even=b*t[2]+d*t[6];
+    const u=a*t[1]+3*c*t[5], w=2*b*t[3]+4*d*t[7];
+    mean+=Math.log1p(even*(2+even)-odd*odd);
+    deriv+=((w+u)/(1+even+odd))**2+((w-u)/(1+even-odd))**2;
+  }
+  const z=v*tau*tau*deriv/(2*samples);
+  const s=v*(1+z)-1;
+  const gap=(Math.log1p(z)-z)/2-mean/(2*samples);
+  return {s,gain:limitNats-gap,gap};
+}
+function solve(s){
+  if(s===0)return point(0);
+  let lo=0, hi=s+1;
+  for(let i=0;i<48;i++){
+    const v=(lo+hi)/2;
+    if(point(v).s<s)lo=v;else hi=v;
+  }
+  return point((lo+hi)/2);
+}
+const data=[point(0)];
+for(let j=2;j<226;j++){
+  const p=point(j/25);
+  if(p.s<8)data.push(p);
+}
+data.push(solve(8));
+const sup=n=>String(n).split("").map(c=>c==="-"?"⁻":"⁰¹²³⁴⁵⁶⁷⁸⁹"[Number(c)]).join("");
+function small(x){
+  if(x>=.001)return x.toPrecision(4);
+  const [a,b]=x.toExponential(3).split("e");
+  return a+" × 10"+sup(Number(b));
+}
+function chart(width,s,view,bits,cur){
+  const compact=width<520, W=width, H=compact?324:Math.round(width*.5)+24;
+  const top=48, left=compact?52:68, right=W-(compact?16:24), bottom=H-60;
+  const x=v=>left+(right-left)*v/8;
+  const mul=bits?1/log2:1;
+  const gap=view==="gap";
+  const max=bits ? .30 : .20;
+  const y=a=>top+(bottom-top)*(gap?(-Math.log10(a*mul)/13.5):(1-a*mul/max));
+  const num=t=>Number(t).toFixed(2);
+  const ink="#16384b",blue="#075772",muted="#45606b",warm="#ad3714",rule="#b8cbd0";
+  const label=(a,b,str,anchor="start",fill=muted,size=compact?12:14)=>
+    '<text x="'+num(a)+'" y="'+num(b)+'" text-anchor="'+anchor+'" fill="'+fill+'" font-size="'+size+'">'+str+'</text>';
+  const line=(a,b,c,d,color,extra="")=>'<line x1="'+num(a)+'" y1="'+num(b)+'" x2="'+num(c)+'" y2="'+num(d)+'" stroke="'+color+'" '+extra+'/>';
+  const units=bits?"bits":"nats";
+  const heading=gap?"Gap to limit":"Capacity gain";
+  let out='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-labelledby="capacity-title capacity-desc" font-family="Helvetica, Arial, sans-serif">';
+  out+='<title id="capacity-title">'+heading+' for uniform diamond noise</title>';
+  out+='<desc id="capacity-desc">'+(gap?'The distance to the limiting advantage drops approximately exponentially with power, reaching '+small(cur.gap*mul)+' '+units+' at power '+s.toFixed(2):'The gain over Gaussian noise approaches '+(limitNats*mul).toFixed(6)+' '+units+' per coordinate as power increases')+'.</desc>';
+  out+='<rect width="'+W+'" height="'+H+'" fill="#fbfaf6"/>';
+  out+=label(left,24,heading+' ('+units+')', 'start',ink,compact?14:16);
+  out+='<rect x="'+x(4)+'" y="'+top+'" width="'+(right-x(4))+'" height="'+(bottom-top)+'" fill="#e2eeed"/>';
+  const ticks=gap?[0,3,6,9,12]:[0,1,2,3,4,5];
+  for(const t of ticks){
+    const gy=top+(bottom-top)*(gap?t/13.5:1-t/5);
+    out+=line(left,gy,right,gy,rule,'stroke-opacity=".8"');
+    out+=label(left-12,gy+4,gap?(t?"10"+sup(-t):"1"):(max*t/5).toFixed(2),"end");
+  }
+  out+=line(left,bottom,right,bottom,ink);
+  for(let t=0;t<=8;t+=compact?2:1){
+    out+=line(x(t),bottom,x(t),bottom+5,muted);
+    out+=label(x(t),bottom+22,t,"middle");
+  }
+  out+=label((left+right)/2,H-8,"Power per coordinate","middle",ink,compact?13:15);
+  out+=line(x(4),top,x(4),bottom,blue,'stroke-dasharray="4 4" stroke-opacity=".6"');
+  if(!compact)out+=label(right,24,"Optimal in class for s ≥ 4","end",blue,14);
+  if(!gap)out+=line(left,y(limitNats),right,y(limitNats),muted,'stroke-dasharray="5 4" stroke-width="1.2"');
+  out+=line(x(s),top,x(s),bottom,warm,'stroke-opacity=".7" stroke-dasharray="2 3"');
+  out+='<polyline points="'+data.map(p=>num(x(p.s))+","+num(y(p[view]))).join(" ")+'" fill="none" stroke="'+blue+'" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6"/>';
+  const px=x(s),py=y(cur[view]),r=7;
+  out+='<path d="M '+num(px)+' '+num(py-r)+' l 7 7 -7 7 -7 -7 Z" fill="'+warm+'" stroke="#fbfaf6" stroke-width="1.6"/>';
+  if(!compact || gap){
+    const rightSide=s<4.5;
+    const dy=py<top+48?29:-16;
+    const str=gap?small(cur.gap*mul):(cur.gain*mul).toFixed(6);
+    // Keep a short label clear of the line for the current scale.
+    if(!compact)out+=label(px+(rightSide?12:-12),Math.min(bottom-4,py+(gap?(rightSide?-14:24):dy)),
+      str,rightSide?"start":"end",warm,15);
+  }
+  return out+"</svg>";
+}
+const find=id=>document.getElementById(id);
+let mode="gap", units=false;
+function paint(){
+  const s=Number(find("power").value), a=solve(s), factor=units?1/log2:1;
+  const word=units?"bits":"nats", base=Math.log1p(s)/2;
+  find("graph").innerHTML=chart(Math.max(272,Math.floor(find("graph").clientWidth)),s,mode,units,a);
+  find("powerValue").textContent=s.toFixed(2);
+  find("uniform").textContent=((base+a.gain)*factor).toFixed(9);
+  find("gaussian").textContent=(base*factor).toFixed(9);
+  find("unit").textContent=(units?"Bits":"Nats")+" per coordinate per use";
+  find("gainHeading").textContent="Gain in "+word;
+  find("gainValue").textContent=(a.gain*factor).toFixed(9);
+  find("missing").textContent=small(a.gap*factor);
+  find("limit").textContent=(limitNats*factor).toFixed(9);
+  find("caption").textContent=(mode==="gap"?"Each step down is a thousandfold decrease in the remaining gap. ":"The dashed horizontal line is the limiting gain. ")+"The shaded range starts at power 4, where the optimality theorem applies.";
+  find("scope").textContent=s>=4?
+      "At this power, the diamond achieves the greatest capacity among linear images of independent symmetric log-concave noise with this covariance.":
+      (s===0?"At zero power neither channel carries information.":"Below power 4 the chart compares the two noise laws. The theorem leaves the maximizer among other noise laws open here.");
+  for(const id of ["gap","gain","bits","nats"])find(id).setAttribute("aria-pressed",String(id===mode||id===(units?"bits":"nats")));
+}
+for(const id of ["gap","gain"])find(id).onclick=()=>{mode=id;paint()};
+for(const id of ["bits","nats"])find(id).onclick=()=>{units=id==="bits";paint()};
+for(const [id,s] of [["one",1],["four",4],["eight",8]])find(id).onclick=()=>{find("power").value=s;paint()};
+find("power").oninput=paint;
+window.addEventListener("resize",paint);
+paint();
+</script>
+</body>
+</html>

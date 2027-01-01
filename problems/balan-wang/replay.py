@@ -33,7 +33,7 @@ def py(*args):
 
 
 def tests():
-    for group in ('design','decoder','exchange','radius','crowding','volumes','gain','lines','orbits','symmetry','unsigned','completion','spread','tilt','dispersion'):
+    for group in ('design','decoder','exchange','radius','crowding','volumes','gain','lines','orbits','symmetry','unsigned','completion','spread','tilt','dispersion','pairs'):
         py('-m','unittest','discover','-s',group)
 
 
@@ -257,6 +257,17 @@ def amplification():
     py('decoder/check_amplify.py',*files('amplification/*.json'))
 
 
+def pairs():
+    out=subprocess.check_output([sys.executable,'-B','-O','pairs/measure.py'],cwd=ROOT)
+    check(out.splitlines()==(ROOT/'pairs/results.csv').read_bytes().splitlines(),
+          'two-block and exchange bounds')
+    print(out.decode().rstrip(),flush=True)
+    py('pairs/dualcheck.py')
+    py('pairs/check_tables.py')
+    py('pairs/slots.py','1021','401')
+    py('pairs/signals.py','dispersion/large/mod-24.json','pairs/records/mod-24-23-volume.json')
+
+
 def dispersion():
     out=subprocess.check_output([sys.executable,'-B','-O','dispersion/measure.py'],cwd=ROOT)
     check(out.splitlines()==(ROOT/'dispersion/bounds.csv').read_bytes().splitlines(),
@@ -367,6 +378,14 @@ def lean():
                 'row_maximum','path_mass','neighbors','path_variance',
                 'slope','compression','regret_step','regret_total'):
         reports['CriticalFrames.Dispersion.'+key]=extra
+    extra='../pairs/Pairs.lean'
+    check(hashlib.sha256((base/extra).read_bytes()).hexdigest()==
+          '5c989b40a3802f63b24713a8cb2614d84252973742d45527665830a6ea89aa9f','two-block Lean source')
+    for key in ('log_mean','joint_mean','common_branch','half_sum','balanced_pair',
+                'conditional_pair','common_mask','cycles','same_sign','bad_triples',
+                'capacity_step','opposite','exchange_score','at_least_one',
+                'count_window','slot_sum'):
+        reports['CriticalFrames.Pairs.'+key]=extra
     for source in sorted(set(reports.values())):
         p=subprocess.run(['lake','env','lean',source],cwd=base,stdout=subprocess.PIPE,
                          stderr=subprocess.STDOUT,text=True)
@@ -384,7 +403,7 @@ def lean():
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('suite',nargs='?',default='quick',
-                   choices=['quick','tests','rates','full','paley','independent','amplification','lean','criteria','channel','projections','restrictions','gain','weights','weight-comparisons','lines','orbits','symmetry','unsigned','completion','completion-large','spread','tilt','tilt-noise','dispersion'])
+                   choices=['quick','tests','rates','full','paley','independent','amplification','lean','criteria','channel','projections','restrictions','gain','weights','weight-comparisons','lines','orbits','symmetry','unsigned','completion','completion-large','spread','tilt','tilt-noise','dispersion','pairs'])
     p.add_argument('--fast',action='store_true',help='full only, C++17 integer Schur acceleration')
     a=p.parse_args()
     if a.fast and a.suite!='full':
@@ -396,5 +415,5 @@ if __name__=='__main__':
     elif a.suite=='independent':
         py('design/independent.py',*files('frames/*.json'),*files('elliptic/grid-*.json'))
     else:
-        {'quick':quick,'rates':rates,'tests':tests,'amplification':amplification,'lean':lean,'criteria':criteria,'channel':channel,'projections':projections,'restrictions':restrictions,'gain':gain,'weights':weights,'weight-comparisons':weight_comparisons,'lines':lines,'orbits':orbits,'symmetry':symmetry,'unsigned':unsigned,'completion':completion,'completion-large':completion_large,'spread':spread,'tilt':tilt,'dispersion':dispersion,'tilt-noise':lambda:py('tilt/noise_check.py')}[a.suite]()
+        {'quick':quick,'rates':rates,'tests':tests,'amplification':amplification,'lean':lean,'criteria':criteria,'channel':channel,'projections':projections,'restrictions':restrictions,'gain':gain,'weights':weights,'weight-comparisons':weight_comparisons,'lines':lines,'orbits':orbits,'symmetry':symmetry,'unsigned':unsigned,'completion':completion,'completion-large':completion_large,'spread':spread,'tilt':tilt,'dispersion':dispersion,'pairs':pairs,'tilt-noise':lambda:py('tilt/noise_check.py')}[a.suite]()
     print('Passed',a.suite,flush=True)

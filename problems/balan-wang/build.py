@@ -22,6 +22,10 @@ EPOCH=1797724800
 LEAN=['lean/*.lean','lean/README.md','lean/lean-toolchain','lean/lakefile.toml',
       'lean/lake-manifest.json','lean/replay.json']
 AUXILIARY={
+    'pairs': ['pairs/*.py','pairs/*.csv','pairs/*.lean','pairs/README.md','pairs/records/*.json','pairs/witness/*.json',
+              'orbits/unit/*.json','dispersion/large/mod-*.json','dispersion/verify.py',
+              'dispersion/compact.py','dispersion/kernel.py','dispersion/audit.py',
+              'dispersion/audit_large.py','requirements.txt',*LEAN],
     'dispersion': ['dispersion/*.py','dispersion/*.csv','dispersion/*.lean','dispersion/README.md',
               'dispersion/records/*.json','dispersion/large/*.json',
               'tilt/records/*.json','orbits/unit/*.json',*LEAN],

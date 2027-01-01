@@ -16,19 +16,25 @@ Save the HTML file and open it locally. It runs offline. Start with **One wave**
 
 **Switch experiments.** In **Two drives**, select **Hidden from A**. A conductivity change has been arranged across a region where drive A cannot see it. Switch to B. The second reading separates the two states, even with imperfect contacts. The [electrical paper](paper/two-drives.pdf) shows why two fixed drives suffice for comparison of ordered conductors and what a single drive can miss.
 
+**Find a hidden store of heat.** In **Heat flow**, fifteen locations look identical at equilibrium. Raise the heating rate, predict the flux and measure. With a known median, adaptive sensing needs at most three readings at the lower noise level. Any fixed plan needs seven, even with sensors anywhere on the rod. Set the error to half the heating rate and every location can give the same answer. [Read the theorem](paper/second-look.pdf) · [Check the simulated measurements](benchmarks/thermal.json)
+
 ## Where the proof ends
 
 **Unrestricted Schiffer uniqueness remains open here.** The argument does not cover every pair of connected smooth obstacles at a prescribed frequency. [Wu and Yang, §7](https://arxiv.org/pdf/2612.38266v2#page=54) state the conjecture. The [literature audit](docs/literature.md) explains why counterexamples with a separate reflector, reentrant corners or a different boundary condition leave it unsettled.
+
+[One-sided tests](paper/one-sided.pdf) cover some other shapes without placing any size bound on the rival. One test requires the wavenumber times an enclosing radius to be at most 9/8 in two dimensions or 15/8 in three. A separate test covers some arbitrarily long connected objects in three dimensions.
 
 The scattering paper also gives **one reconstruction rule for every fixed object**. Continue the measured field from infinity along paths where it stays nonzero. Report the interior of everything those paths cannot reach. For each fixed object and direction this returns the true object except at finitely many frequencies per compact positive band. A smaller rival can still fit that same measurement. This difference between a successful rule and a proof of uniqueness is central to the project.
 
 These are research manuscripts with reproducible computations and bounded independent AI reviews. They have not undergone external peer review. The exact algebra and interval programs verify specified steps. They do not formalize the continuum proofs. See the [proof guide](docs/results.md) for assumptions and the [review record](review/dispositions.md) for corrections.
 
-## Six ways into the research
+## Research papers and source files
 
 | Start with | What you can learn |
 |---|---|
 | [One wave and a hidden shape](paper/schiffer.pdf) · [TeX](paper/schiffer-source.zip) | Recognize ellipses and ellipsoids, recover their centers and differences of squared semiaxes, and see the limits of a general reconstruction rule. |
+| [One-sided recognition](paper/one-sided.pdf) · [TeX](paper/one-sided-source.zip) | Use a size bound on just one candidate. See why a very long connected object can still pass a test based on a positive potential. |
+| [One more measurement](paper/second-look.pdf) · [TeX](paper/second-look-source.zip) | Discover when feedback changes what can be measured. Try the heat-flow experiment, then see how choosing the receiver phase changes the noise threshold in scattering. |
 | [One noisy wave](paper/one-tone.pdf) · [TeX](paper/one-tone-source.zip) | Follow paths from infinity, learn why a guard band matters and see how one extra low-frequency amplitude can control all compatible shapes in a compact family. |
 | [Two drives, four electrodes](paper/two-drives.pdf) · [TeX](paper/two-drives-source.zip) | Compare a rough conductor before and after an interior increase. Two fixed power measurements control the largest normalized boundary signal. |
 | [One electrical current](paper/one-current.pdf) · [TeX](paper/one-current-source.zip) | Recover an unknown planar tank of unit conductivity from arclength-labelled voltages. See how the number of readings and the noise determine the best possible area error. |
@@ -39,7 +45,7 @@ The [engine guide](docs/engine.md) shows how to program an experiment and connec
 
 ## More experiments to try
 
-Inside the extracted project open [demo/index.html](demo/index.html) in a modern browser. All twelve views share the same offline file.
+Inside the extracted project open [demo/index.html](demo/index.html) in a modern browser. All thirteen views share the same offline file.
 
 1. In **Blind tank**, inspect the predictions before taking a measurement. Ask about count, then refine the location. Reduce the available electrodes or try the sample outside the model library. With no compatible world the engine rejects the model.
 2. In **Resolution**, switch from a dipole to the mixed current. The two prediction intervals separate at the original error level. Increase the error until they touch.
@@ -60,6 +66,8 @@ python3 -B -m inverse_physics examples/bridge.json --fixed
 python3 -B -m inverse_physics examples/bridge.json --observe tap4 1/4 --fixed
 python3 -B -m inverse_physics examples/thermal.json --pair star triangle
 python3 -B -m inverse_physics examples/disks.json --fixed --pair one two
+python3 -B -m inverse_physics examples/rod.json --fixed
+python3 -B proofs/shift.py
 python3 -B proofs/ball.py
 python3 -B proofs/noisy_wave.py
 ~~~

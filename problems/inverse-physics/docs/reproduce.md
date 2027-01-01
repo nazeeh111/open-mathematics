@@ -20,15 +20,23 @@ The development run used CPython 3.12.16, NumPy 2.5.5, SciPy 1.18.1 and Node 24.
 python3 -B tools/verify.py
 python3 -B proofs/ball.py
 python3 -B proofs/order.py
+python3 -B proofs/shift.py
 python3 -B proofs/noisy_wave.py
 python3 -B proofs/mask.py
 python3 -B proofs/separation.py
 python3 -B -m inverse_physics examples/thermal.json --pair star triangle --fixed
 python3 -B -m inverse_physics examples/bridge.json --observe tap4 1/4 --fixed
+python3 -B -m inverse_physics examples/rod.json --fixed
 node tests/ui.test.cjs
 ~~~
 
-The first command checks the supplied records and runs the core examples, plus archive hashes when a manifest is present. The following checks rerun integer and rational margins and the polynomial identities of the scattering proof. The JavaScript harness executes the scripts embedded in the actual single-file app against a minimal document fixture. It compares exact policy paths, greedy paths and all twelve views, including 18 independent comparisons of JavaScript and Python area estimates. Optional native canvas rendering uses the RENDER_CHARTS environment flag and a separately installed @napi-rs/canvas. These tests do not run a browser layout engine.
+The first command checks the supplied records and runs the core examples, plus archive hashes when a manifest is present. The following checks rerun integer and rational margins and the polynomial identities of the scattering proof. The JavaScript harness executes the scripts embedded in the actual single-file app against a minimal document fixture. It compares exact policy paths, greedy paths and all thirteen views, including 18 independent comparisons of JavaScript and Python area estimates. Optional native canvas rendering uses the RENDER_CHARTS environment flag and a separately installed @napi-rs/canvas. These tests do not run a browser layout engine.
+
+## A new control and an independent heat solver
+
+Run `python3 -B -m unittest discover -s tests -p test_width.py` to compare the finite policy thresholds with the literal subset recurrence, check all closed error ties in the examples and test the analytic piecewise-constant transfer. The [integer program](../proofs/shift.py) for the one-sided scattering test uses exact rational intervals. It checks every radius and direction in the two specified inequalities through a finite cover.
+
+With the scientific packages below, run `python -B -m benchmarks.thermal`. Add `--write` to regenerate [thermal.json](../benchmarks/thermal.json) and [rod.json](../examples/rod.json). The shooting integration and a separate finite-element calculation solve the boundary value problem for 30 triangular profiles. Check 870 flux intervals, the comparison across four mesh levels and 120 extreme-error histories. Only the integral bounds guide the policy. Neither solver supplies the prediction library.
 
 ## Continuous size proof
 
@@ -54,6 +62,7 @@ Run a row with python -B -m benchmarks.NAME using the first column. The order be
 
 | Module | What to inspect |
 |---|---|
+| thermal | Compares two solvers on a heated rod and tests a flux policy at two noise levels. Also writes examples/rod.json. |
 | finite | 200 independently enumerated tiny decision problems, all chain cases through length ten, the thermal pair and rational disk comparison. Rewrites examples/disks.json. |
 | enclosure | Continuous collinear parameter boxes, outer hulls and retention of a jointly feasible example. This uses both earlier readings after each subdivision. |
 | spread | Six rounded power readings. The higher-order pair intervals and rational variance inequalities certify the displayed enclosure. |
@@ -109,7 +118,7 @@ node tests/ui.test.cjs
 sh paper/build.sh
 ~~~
 
-The new wave path comparison uses work/buffered-views.json from benchmarks.buffered and the records in benchmarks/crossed.json. Building the demo also needs work/tank_visual.json produced by the real-data step, as well as work/tank_demo.json and work/preview.json. The shipped HTML works without those tables. Open it as a local file in a browser. The optional rebuild of paper illustrations additionally needs Pillow and ReportLab, the preview table, the new wave comparison, the real-data visual table, NumPy and the benchmark records. Run python -B paper/figures.py before sh paper/build.sh. The supplied vector illustrations are already typeset. The build writes the main monograph plus schiffer.pdf, one-tone.pdf, two-drives.pdf, one-current.pdf and contact-scan.pdf. To build one of them, supply main, schiffer, one-tone, two-drives, one-current or contact-scan after the shell script name. The build uses pdfLaTeX with standard packages including Latin Modern, microtype, geometry, booktabs and hyperref. Shell escape is off. To redraw the repository animation after the preview calculation, run python -B tools/cover.py with Pillow and NumPy. It takes the chart from the archived complex amplitudes, labels and pressure field. Fonts depend on the host.
+Heat flow uses benchmarks/thermal.json. The wave path comparison uses work/buffered-views.json from benchmarks.buffered and the records in benchmarks/crossed.json. Building the demo also needs work/tank_visual.json produced by the real-data step, as well as work/tank_demo.json and work/preview.json. The shipped HTML works without those tables. Open it as a local file in a browser. The optional rebuild of paper illustrations additionally needs Pillow and ReportLab, the preview table, the new wave comparison, the real-data visual table, NumPy and the benchmark records. Run python -B paper/figures.py before sh paper/build.sh. The supplied vector illustrations are already typeset. The build writes the main monograph plus schiffer.pdf, one-tone.pdf, two-drives.pdf, one-current.pdf and contact-scan.pdf. To build one of them, supply main, schiffer, one-tone, two-drives, one-current or contact-scan after the shell script name. The build uses pdfLaTeX with standard packages including Latin Modern, microtype, geometry, booktabs and hyperref. Shell escape is off. To redraw the repository animation after the preview calculation, run python -B tools/cover.py with Pillow and NumPy. It takes the chart from the archived complex amplitudes, labels and pressure field. Fonts depend on the host.
 
 ## Electromagnetic integration
 
@@ -125,6 +134,6 @@ Compare source_sha256, reciprocity, the independent sparse residual and the meas
 
 ## Packaging
 
-Each stand-alone paper has a separate source ZIP. Extract it to an empty directory and run `pdflatex -no-shell-escape -halt-on-error schiffer.tex` there three times, replacing the filename with the relevant root filename for the other four. Use a current TeX distribution with the AMS classes and the packages listed above. The figures are included. Run `python3 -B tools/articles.py` from the project root to regenerate all five archives.
+Each stand-alone paper has a separate source ZIP. Extract it to an empty directory and run `pdflatex -no-shell-escape -halt-on-error schiffer.tex` there three times, replacing the filename with the relevant root filename for the other papers. Use a current TeX distribution with the AMS classes and the packages listed above. The figures are included. Run `python3 -B tools/articles.py` from the project root to regenerate all seven archives.
 
 Run python3 -B tools/package.py to create a local, deterministic source ZIP under release/. It includes the paper, standalone demo, reviewed sources, benchmarks, examples, tests and a SHA-256 file manifest. It excludes environments, working data, raw measurements, review packet snapshots and other private working state. Extract the archive into a clean directory and run tools/verify.py from its project root before regenerating any files. Generated output changes will intentionally change their hashes.
