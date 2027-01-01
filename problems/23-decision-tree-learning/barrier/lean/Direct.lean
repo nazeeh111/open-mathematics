@@ -124,3 +124,11 @@ import Direct.GroupsSearch
 import Direct.GroupsRepair
 import Direct.SweepMix
 import Direct.PolyEdge
+import Direct.RepeatCoinPathBudget
+import Direct.RepeatCoinPathDraw
+import Direct.RepeatCoinPathLevels
+import Direct.RepeatCoinPathOrigin
+import Direct.RepeatCutAccuracy
+import Direct.RepeatLearn
+import Direct.RepeatMarkState
+import Direct.RepeatPivotAccuracy
