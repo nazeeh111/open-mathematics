@@ -1,0 +1,1271 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.12in,includehead]{geometry}
+\usepackage{lmodern,mathtools,amssymb,booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,patterns}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Counting crossings at a tight bar bound for pallet loading},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\res}[2]{[#1]_{#2}}
+\newcommand{\fl}[1]{\lfloor #1\rfloor}
+\newcommand{\ce}[1]{\lceil #1\rceil}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\VV}{\mathsf V}
+\newcommand{\N}{\mathbb Z_{\ge0}}
+\newcommand{\opt}{\operatorname{Opt}}
+\newcommand{\doc}[2]{\href{https://github.com/nazeeh111/open-mathematics/blob/20a588dd567487ca28350837c6528f4bc350caad/problems/14-pallet-loading/#1}{#2}}
+\definecolor{ink}{HTML}{1A3643}
+\definecolor{quiet}{HTML}{50636B}
+\definecolor{sea}{HTML}{13655F}
+\definecolor{sky}{HTML}{93C7CB}
+\definecolor{sand}{HTML}{F5DC9C}
+\definecolor{mist}{HTML}{EBF4F5}
+\definecolor{clay}{HTML}{953B17}
+\definecolor{apricot}{HTML}{F5C1A9}
+\tikzset{diagram/.style={font=\small,text=ink,line join=round,line cap=round},
+ frame/.style={draw=ink,line width=.7pt},tile/.style={draw=ink,line width=.32pt},
+ guide/.style={draw=ink!75,line width=.48pt,dash pattern=on 3pt off 2pt},
+ lead/.style={draw=ink,line width=.58pt,-{Stealth[length=1.8mm]}},
+ rule/.style={draw=ink,line width=.55pt}}
+\newcommand{\block}[7]{%
+ \fill[#7] (#1,#2) rectangle ++({#3*#5},{#4*#6});
+ \foreach \j in {0,...,#5}{\draw[tile] ({#1+#3*\j},#2)--++(0,{#4*#6});}
+ \foreach \j in {0,...,#6}{\draw[tile] (#1,{#2+#4*\j})--++({#3*#5},0);}}
+\raggedbottom
+\allowdisplaybreaks[2]
+\setlength{\emergencystretch}{1.4em}
+\title[Counting crossings in pallet loading]{Counting crossings at a tight bar bound\\for pallet loading}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{Primary 05B45, 68Q25. Secondary 52C15, 90C10}
+\keywords{Pallet loading, rectangle packing, modular bounds, binary input, cutting stock}
+\begin{document}
+\begin{abstract}
+We study when congruent rectangles can attain a modular lower
+bound on wasted area in a rectangular pallet. Both orientations
+are allowed. Suppose the two walls have unique expressions
+as sums of tile lengths. Under a condition on one wall, we
+characterize equality by an integer array of crossings.
+A column of this array may have signed entries even though
+its cumulative ranks are nonnegative. A rounding condition
+gives a polynomial bit-time test and an indexed construction.
+In part of this range a failed test costs exactly one tile.
+To recover that count we let several crossings overlap and
+place the entire overlap inside a single tile, which we then
+remove. A second test computes exact optima by taking sums of integers
+in a modular interval. Both tile dimensions, both walls and the
+number of crossings can be exponential in the input length.
+\end{abstract}
+\maketitle
+
+\section{Two pallets with the same area bound}
+
+The area of a \(448\times160\) pallet permits 145 tiles of size
+\(17\times29\). The area of a \(457\times162\) pallet permits
+145 tiles of size \(17\times30\). In each case allow independent
+quarter turns, arbitrary real translations, axis-parallel sides
+and contact on the boundaries. Figure~\ref{fig:opening} gives
+the two optima.
+
+\begin{theorem}\label{th:opening}
+For the first pallet the maximum count is \(145\). For the
+second pallet it is \(144\).
+\end{theorem}
+
+For both pallets, the proof asks for three groups of positions
+in two rows of an auxiliary array. Each row has capacity nine.
+On the first pallet a group needs four positions, so one row
+can take two groups. On the second, each group needs five, so
+neither row can do so.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[diagram]
+ \begin{scope}[x=.026cm,y=.026cm]
+  \fill[ink] (0,0) rectangle (448,160);
+  \foreach \x/\y/\n in {0/68/4,119/97/2,187/126/9,0/34/4,116/63/4,245/92/7,0/0/9,269/29/5,419/58/1}
+     {\block{\x}{\y}{29}{17}{\n}{2}{sky}}
+  \foreach \x/\y/\n in {0/102/7,116/34/9,261/0/11,0/131/11,177/97/4,232/63/11,414/29/2}
+     {\block{\x}{\y}{17}{29}{\n}{1}{sand}}
+  \draw[frame] (0,0) rectangle (448,160);
+  \node[above] at (224,164) {\(448\times160\qquad 145\) tiles};
+ \end{scope}
+ \begin{scope}[yshift=-5.55cm,xshift=-.117cm,x=.026cm,y=.026cm]
+  \fill[ink] (0,0) rectangle (457,162);
+  \foreach \x/\y/\n in {0/68/3,119/98/2,187/128/9,0/34/4,120/64/4,247/94/7,0/0/9,273/30/5,427/60/1}
+     {\block{\x}{\y}{30}{17}{\n}{2}{sky}}
+  \block{90}{68}{30}{17}{1}{1}{sky}
+  \foreach \x/\y/\n in {0/102/7,120/34/9,270/0/11,0/132/11,179/98/4,240/64/11,423/30/2}
+     {\block{\x}{\y}{17}{30}{\n}{1}{sand}}
+  \draw[frame] (0,0) rectangle (457,162);
+  \draw[clay,line width=1pt] (90,85) rectangle ++(30,17);
+  \node[above] at (228.5,166) {\(457\times162\qquad 144\) tiles};
+ \end{scope}
+\end{tikzpicture}
+\caption{The drawings use the same scale. Dark regions are vacant.
+The marked position in the lower drawing would overlap a neighbor
+by a strip of size \(1\times4\). The upper bound will rule out
+every possible placement of the 145th tile, allowing all others
+to move.}
+\label{fig:opening}
+\end{figure}
+
+\subsection{The decision problem}
+In Problem~55 of the Open Problems Project \cite{TOPP}, the five
+inputs are positive binary integers. They give the two pallet
+dimensions, the two tile dimensions and a requested count \(n\).
+One asks whether \(n\) copies fit with disjoint interiors. A
+packing of greater capacity suffices, by deletion. Membership
+of the unrestricted problem in \(\mathsf{NP}\) remains open
+\cite{TOPP,Marenco}.
+
+Divide the lengths by the greatest common divisor of the two
+tile lengths. Round both scaled walls down and call them \(W,H\)
+in a chosen order. Write \(2\le a<b\) for the coprime tile
+lengths in the cases considered here. The reduction is exact.
+After division, flooring the lower coordinates of each tile
+preserves every separating inequality since the offset is an
+integer. The same argument works for the upper and right walls.
+Conversely scale back. We work with half-open cells, each named
+by its lower left corner. Call a tile of width \(b\) horizontal
+and one of width \(a\) vertical.
+
+\subsection{The parameters}
+Write \(\res{x}{a}\) for the least nonnegative residue. Assume
+\(W,H\ge b\). Each wall is assumed to have exactly one
+\emph{filling}, an expression \(ia+jb\) with \(i,j\in\N\). Expressible walls below
+\(ab\) have this property. Use a common sign \(s=1\) or \(-1\)
+and positive integers \(D,F\) with
+\begin{equation}\label{eq:walls}
+ W=Qb+sD,\qquad H=Sb+sF,\qquad
+ D,F<a,\qquad D+F<b .
+\end{equation}
+Assume that
+\[
+             N=(WH-DF)/(ab)
+\]
+is a positive integer. It is the area bound since \(DF<a^2<ab\).
+The most important extra hypothesis is on the height. Write
+\begin{equation}\label{eq:height}
+ \ell=\res{-sb}{a},\quad A=b+s\ell,\quad
+ H=\beta b+mA,\quad S=\beta+m,\quad F=m\ell,
+ \qquad \beta,m\ge1 .
+\end{equation}
+Thus \(A\) is a multiple of \(a\). The part of the filling sum
+using the short side consists of \(m\) equal groups. Each
+differs from \(b\) by the least positive amount allowed by
+the sign.
+
+Write \(W=qb+ua\) for the unique filling and set \(c=Q-q\).
+The balance conditions
+\begin{equation}\label{eq:balance}
+        c,q>0,\qquad \beta q=mc
+\end{equation}
+are necessary for equality at \(N\), as we prove below.
+Assuming them, put
+\begin{equation}\label{eq:packets}
+ g=\frac{c\ell-D}{a},\qquad
+ U=\ce{a/\ell},\qquad \mu=U\ell-a,\qquad
+ p=\fl{q/U},\qquad \Delta=mg-\beta p .
+\end{equation}
+Here \(g=\fl{c\ell/a}\) since \(cb+sD=ua\) and \(0<D<a\).
+We will use \(U\) positions to form one group, called a packet.
+
+\begin{theorem}\label{th:main}
+Assume \eqref{eq:walls}--\eqref{eq:height} and the filling
+hypotheses. Failure of \eqref{eq:balance} precludes \(N\) tiles.
+Otherwise the following assertions hold.
+\begin{enumerate}
+ \item If \(g\mu<\ell\), then \(N\) tiles fit if and only if
+       \(\Delta\le0\). If \(\Delta>0\) one can fit
+       \(N-\ce{\Delta/m}\). In particular, for
+       \(\Delta\le m\), hence whenever \(\beta\le m\),
+       the optimum is
+       \[
+                       N-[\Delta>0].
+       \]
+       Brackets denote an indicator.
+ \item If \(\beta=2\), with no condition on \(g\mu\), then
+       \(N\) tiles fit if and only if \(q\) is a sum of \(m\)
+       members, with repetitions, of
+       \[
+             T=\{x\in\mathbb Z:0\le x\le c,\ \res{\ell x}{a}\le D\}.
+       \]
+       On failure the optimum is \(N-1\).
+\end{enumerate}
+The tests, including the sum test, take polynomial time in
+the binary input length. The constructed packings have descriptions
+of linear bit length with polynomial-time verification and
+access to any specified tile.
+\end{theorem}
+
+\begin{proof}[Deduction of Theorem~\ref{th:opening}]
+The fillings are unique since the walls are less than \(ab\).
+Both examples have \(s=1\), \(Q=15\), \(q=9\), \(c=6\),
+\(m=3\), \(\beta=2\), \(g=1\) and \(A=34\).
+The other data are
+\[
+\begin{array}{c|rrrrrrr}
+ b&D&F&\ell&U&\mu&p&\Delta\\\hline
+29&13&15&5&4&3&2&-1\\
+30& 7&12&4&5&3&1& 1
+\end{array}
+\]
+and the first assertion of Theorem~\ref{th:main} gives both answers.
+\end{proof}
+
+\subsection{Relation to earlier bounds}
+Barnes \cite{Barnes} obtained modular lower bounds on uncovered
+area by treating a tile as a stack of bars. Here the bound for
+the long side is tight at the requested count. We impose no
+equality for the short side. Cyclic arrays in
+\cite[Section 9]{Uniform} give a polynomial decision for unique
+fillings with simultaneous equality or very small waste. The
+arguments in \cite{Bar,Order} use counts on residue classes,
+including the order of changes along a sample. The existence
+of a narrow packing can still depend on the actual positions of
+the changes. Our method obtains a rectangular array directly
+from the packing and uses both orders of its entries to construct
+the converse. The array itself can be exponentially large.
+We describe it implicitly in the stated cases.
+
+\section{The array and its geometric meaning}\label{sec:array}
+
+There are \(\beta\) rows indexed by \(i\) and \(m\) columns
+indexed by \(j\), starting at one. Row \(i\) follows a vertical
+strip of height \(b\). Column \(j\) follows a horizontal strip
+of height \(A\). The strips exchange levels at crossings.
+
+\subsection{Ranks and gap widths}
+Use integers \(x_{ij}\) and \(z_{ij}\) with
+\begin{equation}\label{eq:data}
+ \sum_j x_{ij}=q,\quad \sum_i x_{ij}=c,\quad
+ \sum_i z_{ij}=D,\quad z_{ij}\ge0,\quad
+ z_{ij}\equiv\ell x_{ij}\pmod a .
+\end{equation}
+Write the two sets of rank sums and one set of gap sums as
+\begin{equation}\label{eq:sum}
+ R_{ij}=\sum_{h\le i}x_{hj},\qquad
+ C_{ij}=\sum_{k\le j}x_{ik},\qquad
+ Z_{ij}=\sum_{h\le i}z_{hj}.
+\end{equation}
+Thus \(R\) counts through row \(i\) of column \(j\), and
+\(C\) through column \(j\) of row \(i\). Empty prefixes vanish.
+At a crossing define
+\begin{equation}\label{eq:XY}
+ \begin{split}
+ P_{ij}&=R_{ij}+C_{i,j-1}=R_{i-1,j}+C_{ij},\\
+ X_{ij}&=bP_{ij}+s Z_{i-1,j},\qquad
+ Y_{ij}=bP_{ij}+s Z_{ij}.
+ \end{split}
+\end{equation}
+Use boundary triples \((P,X,Y)=(0,0,0)\) at \(i=0\)
+or \(j=0\), and \((Q,W,W)\) at \(i=\beta+1\) or \(j=m+1\).
+Only one index at a time can be a boundary index.
+Call the arrays \emph{admissible} when
+\begin{align}
+ 0\le R_{ij}&\le c,\qquad 0\le C_{ij}\le q,
+              &&1\le i\le\beta,\quad 1\le j\le m,
+              \label{eq:rank}\\
+ X_{i+1,j}-Y_{ij}&\in b\N,
+              &&0\le i\le\beta,\quad 1\le j\le m,
+              \label{eq:H}\\
+ Y_{i,j+1}-X_{ij}&\in a\N,
+              &&1\le i\le\beta,\quad 0\le j\le m .
+              \label{eq:V}
+\end{align}
+Here \(\N\) includes zero.
+
+\begin{theorem}[Crossing criterion]\label{th:array}
+Under \eqref{eq:walls}--\eqref{eq:balance} and the filling
+hypotheses, \(N\) tiles fit exactly when admissible arrays exist.
+\end{theorem}
+
+\subsection{Drawing the rectangles}
+The geometric direction also gives an identity with signed \(z\).
+For \eqref{eq:H} use a horizontal grid on
+\([Y_{ij},X_{i+1,j})\) with height \(A\) and lower side
+at \((m-j)A+ib\).
+For \eqref{eq:V} use a vertical grid on \([X_{ij},Y_{i,j+1})\)
+with height \(b\) and lower side at \((i-1)b+(m-j)A\).
+These are full grids of tiles, possibly empty.
+At interaction \(i,j\) put \(y=(i-1)b+(m-j)A\).
+Take the rectangle between \(X_{ij}\) and \(Y_{ij}\) horizontally,
+and between \(y+A\) and \(y+b\) vertically. This is the gap,
+of height \(\ell\) and width \(|z_{ij}|\).
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[diagram,x=.52cm,y=.52cm]
+ \foreach \dx/\A/\B/\X/\Y/\sign in {0/5/3/4/7/+,13/3/5/7/4/-}{
+  \begin{scope}[shift={(\dx,0)}]
+   \draw[frame,fill=sky] (0,0) rectangle (\X,\A);
+   \draw[frame,fill=sand] (0,\A) rectangle (\Y,8);
+   \draw[frame,fill=sand] (\X,0) rectangle (11,\B);
+   \draw[frame,fill=sky] (\Y,\B) rectangle (11,8);
+   \draw[frame,fill=ink] (4,3) rectangle (7,5);
+   \node[text=white] at (5.5,4) {\(\ell\)};
+   \node at (2,{\A/2}) {\(\HH\)};
+   \node at (2,{(8+\A)/2}) {\(\VV\)};
+   \node at (9,{\B/2}) {\(\VV\)};
+   \node at (9,{(8+\B)/2}) {\(\HH\)};
+   \draw[guide] (\X,0)--++(0,-.3) node[below] {\(X\)};
+   \draw[guide] (\Y,8)--++(0,.3) node[above] {\(Y\)};
+   \node at (5.5,-1.8) {\(s=\sign1\)};
+  \end{scope}}
+\end{tikzpicture}
+\caption{The two ways to exchange strips, with lower level \(y=0\).
+The horizontal grids have height \(A\), the vertical ones height \(b\).
+The dark gap has width \(z\). The figure exaggerates the difference of
+heights.}
+\label{fig:cross}
+\end{figure}
+
+\begin{lemma}\label{lem:signed}
+Allow negative \(z_{ij}\) in the array, keeping all other
+requirements. Adding the indicators of the grids and the
+indicators of the gaps, the latter with coefficient
+\(\operatorname{sgn}(z_{ij})\), gives the indicator of the pallet.
+\end{lemma}
+\begin{proof}
+Fix an abscissa \(u'\) and put \(E(t)=[u'<t]\). A grid of
+span \([p',q')\) contributes \(E(q')-E(p')\) on its vertical
+interval. For a crossing suppress the subscripts on \(X,Y\).
+The coefficient of \(E(X)\) is the indicator of \([y,y+A)\)
+minus that of \([y,y+b)\). This is \(s\) times the indicator
+of the gap's vertical extent. The coefficient of \(E(Y)\) is
+the opposite, by subtracting \([y+b,y+A+b)\) from
+\([y+A,y+A+b)\). Since \(Y-X=sz\), the signed gap cancels
+these two contributions. Only the boundary terms survive.
+On the left the \(m\) horizontal starting intervals cover
+\([0,mA)\) and the \(\beta\) vertical ones cover
+\([mA,H)\). On the right the two orders are exchanged.
+The result is \(E(W)-E(0)\) on \([0,H)\) and zero elsewhere.
+\end{proof}
+
+For nonnegative \(z\), Lemma~\ref{lem:signed} proves containment and
+disjointness. The gap area is \(mD\ell=DF\). This proves the
+sufficient direction of Theorem~\ref{th:array}.
+For signed \(z\), integration still gives total grid area
+\(Nab\), counting with multiplicity.
+
+\subsection{Two order tests}
+Set \(B_{ij}=bR_{ij}+sZ_{ij}\).
+Use \(C_{0j}=0\), \(C_{\beta+1,j}=q\), \(B_{i,0}=0\)
+and \(B_{i,m+1}=bc+sD\) for boundary comparisons.
+As
+\[
+ X_{ij}=b C_{ij}+B_{i-1,j},\qquad
+ Y_{ij}=b C_{i,j-1}+B_{ij},
+\]
+we have
+\begin{align}
+ X_{i+1,j}-Y_{ij}&=b(C_{i+1,j}-C_{i,j-1}),\label{eq:first}\\
+ Y_{i,j+1}-X_{ij}&=B_{i,j+1}-B_{i-1,j}.\label{eq:second}
+\end{align}
+Every \(B\) is a multiple of \(a\) by \eqref{eq:data}.
+Thus two order tests suffice for the grid lengths.
+
+\section{Recovering the array from an arbitrary packing}
+
+We assume an integral packing of \(N\) tiles. We first read a
+word at each of a set of full columns. Those words determine
+the ranks. To get the widths and the second order test we use
+different samples, through rows where vacancies are permitted.
+
+\subsection{The full columns}
+Call the first \(D\) column residues modulo \(b\) special
+when \(s=1\), and the last \(D\) special when \(s=-1\).
+Other residues are ordinary. Do the same for rows with \(F\)
+in place of \(D\). A sample uses every line of one residue.
+
+The vacancy table modulo \(b\) has exactly one vacant cell
+at each special-special pair and none elsewhere. Here is
+the argument from the bar bound \cite{Barnes,Bar}. If the
+numbers of columns and rows of residues \(u',v'\) are \(L_{u'}\)
+and \(M_{v'}\), the number of vacant cells in their intersections is
+\[
+              L_{u'} M_{v'}-f_{u'}-g_{v'}.
+\]
+Indeed a vertical tile covers the same number at column
+residue \(u'\) for every row residue, and a horizontal tile
+has the transposed property. In each of the four blocks
+given by the two sample sizes on each axis, minimize the
+entries by maximizing the two subtracted terms independently.
+The minima of the blocks for two larger or two smaller
+sample sizes sum to one more than the sum of the mixed
+minima. One of those two blocks is everywhere
+positive. Its size is at least \(DF\) since
+\(D+F<b\), with equality only on the designated block.
+This gives the assertion.
+
+Fix a sample of \(Q\) columns of an ordinary residue. Each
+horizontal tile occurs exactly once in the sample. The unique
+filling of the height gives \(\beta\) vertical and \(mA/a\)
+horizontal tiles at each of the sampled columns.
+
+\begin{lemma}\label{lem:group}
+On a sampled column, each run of horizontal tiles has total
+height a multiple of \(A\).
+\end{lemma}
+\begin{proof}
+Consider a cut between two consecutive ordinary rows. In every
+gap between continuing tiles, the ending and starting tiles
+agree in counts of each orientation. Otherwise replacing one
+part in a filling of the width would contradict uniqueness.
+Thus every vertical tile starting at this cut has a vertical
+predecessor ending at the cut, possibly at a different abscissa.
+If the cut residue is strictly inside the ordinary interval,
+the argument repeats one period lower until a negative start
+would be required. Every vertical tile therefore begins at a
+height congruent to \(s z\) modulo \(b\), where \(0\le z\le F\).
+
+On the full column let \(h\) horizontal tiles precede a given
+vertical tile. Then \(ha=i'b+sz\) for an integer \(i'\).
+The bounds \(0\le ha\le mb+sF\), \(0\le z\le F<b\) imply
+\(0\le i'\le m\). Modulo \(a\) we get \(z\equiv i'\ell\).
+Both sides lie in \([0,F]\) with \(F<a\), so \(ha=i'A\).
+Subtract successive such sums, including the outer totals
+zero and \(mA\).
+\end{proof}
+
+Read each sampled column from bottom to top as a word of
+\(m\) letters \(\HH\) of height \(A\) and \(\beta\) letters
+\(\VV\) of height \(b\). A letter in slot \(J\), numbered
+from zero, starts at height \(Jb+s h\ell\) if preceded by
+\(h\) letters \(\HH\). Thus ordinary row \(Jb+F\) in positive
+sign, or \(Jb\) in negative sign, reads slot \(J\) in all words.
+There are exactly \(q\) letters \(\HH\) in that slot across
+the sample, since each ordinary row is full and every
+horizontal tile meets the column sample once. This gives
+\(c=Q-q\) letters \(\VV\). Hence \(Sc=Q\beta\) and
+\(Sq=Qm\), proving \eqref{eq:balance}.
+
+\subsection{Which rank crosses which?}
+Number occurrences of a letter from one. For column \(j\)
+of our array use \(t=m+1-j\), so that \(\HH_t\) is counted
+from the top in the construction and from the bottom in
+the word. More precisely the top letter of type \(\HH\)
+has \(j=1,t=m\). Let \(P_{ij}\) count the words in which
+\(\HH_t\) precedes \(\VV_i\).
+
+For \(0\le J<S\) let \(L_J(t)\) count words with \(\VV\)
+in slot \(J\) preceded by at least \(t\) letters \(\HH\).
+Thus \(L_J(0)=c\) and \(L_J(m+1)=0\).
+Set
+\begin{equation}\label{eq:rankdef}
+        R_{ij}=L_{i+t-1}(t),\quad
+        x_{ij}=R_{ij}-R_{i-1,j}.
+\end{equation}
+This is consistent with \(R_{0j}=0\) and \(R_{\beta j}=c\).
+For the next formula take \(R_{i,0}=0\) and \(R_{i,m+1}=c\).
+For \(1\le i\le\beta\), \(0\le j\le m\) one has
+\[
+ P_{i,j+1}-P_{ij}=R_{i,j+1}-R_{i-1,j}.
+\]
+Indeed both differences count \(\VV_i\) in slot \(i+t-2\)
+with precisely \(t-1\) preceding \(\HH\)'s, using
+\(t=m+1-j\) also at the boundaries. Summing in \(j\) yields
+\(P_{ij}=R_{ij}+C_{i,j-1}\), with \(C\) as in \eqref{eq:sum}.
+At \(j=m+1\) this gives \(C_{i,m}=Q-c=q\).
+For an internal \(j\), \(P_{ij}\) counts words with at least
+\(t\) letters \(\HH\) through slot \(i+t-2\). Subtracting
+\(R_{i-1,j}\) leaves a subset of the words with \(\HH\)
+at that slot, proving \(0\le C_{ij}\le q\). The bounds on
+\(R\) hold by definition. Also \(P_{ij}\) is nondecreasing
+in \(i\), so \eqref{eq:H} will hold for every choice of \(Z\)
+with the correct column totals.
+
+\subsection{The special rows}
+For each \(1\le t\le m\), use the special row sample
+\begin{equation}\label{eq:rows}
+  y_{J,t}=
+  \begin{cases}
+    Jb+(t-1)\ell, &s=1,\qquad 0\le J\le S,\\
+    Jb-(t-1)\ell-1, &s=-1,\qquad 1\le J<S .
+  \end{cases}
+\end{equation}
+Let \(h_J(t)\) be the number of individual horizontal tiles
+on that row. On the sampled columns this is exactly the
+number of intersections with \(\HH\). In positive sign the
+\(\VV\) intersections come from slot \(J-1\) with at least
+\(t\) prior \(\HH\)'s or from slot \(J\) with fewer. In
+negative sign the inequalities on the prior counts are
+exchanged. Hence
+\begin{equation}\label{eq:hrow}
+        h_J(t)=q+s\bigl(L_J(t)-L_{J-1}(t)\bigr).
+\end{equation}
+For the outermost positive rows \(J=0,S\) the count is
+\(q\), since any \(\VV\) in slot 0 starts at zero and any
+\(\VV\) in the last slot ends at \(H\). Extend the formula
+by taking \(L_{-1}(t)=0,L_S(t)=c\).
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[diagram,x=.73cm,y=.66cm]
+ \foreach \col/\copies/\word in {0/4/{H,H,H,V,V},1/2/{H,V,H,H,V},
+  2/2/{H,V,H,V,H},3/1/{H,V,V,H,H},4/5/{V,H,V,H,H},5/1/{V,V,H,H,H}}{
+   \node at (\col,5.2) {\(\times\copies\)};
+   \foreach \letter [count=\j from 0] in \word {
+     \def\vletter{V}
+     \ifx\letter\vletter\def\shade{sand}\else\def\shade{sky}\fi
+     \draw[rule,fill=\shade] (\col-.49,\j-.49) rectangle ++(.98,.98);
+     \node at (\col,\j) {\(\mathsf{\letter}\)};}}
+ \node at (2.5,-1.1) {Columns, read from the bottom};
+ \foreach \j in {0,...,4}{\node[left] at (-.7,\j) {\(\j\)};}
+ \node at (-1.1,5.2) {Slot};
+ \node at (11.4,5.2) {Rows \(29J+10\)};
+ \foreach \j/\h/\z in {0/9/0,1/9/0,2/9/0,3/13/3,4/11/10,5/9/0}{
+   \pgfmathsetmacro{\y}{3.65-.74*\j}
+   \ifnum\j=3 \fill[mist] (8,\y-.33) rectangle (14.8,\y+.33);\fi
+   \ifnum\j=4 \fill[mist] (8,\y-.33) rectangle (14.8,\y+.33);\fi
+   \node at (8.7,\y) {\(\j\)};
+   \node at (11.1,\y) {\(\h\)};
+   \node at (13.85,\y) {\(\z\)};}
+ \node at (8.7,4.48) {\(J\)};
+ \node at (11.1,4.48) {Horizontal};
+ \node at (13.85,4.48) {Vacancies};
+ \draw[rule] (8,4.09)--(14.8,4.09);
+ \node at (11.4,-1.1) {The two indicated rows give \(z_{11},z_{21}\)};
+\end{tikzpicture}
+\caption{A sample of the first drawing in Figure~\ref{fig:opening}.
+Take columns \(13+29k\), \(0\le k<15\). Group identical words,
+keeping their multiplicities. An \(\HH\) is a stack of two horizontal
+tiles. An ordinary row meets nine horizontal tiles. The table on
+the right uses the special sample for \(t=3\).}
+\label{fig:words}
+\end{figure}
+
+For \(J<t\) we have \(L_J(t)=0\). For \(J\ge t+\beta\)
+we have \(L_J(t)=c\), since any \(\VV\) there has at most
+\(\beta-1\) earlier \(\VV\)'s. For fixed \(t\), only the rows
+with \(J=i+t-1\), \(1\le i\le\beta\), can have
+\(h_J(t)\ne q\). The others are full, since their vacancy
+count is a multiple of \(a\) and the entire sample contains
+just \(D<a\) vacancies. Define \(z_{ij}\) to be the number
+of vacant cells on row \(y_{i+t-1,t}\) for \(t=m+1-j\).
+The sum is \(D\) for each \(j\), and
+\[
+       h_{i+t-1}(t)=q+s x_{ij},\qquad
+       z_{ij}\equiv W-b(q+s x_{ij})\equiv\ell x_{ij}\pmod a .
+\]
+For instance, the packing read in Figure~\ref{fig:words}
+gives
+\[
+ (x_{ij})=\begin{pmatrix}4&0&5\\2&6&1\end{pmatrix},\qquad
+ (z_{ij})=\begin{pmatrix}3&0&8\\10&13&5\end{pmatrix}.
+\]
+
+\subsection{The second order test}
+To finish the proof we must verify that the vertical lengths
+in \eqref{eq:V} are nonnegative. Each time we move to a
+different sample, we also change which rows of it are counted.
+Use \eqref{eq:rows} at \(t=m+1\), now an ordinary sample.
+At \(t=0\) put \(y_{J,0}=Jb-1\) for positive sign and
+\(y_{J,0}=Jb\) for negative sign, omitting positions outside
+the pallet. These also give ordinary samples. An omitted negative
+height contributes a zero prefix count.
+
+For \(0\le J<S\) write \(V_J(t)\) for the number of vertical
+tiles starting at height at most \(y_{J,t}\). This equals their
+total number of incidences in the sample up to that height,
+since each such tile meets the sample exactly once. For fixed
+\(1\le i\le\beta\) and \(0\le j\le m\), take
+\(t=m+1-j\) and \(J=i+t-2\).
+Summing the widths used by vertical tiles using
+\eqref{eq:hrow} gives
+\begin{align*}
+ a V_J(t)&=(J+[s=1])(cb+sD)-s b R_{i-1,j}-Z_{i-1,j},\\
+ a V_J(t-1)&=(J+[s=1])(cb+sD)-s b R_{i,j+1}-Z_{i,j+1}.
+\end{align*}
+To see the endpoints of these formulas, each row with the
+baseline \(q\) horizontal tiles leaves \(W-bq=cb+sD\)
+units. At \(t=m+1\) the first formula has zero rank and gap
+terms. At \(t-1=0\) the second formula uses rank \(c\)
+and gap total \(D\). This removes one baseline in positive
+sign or adds one in negative sign, giving precisely the
+ordinary row count for the sample at zero.
+
+Subtract the second formula from the first and multiply by
+\(s\). This gives
+\[
+          B_{i,j+1}-B_{i-1,j}=s a (V_J(t)-V_J(t-1)).
+\]
+The right side is nonnegative by the order of the two heights
+in \eqref{eq:rows}, including the two boundary comparisons.
+Equation~\eqref{eq:second} proves \eqref{eq:V}. This completes
+the proof of Theorem~\ref{th:array}.
+
+\begin{example}\label{ex:signed}
+Even for positive sign one can encounter negative rank
+differences. Take \(a=7\), \(b=19\), \(m=\beta=3\),
+\(q=c=6\), \(D=5\), \(F=6\). The two arrays
+\[
+ x=\begin{pmatrix}1&4&1\\4&-2&4\\1&4&1\end{pmatrix},
+ \qquad z=\begin{pmatrix}2&1&2\\1&3&1\\2&1&2\end{pmatrix}
+\]
+are admissible by direct substitution. The central rank drops
+from 4 to 2 and the gap width there is 3. The example rules
+out a nonnegativity assertion for all admissible ranks.
+\end{example}
+
+\section{A capacity test and a construction}\label{sec:packets}
+
+Assume \(g\mu<\ell\) in \eqref{eq:packets}.
+For each entry put
+\[
+                    w_{ij}=(\ell x_{ij}-z_{ij})/a .
+\]
+These integers have column sums \(g\). They can be negative.
+The central value in Example~\ref{ex:signed} is \(-1\).
+
+\begin{lemma}\label{lem:unit}
+In any admissible arrays \(x_{ij}\ge U w_{ij}\).
+Consequently \(\Delta\le0\) is necessary.
+\end{lemma}
+\begin{proof}
+We have \(w_{ij}\le\fl{\ell c/a}=g\), because \(x_{ij}\le c\)
+by \eqref{eq:rank}. For \(w_{ij}\le0\) use
+\(x_{ij}\ge aw_{ij}/\ell\ge Uw_{ij}\).
+For \(1\le w_{ij}\le g\), the lower bound
+\(aw_{ij}/\ell=Uw_{ij}-\mu w_{ij}/\ell\) is strictly greater
+than \(Uw_{ij}-1\). Integrality gives the same conclusion.
+Sum along each row to get \(\sum_j w_{ij}\le\fl{q/U}=p\).
+The total of all column sums is \(mg\).
+\end{proof}
+
+\subsection{Placing packets}
+For the converse suppose \(\Delta\le0\). A packet contributes
+\(U\) to \(x\) and \(\mu\) to \(z\) at its entry. A single
+residual unit contributes 1 and \(\ell\), respectively.
+Each column needs \(g\) packets and \(v=c-gU\) residual units.
+To see that \(v\ge0\), use \(\ell c\ge ga\) and
+\(ag/\ell>Ug-1\).
+For each column \(j\), place its packets in rows
+\begin{equation}\label{eq:cyclic}
+       1+\res{j-1+hm}{\beta},\qquad 0\le h<g .
+\end{equation}
+The row counts are the frequencies of the consecutive
+integers \(0,\ldots,mg-1\) modulo \(\beta\). Thus they are
+nonincreasing and at most \(p\).
+
+After these placements, row capacities still to fill are
+nonnegative, nondecreasing and sum to \(mv\).
+Partition \([0,mv)\) into consecutive intervals of these
+lengths in increasing row order. Partition the same
+interval into \(m\) pieces of length \(v\) in decreasing
+column order. Place the length of each intersection at its
+corresponding entry as a number of residual units. Then
+\eqref{eq:data} and \eqref{eq:rank} hold since the column
+sum of \(z\) is \(g\mu+\ell v=D\).
+
+The orders \eqref{eq:first} and \eqref{eq:second} hold
+separately for packets and residual units in the interior.
+Indeed, every packet with a following row and a following
+column has a distinct counterpart one step diagonally onward
+with the same \(h\) in \eqref{eq:cyclic}. For residual units,
+as soon as a row meets an initial set of columns, the next row
+lies wholly in that initial set and has at least the same
+total. The analogous implication for columns uses their
+equal totals. The weights in the second order test are
+\(bU+s\mu>0\) and \(b+s\ell>0\). At the boundaries use
+the row totals of \(x\) and column totals of \(bx+s z\).
+Theorem~\ref{th:array} proves attainment.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[diagram,x=.78cm,y=.73cm]
+ \foreach \dx/\name in {0/Packets,6/{Residual units},12/Ranks}{
+  \begin{scope}[shift={(\dx,0)}]
+   \node at (1,2.15) {\name};
+   \foreach \i in {0,1,2}{
+    \foreach \j in {0,1}{
+      \pgfmathtruncatemacro{\id}{3*\j+\i}
+      \pgfmathtruncatemacro{\pval}{array({4,0,4,0,4,0},\id)}
+      \pgfmathtruncatemacro{\rval}{array({0,0,1,2,2,1},\id)}
+      \pgfmathtruncatemacro{\entry}{(\dx==0 ? \pval : (\dx==6 ? \rval : \pval+\rval))}
+      \def\wash{white}
+      \ifnum\entry>0\def\wash{mist}\ifnum\dx=0\def\wash{sky}\fi
+        \ifnum\dx=6\def\wash{sand}\fi\fi
+      \draw[rule,fill=\wash] (\i-.5,1-\j-.5) rectangle ++(1,1);
+      \node at (\i,1-\j) {\(\entry\)};}}
+  \end{scope}}
+ \node at (4,.5) {\Large \(+\)};
+ \node at (10,.5) {\Large \(=\)};
+ \node at (13,-1.14) {\(6\quad6\quad6\)};
+ \node at (15.2,1) {\(9\)};
+ \node at (15.2,0) {\(9\)};
+\end{tikzpicture}
+\caption{Building the ranks in the first example.
+Column \(j\) receives one packet of size four. The two residual
+row capacities are 1 and 5. The last column receives the first
+two units, so it takes one from each row.}
+\label{fig:packets}
+\end{figure}
+
+\section{When the packets do not fit}\label{sec:negative}
+
+Suppose \(g\mu<\ell\) and \(\Delta>0\). We prove the
+lower bound of Theorem~\ref{th:main}. The idea is to shorten
+some packets. This creates negative rectangles in
+Lemma~\ref{lem:signed}, pieces where two grids may overlap.
+Placing the short packets on carefully chosen diagonals
+puts an entire stack of these rectangles inside one tile.
+
+Write \(w=q-pU\). Substituting \eqref{eq:balance} gives
+\begin{equation}\label{eq:room}
+                 \beta w=\Delta U+mv .
+\end{equation}
+Consequently \(0<w<U\) and \(0<\Delta<\beta\).
+Let \(d=U-w\) and \(\theta=a-\ell w\).
+A short packet contributes \(w\) to \(x\) and \(-\theta\)
+to \(z\), where \(0<\theta<a\).
+Every row will receive \(p\) normal packets and the first
+\(\Delta\) rows one short packet each. Every column still
+receives \(g\) packets in total.
+
+\subsection{The diagonal arrangement}
+Write \(\Delta=Lm+f\) with \(0\le f<m\), and put
+\[
+      k=\beta-Lm,\qquad G=g-L(p+1).
+\]
+Then \(f<k\) and \(mG=kp+f\), so \(G\ge0\).
+For \(0\le h<L\), put \(p\) normal packets and a short
+one at each position \((hm+j,j)\), \(1\le j\le m\).
+This fills the first \(Lm\) rows. On the remaining \(k\)
+rows renumber the rows locally from one. There are \(G\)
+packets per column still to place.
+
+\begin{enumerate}
+ \item For \(k\le m\), put \(G\) packets at \((i,i)\)
+       for each \(i\le k\), replacing one by a short packet
+       at each \(i\le f\). Here \(G\ge1\) if \(f>0\).
+       In the strip of \(m-k\) columns to the right,
+       use \eqref{eq:cyclic} with its own dimensions,
+       \(G\) normal packets per column. Its row counts
+       are \(p-G+1\) for \(i\le f\) and \(p-G\)
+       otherwise, since \(G(m-k)=k(p-G)+f\).
+ \item For \(k>m\), put \(p\) normal packets at \((i,i)\)
+       for \(i\le m\). Give each row \(i\le f\) one short
+       packet at \((i,m-f+i)\). Fill the final \(k-m\)
+       rows by the transpose of \eqref{eq:cyclic}, with
+       \(p\) normal packets per row. The first \(m-f\)
+       columns of this strip receive \(G-p\) packets each
+       and the others \(G-p-1\), since
+       \((k-m)p=m(G-p)-f\).
+\end{enumerate}
+The counts and sizes now leave spare capacities zero through
+row \(\Delta\) and \(w\) afterwards. Column capacities are
+\(v+Ld\), increased by \(d\) on the \(f\) columns receiving
+a short packet from the last \(k\) rows. Match these spare
+capacities in opposite orders as in Section~\ref{sec:packets}.
+This gives all the required sums and congruences, as well
+as nonnegative \(x\). Only the sign condition on \(z\) in
+\eqref{eq:data} can fail.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[diagram,x=.68cm,y=.62cm]
+ \foreach \dx/\rows/\cols in {0/4/5,9/5/4}{
+  \begin{scope}[shift={(\dx,0)}]
+    \draw[frame,fill=mist] (0,0) rectangle (\cols,-\rows);
+    \ifnum\rows=4
+      \fill[sand] (4,0) rectangle (5,-4);
+      \foreach \i in {0,...,3}
+       {\draw[frame,fill=sky] (\i,-\i) rectangle ++(1,-1);}
+      \fill[clay] (0,0) rectangle (1,-1);
+      \node[text=white] at (.5,-.5) {\(\ast\)};
+      \node at (4.5,-.5) {\(1\)};
+      \node at (2.5,.65) {\(k=4,\quad m=5\)};
+    \else
+      \fill[sand] (0,-4) rectangle (4,-5);
+      \foreach \i in {0,...,3}
+       {\draw[frame,fill=sky] (\i,-\i) rectangle ++(1,-1);}
+      \foreach \i in {0,1,2}{
+        \fill[clay] (1+\i,-\i) rectangle ++(1,-1);
+        \node[text=white] at (1.5+\i,-.5-\i) {\(\ast\)};}
+      \node at (.5,-4.5) {\(1\)};
+      \node at (2,.65) {\(k=5,\quad m=4\)};
+    \fi
+    \foreach \i in {0,...,\cols}{\draw[rule] (\i,0)--(\i,-\rows);}
+    \foreach \i in {0,...,\rows}{\draw[rule] (0,-\i)--(\cols,-\i);}
+    \foreach \i in {1,...,3}{\node at (.5+\i,-.5-\i) {\(1\)};}
+    \ifnum\rows=5 \node at (.5,-.5) {\(1\)};\fi
+  \end{scope}}
+\end{tikzpicture}
+\caption{Packet locations in the final \(k\) rows. Left, \(G=p=1\)
+and \(f=1\). Right, \(G=2\), \(p=1\) and \(f=3\).
+An asterisk marks a short packet. The last strip is filled
+by the cyclic rule or its transpose. Residual units are omitted.}
+\label{fig:short}
+\end{figure}
+
+\subsection{Why the grid lengths remain nonnegative}
+Every packet with a following row and column has a distinct
+counterpart one step diagonally onward, of at least the same
+size. Within the diagonal parts this follows by inspection,
+and it holds in both cyclic strips by the formula.
+A packet on the last diagonal entry of a square block has
+reached either the last row or the last column of the array.
+This proves the packet contribution to \eqref{eq:first}.
+The nondecreasing spare row capacities give the other
+contribution as before.
+
+For \eqref{eq:second} compare the prefixes of \(bx+s z\).
+Each normal packet has weight \(bU+s\mu\), a short one has
+weight \(bw-s\theta\), and each residual unit has weight
+\(b+s\ell\). All weights are positive. Normal packets have
+greater weight than short ones by \(d(b+s\ell)\).
+The packet comparison applies and nondecreasing spare column
+capacities pose no further constraint. The one exception
+is a drop of \(d\) from column \(f\) to \(f+1\) when
+\(k\le m\) and \(f>0\). There the last short packet, in
+row \(\Delta\), has a normal successor in row \(\Delta+1\).
+The earlier residual prefix is zero up through row \(\Delta\).
+Once it is positive, all of the successor column's residual
+capacity has been used by the reverse matching. The possible
+deficit is at most \(d(b+s\ell)\), already covered by the gain
+on the packet comparison. The boundary inequalities again
+follow from the totals. All grid sizes are therefore valid.
+Every \(X,Y\) belongs to \([0,W]\), as each is a sum of a
+prefix of \(bx\) on a row and one of \(bx+s z\) on a column.
+The respective totals \(bq\) and \(bc+sD\) sum to \(W\).
+
+\subsection{Covering a stack with one tile}
+Consider one of the \(L\) full diagonals of short packets,
+or the last partial one if \(f>0\). Its first matrix entry is
+\((i_0,j_0)\) with \(i_0=hm+1\) for some \(0\le h\le L\).
+We have \(j_0=1\) except on the displaced final diagonal for
+\(k>m\), where \(j_0=m-f+1\). Each entry has one short packet
+and a constant number \(p_*\) of normal packets. The number is
+\(p\) on the complete diagonals and, for the last partial one,
+\(G-1\) when \(k\le m\) and zero when \(k>m\).
+These rows have no residual units, so the signed gap width is
+\[
+             p_*\mu-\theta=(p_*+1)\mu-d\ell<0,
+\]
+as \(p_*+1\le g\) and \(g\mu<\ell\).
+Its magnitude is at most \(\theta<a\). All other entries
+have nonnegative gap width.
+
+The negative rectangles on this diagonal have the same
+horizontal interval. To see this, every earlier complete
+diagonal contributes \(q\) units of \(x\) and \(p\mu-\theta\)
+of \(z\) to every column. No earlier row on the present
+diagonal contributes to the column of a later short packet.
+Thus at every short packet of the diagonal,
+\(Z_{i-1,j}=h(p\mu-\theta)\). For \(j_0=1\) we have
+\(P_{ij}=hq+p_* U+w\). On the displaced diagonal,
+\(P_{ij}=(h+1)q\) since the \(p\) normal packets in its
+row lie to the left. In either case \eqref{eq:XY} fixes
+\(X,Y\) throughout the diagonal.
+
+Starting from \(y_0=(i_0-1)b+(m-j_0)A\), the lower reference
+height of successive interactions changes by \(b-A=-s\ell\).
+The negative rectangles therefore stack consecutively, with
+total height at most \(m\ell=F<a\).
+
+For \(s=1\) the stack lies immediately below \(y_0+A\)
+against the edge \(X\). It lies wholly in the upper right
+tile of the horizontal grid ending at \(X\) at the first
+crossing. That grid has width \(b(p_*U+w)\) for \(j_0=1\)
+and \(bq\) for the displaced diagonal. Indeed in the latter
+case \(P_{i_0-1,j_0}=hq\), since the last row of a preceding
+complete block has its packets in column \(m\).
+For \(s=-1\) the stack lies immediately above \(y_0+A\)
+against the edge \(Y\). It lies in the lower right tile of
+the vertical grid ending at \(Y\) at the first crossing.
+When \(j_0=1\) this grid starts at zero and has positive
+width. On the displaced diagonal the previous rank in the
+same row is \(hq+pU\), with the same preceding gap sum.
+The width is then \(bw+\theta>0\).
+
+The selected tiles are distinct. Indeed the vertical case
+uses distinct array rows and the horizontal case uses
+distinct grid indices. Lemma~\ref{lem:signed} now proves
+that deleting all \(\ce{\Delta/m}\) selected tiles leaves
+multiplicity at most one everywhere. The number of tiles
+before deletion was \(N\). This proves the lower bound in
+Theorem~\ref{th:main}.
+
+\begin{example}\label{ex:two}
+On a \(1178\times310\) pallet with \(23\times42\) tiles,
+\[
+ m=4,\quad \beta=3,\quad c=12,\quad q=16,\quad
+ \ell=4,\quad D=2,\quad F=16,\quad g=2,\quad U=6 .
+\]
+We have \(N=378\) and \(\Delta=2\), so the optimum is 377.
+The first two short packets share their entries with one
+normal packet each. Their two negative rectangles have
+width 6 and height 4 apiece. Figure~\ref{fig:stack} shows
+the tile that covers both.
+\end{example}
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[diagram]
+ \begin{scope}[x=.57cm,y=.64cm]
+  \foreach \i/\vals in {0/{10,0,0,6},1/{0,10,0,6},2/{2,2,12,0}}{
+   \foreach \v [count=\j from 0] in \vals{
+    \def\shade{white}
+    \ifnum\v=10\def\shade{apricot}\fi
+    \draw[rule,fill=\shade] ({1.7*\j},{-1.1*\i}) rectangle ++(1.7,-1.1);
+    \node at ({1.7*\j+.85},{-1.1*\i-.55}) {\(\v\)};}}
+  \node at (3.4,.68) {Ranks \(x_{ij}\)};
+  \node[align=center] at (3.4,-4.45) {Two entries with\\gap width \(-6\)};
+ \end{scope}
+ \begin{scope}[shift={(5.75cm,-2.8cm)},x=.11cm,y=.11cm]
+  \draw[frame,fill=sky] (0,0) rectangle (42,23);
+  \fill[clay] (36,15) rectangle (42,23);
+  \draw[white,thin] (36,19)--(42,19);
+  \node at (18,11.5) {\(42\times23\)};
+  \node[above] at (21,23) {One tile to delete};
+  \draw[lead] (51,27)--(44,27)--(39,21);
+  \draw[lead] (51,12)--(44,12)--(39,17);
+  \node[right] at (51,27) {\(6\times4\)};
+  \node[right] at (51,12) {\(6\times4\)};
+  \node[below] at (21,0) {Corner \((378,161)\)};
+ \end{scope}
+\end{tikzpicture}
+\caption{The two negative rectangles occupy
+\([414,420)\times[176,184)\). The common horizontal interval
+lets one deletion cover both.}
+\label{fig:stack}
+\end{figure}
+
+\section{Two vertical positions}\label{sec:two}
+
+We now prove the second assertion of Theorem~\ref{th:main}.
+Assume \(\beta=2\), with arbitrary \(g\mu\). The entries
+\(x_{1j}\) are in \([0,c]\) by \eqref{eq:rank}. Their residues
+\(\res{\ell x_{1j}}{a}=z_{1j}\) are at most \(D\), so the first
+row gives the required sum of \(m\) members of \(T\).
+
+Conversely sort an admissible list of \(m\) terms increasingly,
+use it as the first row and subtract it from \(c\) for the second.
+Since \(2q=mc\) both row sums are \(q\). In each column the
+least residues sum to \(D\), since \(c\ell\equiv D\pmod a\)
+and the first residue is at most \(D\). Take these as \(z\).
+The average over any prefix of the first row is at most \(c/2\),
+while for the second row it is at least \(c/2\). This proves
+\eqref{eq:first}. All entries are nonnegative, and the two
+weights \(bx_{ij}+s z_{ij}\) in each column are nonnegative
+and sum to \(bc+sD\), since a zero rank gives zero gap width.
+Thus \eqref{eq:second} holds. Theorem~\ref{th:array} applies.
+
+\subsection{A short sum certificate}
+For even \(m\), use \(m/2\) copies each of \(0,c\). For odd \(m\),
+\(c\) is even. If \(g\) is even then \(c/2\in T\), so take
+equal terms. Suppose henceforth that \(m,g\) are both odd.
+
+A member \(x\) of \(T\) carries an integer index \(t\in[0,g]\)
+such that
+\[
+ L(t)=\ce{at/\ell}\le x\le U(t)=\fl{(at+D)/\ell}.
+\]
+Complementing terms, \(x\mapsto c-x\), preserves their sum \(q\)
+and sends each \(t\) to \(g-t\). Thus a solution has one with
+total index at least \(Z=(mg+1)/2\). Necessarily
+\(aZ\le\ell q\), or \(mD\ge a\). Assuming this, \(D>\ell\)
+by \(m\ell<a\), so every interval \([L(t),U(t)]\) is nonempty.
+
+The minimum possible sum of \(L\) subject to total index at
+least \(Z\) uses exactly \(Z\), by monotonicity. For any such
+choice with total \(Z\) we have
+\[
+ \sum U(t)>\frac{aZ+mD}{\ell}-m
+           =q+\frac{a+mD}{2\ell}-m>q.
+\]
+It remains to compute the minimum of \(\sum L(t)\) and compare
+it with \(q\). The following argument is the lower version of
+the floor calculation in \cite[Section 22]{Uniform}.
+
+Take the lower convex hull of the points \((t,L(t))\) for
+\(0\le t\le g\) integral. If \(Z/m\) is a vertex abscissa,
+use identical indices. Otherwise let \(v,w\) bracket \(Z/m\)
+on a hull edge. Divide \(Z-mv=h(w-v)+r\) with \(0\le r<w-v\).
+Use \(h\) copies of \(w\), the rest \(v\), raising one lower
+index by \(r\). The answer attains the ceiling of \(m\)
+times the interpolated height. Indeed the hull gives the
+lower bound by convexity. The single adjusted value is less
+than one above the interpolation, since the line \(at/\ell\)
+lies below the chord. Integrality proves the claim.
+
+For completeness the hull can be computed by reflecting the
+upper hull for \(\fl{(pt+r)/d}\) over \(0\le t\le n'\).
+Subtract the integral affine part, reducing \(p,r\) to
+\([0,d)\), and put \(Y=\fl{(pn'+r)/d}\).
+Keep both endpoints. If \(Y=0\) stop. Otherwise, apart from
+the endpoints, only the first occurrence of each positive
+level \(Y-j\) can matter. Its abscissa is
+\[
+             -\fl{(dj+r-dY)/p},\qquad 0\le j<Y .
+\]
+An upper hull for the floor in this display suffices before
+negation, since maximizing height minus a nonnegative
+multiple of abscissa uses only that hull. A negative multiple
+in the subtraction chooses the last point. Restore the
+integral affine term and take the upper hull of the returned
+points and the endpoints. This is Euclidean recursion with at
+most two additional points per step.
+
+If \(\sum L(t)\le q\), distribute \(q-\sum L(t)\) by
+increasing the terms in order to their upper limits, with
+at most one partial increase. There are at most three distinct
+indices. Hence a constant number of distinct terms suffices.
+
+
+\subsection{When no sum works}
+If the sum test fails, \(m,g\) are both odd and \(c\) is even.
+Use \((m-1)/2\) copies of zero, then \(c/2\), then
+\((m-1)/2\) copies of \(c\) in the first row of \(x\).
+Again use the complements in the second row. Away from the
+middle column the first-row gap is 0 or \(D\), respectively.
+In the middle column give the first and second rows gap widths
+\[
+                  -(a-D)/2,\qquad (a+D)/2.
+\]
+These are integers with the prescribed residues, since
+\(c\ell=ag+D\). The first order test still holds by sortedness.
+For the second test all weights \(bx+s z\) are nonnegative
+because the two exceptional ranks are positive and both gap
+magnitudes are below \(a\). Their column totals remain \(bc+sD\).
+
+There is just one negative rectangle. At its first-row crossing
+\(P=c/2\), and every earlier rank in that row is zero. In
+positive sign the horizontal grid ending there therefore has
+width \(bc/2>0\). Its upper right tile covers the rectangle.
+In negative sign the vertical grid starts at zero and ends at
+\(bc/2+(a-D)/2>0\). Its lower right tile covers the rectangle.
+Lemma~\ref{lem:signed} shows that deleting the indicated tile
+leaves \(N-1\) tiles. This proves the second assertion of
+Theorem~\ref{th:main}.
+
+\begin{example}
+With \(\beta=2\), \(m=3\), \(q=18\), \(c=12\), \(\ell=9\)
+and \(g=3\), take \(a=31,b=53\) or \(a=32,b=55\).
+In both cases \(g\mu\ge\ell\). The first board
+\(1605\times292\) admits 285 tiles, using \(18=4+7+7\).
+On the second board \(1662\times302\) we have
+\(T=\{0,1,4,8,11,12\}\). No three members sum to 18,
+so exactly 284 tiles fit.
+\end{example}
+
+\section{Binary complexity and a pair of infinite families}
+
+The number of occurrences of \(b\) in a filling of \(W\)
+equals \(\res{W b^{-1}}a\) plus a nonnegative multiple of \(a\).
+The possible range follows by comparing with \(W/b\).
+Use the same test for \(H\). This checks the filling hypotheses
+in polynomial bit time. The two signs and the two wall orders
+give a constant number of trials. All remaining tests in
+Theorem~\ref{th:main} use arithmetic on integers of linear
+bit length and, for Section~\ref{sec:two}, a Euclidean hull
+computation. A certificate can consist of the chosen order,
+the branch of the construction, the data in \eqref{eq:packets}
+and, when relevant, the sorted list of distinct terms and their
+multiplicities. These values can all be recomputed. A verifier
+can reject excessive lengths or numbers of records before
+reading any proposed repetition count as an instruction.
+
+\subsection{How to find a specified grid}
+A row or column prefix of the packets in \eqref{eq:cyclic}
+has a direct count. In a given column count the \(h\) for
+which a linear function modulo \(\beta\) is below a bound.
+For a prefix of length \(j'\) in row \(i\), count the integers
+in \([0,mg)\) congruent to \(i-1\) modulo \(\beta\)
+whose residue modulo \(m\) is less than \(j'\).
+Both questions use differences of floor sums. To compute
+\(\sum_{i=0}^{n'-1}\fl{(pi+r)/d}\), remove the integral
+affine part. For \(0\le p,r<d\) divide \(pn'+r=dY+z\).
+If \(Y=0\) the remaining sum is zero. Otherwise count by
+levels \(Y,Y-1,\ldots,1\) to get
+\(\sum_{j=0}^{Y-1}\fl{(dj+z)/p}\).
+This again uses Euclidean division.
+
+In Section~\ref{sec:negative}, the complete diagonals use
+quotients and remainders. Only one extra cyclic strip is needed,
+possibly transposed. The totals of the residual units up to any
+row or column are sums of a constant number of arithmetic
+expressions, so their intersections are also accessible.
+In Section~\ref{sec:two}, use the multiplicities of the sorted
+terms. Thus \(R,C,Z\), a given row prefix of \(z\), and the
+sum of \(z\) over any prefix of complete rows are available in
+polynomial bit time. This locates every grid and its multiplicities
+by \eqref{eq:XY}.
+
+\subsection{How to find a specified tile}
+Before deletions, enumerate horizontal tiles first, ordered
+by \(j\), then by height within the \(A/a\) rows, then by grid index
+and then from left to right inside a grid. Each such row holds \(Q\) tiles since
+the widths telescope to \(W-sD=Qb\). Its prefix lengths in
+tiles are the \(P_{ij}\).
+Enumerate vertical tiles next by \(i\) and, within each array
+row, from left to right in order of the grid indices. Their
+total physical width up to the grid ending at \(Y_{ij}\)
+in that row is
+\[
+                Y_{ij}+s\sum_{t<j}z_{it}.
+\]
+The width over the first \(i\) complete array rows is
+\(iW+s\sum_{h\le i,t} z_{ht}\).
+Divide by \(a\) and use binary search on these counts.
+In the two-position construction one deletion, if needed, is
+at the middle crossing. For a stack its original tile index follows
+from the first position of the corresponding diagonal.
+These indices are strictly increasing in \(h\), since in
+positive sign the layer index \(j_0\) is nondecreasing and
+the horizontal grid indices increase within a layer. In
+negative sign the array row increases. Subtract the zero-based
+rank of each deletion from its original zero-based index.
+The resulting nondecreasing list counts surviving tiles before
+the respective deletions. By binary search, add to a requested
+index the number of such values at most that index.
+This proves the access and verification assertions without
+expanding the array. The original scale and axis order are
+restored at the end.
+
+\subsection{Equal area bounds at all scales}
+The next example is governed by the packet test while the
+usual totals on the two sides agree.
+
+\begin{corollary}\label{cor:pair}
+For \(r\ge2\) take \(a=15r+1\) or \(a=15r+6\) and
+\[
+ b=2a-5,\qquad W=(12r+3)b+30r-a,\qquad H=(4r+1)b+10r+5 .
+\]
+The maximum is \(96r^2+44r+5\) in the first case and exactly
+one less in the second.
+\end{corollary}
+\begin{proof}
+Both walls are below \(ab\). Their fillings are
+\(W=(6r+3)b+(12r-1)a\) and \(H=2rb+2(2r+1)a\).
+We have
+\[
+ m=2r+1,\quad \beta=2r,\quad D=30r-a,\quad F=10r+5,\quad
+ \ell=5,\quad c=6r,\quad g=1 .
+\]
+Thus \(D+F<b\), \(D,F<a\), and
+\(WH-Nab=DF\) with \(N=96r^2+44r+5\). The test has
+\(U=3r+1\) or \(3r+2\), respectively. Hence \(p=2\)
+or \(1\), giving the result by Theorem~\ref{th:main}.
+\end{proof}
+
+For comparison, summing the congruence in \eqref{eq:data}
+gives \(mD\ge\beta\res{-sW}a\), the aggregate displacement
+test for nonnegative gap widths. It passes in both cases,
+since \(\res{-W}a=13\) or 3 respectively. The bar bound
+modulo \(a\) is strictly smaller than \(DF\), since even
+its low product is just \(10r\) times this last residue.
+Taking \(r=2^j\) gives inputs of \(O(j)\) bits with both
+walls below one tile area and \(\beta m\) exponential in
+input length.
+
+\section{A larger remainder on the positive side}
+
+The bound \(D<a\) in \eqref{eq:walls} can be relaxed for
+one sign. This extension concerns the target with the stated
+waste, which can now exceed the area of one tile.
+
+\begin{proposition}\label{prop:larger}
+Use \(s=1\) and allow \(D\ge a\), retaining \(D+F<b\) and
+all other assumptions, including \eqref{eq:balance}.
+Theorem~\ref{th:array} still holds. Put
+\(\bar g=\fl{c\ell/a}\) and keep \(g=(c\ell-D)/a\).
+If \(g<0\), then \(N\) tiles fit. If \(g\ge0\)
+and \(\bar g\mu<\ell\), the first test in Theorem~\ref{th:main}
+still applies, including the construction for positive \(\Delta\).
+\end{proposition}
+\begin{proof}
+In the special row sample of \eqref{eq:rows}, outside
+\(t\le J\le t+\beta-1\) the number of vacancies is now an
+arbitrary multiple of \(a\). Add the vacancies before this
+range to its first row and those after it to its last row
+when defining \(z\). The two corrections are both applied
+if \(\beta=1\). This leaves all internal gap prefixes equal
+to the actual cumulative counts. In the last order test
+\eqref{eq:second}, replacing a lower external prefix by zero
+or an upper external prefix by \(D\) only increases the
+vertical lengths by multiples of \(a\). The remaining
+extraction and the converse are unchanged.
+
+For \(g<0\), match the row and column capacities \(q,c\)
+directly in opposite orders, using no packets. Set
+\(z_{ij}=\ell x_{ij}-ag[i=1]\). The extra amount is
+nonnegative and all congruences and totals hold.
+The weighted column prefix in \eqref{eq:second} increases
+by the same constant on every nonempty prefix and does not
+decrease on any comparison. For \(g\ge0\) the bound
+\(w_{ij}\le\bar g\) in Lemma~\ref{lem:unit} suffices.
+The constructions use \(g\le\bar g\). Their comparisons
+use the weights themselves and remain valid.
+\end{proof}
+
+\section{Verification and scope}
+
+The two arrays can be checked by scanning their entries.
+This scan can take exponential time in the original input
+length. The polynomial results use the structured assignments
+proved above. They leave open, for example, a general short
+description when several packet sizes compete. The case
+where the full height has several fillings also requires
+different arguments.
+
+For the range \(D,F<a\), the numerical reader was checked
+against a direct search on 1,049 small boards. A comparison
+of the two-row calculation with literal sums used 12,737
+instances. Separate expansions tested 2,788 layouts with
+one or more deleted tiles. The proof is independent of these
+finite checks.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi selected the question and directed the
+investigation, verification and preparation of the manuscript.
+OpenAI Codex developed the proof, programs, figures and text
+and carried out separate mathematical and computational reviews.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{TOPP}
+E. D. Demaine, J. S. B. Mitchell and J. O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem 55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 1 January 2027.
+
+\bibitem{Marenco}
+J.~Marenco, \emph{Column (and row) generation algorithms for the
+pallet loading problem}, Discrete Optim. \textbf{59} (2026), 100927.
+\href{https://doi.org/10.1016/j.disopt.2025.100927}{doi:10.1016/j.disopt.2025.100927}.
+
+\bibitem{Barnes}
+F.~W. Barnes, \emph{Packing the maximum number of \(m\times n\) tiles in
+a large \(p\times q\) rectangle}, Discrete Math. \textbf{26} (1979),
+93--100.
+\href{https://doi.org/10.1016/0012-365X(79)90115-8}{doi:10.1016/0012-365X(79)90115-8}.
+
+\bibitem{Uniform}
+N.~Abdul-Hadi, \emph{Uniform waste bounds and short certificates
+for pallet loading}, preprint (2026),
+\doc{pallet.tex}{source at revision \texttt{20a588dd}}.
+
+\bibitem{Bar}
+N.~Abdul-Hadi, \emph{Effective bounds for pallet loading with
+a variable long side}, preprint (2026),
+\doc{bar-equality.tex}{source at revision \texttt{20a588dd}}.
+
+\bibitem{Order}
+N.~Abdul-Hadi, \emph{Sample order and exact counts in pallet loading},
+preprint (2026),
+\doc{sample-order.tex}{source at revision \texttt{20a588dd}}.
+\end{thebibliography}
+\end{document}

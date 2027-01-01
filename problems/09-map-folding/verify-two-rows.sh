@@ -84,7 +84,11 @@ InwardGate TurnExchange ExitOrder AdjacentGates TurnLine OuterCut OutsideIn Clos
 ReverseWall ClearOrder PackedOrder ClassificationTwo BooleanCaps BooleanTwo
 PaperCriterion OrientedSlice CapCell CapFill EndCell BalanceTape ChartRows CyclicChart
 MeasuredScans MeasuredRows MeasuredDecision ExactVisits
-ConsecutiveRanks TwoRows FlatChart ArticleExamples'
+ConsecutiveRanks TwoRows FlatChart ArticleExamples
+RAMCode RAMRange RAMWidth RAMInput RAMSlice RAMRules RAMPasses RAMProgram
+RAMBounded RAMCorrect RAMSteps RAMSchedule RAMCubic RAMSafety RAMExact MapClassification
+LabelPositions LabelOrder GroupedInput
+MapFrame FramePositions FramedMap WordPrograms FrameCode FrameCompiler FrameDichotomy'
 mkdir "$out/additions"
 for name in $modules KernelReplay; do
     cp "lean/$name.lean" "$out/additions/"
@@ -106,4 +110,11 @@ printf '%s\n' fold 'no fold' fold 'no fold' fold 'no fold' fold fold \
 echo 'Checked the Lean executable on 13 inputs.'
 # Test both array layouts on every short binary input, including the empty word.
 python3 "$root/two-row/checks/compare_lean.py" --width 6
+# Run the finite-word instruction trees as well. These examples cover
+# invalid lengths, local rejection, one column, two columns and both
+# verdicts on locally valid maps of width five.
+python3 "$root/two-row/checks/compare_ram.py"
+# Check the explicit label permutation and the complement in each direction.
+python3 "$root/two-row/checks/compare_formats.py"
+python3 "$root/two-row/checks/compare_frames.py"
 lean -j 1 -s 131072 --run KernelReplay.lean "$@" $modules

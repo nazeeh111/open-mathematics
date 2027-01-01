@@ -16,10 +16,10 @@ later repair, particularly the two minima and parity of visits.
 The proof constructs neither a sequence of physical motions nor an
 equivalence of individual entries with a different strip search.
 
-The executable chart is verified directly. Its measured form charges
-every scheduled candidate. The translation of that count to word-RAM time
-is in the paper. Independently, 'Deterministic' is a statement about
-actual one-tape machine steps, not the cost of evaluating Lean code.
+The measured chart charges every scheduled candidate. For the separate
+count of finite-word instructions, see RAMExact and the joint result in
+MapClassification. 'Deterministic' bounds actual one-tape machine steps.
+Neither cost model measures the Lean compiler or runtime.
 -/
 namespace TwoRows
 open Morgan ThreeRows.Bounded.Bits ThreeRows.Bounded.Tableau ThreeRows.Rectangles

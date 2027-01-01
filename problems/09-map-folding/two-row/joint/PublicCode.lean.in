@@ -1,0 +1,24 @@
+import PublicStacks
+import SharedCode
+import FrameDichotomy
+
+/-! Classify the codes for the public geometric predicate on one tape. -/
+namespace MapFormats.Public
+open ThreeRows.Bounded.Tableau TwoRows
+
+theorem identical (h : Nat) : onBits h=framed h := by
+  funext z
+  apply propext
+  exact exists_congr fun n => exists_congr fun a => and_congr Iff.rfl (agree h n a)
+
+theorem decisions :
+    (Deterministic (onBits 2) ∧ NPComplete (onBits 3)) ∧
+    (∀ h, 2≤h → ManyOne (paperLanguage h) (onBits h) ∧
+      ManyOne (onBits h) (paperLanguage h)) ∧
+    ∀ z, (Morgan.Chart.RAM.parser.timed (readFrame 2 z)).value=true ↔ onBits 2 z := by
+  simp only [identical]
+  exact both_encodings.2
+
+#print axioms identical
+#print axioms decisions
+end MapFormats.Public

@@ -4,7 +4,73 @@
 const {readFileSync} = require('node:fs');
 const {join} = require('node:path');
 const assert = require('node:assert/strict');
-const {solve,verify,encode} = require('./recognize.js');
+const {solve,verify,encode,crossings} = require('./recognize.js');
+
+// Check the illustrations using the raw comparisons. Keep seam arches
+// noncrossing and both links of each single step noncrossing. Do not
+// impose the cross-step test that the proposed illustration must prove.
+function forcedOrders(bits) {
+  const r = Array(10).fill(-1), needs = Array.from(r, () => []);
+  let k = 0;
+  for (let i = 0; i < 10; i++) {
+    const col = i%5, row = Number(i>=5);
+    for (const j of [col<4 ? i+1 : -1, !row ? i+5 : -1]) {
+      if (j<0) continue;
+      if ((row+col)%2 === Number(bits[k++])) needs[j].push(i);
+      else needs[i].push(j);
+    }
+  }
+  assert.equal(k,bits.length);
+  const between = (x,a,b) => Math.min(a,b)<x && x<Math.max(a,b);
+  const crosses = (a,b,c,d) => between(r[c],r[a],r[b])!==between(r[d],r[a],r[b]);
+  const out = [];
+  function place(rank) {
+    if (rank<10) {
+      for (let i=0; i<10; i++) if (r[i]<0 && needs[i].every(j => r[j]>=0)) {
+        r[i] = rank; place(rank+1); r[i] = -1;
+      }
+      return;
+    }
+    for (let a=0; a<4; a++) {
+      for (let b=a+1; b<5; b++) if (crosses(a,a+5,b,b+5)) return;
+      if (crosses(a,a+1,a+5,a+6)) return;
+    }
+    out.push(r.slice());
+  }
+  place(0);
+  return out;
+}
+
+function checkObstruction(bits) {
+  const result = solve(bits);
+  const cases = crossings(result);
+  assert.equal(cases.length,2);
+  assert.equal(result.choices,0);
+  const orders = forcedOrders(bits);
+  let count=0;
+  for (const {inside,outside,page,row,columns} of cases) {
+    const relevant = orders.filter(r =>
+      Math.min(r[outside],r[outside+5]) < Math.min(r[inside],r[inside+5]) &&
+      Math.max(r[inside],r[inside+5]) < Math.max(r[outside],r[outside+5]));
+    assert.ok(relevant.length);
+    count += relevant.length;
+    for (const i of [0,1]) {
+      const a = columns[i], b = columns[i+2];
+      assert.equal(Math.abs(a-b),1);
+      assert.equal(Math.min(a,b)%2,page);
+    }
+    for (const r of relevant) {
+      const ranks = columns.map(c => r[5*row+c]);
+      assert.equal(new Set(ranks).size,4);
+      assert.deepEqual(ranks,ranks.slice().sort((x,y) => x-y));
+    }
+  }
+  assert.equal(count,orders.length);
+}
+for (const a of 'NS') for (const b of 'NS') for (const west of '01')
+  checkObstruction(encode(a+'EW'+b,west));
+assert.deepEqual(crossings(solve('ENWS')),[]);
+console.log('Checked both crossing diagrams for eight assignments.');
 
 assert.deepEqual(solve('ENWS').ranks,[[4,3,5,0,9],[1,2,6,7,8]]);
 assert.deepEqual(solve('1110101111010'),solve('ENWS'));

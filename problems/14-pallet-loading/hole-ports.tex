@@ -1,0 +1,1165 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.15in,includehead]{geometry}
+\usepackage{lmodern,mathtools,amssymb,booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Short tiling certificates for rectangles with holes},pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\fl}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\ce}[1]{\left\lceil#1\right\rceil}
+\newcommand{\res}[2]{[\,#1\,]_{#2}}
+\newcommand{\ind}[1]{\mathbf{1}[#1]}
+\newcommand{\src}[2]{\href{https://github.com/nazeeh111/open-mathematics/blob/20a588dd567487ca28350837c6528f4bc350caad/problems/14-pallet-loading/#1}{#2}}
+\definecolor{ink}{HTML}{193347}
+\definecolor{sea}{HTML}{155E60}
+\definecolor{tide}{HTML}{A1D3D4}
+\definecolor{wheat}{HTML}{F6E1AB}
+\definecolor{rust}{HTML}{8A351E}
+\definecolor{pale}{HTML}{EDF3F4}
+\tikzset{diagram/.style={font=\small,text=ink,line join=round,line cap=round},
+ tile/.style={draw=ink,line width=.55pt},
+ lefttile/.style={tile,fill=tide},
+ righttile/.style={tile,fill=wheat},
+ wall/.style={draw=ink,line width=.85pt},
+ markline/.style={draw=rust,line width=.68pt},
+ leader/.style={markline,-{Stealth[length=1.65mm]}},
+ note/.style={font=\footnotesize,text=ink},
+ labeltext/.style={font=\small\bfseries,text=ink}}
+\raggedbottom
+\setlength{\emergencystretch}{1.6em}
+\allowdisplaybreaks[2]
+\renewcommand{\topfraction}{.92}
+\renewcommand{\bottomfraction}{.8}
+\renewcommand{\textfraction}{.08}
+\setlength{\textfloatsep}{16pt plus 2pt minus 2pt}
+\newcommand{\A}{\mathsf A}
+\newcommand{\B}{\mathsf B}
+\newcommand{\Nat}{\mathbb Z_{\ge 0}}
+\title[Tiling rectangles with holes]{Short tiling certificates\\ for rectangles with holes}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{Primary 05B45, 68Q25. Secondary 52C15, 90C10}
+\keywords{Pallet loading, rectangular holes, binary encoding, certificates}
+\begin{document}
+\begin{abstract}
+Can one certify a tiling without listing the tiles, even when
+the number of rows through a single cut is exponential?
+We consider a rectangular board with \(t\) rectangular holes
+and tiles of coprime sides \(2\le a<b\), in either orientation.
+For each free vertical interval of height \(h\), count the
+nonnegative solutions of \(ai+bj=h\). If every count is at most
+two and the hole abscissae are fixed, then
+\(O((t+1)\log(t+2))\) auxiliary bits suffice, independently
+of the magnitudes of the dimensions. The verifier runs in polynomial
+bit time. The proof replaces repeated rows by single representatives
+and restores their multiplicities by periodic weights on their ranks.
+A weighted sum of the counts above two gives a more general bound.
+For ordinary binary pallet loading with normalized waste \(K\),
+the same method gives \(O((K+1)\log(K+2))\) bits if the full
+height has at most two expressions. The unrestricted case is open.
+\end{abstract}
+\maketitle
+
+\section{What changes across a hole?}
+
+Figure~\ref{fig:tie} shows two different uses of the same cut.
+On the left, three \(3\times2\) tiles meet two \(2\times3\) tiles.
+The lower part of the board has height six. Its only possible
+stacks, counted by orientation, are \((3,0)\) and \((0,2)\).
+On the right the available height is twelve. Now one can also mix
+the two orientations in a single stack. A hole at the upper
+right begins on the line where the lower tiles change.
+It has no effect on that change, since a long hole separates them.
+
+The distinction between two and three possible stacks is useful
+even for enormous boards. With two choices we can retain just
+the first and the last changes in a channel and test the entire
+region between them by arithmetic. Each of those changes can
+itself involve exponentially many tiles.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[diagram,x=.42cm,y=.34cm]
+\begin{scope}[shift={(0,3)}]
+  \foreach \y in {0,2,4} \draw[lefttile] (0,\y) rectangle ++(3,2);
+  \foreach \y in {0,3}   \draw[righttile] (3,\y) rectangle ++(2,3);
+  \fill[ink] (0,6) rectangle (5,7);
+  \draw[lefttile] (0,7) rectangle (3,9);
+  \fill[ink] (3,7) rectangle (5,9);
+  \draw[wall] (0,0) rectangle (5,9);
+  \draw[rust,line width=1pt] (3,0)--(3,6);
+  \draw[markline,densely dashed] (3,6)--(3,9.8);
+  \node[above,note] at (3,9.7) {\(x=3\)};
+  \node[right,note] at (5.6,5.8) {Height \(6\)};
+  \node[right] at (5.6,3) {\(\begin{aligned}(3,0)\\(0,2)\end{aligned}\)};
+  \node[below,labeltext] at (2.5,-.55) {Two choices};
+\end{scope}
+\begin{scope}[shift={(16,0)}]
+  \foreach \y in {0,2,4,6,8,10} \draw[lefttile] (0,\y) rectangle ++(3,2);
+  \foreach \y in {0,3,6,9}      \draw[righttile] (3,\y) rectangle ++(2,3);
+  \fill[ink] (0,12) rectangle (5,13);
+  \draw[lefttile] (0,13) rectangle (3,15);
+  \fill[ink] (3,13) rectangle (5,15);
+  \draw[wall] (0,0) rectangle (5,15);
+  \draw[rust,line width=1pt] (3,0)--(3,12);
+  \draw[markline,densely dashed] (3,12)--(3,15.8);
+  \node[above,note] at (3,15.7) {\(x=3\)};
+  \node[right,note] at (5.6,9.4) {Height \(12\)};
+  \node[right] at (5.6,6) {\(\begin{aligned}(6,0)\\(3,2)\\(0,4)\end{aligned}\)};
+  \node[below,labeltext] at (2.5,-.55) {Three choices};
+\end{scope}
+\end{tikzpicture}
+\caption{The dark regions are holes. The boards have width five
+and heights nine and fifteen. The two lists give the possible
+counts of wide and tall tiles in a lower column. A transfer
+in one channel can share an abscissa with an unrelated hole side.}
+\label{fig:tie}
+\end{figure}
+
+\subsection{The input}
+All integers are in binary. The board is \([0,W)\times[0,H)\)
+with \(W,H>0\). Each of \(t\) labelled rectangular holes has
+two prescribed positive integer sides. Its left and lower
+coordinates are each fixed to an integer or free. A placement
+keeps the holes in the board with disjoint interiors.
+The two orientations of a tile have widths and heights
+\[
+     \A=(b,a),\qquad \B=(a,b),\qquad
+     2\le a<b,\quad \gcd(a,b)=1,\quad P=ab.
+\]
+The task is to tile the complement of the holes. If a tile count
+is given, we first check the area. Zero tiles are allowed.
+We use integral positions. For the unqualified tiling problem
+real origins can always be floored simultaneously, since all
+separating distances and fixed coordinates are integral.
+
+Call a nonnegative integer pair \((i,j)\) a \emph{filling} of
+\(h\) if \(ai+bj=h\). Let \(m(h)\) count the fillings.
+Write \(\res{x}{d}\) for the least residue, using modular
+inverses for division. Then
+\begin{equation}\label{eq:count}
+  i_0=\res{h/a}{b},\qquad
+  m(h)=1+\fl{\frac{h-ai_0}{P}} .
+\end{equation}
+Indeed the allowed first entries start at \(i_0\) and increase
+by \(b\) until the second entry would be negative. The formula
+includes \(m(h)=0\).
+
+In a fixed integral placement let \(\mathcal I_x\) consist of
+the maximal free intervals in the unit column \([x,x+1)\).
+We use the integer
+\begin{equation}\label{eq:cost}
+    E=\sum_{x=0}^{W-1}\sum_{I\in\mathcal I_x}
+                       \max\{0,m(|I|)-2\}.
+\end{equation}
+We refer to \(E\) as the \emph{exposure}. In Figure~\ref{fig:tie}
+its values are zero and five. The sum is evaluated over constant
+intervals of columns, using the vertical sides of the holes.
+
+\begin{theorem}[Rectangular holes]\label{th:main}
+Given a nonnegative bound \(B\), put \(D=1+t+B\) and let \(f\)
+count the free hole abscissae. Existence of an integral tiling with
+\(E\le B\) has certificates of at most
+\begin{equation}\label{eq:size}
+      O(D\log(D+1)) + f\ce{\log_2\min(a,W+1)}
+\end{equation}
+auxiliary bits. Verification takes deterministic time polynomial
+in the combined input and certificate bit lengths. An accepted
+certificate also permits reconstruction as \(O(D^3)\) rectangular
+grids of tiles in polynomial bit time.
+
+If every integral tiling satisfies \(E\le B\), the second term
+in \eqref{eq:size} can be omitted.
+\end{theorem}
+
+A grid is an array of one orientation, specified by one corner,
+the tile dimensions and the row and column counts. Thus the
+theorem gives binary NP membership whenever \(B\) is bounded
+by a polynomial in the input bit length. It applies to arbitrarily
+large \(H/P\), for example when high holes divide the board
+into free intervals with at most two fillings.
+
+\begin{corollary}\label{cor:two}
+If \(H<2P\) one may use \(B=0\) for every placement.
+If \(m(H)\le2\), one may use
+\[
+    B=\min\biggl(W,\sum_{\ell:\,m(h_\ell)=0} w_\ell\biggr)
+\]
+where \((w_\ell,h_\ell)\) are the hole dimensions. Both
+conclusions permit free abscissae without the second term of
+\eqref{eq:size}.
+\end{corollary}
+\begin{proof}
+Three fillings require height at least \(2P\). If \(m(H)\le2\)
+then \(H<3P\) by \eqref{eq:count}, so at most one interval per
+column can have three fillings, and none can have four. In such
+a column some active hole must have unfillable height. Otherwise
+adding fillings of the holes and all other intervals to each of
+the three choices gives three distinct fillings of \(H\).
+Counting the columns gives the bound.
+\end{proof}
+
+\begin{corollary}[Pallet loading]\label{cor:pallet}
+Divide the pallet and tile dimensions by the greatest common
+divisor of the tile dimensions and round the new pallet dimensions
+down. Write \(W,H\) for the reduced walls and \(a,b\) for the
+reduced tile sides as above. Suppose \(m(H)\le2\).
+For a request of \(n\) tiles with \(K=WH-nP\ge0\),
+\(O((K+1)\log(K+2))\) auxiliary bits suffice.
+\end{corollary}
+\begin{proof}
+Flooring the lower coordinates after scaling preserves every
+separating inequality and fits the rounded walls. Conversely
+one scales an integral witness back. The unused area is exactly
+\(K\) unit cells. Use them as \(t=K\) movable holes and apply
+Corollary~\ref{cor:two} with \(B\le K\).
+\end{proof}
+
+Either wall can be chosen as \(H\). A reader may reject before
+allocating vacancy labels if the word has fewer than \(K\) bits,
+since the construction supplies at least that many.
+The bound guarantees polynomial cost in the five input lengths
+when \(K\) is polynomially bounded. In general the waste, both
+wall lengths and the number of fillings can be exponentially large.
+
+\subsection{Context}
+The binary complexity question is Problem~55 of The Open
+Problems Project \cite{TOPP}. Marenco \cite{Marenco}
+studies column and row generation for pallet loading.
+For polygon tilings R\'emila \cite{Remila} treats two fixed
+rectangles. Here the tile dimensions are part of the input.
+The cut method of \cite[Sections~1 and~7]{Cuts}
+charges every gap in which the row counts change away from
+hole sides. In particular, for \(q=\fl{H/P}\ge1\) it gives
+a bound of order \(q(t+1)^2(q+t+1)\) on the number of charged
+changes in a suitable witness. The new bound replaces this
+charge throughout each channel with two fillings by a single
+test of its middle passage. We use the exact two-opening
+criterion of \cite[Theorem~1.1]{Ports}. The main work below
+is to recover the ranks for that criterion and use it with
+binary multiplicities, including when the two port orders are
+still unknown.
+
+
+\section{Why one row can represent many}\label{sec:rank}
+
+A \emph{contact} of a column is a tile meeting its interior.
+Reading the contacts from bottom to top and retaining only one
+orientation gives a \emph{projection}. The order connecting the
+two projections is a \emph{shuffle}. The \emph{phase} of a tile
+is its left coordinate modulo its width. In column \(x\) a contact
+of phase \(c\) and width \(w\) starts at \(x-\res{x-c}{w}\).
+It can end or start at cut \(s\) precisely when \(s\equiv c\pmod w\).
+We say that this row \emph{renews} at \(s\).
+
+\subsection{A change of multiplicities}
+Consider a fully tiled rectangular channel. Tiles may extend past
+its vertical ends. Number the contacts in each projection separately
+from zero. Assign each \(\A\) rank \(i\) a weight \(r_i\) and each
+\(\B\) rank \(j\) a weight \(s_j\), all nonnegative integers, with
+\begin{equation}\label{eq:periodic}
+  r_{i+b}=r_i,\qquad s_{j+a}=s_j,\qquad
+  \sum_{i=0}^{b-1}r_i=b,\qquad
+  \sum_{j=0}^{a-1}s_j=a .
+\end{equation}
+Replace each contact by its weight in vertically stacked copies,
+preserving its phase. A weight zero removes it.
+
+\begin{lemma}[Rank weights]\label{lem:weight}
+The resulting words give a tiling of a channel of constant height.
+A block of \(b\) consecutive \(\A\)'s or \(a\) consecutive
+\(\B\)'s keeps its height \(P\).
+\end{lemma}
+\begin{proof}
+Suppose the contacts below a continuing tile at a cut have
+counts \(i,j\) on the left and \(i',j'\) on the right.
+The two heights agree. Thus for some integer \(d\),
+\[
+           (i'-i,j'-j)=d(b,-a).
+\]
+The rank of the tile in its own list changes by a multiple
+of the corresponding period. Its number of copies agrees
+on both sides, and so does their bottom level, since the change
+of weighted height below is \(a(db)-b(da)=0\).
+The same calculation on the entire column gives equality of
+the two new heights. Renewing tiles have the same widths and
+phases as before. Hence every cut agrees on all the copies
+that cross it. The last assertion follows by summing one
+period in the appropriate projection.
+\end{proof}
+
+\subsection{One spare period}
+The condition \(m(h)=2\) is equivalent to
+\[
+       h=P+ua+vb,\qquad 0\le u<b,\qquad 0\le v<a.
+\]
+The two fillings are \((u+b,v)\) and \((u,v+a)\).
+A \emph{port} prescribes an exterior column with one opening of
+height \(P\). The remaining contacts, called the \emph{core},
+are a shuffle of the \(u\) and \(v\) projected letters.
+The opening ranks count the two kinds of letters below the opening.
+A passage of duration \(d\) between two ports fills \(d\) columns
+and agrees with all continuing exterior tiles. The two ports use
+the same projected phase lists, but can have different shuffles
+and ranks. At \(d=0\) agreement at the single cut is required.
+
+\begin{corollary}[Representative contacts]\label{cor:weights}
+Partition each core list into consecutive groups of equal phase.
+Neither opening rank may split a group. In a valid passage,
+retain any one letter of each group at both ends, deleting the
+other letters there. The resulting ports admit a passage of
+the same duration. Conversely, expand a passage for the
+representatives by repeating each representative with its original
+multiplicity at the ports.
+\end{corollary}
+\begin{proof}
+More generally prescribe arbitrary nonnegative weights on the
+first \(u\) and the first \(v\) ranks, with totals \(u'<b,v'<a\).
+The unused ranks in each period are nonempty, so one can complete
+\eqref{eq:periodic}. Fill each opening formally with \(b\) renewing
+\(\A\)'s. At its port every other contact has the same projection
+rank modulo the period as in the core alone. Apply
+Lemma~\ref{lem:weight} including these exteriors, then remove
+the artificial blocks, each still of height \(P\). This works
+even at duration zero. The new height is \(P+au'+bv'\).
+For contraction put weight one on representatives and zero on
+all remaining core letters. For expansion assign the required
+multiplicity to each representative.
+\end{proof}
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[diagram,x=.40cm,y=.181cm]
+\foreach \x/\y in {0/4,0/7,0/10,0/13,0/20,
+  4/0,4/7,4/10,4/13,4/20,8/0,8/7,8/10,8/13,8/16,
+  20/4,20/7,20/10,20/13,20/20,20/23,20/26,
+  24/0,24/3,24/6,24/13,24/20,24/23,24/26,
+  28/0,28/3,28/6,28/13,28/16,28/19,28/22}
+   \draw[lefttile] (\x,\y) rectangle ++(2.6,3);
+\foreach \x/\y/\n in {0/0/1,0/16/2,4/3/1,4/16/2,8/3/1,8/19/2,
+                     20/0/1,20/16/2,24/9/1,24/16/2,28/9/1,28/25/2}
+   \draw[righttile] (\x,\y) rectangle ++(2.6,4)
+      node[pos=.5,inner sep=0] {\(\B_{\n}\)};
+\foreach \x/\v in {1.3/0,5.3/4,9.3/8,21.3/0,25.3/4,29.3/8}
+    \node[below,note] at (\x,-.55) {\(x=\v\)};
+\node[labeltext] at (5.3,25.7) {Height \(23\)};
+\node[labeltext] at (25.3,31.7) {Height \(29\)};
+\draw[leader,line width=.9pt] (11.6,12.2)--(19,12.2);
+\node[above,note,align=center] at (15.25,13) {Weights on \(\A\)\\\((3,0,0,1)\)};
+\end{tikzpicture}
+\caption{Reweighting a passage for \(3\times4\) tiles.
+The three stacks in each panel show columns \(0,4,8\).
+Unlabelled rows are of type \(\A\). Their five copies acquire
+weights \(3,0,0,1,3\) from bottom to top. Each \(\B\) keeps
+weight one.}
+\label{fig:weight}
+\end{figure}
+
+For example, use the passage in \cite[Figure~1]{Ports} with
+core phases \((0)\) and \((1,2)\), duration twelve and ranks
+\((0,1)\) and \((1,1)\). The left core order is
+\(\B_1\B_2\A\) and the right one is \(\A\B_1\B_2\).
+Figure~\ref{fig:weight} triples the sole core letter of type
+\(\A\). During the passage the five \(\A\)'s become seven.
+Repeating every occurrence three times would give fifteen.
+
+\subsection{The arithmetic test used below}\label{sec:test}
+We state exactly which consequences of \cite[Theorem~1.1 and
+Corollary~1.2]{Ports} are needed. For phases measured from the
+left cut, fixed opening ranks and explicit lists of \(u,v\)
+core contacts, write \(z_{ij}=1\) when \(\B_j\) precedes
+\(\A_i\) in a port. Compatibility is determined by a Boolean
+arithmetic test and a polynomial collection of pins and
+implications on these bits at the two ends. A pin assigns a
+single bit. The arithmetic and the formula construction take
+polynomial time in the listed binary data. In particular the
+opening ranks must be supplied before constructing the formula.
+
+For later use, when \(d\ge(u+v+2)P\) and the two local shuffles
+respect their openings, the passage always exists.
+Indeed each step of a phase list in the criterion costs the least
+nonnegative multiple of the tile height realizing the phase
+difference modulo the width. Each cost is below \(P\).
+All delay tests involve at most both list lengths plus a first
+joint renewal, hence are automatic. The remaining test asks
+that \(d\) minus two list traversal costs belong to
+\(a\Nat+b\Nat\). At least \(P\) remains, and every integer
+at least \(P\) belongs to this set by \eqref{eq:count}.
+
+
+\section{Keeping only marked indices}\label{sec:geometry}
+
+We need a way to refer to the positions of cuts and to the
+bottom levels of the two openings. A single coordinate can
+already cost many more bits than the proposed certificate.
+We apply the index change from \cite[Section~5]{Cuts} on both
+axes, adding an optional restriction for the exposure bound.
+
+On either axis mark the two walls and both ends of each hole.
+There are \(2t+2\) labels, allowing ties. Write any integer \(z\)
+uniquely as
+\begin{equation}\label{eq:indices}
+ z=aI(z)+bJ(z)+P\nu(z),\qquad
+ 0\le I(z)<b,\quad 0\le J(z)<a .
+\end{equation}
+Here \(I(z)=\res{z/a}{b}\), \(J(z)=\res{z/b}{a}\), and
+the carry \(\nu(z)\) is signed.
+
+\begin{lemma}\label{lem:normalize}
+A tiling of exposure at most \(B\) admits a tiling of the same
+instance by grids, still with exposure at most \(B\), such that
+each grid side has both indices among the marked indices of its
+axis. The marked indices of this new placement are recoverable
+with the bit bound \eqref{eq:size}, omitting the second term
+under the last hypothesis of Theorem~\ref{th:main}.
+\end{lemma}
+\begin{proof}
+Supply weak orders of \(I\) and \(J\) on the labels, using
+consecutive ranks starting at zero. Choose replacement values
+in the indicated ranges preserving the orders and ties.
+Fix those of the walls and prescribed endpoints. For a hole
+of extent \(l\) between labels \(i,j\) in that order, impose
+\[
+     I'_j-I'_i=I(l)-b\ind{I_j<I_i},\qquad
+     J'_j-J'_i=J(l)-a\ind{J_j<J_i}.
+\]
+These differences are the original signed differences.
+All the requirements are integer difference constraints,
+also when we add those below. The original values give feasibility.
+Use a fixed deterministic solution, obtainable by relaxation
+of inequalities \(v_j\ge v_i+c_{ij}\). A positive directed
+cycle is impossible in a feasible system. Otherwise longest
+distances from a new common source with zero edges give integral
+values, translatable to fix the zero reference. Simple paths
+suffice, giving polynomial bit time.
+
+Extend each replacement to all indices by using the value of
+the greatest marked index no larger than the given one. Zero is
+marked. Change \(I,J\) by these maps and retain \(\nu\).
+A step by \(a\) advances \(I\) cyclically by one, increasing
+\(\nu\) at wraparound. It maps to a nonnegative multiple of \(a\).
+The corresponding statement holds for \(b\).
+Hole lengths and all prescribed positions are preserved.
+Thus on any horizontal line through tile interiors the horizontal
+change preserves the partition into intervals after dropping
+zero lengths. Each positive tile image is a row of copies.
+Apply the analogous vertical map next, using vertical lines
+through interiors. The result consists of rectangular grids
+and the prescribed holes. Every boundary of a grid has marked
+indices. Coordinates on different lines may change order.
+
+\emph{Preserving the exposure.}
+When the bound holds for every tiling no further constraints
+are necessary. Otherwise send \(x\bmod a\) for each free left
+hole coordinate. The number of possible residues is bounded
+by \(\min(a,W+1)\). This fixes all horizontal \(J\)'s. Send
+also the original weak order of the horizontal labels themselves.
+For consecutive labels \(i,j\), including ties, send
+\[
+   c=\min\{D+3,\nu_j-\nu_i\},\qquad
+   e=\min\{D+1,x_j-x_i\}.
+\]
+Here \(c\ge-1\), since \(aI+bJ<2P\). When \(c<D+3\) the new
+distance is
+\[
+        a(I'_j-I'_i)+b(J_j-J_i)+Pc .
+\]
+Require this to equal \(e\) when \(e\le D\), and to be at
+least \(D+1\) otherwise. Division by \(a\) with exactness for
+equalities and upward rounding for lower bounds gives integer
+difference constraints on \(I'\). When \(c=D+3\), any new
+distance exceeds \(D+1\). Consequently the horizontal order
+and every gap of length at most \(D\) are preserved. Every
+positive contribution to \eqref{eq:cost} occurs in a slab of
+width at most \(B\) between consecutive distinct hole sides
+or walls, and these widths are unchanged. The active holes
+and heights within each slab have not changed either.
+
+Finally, in a free interval with bottom \(p\) and top \(q\),
+the number of fillings is
+\begin{equation}\label{eq:invariant}
+  1+\nu(q)-\nu(p)
+   -\ind{I(q)<I(p)}-\ind{J(q)<J(p)}.
+\end{equation}
+This follows by subtracting \eqref{eq:indices} and reducing
+the two index differences to their least residues.
+Both endpoints are marked. The vertical change preserves
+\eqref{eq:invariant} and preserves positivity of a free
+height, since equality of both new indices and the carries
+would imply equality of the old endpoints. Thus the exposure
+is preserved in this last step. All data apart from the optional
+residues take \(O((t+1)\log(D+1))\) bits.
+\end{proof}
+
+\begin{example}\label{ex:move}
+For \(a=5,b=7\) on a \(35\times70\) board, remove a
+\(7\times5\) tile at \((14,0)\) and a \(5\times7\) tile
+at \((5,63)\). The lower and upper rows extend by copies
+to the two walls. Between them fit six rows of height five
+and four of height seven. This leaves \(68\) tiles.
+The full height has three fillings, and a column meeting
+either hole has at most two fillings in its free interval.
+The exposure is \(35-7-5=23\). With free abscissae one
+may change the lower abscissa from \(14\) to \(7\) by
+changing the marked \(J\)'s \(2,3\) to \(1,2\), respecting
+the two individual index orders. Now the two horizontal
+hole intervals overlap for three columns and the exposure
+is \(26\). Figure~\ref{fig:order} shows why retaining the
+actual order can matter.
+\end{example}
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[diagram,x=.308cm,y=.51cm]
+\foreach \y/\start/\stop/\cost in {4/14/21/23,0/7/14/26}{
+  \draw[tile,fill=pale] (0,\y) rectangle ++(35,2);
+  \draw[ink!40] (0,{\y+1})--++(35,0);
+  \fill[ink] (5,{\y+1}) rectangle (10,{\y+2});
+  \fill[ink] (\start,\y) rectangle (\stop,{\y+1});
+  \foreach \x in {0,35}
+    \node[below,note] at (\x,\y) {\(\x\)};
+  \foreach \x in {5,10}
+    \node[above,note] at (\x,{\y+2}) {\(\x\)};
+  \foreach \x in {\start,\stop}
+    \node[below,note] at (\x,\y) {\(\x\)};
+  \node[right,labeltext] at (35.5,{\y+1}) {\(E=\cost\)};
+}
+\draw[markline,line width=1.15pt] (7,1)--(10,1);
+\draw[leader] (15,1.3)--(10.25,1);
+\node[right,note] at (15,1.3) {Three shared columns};
+\end{tikzpicture}
+\caption{Only the horizontal intervals of the two holes are
+shown. A column contributes one if it misses both dark intervals.
+The displacement preserves the individual index orders but
+reverses the order of two endpoints.}
+\label{fig:order}
+\end{figure}
+
+
+\section{Which cuts must the record name?}\label{sec:cuts}
+
+Consider a tiling after Lemma~\ref{lem:normalize}.
+At an interior cut the continuing tiles and continuing holes
+leave \emph{gaps} in height. They are the positive intervals
+between consecutive continuing objects, allowing the two walls.
+All contacts within such a gap end or start at this cut.
+A gap is \emph{marked} if a hole starts or ends in it.
+In an unmarked gap a \emph{transfer} occurs if the two vectors
+of orientation counts differ. Their difference is a nonzero
+multiple of \((b,-a)\), so the gap has height at least \(P\).
+
+Each gap endpoint has marked vertical indices. Indeed whether
+tiles within a grid continue across the cut is uniform over the
+grid's height. At an interior subdivision of a grid the endings
+and beginnings cancel by rows. Hence a transfer requires a true
+grid side and its abscissa has marked horizontal indices.
+This argument permits large grids with internal subdivisions
+at unmarked positions.
+
+\subsection{Channels and windows}
+At a vertical hole side, ignore tiles temporarily. Continuing
+holes divide the cut into \emph{windows}. A window is active
+if some hole starts or ends there. Begin a channel in each
+free interval at the left wall. At an active window end all
+channels there and start new ones in the free intervals on
+the right. At an inactive window allow the same channel to
+continue, even if some tiles change there. Close the last
+channels at the right wall. Every channel is a rectangle and
+no tile crosses its horizontal sides within it.
+This convention treats the two regions of Figure~\ref{fig:tie}
+independently at \(x=3\).
+
+The left wall starts at most \(t+1\) channels.
+There are at most \(2t\) active windows. Each starts at most
+one more channel than the number of holes starting in it.
+Thus at most \(4t+1\) channels occur. A channel of width \(w\)
+and height \(h\) contributes precisely
+\(w\max\{0,m(h)-2\}\) to \(E\).
+Consequently, whenever \(E\le B\),
+\begin{equation}\label{eq:h}
+     m(h)\le B+2,\qquad
+     h<(B+3)P,\qquad m(l)\le B+3\quad (0\le l\le h).
+\end{equation}
+The last two inequalities follow from
+\(\fl{l/P}\le m(l)\le1+\fl{l/P}\), by \eqref{eq:count}.
+
+\subsection{The events}
+An \emph{edit} specifies one gap at a cut, including its two
+levels. In each active window use all marked gaps and all
+unmarked transfers as edits. Within a channel proceed according
+to its number of fillings.
+\begin{enumerate}
+\item With one filling no transfer is possible. Changing just
+the gap would give a second filling.
+\item With at least three fillings take every transfer as an edit.
+\item With two fillings and no transfers use no interior event.
+Otherwise record the first and last transfer cuts, which may
+coincide. They bound the \emph{central strip} to be handled by
+the two ports. The two margins are nonempty.
+\end{enumerate}
+The parts between edits or between a port and an end, where
+no transfers occur, are called ordinary strips.
+
+\begin{lemma}\label{lem:events}
+The number \(M\) of edits is at most \(16D\). There are at most
+\(4t+1\) central strips and \(O(D)\) ordinary strips.
+\end{lemma}
+\begin{proof}
+There are at most \(2t\) marked gaps. At any cut in a channel
+of height \(h\) there are at most \(\fl{h/P}\le m(h)\)
+disjoint transfers. For \(m\ge3\) one has \(m\le3(m-2)\).
+Thus interior edits cost at most \(3B\), summing over these
+channels with their widths. Charge an unmarked transfer in
+an active window to the channel ending there that contains it.
+Channels with at most two fillings cost at most \(2(4t+1)\)
+at their ends. The others cost at most \(3B\) in total at
+their ends. This gives \(M\le2t+2(4t+1)+6B\).
+Each channel has at most one central strip, and each distinct
+interior edit time adds at most one ordinary strip in its channel.
+\end{proof}
+
+\subsection{Two openings from a real tiling}
+Consider now a channel of height \(P+ua+vb\) with two fillings.
+At a cut with a transfer, only one gap can change. Indeed in
+state \((u+b,v)\) there are fewer than \(a\) letters of type
+\(\B\), and fewer than \(2b\) of type \(\A\). Only a loss of
+\(b\) letters of type \(\A\) is possible, in one gap. The
+other state is symmetric.
+
+At such a cut one may formally reorder the renewing contacts
+inside the changing gap. Put the disappearing block of \(b\)
+letters of type \(\A\) at the bottom of that gap on the left,
+and the new block of \(a\) letters of type \(\B\) there on the
+right. Give the remaining contacts of the gap the same order
+on the two faces. All contacts of the same type there have
+the same phase, that of the cut. The reverse change has the
+same description with types exchanged.
+
+\begin{lemma}\label{lem:core}
+Removing the excess block at the first and last transfers
+gives the same two core phase lists at the two ports.
+\end{lemma}
+\begin{proof}
+In an unchanged unmarked gap the two counts agree and all
+contacts renew, so both projected phase lists are preserved.
+Just after a transfer a block of \(b\) identical \(\A\) phases
+or \(a\) identical \(\B\) phases has been inserted.
+At the next transfer a block of that size and type must
+disappear. The two candidate blocks overlap in their common
+projection, since the list length is less than twice their
+size. The union is constant in phase, so either deletion
+gives the same residual list. Induction along the changes
+proves the assertion.
+\end{proof}
+
+Only the bottom of the changing gap is needed for each opening.
+If it is \(l\) above the channel bottom, its ranks are the
+unique solution of
+\[
+     ai+bj=l,\qquad 0\le i\le u,\quad 0\le j\le v .
+\]
+Two different pairs would differ by a nonzero multiple of
+\((b,-a)\). The bounds also show that one can compute the
+pair directly from the least residues, testing equality.
+
+
+\section{The word and its interpretation}\label{sec:record}
+
+First suppose the numerical coordinates of all holes and events
+have been recovered. Section~\ref{sec:lengths} explains their
+short encoding. Check the holes against their specifications
+and the board, check disjointness, and compute the channels
+and \(E\). Reject if \(E>B\), any free interval is unfillable,
+or a stated event is outside its window or channel.
+
+The record follows the channels from left to right. Each face
+has two lists of phases, stored in groups with multiplicities.
+An entry for a filling of \(l\) is its ordinal from zero in
+\eqref{eq:count}, giving \(i=i_0+kb\) at ordinal \(k\) and
+\(j=(l-ai)/b\). Test the range of every entry.
+At the left wall specify the filling in each free interval.
+Start the two projection lists with phase zero and one group
+per nonempty type. At the right wall require all phases to renew.
+
+\subsection{An edit time}
+The record gives an ordered list of disjoint positive edit
+intervals within the active window or channel. Each hole that
+starts or ends there must lie wholly in an edit. No edit may
+meet a continuing hole in positive length. On each side split
+each free interval at edit endpoints in its interior. This gives
+pieces wholly edited or wholly unedited. In particular a hole
+on the opposite face inside an edit does not cut a free piece
+on this face.
+
+For each split of an old interval give the two list ranks below
+it as the ordinal of a filling of the prefix height.
+Require that these ranks split the two lists in order.
+The two prefixes together must be an initial segment of the
+face shuffle. In each edited old piece require every phase to
+renew. In each edited new free piece specify its filling and
+start one group per nonempty type with the phase of the cut.
+Unedited pieces must match exactly in their vertical intervals.
+Carry each of their lists through unchanged. Concatenating the
+pieces gives each new free interval's lists. Require the same
+initial segment condition at every new piece boundary.
+
+Within each unedited piece equate the comparison of each
+\(\A,\B\) pair on the two faces unless both renew.
+This permits precisely the needed changes. A nonrenewing
+contact keeps all its predecessors in that piece, by the
+comparisons and the fixed orders within each projection.
+The piece has the same bottom on both sides, so the contact's
+level stays fixed. Conversely a real cut supplies such data by
+matching the continuing tiles and matching the renewing contacts
+in order per type within every unedited gap.
+
+\subsection{The two ports}
+A channel with two fillings gives one bit to choose whether
+a central strip is used. In the affirmative case the word
+specifies its end cuts \(L\le U\), both strictly interior to
+the channel, and the two opening levels.
+Require the incoming face to admit a formal reordering at
+\(L\) under the same comparison rule, using the entire channel
+as one unedited piece. In the reordered face impose the two
+boundaries of the opening by the initial segment conditions.
+The filling fixes the excess type. The opening must be a
+consecutive block of \(b\) letters of type \(\A\) or \(a\)
+letters of type \(\B\), all renewing. Delete it, retaining
+the two core lists.
+
+At \(U\) specify the outgoing filling. Insert its excess in
+the appropriate projection at the prescribed rank with the
+phase of \(U\), again imposing both opening boundaries.
+Allow a formal reordering outwards at \(U\).
+The two formal orders, restricted to the cores, must admit
+a passage of duration \(U-L\), with phases measured relative
+to \(L\). The openings already have fixed ranks.
+
+A formal reordering is used only to specify what meets the
+central strip. An exterior contact changed by that reordering
+renews at the cut and penetrates the strip by zero. All others
+that cross have exactly their real levels. Therefore a passage
+glues to the ordinary margins without altering their tiles.
+This includes tiles crossing both ports, whose reports must
+agree by the two-opening criterion. At \(L=U\) only the
+continuing tiles have to agree. Conversely
+Lemma~\ref{lem:core} and the reordering within a changing
+gap give the two ports in any real tiling.
+
+\subsection{Refining the groups}
+An ordinary strip carries the two projections unchanged.
+At every required rank split, split the affected group
+retrospectively along its entire history. Never merge
+different identities. This rule includes the two ends of
+an excess block and both opening ranks, in each list.
+The core lists at opposite ports are identified in order.
+To implement this convention keep a group identifier and an
+integer subinterval of its original multiplicity at each use.
+Register the new subdivision endpoints and refine all
+occurrences at the end.
+
+\begin{lemma}\label{lem:groups}
+Fewer than \(256D\) refined groups suffice. Keeping one
+representative per group preserves existence of a tiling
+with the specified data, where a port test uses the
+representative core lists and ranks.
+\end{lemma}
+\begin{proof}
+Write \(C\le4t+1\) for the number of central strips.
+Initially at most \(2(t+1)\) groups are born. The new faces
+of the \(M\) edits have at most \(M+t\) edited free pieces,
+since every hole starts just once. The new groups cost at
+most \(2(M+t)\), and each terminal insertion costs one
+further group. Each endpoint of an edit on each face splits
+at most one group per type. Allow the same number of splits
+for the opening boundaries of each central strip. Thus at
+most
+\[
+       2(t+1)+2(M+t)+C+8M+8C < 256D
+\]
+groups occur by Lemma~\ref{lem:events}.
+
+Choose one member of each final group consistently.
+For edits, formal reorderings and ordinary strips the
+comparison rules restrict to these members. Conversely
+replace each representative by its group in place.
+Every required comparison across a boundary is then correct.
+The renewal tests are identical throughout a group, so every
+comparison involving a continuing tile persists as required.
+For the central passage the corresponding two assertions are
+Corollary~\ref{cor:weights}. Here the contraction is only
+of the core. A prescribed excess block still occupies
+height \(P\) at the opening.
+\end{proof}
+
+\subsection{Choosing the shuffles}
+At each face use the comparison variables of
+Section~\ref{sec:test} on representatives. Index the two lists
+from bottom to top. Impose
+\begin{equation}\label{eq:spatial}
+     z_{ij}\ \Longrightarrow\ z_{i+1,j},\qquad
+     z_{ij}\ \Longrightarrow\ z_{i,j-1}
+\end{equation}
+where defined. These are exactly the shuffles, since the
+\(\B\)'s below an \(\A\) form a prefix of nondecreasing
+length along the \(\A\) list. Pin comparisons across every
+specified boundary. Add the comparisons identified at edits
+and formal reorderings. For central strips apply the criterion
+of Section~\ref{sec:test}.
+
+For completeness we recall how to eliminate the interior
+columns of an ordinary strip \cite[Section~3]{Cuts}. In each
+column use \eqref{eq:spatial}, and equate each bit with the
+same bit in the next column unless both letters renew at the
+intervening cut. This is the exact rule for an unchanged pair
+of projections, by the same argument about predecessors used
+at edits. The joint renewal cuts for each pair form one
+residue class \(c\) modulo \(P\), by coprimality.
+
+\begin{lemma}\label{lem:ordinary}
+The induced implications on the two terminal columns of an
+ordinary strip can be found in polynomial bit time. In any
+feasible assignment of its terminal shuffles one can fill
+the strip so each comparison is true on a union of a prefix
+and a suffix of the columns.
+\end{lemma}
+\begin{proof}
+Take a single left terminal bit as a source. At each pair
+reachable by spatial edges the reachable columns form a prefix.
+Indeed the union of incoming prefixes is a prefix. If it ends
+at column \(d\), equality of adjacent bits extends it up to
+\[
+                      d+\res{c-d-1}{P},
+\]
+clipped to the strip. Start with the singleton source before
+this extension. Process pairs in order of increasing first
+index and decreasing second index. The analogous search from
+the right uses suffixes, extending a first column \(d\) back to
+\(d-\res{d-c}{P}\). Include implications between the two
+copies of a single column in a strip of width one.
+
+Perform these searches for every terminal bit. If the terminal
+values satisfy all surviving implications, declare exactly
+the bits reached from true terminal bits to be true. No false
+terminal can be reached. This gives a solution on the entire
+strip, with the stated prefix and suffix description.
+\end{proof}
+
+The combined formula consists only of pins and implications.
+Reject if a forced zero is reachable from a forced one.
+Otherwise setting exactly the reached variables to one gives
+a solution. This same assignment supplies both ends of every
+strip and every reordering. In particular we never quantify
+over the opening ranks inside the implication system.
+
+
+\section{Recovering coordinates in binary}\label{sec:lengths}
+
+\subsection{The two orders after normalization}
+On the vertical axis take as labels the marked endpoints.
+On the horizontal axis add to the marked endpoints the
+interior transfer cuts used by the record, including the
+two ends of central strips. By Lemma~\ref{lem:events} there
+are \(O(D)\) labels. A new abscissa carries two references
+to marked horizontal labels, providing its \(I\) and \(J\).
+A single coordinate can be used repeatedly. Allow ties with
+an unrelated vertical hole side, as in Figure~\ref{fig:tie}.
+
+On each axis send the weak order of all its labels after
+normalization. Use \(p_i=\res{aI_i+bJ_i}{P}\) and write
+the distinct coordinates in order as \(p_i+Pc_i\).
+Reject ties with different residues. For each consecutive
+pair transmit
+\[
+             \min\{1024D,c_{i+1}-c_i\}.
+\]
+Use each unclipped value as an equality of differences,
+and each clipped value as a lower bound. Add strict order,
+the prescribed coordinates and the distances across the
+holes. Again these are integer difference constraints by
+substitution, using exact division for equalities. Use any
+deterministic integer solution. The actual quotients witness
+feasibility for the extracted record.
+
+Every distance without a clipped constituent is preserved
+exactly. A distance containing one exceeds \((1024D-1)P\)
+both before and after recovery. Thus all free channel heights
+are preserved by \eqref{eq:h}. In particular the same channels
+occur with the same heights. All positive terms in the
+channel sum for \(E\) have width at most \(B\), so these
+widths and \(E\) are unchanged. In fact each marked ordinate
+is unchanged. Select a column inside the corresponding hole.
+All hole heights in that column are prescribed and all free
+interval heights are preserved, so summing from the bottom
+recovers the original levels.
+
+\subsection{Levels inside free intervals}
+Each edit endpoint and opening bottom \(y\) has two marked
+indices by Section~\ref{sec:cuts}. Send their two references.
+Also give a reference to a greatest vertical label \(y_*\le y\)
+and the integer
+\[
+              \fl{y/P}-\fl{y_*/P}.
+\]
+It is at most \(B+3\), since either \(y\) itself is marked
+or it lies within a free interval satisfying \eqref{eq:h}.
+These data recover \(y\) exactly from the unchanged \(y_*\),
+even for levels near a very high hole.
+
+\begin{lemma}\label{lem:clip}
+Replacing the abscissae by the recovered ones preserves
+all compatibility tests.
+\end{lemma}
+\begin{proof}
+Every phase is determined by an event residue or the wall.
+Thus all local renewal tests survive. Only durations containing
+a clipped difference need consideration.
+
+For an ordinary strip a directed path of
+\eqref{eq:spatial} visits at most the two list lengths
+in total, since each step advances an index in its prescribed
+direction. At each pair the vertical edges in the implication
+diagram, representing equality through time, allow at most
+\(P\) consecutive columns before the next joint renewal.
+By Lemma~\ref{lem:groups} no such path can span a strip
+longer than \((1024D-1)P\). On either end alone the only
+induced implications are spatial ones, since time edges do
+not alter the pair. Thus the two sets of terminal constraints
+are identical. For a central strip the sufficient duration
+in Section~\ref{sec:test} holds in both placements, using
+the representative counts. Only the opening and shuffle
+conditions remain.
+\end{proof}
+
+\subsection{The bit count}
+Each ordinal, clipped difference, rank, length of a list
+of edits or reference to a label is bounded by a constant
+times \(D\). Use fixed fields of
+\(\ce{\log_2(100000D+1)}\) bits. There are \(O(D)\)
+fields by Lemma~\ref{lem:events} and the following counts.
+Every channel needs only a constant number apart from its
+edits. In an edit at most two old free intervals can be split
+at its endpoints. The new free pieces inside edits number at
+most \(M+t\). All remaining pieces are inherited and require
+no fields. Each opening has constant cost. The optional
+residues in Lemma~\ref{lem:normalize} are written separately
+with the sizes in \eqref{eq:size}.
+
+Every list read from the word must fit in the remaining fields
+before any loop or allocation driven by its length. The groups
+are stored by splits and multiplicities and their number is
+also linear in the actual data and \(t+1\). Neither the
+exposure limit nor a physical length is used as an iteration
+bound. This gives polynomial bit time in the combined lengths,
+including on malformed words.
+
+
+\section{Reconstructing the grids}\label{sec:grids}
+
+A certificate can be checked by the preceding tests alone.
+We describe how to produce a cubic number of physical grids.
+For each ordinary strip we already have the prefix and suffix
+description of Lemma~\ref{lem:ordinary}.
+
+\begin{lemma}\label{lem:cubic}
+A compatible passage on representative lists of combined
+length \(g\) can be constructed in polynomial bit time so
+that after lifting the multiplicities its tile starts are
+covered exactly by \(O((g+1)^2)\) rectangular grids.
+\end{lemma}
+\begin{proof}
+We recall the structure of the two constructions in
+\cite[Sections~4, 5 and~7]{Ports}. A monotone path with
+time equal to the sum of its two coordinates specifies two
+ordinary sweeps, an upper and a lower one. A letter changing
+sides is active at a specified coordinate of one of the axes.
+Between the two displayed sublists is a single repeated letter.
+The path splits at its turns and at active coordinates into
+\(O(g+1)\) straight pieces. In one piece the displayed
+subsets of both sweeps and the repeated middle run are fixed.
+The order of the displayed subsets comes from the two full
+sweeps, by restriction. The sweeps use \eqref{eq:spatial},
+the joint renewal equalities and pins for arrivals and departures.
+Only their choice of satisfying assignments needs refining.
+
+For oppositely moving ranks the additional positive pins
+already impose prefixes and the negative ones suffixes
+\cite[Section~5]{Ports}. For ranks moving in the same
+direction, reflect if necessary to make them nondecreasing.
+In the upper sweep extend every retirement pin from its
+specified column through the right end. These longer pins
+and the prescribed stationary right order still admit the
+constant order by retirement time followed by the stationary
+letters, breaking ties consistently within each list. This is
+the same constant order used in \cite[Section~4]{Ports}.
+A conflict with a true left pin would require the new
+negative pin to be reachable from the left. But the reached
+columns are a prefix by Lemma~\ref{lem:ordinary}, so the
+conflict would already hold at retirement. For a false left
+pin use the reversed implication graph, which has the same
+prefix property with the spatial directions reversed.
+These pairwise tests suffice by the implication criterion.
+In the lower sweep extend every birth pin back to the left
+end, using birth order after the stationary letters and
+the same argument from the right.
+
+In each sweep take as true exactly the comparisons reachable
+from positive pins. Since each positive pin is a prefix or
+suffix, including pins at an end, every comparison is true
+on the union of a prefix and a suffix. Hence there are
+\(O((g+1)^2)\) individual bit changes in all.
+Within one straight piece, projection ranks and therefore
+weights of the displayed letters are fixed. A letter's height
+above the bottom can change only when a comparison involving
+it changes, since otherwise its set of predecessors stays
+fixed. The middle run has constant position and multiplicity
+there. Charge each bit change to its two letters. At each
+junction begin all \(O(g+1)\) intervals afresh. There are
+thus \(O((g+1)^2)\) intervals of constant level, phase
+and multiplicity.
+
+The repeated middle run also lifts without expansion.
+For example let the first \(u\) weights of the \(\A\)
+list have sum \(u'<b\). Use cumulative weight
+\[
+  F(kb+r)=kb+\sum_{0\le i<\min(r,u)}r_i+
+       \fl{\frac{\max(0,r-u)(b-u')}{b-u}},
+                \qquad 0\le r<b .
+\]
+Its first differences complete \eqref{eq:periodic}. A run
+at ranks \([j,j+n)\) obtains weight \(F(j+n)-F(j)\).
+The other orientation works identically. All arithmetic is
+on the given binary sizes.
+
+For a run of positive weight in columns \([x,y)\), with
+phase \(c\) and width \(w\), the first possible start is
+\(x+\res{c-x}{w}\). If it lies below \(y\), output the
+rectangular grid of all starts in this progression below
+\(y\), using as many rows as the weight. Contacts already
+in progress will be counted in the interval containing
+their start. This gives at most one grid per interval and
+proves the assertion.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+For completeness take any witness, apply
+Lemma~\ref{lem:normalize} and mark the events of
+Section~\ref{sec:cuts}. Choose the corresponding fillings,
+openings and projected phases. The shuffles from the real
+tiling and the formal reorderings supply consistent comparisons.
+Lemma~\ref{lem:groups} restricts them to representatives.
+The recovered positions preserve the data by
+Lemma~\ref{lem:clip} and its preceding height argument.
+
+Conversely use the recovered coordinates and the satisfying
+assignment. Expand the representatives in the ordinary
+strips, using Lemma~\ref{lem:ordinary}, and use
+Corollary~\ref{cor:weights} for the central passages.
+At an interface every continuing tile has the same level
+on both faces and the same phase. All other contacts at a
+changed piece renew. The wall conditions and the prescribed
+openings therefore assemble full tiles, none crossing a hole
+or terminating early. The area fixes their total number,
+and the recovered exposure is checked.
+
+By Lemmas~\ref{lem:groups} and~\ref{lem:cubic}, each central
+strip needs \(O(D^2)\) grids. The same bound follows directly
+for an ordinary strip by charging changes to the two letters
+involved, as in Lemma~\ref{lem:cubic}. Summing over the
+\(O(D)\) strips proves the reconstruction claim.
+Section~\ref{sec:lengths} gives the bit and verification bounds.
+\end{proof}
+
+
+\section{Replays and limitations}
+
+The companion files separate arithmetic verification
+(\texttt{hole\_ports.py}) from extraction from grids
+(\texttt{record\_hole\_ports.py}) and geometric reconstruction
+(\texttt{lift\_hole\_ports.py}). The final geometry check tests
+grid dimensions, orientations, containment, pairwise disjointness,
+hole positions and area. The two boards of Figure~\ref{fig:tie}
+are regression cases, including the shared abscissa.
+Example~\ref{ex:move} exercises both order conventions.
+The rank-weight test uses literal origins and widths to check
+agreement at both ends of every column for \(3438\) passages
+including deletions and zero durations.
+
+For a binary-scale example let
+\[
+ a=2^k+1,\quad b=2^k+2,\quad u=a-1,\quad
+ v=b-3,\quad h=P+ua+vb,\quad N=2^{k+1}+3
+\]
+for \(k\ge2\). Take width \(NP\), height \(h\) and no holes.
+In each end strip of width \(P\) put \(b+u\) wide rows and
+\(v\) tall rows. In the middle strip use \(u\) wide rows and
+\(v+a\) tall ones. These strips meet at common renewals.
+The area gives \(Nh\) tiles. The example stresses repeated
+contacts at both openings. For \(k=4096\) the certificate
+uses 613 bits for a tile count of \(12\,291\) bits, and its
+reconstruction uses nine grids.
+
+Stack two such boards with a single full-width hole of height
+\(2^{3k+10}+2\) between them, specifying its position.
+Now \(H/P\) grows without bound but both free intervals
+have exactly two fillings. With \(B=0\) the implementation
+uses \(1135\) bits and reconstructs eighteen grids at
+\(k=4096\). These totals are for the particular fixed fields
+of the reader, without a claim of minimality.
+
+Neither the number of holes nor the exposure is controlled by
+the binary input length in general. For instance, in an
+unpunctured board of height \(2P\), the exposure equals
+the width even when there is an immediate tiling by one
+grid. The theorem measures a sufficient resource. It does
+not classify the complexity of unrestricted pallet loading.
+
+\medskip
+\noindent\textbf{Contributions.}
+Nazeeh Abdul-Hadi selected the problem, directed the
+investigation and requested independent verification
+and public documentation of the results. OpenAI Codex
+developed the arguments, implementations, computational
+checks, figures and manuscript. Separate proof reviews
+identified the need to allow tied event abscissae and
+established the cubic reconstruction bound.
+
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J.~O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem~55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 1 January 2027.
+
+\bibitem{Marenco}
+J. Marenco, \emph{Column (and row) generation algorithms for the
+pallet loading problem}, Discrete Optim. \textbf{59} (2026), 100927.
+\href{https://doi.org/10.1016/j.disopt.2025.100927}{doi:10.1016/j.disopt.2025.100927}.
+
+\bibitem{Remila}
+E. R\'emila, \emph{Tiling a polygon with two kinds of rectangles},
+Discrete Comput. Geom. \textbf{34} (2005), 313--330.
+\href{https://doi.org/10.1007/s00454-005-1173-3}{doi:10.1007/s00454-005-1173-3}.
+
+\bibitem{Cuts}
+N. Abdul-Hadi, \emph{What a vertical cut tells us about
+pallet loading}, preprint (2027),
+\src{phase-strands.tex}{source at revision \texttt{20a588dd}}.
+
+\bibitem{Ports}
+N. Abdul-Hadi, \emph{Joining two openings in a strip tiled by
+rectangles}, preprint (2027),
+\href{https://github.com/nazeeh111/open-mathematics/blob/f30e0946177e0ba781e084c709b2fd65da2f72d3/problems/14-pallet-loading/single-spare.tex}{source at revision \texttt{f30e0946}}.
+\end{thebibliography}
+\end{document}
+

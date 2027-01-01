@@ -1,0 +1,309 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb,booktabs}
+\usepackage[hmargin=26mm,vmargin=23mm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={What counting returns can prove about state avoidance}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cost}{B}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\setlength{\emergencystretch}{1.5em}
+\title[Counting returns in state avoidance]{What counting returns can prove\\about state avoidance}
+\date{1 January 2027}
+\begin{document}
+\begin{abstract}
+If too few states remain to supply all required visits to a target,
+some prefix must avoid it. We determine the exact number of suppliers
+needed when the visits are possible. On an infinite family of complete,
+strongly connected, synchronizing binary automata, even the best choice
+of prefix and visit times for this counting test costs
+$\Theta(n^2/\log n)$ letters. The shortest avoiding word has length
+$\Theta(n^{3/2})$. The difference comes from states that keep the image
+large while the word avoiding the target leaves them alone.
+\end{abstract}
+\maketitle
+\section{Which visits need different inputs?}
+
+Let words act on the right on a set $Q$ of $n$ states by total maps.
+Fix an avoidable state $q$ and write $d(q)=\min\{|w|:q\notin Qw\}$.
+A cut $i$ of $v$ is a position between letters, including $0$ and $|v|$.
+Write $v[i,j)$ for the intervening word. Order the cuts by
+\[
+ i\preceq j\quad\Longleftrightarrow\quad i\le j
+ \ \text{ and }\ qv[i,j)=q.
+\]
+Two incomparable cuts are \emph{incompatible}. One trajectory cannot
+visit $q$ at both. Write $W(v)$ for the largest number of pairwise
+incompatible cuts.
+
+\begin{lemma}\label{width}
+$W(v)$ is the number of minimal cuts. If at every cut some starting
+point in $R\subseteq Q$ visits $q$, the smallest number of starts
+in $R$ that collectively do this is exactly $W(v)$.
+\end{lemma}
+\begin{proof}
+The successors of any cut form a chain, since the trajectory leaving
+$q$ there is at $q$ at each of those successors. Every cut is above
+a minimal cut. These chains cover all cuts, and the minimal cuts are
+pairwise incompatible. One supplier for each minimal cut covers its
+whole chain. Different minimal cuts require different suppliers.
+\end{proof}
+
+Even nonnegative weights on cuts with sum at most one on every chain
+have total at most $W(v)$, by the same cover. The bound is attained
+by weighting just the minimal cuts. Also, cuts giving distinct terminal
+states $qv[i,|v|)$ are incompatible. This includes the elementary
+suffix count of Su~\cite{su}. His general theorem also allows separate
+tests appended after the suffix.
+
+For a return description, let $C$ consist of the nonempty words that
+first return $q$ to itself at their last letter. A minimal cut is a
+prefix with no suffix in $C$. In a strongly connected automaton $d(q)$
+is the shortest length of a word incomparable in the suffix order with every word
+of $C$, counting equality as comparable. Indeed, a shortest avoiding
+word cannot end in a return since its proper prefixes all hit $q$.
+Nor can it be a suffix of a return. Conversely, if $xw=q$ and
+$w\ne\eps$, precede $w$ by a path from $q$ to $x$. The segment from the last prior visit to $q$ is a first return
+and is suffix-comparable with $w$. The empty word is
+comparable with every return.
+
+
+\smallskip\noindent\textbf{Two starts, one final state.}
+On $\{0,1\}$ let $a$ exchange the states and $b$ send both to $0$.
+For $q=0$ the two trajectories under $v=aab$ are
+\[
+\begin{array}{c@{\qquad}cccc}
+\text{cut}&0&1&2&3\\ \hline
+\text{from }0&\mathbf{0}&1&\mathbf{0}&\mathbf{0}\\
+\text{from }1&1&\mathbf{0}&1&\mathbf{0}
+\end{array}
+\]
+The minimal cuts are $0,1$. Hence $W(v)=2$ although every suffix of
+$v$ sends $q$ to the same state. Starting instead from $Qb=\{0\}$
+forces a missed visit. It happens as soon as we read the first $a$.
+
+\newpage
+\section{The cost of a counting certificate}
+
+We may choose a prefix $p$ freely, use $R=Qp$, and seek a word $v$
+whose visits require too many starts. Define
+\[
+ \cost(q)=\min\{|p|+|v|:W(v)>|Qp|\}.
+\]
+By Lemma~\ref{width}, $d(q)\le\cost(q)$ since some prefix of $v$
+appended to $p$ works. The price charges the whole certificate, even
+when the avoiding prefix ends earlier.
+
+\begin{lemma}\label{pack}
+For any $r\ge1$, there is a word $v$ of length at most $(2r-1)n$
+with $W(v)>r$. In particular $\cost(q)\le |p|+(2|Qp|-1)n$ for every $p$.
+\end{lemma}
+\begin{proof}
+Mark cut zero. Maintain the set $S$ of current states of trajectories
+started at $q$ at the marked cuts. There is a word $u$ of length
+at most $n$ with $|\{x\in S:xu=q\}|\ne1$. For the usual span argument \cite{sz}, append a
+constant coordinate $1$ to the indicator row of $S$ and act by the
+transition matrices, fixing this coordinate. Spans of reachable rows
+through successive lengths start in dimension one. The first unchanged
+span is invariant under all letters, so by length $n$ the span contains
+every reachable row. Equality of the $q$ and constant coordinates
+cannot persist, since an avoiding word gives zero at $q$.
+
+Append $u$. If no input of $S$ hits $q$, mark the new cut and replace
+$S$ by $Su\cup\{q\}$. This preserves incompatibility. Otherwise at
+least two inputs merge, so replace $S$ by $Su$ without marking.
+In either case $q\in S$ and twice the number of marks minus $|S|$
+increases by at least one. It starts at one. After $2r-1$ steps at
+least $r+1$ cuts are marked.
+\end{proof}
+
+The marked preimages are disjoint on \emph{any} population $R$.
+Thus in $(2r-1)n$ letters one can leave at most
+$\lfloor |R|/(r+1)\rfloor$ predecessors. Taking $r=\ceil{\sqrt n}$
+still permits a predecessor count of order $\sqrt n$. Restarting the argument
+does not guarantee their removal.
+
+\begin{theorem}\label{main}
+There are complete, strongly connected, synchronizing binary automata
+of unbounded order $n$ with a target $q$ satisfying
+\[
+             d(q)=\Theta(n^{3/2}),\qquad
+             \cost(q)=\Theta(n^2/\log n).
+\]
+\end{theorem}
+We use a machine with infrequent opportunities for incompatible visits.
+Alongside it we put a path, with one command per adjacent swap. Reducing
+the prefix image now requires moving many inputs down the path. The
+avoiding word uses no swap. A sparse encoding makes the combined
+machine binary and charges a logarithmic cost per swap. The next two
+pages give the construction and proof.
+
+\medskip\noindent\textbf{The two estimates.}
+The construction has $h$ path states, uses at least $\ell$ bits
+per swap and has a time scale $F$. We will show for \emph{every}
+prefix $p$ and word $v$ that
+\[
+ \underbrace{h|Qp|\ \ge\ h(h+1)/2-h-|p|/\ell}_{\text{cost of reducing the image}}
+ \qquad
+ \underbrace{W(v)\ \le\ 4(1+|v|/F)}_{\text{cost of requiring more visits}}.
+\]
+For $h\ge32$, rank $|Qp|\le h/4$ forces $|p|\ge\ell h^2/8$.
+At higher rank, $W(v)>|Qp|$ forces $|v|\ge Fh/32$.
+Taking $h$ of order $n/\log n$, $\ell$ of order $\log n$ and $F$ of
+order $n$ makes both costs of order at least $n^2/\log n$.
+
+The limitation concerns the test $W(v)>|Qp|$. An argument may instead
+identify which points of $Qp$ can actually reach $q$ at these cuts,
+or use separate continuation words as in~\cite{su}. The theorem gives
+no obstruction to those choices and leaves the general avoidance
+exponent open.
+
+\newpage
+\section{Two rings and a path}
+
+Fix $j\ge2$ and set
+\[
+ m=4j^2,\quad b_0=4m-4j,\quad D=2b_0+j,\quad
+ M=1+2D,\quad F=b_0-2m .
+\]
+Start with the one-state chain case of the interval construction
+\cite{ring}. Its $M$ states are $0$ and two rings $G_i,O_i$ modulo $D$.
+The clock $b$ fixes $0$ and advances both rings. The gate $a$ sends
+$0$ to $G_0$ and sends $G_u$ to $O_0$ if $b_0+j-m\le u\le b_0$,
+and to $0$ otherwise. Use residues in $[0,D)$. The gap
+$[b_0,b_0+j)$ on the outer ring goes to $0$. Elsewhere delete the
+gap from the index, writing $x=i$ before it and $x=i-j$ after it.
+Then $O_i a=O_{\phi(x)\bmod m}$, where
+\[
+ \phi(x)=x+\min\{8j,\lfloor\max(0,x-b_0+m)/j\rfloor\}.
+\]
+Call $O_0,\ldots,O_{m-1}$ the anchors and $\{0,G_0\}$ the core.
+
+Add $h=\lfloor M/\ceil{\log_2 M}\rfloor$ points $P_1,\ldots,P_h$
+fixed by $a,b$. A third letter $d$ agrees with $a$ except that
+$O_{b_0}d=P_1$ and $P_1d=0$. A letter $e_i$ swaps $P_i,P_{i+1}$
+and fixes everything else, for each $1\le i<h$. All states communicate
+since the original table is strongly connected and $d$ enters and
+leaves the path.
+
+\smallskip\noindent\textbf{Avoidance.}
+The original avoiding word $a(b^{2m}a)^j b^{3m-j}a$ still avoids $0$
+\cite[Theorem 3]{ring}. Conversely every word shorter than $(j-1)F$
+hits $0$. Before the first gate $a$ or $d$, all letters permute the
+states. The first gate leaves both core points and all anchors present.
+Count a charge whenever at least $F$ clocks occur between successive
+gates. Ignore swaps when counting. The total is at most $j-2$. After $t$ charges the image
+contains the core and meets every cyclic interval of $t+1$ anchors.
+Indeed uncharged blocks just rotate the anchors. For a charged block,
+the interval lemma~\cite[Lemma 2]{ring} says that each interval of
+$t+2$ outputs receives the image of $G_0$ or of $t+1$ consecutive input anchors, with
+$t$ taken before the block. The change to $d$ alters no such delivery.
+The old $0$ supplies $G_0$. If the clocked $G_0$ fails to supply $0$,
+the window of $m$ clocked anchors covers the whole gap. Its last
+$j-1$ positions still feed $0$ under either gate and $t+1\le j-1$.
+This proves the invariant. Trailing clocks and swaps fix $0$.
+
+\smallskip\noindent\textbf{Reset.}
+Write $H(u)=b^ua$. After $a$, use pairs $H(u)H(b_0+1)$, $0\le u<m$.
+The first rotates the anchors since $u<m\le F$. The second sends the first $j-1$
+anchors to $0$. Both preserve the core. Averaging over $u$ removes
+at least a fraction $(j-1)/m$ of occupied anchors per pair. In
+$O((m/j)\log m)$ pairs none remain. Then $H(b_0)H(b_0+1)a$ sends
+the core to $G_0$. This gives a reset $r$ on the original states in
+$O(M^{3/2}\log M)$ letters. In $rd e_1\cdots e_{h-1}$ no original
+input enters the path, $P_1$ exits and all others descend one level.
+Repeat $h$ times and finish with $r$ to reset the enlarged table.
+
+\begin{center}
+\small
+\begin{tabular}{rrrrrr}
+\toprule
+$j$ & $M$ & $h$ & binary order & reset pairs for $r$ & witness length\\
+\midrule
+2 & 229 & 28 & 7,429 & 10 & 1,946\\
+3 & 535 & 53 & 17,065 & 12 & 5,549\\
+4 & 969 & 96 & 31,325 & 17 & 12,008\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent
+These examples use a rotation removing as many anchors as possible
+in each pair. The final column counts the binary letters in the
+simulated witness, with both guards included. It is an upper bound.
+
+\newpage
+\section{Binary inputs, including malformed words}
+
+At each of two encoding stages use a start for every old state and a
+new target called the guard \cite{sel}. Selectors fix the guard.
+A commit sends the guard to the old target's start. At any selector
+position over $x$, commit applies the selected command to $x$ and
+goes to the output start, except that an output equal to the old
+target goes to the guard. Empty selection acts as identity.
+
+First use two selector bits. Give $a,b,d$ the codes $00,01,10$
+and give $e_i$ the code $11$ followed by the $\ell=\ceil{\log_2 h}$
+bits of $i-1$. At $x$ store its start, a failure state and all nonempty
+prefixes of codes moving $x$. Missing edges lead to failure, which
+absorbs bits. A commit uses identity unless at a complete stored code.
+These codes are prefix-free. A valid code absent at $x$ fixes $x$,
+and an invalid string moves no old state. Thus all positions implement
+one common command or identity. Counting two nodes per state plus
+at most the code length for each moving input gives ternary order at most
+$1+2(M+h)+2(3M+1)+2(2+\ell)(h-1)$. Next use one selector cycling
+through four positions per ternary state, for identity and the three
+letters, and one commit. Thus $n=\Theta(M)$ since $h\ell=O(M)$.
+The final guard is $q$.
+
+A command followed by two commits simulates its action on starts and
+fixes the guard. The guard and the target start reach each other by a commit.
+Every other position is reachable from a start and commits to a start
+or guard, so connectivity transfers. Commit, simulate a
+reset away from the old target, commit and repeat the simulation to
+reset. For avoidance, commit, simulate an avoiding word and commit.
+In the converse direction, begin with the guard and starts over any
+population. While every decoded prefix hits the old target from that
+population, the guard is present at every cut and the starts over the
+whole decoded image are present after each commit. Indeed the guard
+supplies the target start and a hit replaces the guard. Decoding costs
+at most one old letter per raw letter. Since $a,b$ have bounded code
+length, this proves $d(q)=\Theta(M^{3/2})$.
+
+\smallskip\noindent\textbf{Proof of Theorem~\ref{main}.}
+On any segment of at most $F$ raw letters four starts suffice for all
+visits. Before encoding, $0,G_0$ suffice since the clock runs have
+length at most $F<b_0+j-m$. Thus every gate exchanges the two core
+roles, swaps fix them and clocks fix $0$. Add a guard at each stage by
+the preceding argument. We may start afresh on each segment since
+incompatibility depends only on the intervening letters. Partitioning
+the cuts into groups of $F$ gives $W(v)\le4(1+|v|/F)$.
+
+Track the $h$ nested starts over the path through any prefix $p$,
+discarding each at its first exit. Give every position
+over $P_i$ height $i$. All survivors start in the same outer phase.
+Each outer commit resets it and applies one common ternary letter
+or identity. Between inner commits each survivor reads the same
+string in its own trie, possibly reaching failure. Thus positive
+heights undergo a single common operation and remain distinct. A swap
+decreases their sum by at most one, since it exchanges occupied heights
+or moves at most one survivor. Each exit removes height one, at most
+$h$ times. The $t$ swaps use disjoint strings, so $\ell t\le |p|$.
+The remaining sum is at most $h|Qp|$ and at least $h(h+1)/2-h-t$.
+Since $F=\Theta(M)$, the estimates on page~2 apply.
+
+Conversely an outer commit, a simulated inner commit and the simulation
+of $r$ leave at most $h+3$ outputs including the guards. Lemma~\ref{pack}
+gives $\cost(q)=O(M^{3/2}\log M+nh)=O(n^2/\log n)$.\hfill$\square$
+
+\smallskip\noindent{\small OpenAI Codex assisted with the argument, text and verification.}
+
+\begin{thebibliography}{9}
+\small\raggedright
+\bibitem{ring} Open Mathematics, \href{https://github.com/nazeeh111/open-mathematics/blob/04d94ed1543e1289b840258b2c58d2841603943e/problems/05-state-avoidance/exponent/ramp/paper.pdf}{\emph{An interval construction for avoiding a state in binary automata}}, 2026.
+\bibitem{sel} \href{https://github.com/nazeeh111/open-mathematics/blob/2d101e7c8b3d4aafac05b5d082a188dfb1ab6da9/problems/05-state-avoidance/exponent/selector.md}{\emph{From a sparse alphabet to binary rows}}, Open Mathematics, Problem 05.
+\bibitem{su} X.~Su, \href{https://doi.org/10.5281/zenodo.25337336}{\emph{Avoiding a state by counting suffix images}}, v2, 2026.
+\bibitem{sz} M.~Szyku{\l}a, \href{https://doi.org/10.4230/LIPIcs.STACS.2018.56}{\emph{Improving the upper bound on the length of the shortest reset word}}, STACS 2018, 56:1--56:13.
+\end{thebibliography}
+\end{document}

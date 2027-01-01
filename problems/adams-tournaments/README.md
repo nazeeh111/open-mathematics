@@ -6,7 +6,11 @@
 >
 [Paper (PDF)](dense-cuts.pdf) · [LaTeX](dense-cuts.tex) · [Source and certificates](dense-cuts-arxiv.tar.gz) · [Verification and references](dense-cuts.md) · [Lean 4](lean/dense/README.md)
 
-**[Open in general](reversal-status.md)** · [Try changing one result](https://nazeeh111.github.io/research/adams-tournaments/) · [Read the illustrated explanation](windows.md)
+**[Open in general](reversal-status.md)** · [Try changing one result](https://nazeeh111.github.io/research/adams-tournaments/) · [What is proved](joins.md) · [Where to resume](joins.md#where-to-resume)
+
+**A 36% guarantee.** Suppose each player can reach every other by following wins. If there is a proper group containing at least 36% of the field that each outsider either beats in full or loses to in full, some game between outsiders can be reversed to reduce the total. The [disjoint path argument](joins.md) also applies in some prime tournaments after temporarily setting one player aside. It counts all cycles when that player returns. The two prime examples on 18 and 27 players stay prime after any single deletion.
+
+[Paper](joins.pdf) · [LaTeX](joins.tex) · [Source and checks](joins-arxiv.tar.gz) · [All 120 reversals of the 16-player example](joins-counts.txt) · [Lean scope](joins.md#verification) · [Local matchings](windows.md)
 
 Every nontransitive tournament through [order thirteen](thirteen.md) has an arc whose reversal strictly decreases the total number of simple directed cycles, counted once up to rotation. At arbitrary order, the [structural reductions](dense-cuts.md) apply also to prime tournaments.
 
@@ -246,7 +250,7 @@ Two further proposed selection rules fail. The [score-class search](score-basin.
 
 Every strong tournament with at most five backward arcs across a partition into two nonsingleton shores has a decreasing reversal. If κ is the vertex connectivity of a strong counterexample, every cut with two nonsingleton shores must have at least ⌈5κ/3⌉ backward arcs. At five arcs the equality conditions leave one shape, for which a finite comparison gives a strictly negative sum of reversal changes. [Cut bound](minimum-cut-ratio.md) · [Five-edge proof and exact counts](five-fork.md) · [Six-cycle cut case](six-cycle-cut.md)
 
-For a proper module M, consider the exterior vertices beaten by M and those beating M. If the maximum number t of disjoint arcs from the former to the latter is positive, size |M|≥2t−1 guarantees a decreasing exterior reversal. For t≥3 the sharper threshold is 2t−2. Together with the small-module theorem this forces every proper module of a strong counterexample through order 22 to be transitive. [Proof by counting disjoint paths](module-matching.md) · [Sharper bound](module-tuple-bound.md)
+For a proper module M, consider the exterior vertices beaten by M and those beating M. If the maximum number t of disjoint arcs from the former to the latter is positive, **2|M| ≥ 3t−1** guarantees a decreasing exterior reversal. By the 36% theorem and the small-module theorem, every proper module of a strong counterexample through order 27 would be transitive. [New comparison](joins.md) · [Earlier matching proof](module-matching.md) · [Earlier refinement](module-tuple-bound.md)
 
 ## Regular tournaments
 
@@ -300,7 +304,7 @@ Every [uniquely Hamiltonian tournament](unique-hamilton.md) admits two reversals
 
 The [limiting density of common upper-tail descents](chain-density.md) holds uniformly for comparable growing chains.
 
-Every proper module of a strong counterexample occupies less than [the fraction (√8−1)/(√8+1)](module-short-paths.md) of its vertices.
+Every proper module of a strong counterexample occupies less than [9/25 of the vertices](joins.md). The [earlier bound](module-short-paths.md) used short paths inside the module.
 
 Through order nine every [nearest transitive target](median-descent.md) has a strictly cycle-decreasing shortest route.
 

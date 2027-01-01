@@ -34,17 +34,49 @@
     }
   }
 
+  const shape = (name, attr, text = null) => {
+    const el = document.createElementNS('http://www.w3.org/2000/svg',name);
+    for (const [key,value] of Object.entries(attr)) el.setAttribute(key,value);
+    if (text !== null) el.textContent=text;
+    return el;
+  };
+
+  function obstruction(result) {
+    const cases = TwoRows.crossings(result);
+    if (!cases.length) return;
+    add(output,'p','Here is a short obstruction. Look at the ranks of the two cells in each column. Column 2 lies inside both 1 and 3. The seam forces one of those columns to enclose the other.');
+    const box = add(output,'div',null,'obstruction');
+    for (const {inside,outside,page,row,columns} of cases) {
+      const kind = row ? 'lower' : 'upper';
+      const name = row ? 'Bottom' : 'Top';
+      const item = add(box,'figure',null);
+      add(item,'figcaption','Column '+inside+' inside column '+outside);
+      const x = i => 27+i*59;
+      const labels = columns.map(c => (row ? 'Y' : 'X')+c);
+      const svg = shape('svg',{viewBox:'0 0 231 92',role:'img',
+        'aria-label':name+' row on page '+page+'. In order of increasing rank, '+
+          labels.join(', ')+'. The first and third are joined, as are the second and fourth.'});
+      item.appendChild(svg);
+      svg.appendChild(shape('path',{d:'M11 58H220',class:'stem'}));
+      for (const i of [0,1]) {
+        const path = 'M'+x(i)+' 58C'+x(i)+' -4 '+x(i+2)+' -4 '+x(i+2)+' 58';
+        svg.appendChild(shape('path',{d:path,class:'arc '+kind,'data-page':page}));
+      }
+      for (const [i,label] of labels.entries()) {
+        svg.appendChild(shape('circle',{cx:x(i),cy:58,r:4.4,class:'dot '+kind}));
+        svg.appendChild(shape('text',{x:x(i),y:82,class:'wall '+kind},label));
+        if (i) svg.appendChild(shape('text',{x:x(i)-29.5,y:82,class:'col'},'<'));
+      }
+      add(item,'p',name+' row · '+(page ? 'odd' : 'even')+' links','small');
+    }
+    add(output,'p','Read from lower to higher rank. X marks a top cell and Y a bottom cell. The number is its column. In both cases the endpoints alternate on one page, forcing a crossing.','small');
+  }
+
   function arches(parent, result) {
     const {ranks, n} = result;
     const x = i => 19+i*32;
     const w = x(2*n-1)+19, h = 48+Math.min(88,10*n);
     const box = add(parent,'div',null,'scroll-area diagram');
-    const shape = (name, attr, text = null) => {
-      const el = document.createElementNS('http://www.w3.org/2000/svg',name);
-      for (const [key,value] of Object.entries(attr)) el.setAttribute(key,value);
-      if (text !== null) el.textContent=text;
-      return el;
-    };
     const svg = shape('svg',{viewBox:'0 0 '+w+' '+(3*h+42),role:'img',
       'aria-label':'Three noncrossing pages for the ranks in the table'});
     svg.style.width = w+'px';
@@ -103,9 +135,7 @@
     } else {
       add(output,'p','The local vertex checks pass. The test tries all '+starts+
         ' possible starting corners. None has a second corner with a valid parse on both sides.');
-      if (/^[NS]EW[NS]$/.test(word)) {
-        add(output,'p','There is also a short obstruction. Column 2 must be inside columns 1 and 3. Whichever of 1 and 3 contains the other, a link crosses a link of the opposite end ray. Section 4.1 proves both cases.');
-      }
+      obstruction(result);
     }
     detail('Compass',word);
     detail('Crease bits',bits);

@@ -1,0 +1,186 @@
+import MapFolding.GluingSearch
+
+/-!
+# Prune impossible port masks before running the Horn recurrence
+
+A port is active exactly when another station lies strictly inside
+its boundary arc. For each inactive port its cap must pass. These
+necessary conditions, already proved for valid trees in the joint
+project, can be tested before constructing the quadratic table.
+We also check twice that every active port has some possible partner.
+The proof below transports a realized tree to any list containing
+its vertices. A change of table also changes the decreasing ranks,
+so the proof transfers the branches directly.
+-/
+namespace MapFormats.Filtered
+open MapFolding MapFolding.GluingCandidate
+
+variable {w : List Junction} {e : Fin (w.length+2)}
+
+def cap (v : Prepared w e) (p : Fin 3) := checkCap w e v.state (v.port p)
+
+def occupied (v : Prepared w e) (p : Fin 3) :=
+  (stationEntries w e).any (fun sx => decide (v.cut.Interior p sx.2))
+
+def keep (v : Prepared w e) : Bool :=
+  (List.finRange 3).all fun p =>
+    (v.active p == occupied v p) && (v.active p || cap v p)
+
+theorem occupied_iff (v : Prepared w e) (p : Fin 3) :
+    occupied v p = true ↔ ∃ s x, openStation w e s=some x ∧ v.cut.Interior p x := by
+  rw [occupied,List.any_eq_true]
+  constructor
+  · rintro ⟨⟨s,x⟩,m,h⟩
+    exact ⟨s,x,mem_stationEntries.mp m,of_decide_eq_true h⟩
+  rintro ⟨s,x,a,b⟩
+  exact ⟨(s,x),mem_stationEntries.mpr a,decide_eq_true b⟩
+
+theorem necessary {t : HiddenTree.Tree (Prepared.all w e).length 3}
+    (valid : HiddenTree.ValidTree (searchOracles w e cap) t)
+    {v : Fin (Prepared.all w e).length} (mem : t.Contains v) :
+    keep ((Prepared.all w e).get v)=true := by
+  refine List.all_eq_true.mpr ?_
+  intro p _
+  rw [Bool.and_eq_true,beq_iff_eq]
+  constructor
+  · have eq := (accepted_active_iff_station cap valid mem p).trans
+      (occupied_iff ((Prepared.all w e).get v) p).symm
+    exact Bool.eq_iff_iff.mpr eq
+  rw [Bool.or_eq_true]
+  cases a : ((Prepared.all w e).get v).active p with
+  | true => exact Or.inl rfl
+  | false => exact Or.inr (accepted_inactive_cap cap valid mem p a)
+
+variable {n m : Nat}
+
+private def oracle (a : Fin n → Prepared w e) :=
+  oraclesFromTables w e a (stationEntries w e)
+    (BoundaryCut.StationCounts.build ((stationEntries w e).map Prod.snd)) cap
+
+/- Only the two candidates on an edge enter its tests. -/
+private theorem copy_step {a : Fin n → Prepared w e} {b : Fin m → Prepared w e}
+    {v u : Fin n} {i j : Fin m} (left : b i=a v) (right : b j=a u) :
+    (oracle b).separate i j=(oracle a).separate v u ∧
+    (oracle b).separate j i=(oracle a).separate u v ∧
+    (oracle b).leafEdge i j=(oracle a).leafEdge v u ∧
+    (oracle b).openEdge i j=(oracle a).openEdge v u := by
+  simp [oracle,oraclesFromTables,HiddenTree.Oracles.ofSeparation,
+    edge,edgeAccounts,separation,BoundaryCut.stationSeparation,left,right]
+
+private theorem move_branch (a : Fin n → Prepared w e) (b : Fin m → Prepared w e)
+    {s : HiddenTree.State n 3} {t : HiddenTree.Tree n 3}
+    (branch : HiddenTree.Realizes (oracle a) s t)
+    (present : ∀ u, t.Contains u → ∃ j, b j=a u)
+    (i : Fin m) (same : b i=a s.1) : HiddenTree.Branch (oracle b) (i,s.2) := by
+  have act {v : Fin n} {j : Fin m} (h : b j=a v) (r : Fin 3) :
+      (oracle b).active j r=(oracle a).active v r := congrArg (fun z => z.active r) h
+  induction branch generalizing i with
+  | @leaf v u p q out back active closed edgeOK =>
+    obtain ⟨j,h⟩ := present u .root
+    obtain ⟨l,r,c,_⟩ := copy_step same h
+    exact .leaf (l.trans out) (r.trans back) ((act h q).trans active)
+      (fun k ne => (act h k).trans (closed k ne)) (c.trans edgeOK)
+  | @join v u p q child out back active edgeOK more fills _ ih =>
+    obtain ⟨j,h⟩ := present u .root
+    obtain ⟨l,r,_,c⟩ := copy_step same h
+    refine .join (l.trans out) (r.trans back) ((act h q).trans active)
+      (c.trans edgeOK) ?_ ?_
+    · obtain ⟨k,ne,ak⟩ := more
+      exact ⟨k,ne,(act h k).trans ak⟩
+    intro k ne active'
+    obtain ⟨t,ht⟩ := (fills k).mpr ⟨ne,(act h k).symm.trans active'⟩
+    exact ih k t ht (fun z mem => present z (.child ht mem)) j h
+
+theorem restrict_tree (a : Fin n → Prepared w e) (b : Fin m → Prepared w e)
+    {t : HiddenTree.Tree n 3} (valid : HiddenTree.ValidTree (oracle a) t)
+    (present : ∀ u, t.Contains u → ∃ j, b j=a u) :
+    HiddenTree.HasSolution (oracle b) := by
+  cases t with
+  | node root child =>
+    obtain ⟨j,h⟩ := present root .root
+    obtain ⟨ok,fills,branches⟩ := valid
+    refine ⟨j,?_,?_⟩
+    · simpa only [oracle,oraclesFromTables,HiddenTree.Oracles.ofSeparation,h] using ok
+    intro p hp
+    have on : (oracle a).active root p=true := by
+      change (b j).active p=true at hp
+      rw [h] at hp
+      exact hp
+    obtain ⟨t,ht⟩ := (fills p).mpr on
+    exact move_branch a b (branches p t ht) (fun z mem => present z (.child ht mem)) j h
+
+/- For an active port some other retained candidate has to fit on
+   the other side. The edge may be traversed from either end. -/
+def joins (v u : Prepared w e) (p : Fin 3) : Bool :=
+  let pair := fun i : Fin 2 => if i=0 then v else u
+  decide (v.cut.Interior p u.contacts.station) &&
+    ((separation pair).portOf 0 1 == some p) && (edge pair 0 1 || edge pair 1 0)
+
+private theorem joins_of_edge {a : Fin n → Prepared w e} {v u : Fin n} {p : Fin 3}
+    (hit : (separation a).portOf v u=some p)
+    (ok : edge a v u=true ∨ edge a u v=true) : joins (a v) (a u) p=true := by
+  have inside : (a v).cut.Interior p (a u).contacts.station :=
+    (BoundaryCut.stationSeparation_eq_some.mp hit).2
+  unfold joins
+  dsimp only
+  rw [Bool.and_eq_true,Bool.and_eq_true,beq_iff_eq,Bool.or_eq_true]
+  refine ⟨⟨decide_eq_true inside,?_⟩,?_⟩
+  · simpa [separation,BoundaryCut.stationSeparation] using hit
+  simpa [edge,separation,BoundaryCut.stationSeparation] using ok
+
+def trim (candidates : List (Prepared w e)) :=
+  candidates.filter fun v => (List.finRange 3).all fun p =>
+    !v.active p || candidates.any fun u => joins v u p
+
+theorem required {t : HiddenTree.Tree (Prepared.all w e).length 3}
+    (valid : HiddenTree.ValidTree (searchOracles w e cap) t)
+    (candidates : List (Prepared w e))
+    (retain : ∀ i, t.Contains i → (Prepared.all w e).get i ∈ candidates)
+    (v : Fin (Prepared.all w e).length) (mem : t.Contains v) :
+    (Prepared.all w e).get v ∈ trim candidates := by
+  refine List.mem_filter.mpr ⟨retain v mem,List.all_eq_true.mpr ?_⟩
+  intro p _
+  cases active : ((Prepared.all w e).get v).active p with
+  | false => rfl
+  | true =>
+    obtain ⟨u,_,_,occurs,_,hit,_,ok⟩ := accepted_port_neighbor cap valid mem p active
+    rw [Bool.or_eq_true]
+    exact Or.inr (List.any_eq_true.mpr ⟨_,retain u occurs,joins_of_edge hit ok⟩)
+
+def choices (w : List Junction) (e : Fin (w.length+2)) :=
+  (trim (trim ((Prepared.all w e).filter keep))).toArray
+
+def atOpening (w : List Junction) (e : Fin (w.length+2)) : Bool :=
+  stationFacesRight w e && solveSelected (choices w e)
+
+theorem opening_iff (w : List Junction) (e : Fin (w.length+2)) :
+    atOpening w e=true ↔ solveAt w e=true := by
+  rw [atOpening,Bool.and_eq_true]
+  refine ⟨fun h => solveAt_of_solveSelected _ h.2,?_⟩
+  intro h
+  obtain ⟨t,valid,_⟩ := (GluingCandidate.solve_iff w e cap).mp h
+  constructor
+  · cases t with | node root child => exact (accepted_root cap valid).2
+  apply (HiddenTree.solve_iff _).mpr
+  let a := (Prepared.all w e).get
+  let b := fun j : Fin (choices w e).size => (choices w e)[j.val]'j.isLt
+  have lifted : HiddenTree.ValidTree (oracle a) t := by
+    rw [searchOracles_eq_fromTables] at valid
+    exact valid
+  apply restrict_tree a b lifted
+  intro v mem
+  have present : a v ∈ choices w e := by
+    rw [choices,List.mem_toArray]
+    refine required valid _ (required valid _ ?_) v mem
+    exact fun i h => List.mem_filter.mpr ⟨Prepared.mem_all _,necessary valid h⟩
+  obtain ⟨i,hi,eq⟩ := Array.getElem_of_mem present
+  exact ⟨⟨i,hi⟩,eq⟩
+
+def test (w : List Junction) :=
+  (List.finRange (w.length+2)).any (atOpening w)
+
+theorem exact_result (w : List Junction) : test w=true ↔ solveWord w=true := by
+  simp only [test,List.any_eq_true,List.mem_finRange,true_and,opening_iff,solveWord_iff]
+
+#print axioms exact_result
+end MapFormats.Filtered

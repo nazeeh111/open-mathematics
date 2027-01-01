@@ -1,0 +1,82 @@
+import PublicSides
+
+/-!
+# Public finite-cell ranking versus the original point ranking
+
+Use the crease correspondence from PublicSides. The ranking conversions
+do not move a single layer. The last two theorems compare decisions on
+the underlying mathematical data, including malformed lists.
+-/
+namespace MapFormats.Public
+open ThreeRows.Rectangles MapFolding.Abstract
+
+variable {h n : Nat} {a : List Bool}
+
+def extend (r : Cell h n → Fin (h*n)) (x : Point) : Nat :=
+  if u : x.row<h ∧ x.col<n then
+    (r (⟨x.row,u.1⟩,⟨x.col,u.2⟩)).val
+  else 0
+
+theorem inside (c : Cell h n) : Inside (groupedSheet h n a) (point c) :=
+  ⟨c.1.isLt,c.2.isLt⟩
+
+theorem read (r : Cell h n → Fin (h*n)) (x : Cell h n) :
+    extend r (point x)=(r x).val := by
+  rw [extend,dif_pos (show (point x).row<h ∧ (point x).col<n from ⟨x.1.isLt,x.2.isLt⟩)]
+  rfl
+
+theorem cell_of (x : Point) (u : Inside (groupedSheet h n a) x) :
+    ∃ c : Cell h n, point c=x :=
+  ⟨(⟨x.row,u.1⟩,⟨x.col,u.2⟩),rfl⟩
+
+theorem agree (h n : Nat) (a : List Bool) :
+    Folds h n a ↔ grouped h n a := by
+  constructor
+  · rintro ⟨p,q,l,r,distinct,up,cross⟩
+    have ok : Valid (groupedSheet h n a) (extend r) := by
+      constructor
+      · intro u v d e z
+        obtain ⟨x,rfl⟩ := cell_of u d
+        obtain ⟨y,rfl⟩ := cell_of v e
+        rw [read,read] at z
+        exact congrArg point (distinct (Fin.ext z))
+      · intro x y t e
+        obtain ⟨s,rfl,rfl,_⟩ := ofEdge e
+        rw [read,read]
+        exact up s
+      intro x y u v t g f
+      obtain ⟨s,rfl,rfl,c⟩ := ofEdge g
+      obtain ⟨z,rfl,rfl,b⟩ := ofEdge f
+      rw [read,read,read,read]
+      exact cross s z (same_side (c.symm.trans b))
+    have small (x : Point) (u : Inside (groupedSheet h n a) x) :
+        extend r x < (groupedSheet h n a).height*(groupedSheet h n a).width := by
+      obtain ⟨c,rfl⟩ := cell_of x u
+      rw [read]
+      exact (r c).isLt
+    exact ⟨p,q,l,_,ok,small,Compression.fills ok small⟩
+  rintro ⟨p,q,l,r,ok⟩
+  let f : Cell h n → Fin (h*n) := fun c => ⟨r (point c),ok.bounded _ (inside c)⟩
+  refine ⟨p,q,l,f,?_,?_,?_⟩
+  · intro x y eq
+    have t := ok.unique (point x) (point y) (inside x) (inside y) (congrArg Fin.val eq)
+    exact Prod.ext (Fin.ext (congrArg Point.row t)) (Fin.ext (congrArg Point.col t))
+  · intro s
+    exact ok.rises _ _ _ (toEdge a s)
+  intro s t same
+  have b := toEdge a t
+  rw [←same] at b
+  exact ok.pages _ _ _ _ _ (toEdge a s) b
+
+theorem two (n : Nat) (a : List Bool) :
+    (Morgan.Chart.RAM.parser.timed (convert 2 n a)).value=true ↔ Folds 2 n a := by
+  rw [TwoRows.same_decision,grouped_two,agree]
+
+theorem three (n : Nat) (a : List Bool) :
+    ThreeRows.Bounded.Tableau.physicalLanguage (convert 3 n a) ↔ Folds 3 n a := by
+  rw [grouped_three,agree]
+
+#print axioms agree
+#print axioms two
+#print axioms three
+end MapFormats.Public
