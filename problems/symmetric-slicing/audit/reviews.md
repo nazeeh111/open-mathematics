@@ -36,9 +36,15 @@ The manuscript is a research draft. The following were bounded independent readi
 | Covariance in the remaining directions | Convergence on each unit vector need not bound a determinant in growing dimension. | Pass first to a fixed-dimensional joint law with one scalar quadratic test. Its translated-ball quantiles are even convex functions. Bounded variance on all limiting dilates forces their mean to be constant. |
 | Sharp comparison with the moment body | A bound by an unspecified multiple of $(p-1)v$ cannot identify $4/3$. | Expand the centered log moment to retain the coefficient $v/2$ and bound the remainder by a constant times $(p-1)^2v$. Substitute on both sides of $4/3$. |
 | Stability | A small entropy change does not by itself bound a covariance-matched radial map on rare events. | Distinguish rare fluctuations, use the binary observation estimate there and bound individual radii by the dimension plus the potential. |
+| Linear maps in the stability corollary | A projection of a four-cube can be an octagon, which lies outside the planar classes in the compactness proof. | State invertibility and discard loops when testing the tree criterion. |
+| Cycle identity | Grounding a Laplacian and taking a quotient by constants have different meanings. | Use row differences for the quotient, then check both matrices and all three determinant normalizations by exact enumeration. An independent bordered-determinant computation also recovered both negative fractions. |
+| Channel comparison | A trial value of the convex objective gives a bound in only one direction. | Use a positive derivative at the second trial to certify the other direction. Independent scalar integration agreed with the enclosures. No simultaneous sign claim about derivatives is needed. |
 | Statement audit | Conditional results can have only the standard Lean axioms. | Explain inputs independently of axiom lists. The normalization, conditional event, equivalences and multiplication of ratios have separate public statements. |
 
 ## What to inspect first
+
+- For the [geometry paper](../cells.pdf), compare the energy in a section subspace with the energy of the section's own cell. In Section 3 the mean moment is varied while determinant one and stability are preserved. The numerical ranks depend on a preprint, as described in the [source audit](sources.md).
+- For the [Gaussian channel obstruction](noise.md), check the different directions of relative entropy, then the sign of the tangent-line estimate at the second signal strength.
 
 - For the [transfer paper](../same-dimension.pdf), first check the signed quantile velocity and the lower endpoint estimate in Section 5. Next follow the subtraction in $C_s$ and the factor $N+1$ from weighting the exponential by $e^{-s}$. The finite inequality has a [Lean counterpart](../formal/Quantile.lean).
 - To challenge the main geometric reduction, start with the first three formulas in the section on the two extra points, then [FinalCheck.lean](../formal/FinalCheck.lean).
@@ -71,3 +77,5 @@ The short identifiers below are prefixes of content digests. The underlying pack
 | Integrated comparison, rational enclosure and standalone argument | 6eff9070ca81, 5dbb1f8d007a, 7dcc71c2a804 |
 | Integer shape and covariance on large dilates | 694998ac050f |
 | Direct stability, formal and numerical scope | a7677b3cfce8, fc11baac32c2, a64162da513a |
+| Nested projections, rank gain and independent cycle checks | ab0ac8acfdb5 |
+| Two observation models and scalar certificates | 376643decbc2 |

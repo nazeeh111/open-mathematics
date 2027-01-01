@@ -6,6 +6,8 @@ The [transcripts](../evidence/) distinguish integer identities, uniform certific
 
 | Program | Claim tested | Mechanism |
 | --- | --- | --- |
+| [cycles.py](../experiments/cycles.py) | The projection and rank-one counterexamples in [the geometry paper](../cells.pdf#page=10). | Counts connected maps and independently sums moments of parallelotope tiles. Compares all entries and the derivatives before applying the indicated linear functionals. |
+| [area.py](../experiments/area.py) | Both normalized channel gaps decrease between two signal strengths in high dimension. | Outward integer intervals for the scalar limits, with a separate [proof of convergence and error bounds](noise.md). |
 | [powers.py](../experiments/powers.py) | The four-witness comparison fails for the octahedron inside the cube. | Expands each determinant power into monomials with integer coefficients. Computes the product and simplex integrals with exact fractions. Rechecks the second moment and the independent-entry fourth moment. |
 | [strips.py](../experiments/strips.py) | Endpoint induction by slab cutting fails for a coordinate-reflection-invariant polytope. | Integrates the piecewise polynomial sections exactly. Checks an interior ratio is larger than both endpoint ratios and still below one. |
 | [zonotopes.py](../experiments/zonotopes.py) | Nonnegative coefficients for a finite family of generating directions and arbitrary positive lengths. | Bareiss determinants, a regular tiling from lifted generators and a subset expansion of the determinant polynomial. Two alternative descriptions of a parallelepiped test equality. |

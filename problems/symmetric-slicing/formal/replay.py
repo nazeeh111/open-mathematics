@@ -11,13 +11,15 @@ import subprocess
 
 HERE = Path(__file__).resolve().parent
 ORDER = ("Trap","TrapScale","Amplify","Witness","Slicing","TrapCheck","Acceptance",
-         "Endpoint","Correlation","Powers","FinalCheck","Profile","Surplus","Mixture","Tilt","Quantile","Flat","Ray")
+         "Endpoint","Correlation","Powers","FinalCheck","Profile","Surplus","Mixture","Tilt","Quantile","Flat","Ray",
+         "Flag","Variation")
 NAMESPACES = {
     "TrapCheck":"TrapCheck", "Acceptance":"Acceptance", "FinalCheck":"FinalCheck",
     "Powers":"Slicing.Trap", "Correlation":"Slicing.Trap", "Endpoint":"Slicing.Endpoint",
     "Profile":"Slicing.Profile", "Surplus":"Slicing.Surplus", "Mixture":"Slicing.Mixture",
     "Tilt":"Slicing.Tilt", "Quantile":"Slicing.Quantile",
-    "Flat":"Slicing.Flat", "Ray":"Slicing.Ray"
+    "Flat":"Slicing.Flat", "Ray":"Slicing.Ray",
+    "Flag":"Slicing.Flag", "Variation":"Slicing.Variation"
 }
 ALLOWED = {"propext","Classical.choice","Quot.sound"}
 BAD = r"\b(sorry|admit|axiom|unsafe|native_decide|run_tac|sorryAx)\b"
@@ -108,7 +110,7 @@ def replay(packages,build=None):
                 "negative control failed for the wrong reason\n"+neg.stdout)
         print("negative control: rejected 1/73 in place of 1/72")
     require(initial==source_hashes(),"sources changed during the build")
-    require(total>=108,"incomplete public axiom audit")
+    require(total==118,"unexpected number of public axiom reports")
     print(f"{len(ORDER)} modules, {total} axiom reports passed")
 
 

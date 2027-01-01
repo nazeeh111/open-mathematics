@@ -20,7 +20,7 @@ python3 -B replay.py --packages /path/to/.lake/packages --keep-build ../fresh-ch
 
 The supplied [Mac replay log](../evidence/lean.txt) was produced by the second route with pre-existing pinned dependencies. It records the compiler, nine dependency revisions, source SHA-256 hashes, axiom reports and a negative control. This checks project modules against an existing mathlib build. It does not rebuild the compiler or each mathlib dependency from first principles. A normal Lake build is also configured. The replay script is the tested verification path.
 
-The 108 exported reports mention only propositional extensionality, classical choice and quotient soundness. The script checks report names as well as their axiom lists. A deliberately invalid theorem sent through standard input tries to reuse the normalization $1/72$ as $1/73$. Acceptance requires a type mismatch mentioning both numbers. No false theorem is stored in a Lean source module.
+The 118 exported reports mention only propositional extensionality, classical choice and quotient soundness. The script checks report names as well as their axiom lists. A deliberately invalid theorem sent through standard input tries to reuse the normalization $1/72$ as $1/73$. Acceptance requires a type mismatch mentioning both numbers. No false theorem is stored in a Lean source module.
 
 ## Read the statements first
 
@@ -60,6 +60,12 @@ The 108 exported reports mention only propositional extensionality, classical ch
 * [Flat.lean](Flat.lean) proves a fact used in Section 6 of the entropy paper. Suppose an even convex function on an entire finite-dimensional real normed space has bounded increases of its mean between concentric dilates of ratio two. Integration uses a finite measure whose dilated support meets every point. `sees_of_ball` checks this support condition given positive mass on open sets meeting a ball about zero. `bounded_increments` proves constancy. In the application use the uniform law on a sufficiently large copy of the limiting body as reference, so the estimates apply at every scale $t\ge1$. In `constant_profiles` the function is the integral of even convex profiles over another measure. For each fixed center the profiles agree almost everywhere in the parameter with their values at zero. The exceptional set may depend on that center. This suffices to identify the one-dimensional laws.
 
 * [Ray.lean](Ray.lean) proves `matched_moment` for arbitrary measures with the displayed integrability assumptions. With $R$ the boundary radius of the covariance-matched body on the chosen ray, $c$ its uniform density, and $r$ the running radius, take $w=(r/R)^2$, $u=f/c$ and measure $c r^{d-1}dr$. Ordering across the boundary and a zero integral of $w(u-\mathbf1_{w\le1})$ give an upper bound on the integral of the positive excess by $2\int u|\log u|$. The paper proves the matched moment and performs polar integration. At density zero the cost is zero.
+
+### From second moments to a determinant
+
+[Flag.lean](Flag.lean) takes a positive definite real matrix $A$ and sequences of cumulative energies $p,q$ starting at the same value. It verifies summation by parts and the exact [deficit identity](../cells.pdf#page=3) using the eigenvalue expressions for the trace and determinant. In the notation of the paper the matrix is $12D\operatorname{Cov}(X)D$. The formal statement takes the trace and dimension identities as hypotheses. If $p$ stays below $q$ and the weights decrease to zero, it proves $\det A\le1$. At determinant one, every cumulative inequality with strictly decreasing weights must be sharp. Constructing the geometric flag, comparing projections and proving the cited moment premise are separate analytic steps.
+
+[Variation.lean](Variation.lean) differentiates the normalized log score for the real profile $a+t(f+rt)/(1+rt)$ and rules out a common local maximum for a finite list of such profiles when the weighted mean of $f$ is below $2d/(d+1)$. It does not assume that $d$ is an integer, only that $d>1$. The proof includes the stationary case $df=ra$. In the application the profile comes from facet endpoint symmetry, and the mean bound comes from counting circuits. Both inputs are proved in [Section 3](../cells.pdf#page=4) on paper.
 
 ### Scope limits
 
