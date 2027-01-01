@@ -4,14 +4,15 @@
 
 We know how many bits there are ($n$) and an upper bound $s$ on the number of leaves of some correct tree. We can ask for the answer at any input. The goal is to write a single tree that gets at most an $\epsilon$ fraction of all inputs wrong. The algorithm must succeed with probability at least $2/3$ and run in time polynomial in $n,s,1/\epsilon$, including the time to write the tree. The learners in this table are deterministic.
 
-**[Start with twelve votes](paired/)** · [Try the tree](https://nazeeh111.github.io/research/decision-tree-learning/skipped-votes/) · [30-page paper](paired.pdf) · [Run the learner](code/README.md#accounting-for-failed-tests)
+**[Start with the ninth question](bounded/)** · [Try both paths](https://nazeeh111.github.io/research/decision-tree-learning/saved-question/) · [32-page paper](bounded.pdf) · [Run the learner](code/README.md#bounded-occurrence-at-every-gate)
 
-The exact learned tree skips at least one of four groups on every input. You can also [compare six choices of starting switch](guards/).
+The [new theorem](bounded.pdf#page=2) allows arbitrarily long rules at every level of a hidden formula. Each gate needs a fixed bound on occurrences per input in one orientation, or enough interchangeable inputs. For a smaller example, [see which group the tree can skip](paired/) or [compare six choices of starting switch](guards/).
 
 The learner can use a shared answer on a path and still write a tree with no shared nodes. The [formal path theorem](lean/Monotone/GatePath.lean) identifies when an exact comparison must ask every position together.
 
 | Algorithm | What comes out | Where the time goes |
 | --- | --- | --- |
+| [Bounded occurrence at every gate](code/bounded.py) | Both lists of minimal explanations, then an explicit ordinary tree of uniform error at most $\varepsilon$. | [Polynomial](bounded.pdf#page=2) at fixed occurrence per input, with logarithmically many classes at symmetry gates. No width, chain or depth restriction. |
 | [Accounting for failed tests](code/paired.py) | Both lists of minimal explanations and one ordinary tree with uniform error at most $\varepsilon$. | Polynomial under the [per-row condition](paired.pdf#page=3) with logarithmically many classes at symmetry gates. The [weighted search](paired.pdf#page=15) allows wider rows. |
 | [Nested bounded-occurrence gates](code/alternatives.py) | Both lists of minimal explanations, then an ordinary tree of uniform error at most $\varepsilon$. | Polynomial for fixed local occurrence and fixed unmarked depth, with logarithmically many interchangeable classes at symmetry gates. [What the grouping needs](guards.pdf#page=2) |
 | [One certificate for many signs](../test-lists/code/API.md) | Uniform error at most $\varepsilon$ with at most $(n+1)s$ calls. | Polynomial for a [logarithmic cost of exceptions and constant incidence parameter](../test-lists/lists.pdf#page=13). [How to check it](../test-lists/verification.md) · [Short trees outside this bound](../test-lists/lists.pdf#page=23) |
@@ -28,6 +29,16 @@ The learner can use a shared answer on a path and still write a tree with no sha
 | [Exact groups](code/prime_components.py) | An exact tree with every copy included | At most $(n+1)s$ adaptive queries. Time depends on how well either interaction graph splits into small groups. |
 | [Frequent pairs](code/frequent.py) | A tree with the requested uniform accuracy | All queries are fixed in advance. The time guarantee can ignore sufficiently rare interactions. |
 | [Exact selectors](code/selector_exact.py) | A tree correct on every input, with at most $ns^2/2$ leaves for a nonconstant target and one leaf for a constant | The number of queries is polynomial. The work between queries can be exponential. A small set of controls at each gate gives polynomial total time. |
+
+### The ninth question
+
+[Interactive example](https://nazeeh111.github.io/research/decision-tree-learning/saved-question/) · [Proof](bounded.pdf) · [Source](bounded.tex) · [Bundle](bounded.tar.gz) · [What Lean checks](lean/README.md#bounded-occurrence-at-every-gate)
+
+[![After eight questions both paths try b and d. Remembering b lets the second one finish a step earlier.](bounded/paths.png)](bounded/)
+
+The planner groups several histories into one remaining question. At the moment of writing the tree, a bit might already be known on only one path. [Figure 6](bounded.pdf#page=17) and the [1,148-switch data](code/evidence/bounded_replay.jsonl) show a case where that difference determines whether the path can finish.
+
+A separate [15-bit experiment](bounded.pdf#page=30) gives 1,116 leaves for exact prediction and 700 at error 1/16. The latter tree misses 1,216 of 32,768 inputs. The [greedy counterexample](bounded.pdf#page=27) gives an infinite family where choosing the longest row and its largest remaining child can cost more than every polynomial in the input bounds.
 
 ### Which group can the tree skip?
 
@@ -164,6 +175,7 @@ For an increasing Boolean function let $L$ be its minimum number of leaves and l
 
 | Manuscript | Main claims | Files |
 | --- | --- | --- |
+| [Learning monotone decision trees with bounded occurrence at every gate](bounded.pdf) | Two paths can share the search even if they cannot share the next test. [Illustrated guide](bounded/) | [LaTeX](bounded.tex) · [Source bundle](bounded.tar.gz) · [Learner and checks](code/README.md#bounded-occurrence-at-every-gate) |
 | [Learning monotone decision trees by accounting for failed tests](paired.pdf) | Arbitrarily deep hidden formulas under local occurrence and row conditions. [Interactive example](paired/) | [LaTeX](paired.tex) · [Source bundle](paired.tar.gz) · [Learner and checks](code/README.md#accounting-for-failed-tests) |
 | [Learning monotone decision trees with nested bounded-occurrence gates](guards.pdf) | A deterministic learner with overlapping groups, a weighted search guarantee and a limit on counting pairs of explanations. | [LaTeX](guards.tex) · [Source bundle](guards.tar.gz) · [Learner and checks](code/README.md#nested-bounded-occurrence-gates) |
 | [Fractional certificates for polynomial tests and learning monotone decision trees](transcripts.pdf) | Simultaneous protection, a learner based on changing edges, an exponential obstruction for a greedy score and a repair. | [LaTeX](transcripts.tex) · [Source bundle](transcripts.tar.gz) · [Learner and checks](code/README.md#learning-from-changing-edges) |

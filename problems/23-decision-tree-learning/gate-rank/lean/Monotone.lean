@@ -105,3 +105,10 @@ import Monotone.ShortPrice
 import Monotone.DisjointPlay
 import Monotone.EarlyScan
 import Monotone.PriceScan
+import Monotone.MarkRounding
+import Monotone.RowSelection
+import Monotone.ScanPrices
+import Monotone.GroupGame
+import Monotone.StageBudget
+import Monotone.Forgotten
+import Monotone.TriggerFee

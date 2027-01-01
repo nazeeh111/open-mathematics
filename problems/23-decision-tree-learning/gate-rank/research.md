@@ -2,13 +2,21 @@
 
 The [combined learner](code/adaptive.py) always returns an ordinary tree with at most polynomially many leaf occurrences and the required uniform error. The unproved step for the general question is **polynomial total search time without a structural promise**. A model with polynomial query count but exponential computation still misses that requirement. The [lower bound](greedy.pdf) applies to particular output tests. It leaves other strategies available.
 
+## When can the planner forget a test?
+
+The [bounded-occurrence theorem](bounded.pdf#page=2) removes the previous per-row and residual-table hypotheses. At every gate, a bounded number of rows through any given input suffices on one side. One can also use a logarithmic number of interchangeable classes instead at any gate. These conditions are local. A formula description is never supplied.
+
+The [selection lemma](bounded.pdf#page=7) finds rows that can be charged together despite cancellations in the polynomial. The [scan](bounded.pdf#page=9) then reduces how many distinct columns remain. Repeating the reduction at increasing amounts of credit gives a linear total exponent. The [prefix bound](bounded.pdf#page=16) lets the search retain a failed row's zero and forget earlier ones. Each completed action has a distinct witness among all probes so far. Some witnesses were read earlier. [Two histories](bounded/) at the proof threshold have the same 570 rows after eight probes but reach different results at a budget of nine.
+
+**Next obstacle.** With many occurrences, a single zero can retire a large set of rows. Recording their names in every stage can already cost too much. The proof also uses bounded occurrence to obtain only logarithmically many nonsingleton rows during list discovery. A method for the full question must avoid both losses or bypass the exact lists. The [repetition learner](../repetition/) measures how the pivotal inputs split across copies of one variable. Its polynomial-time range depends on the accuracy and the read bound in a different way.
+
 ## What happens after a test fails?
 
-The [new proof](paired.pdf#page=10) uses two paths. One covers rows that failed before the more expensive tests began. The other covers a remaining disjunction. They can be paths of different trees, since each bounds the same final weighted optimum. Taking the larger reserve works even when it comes from the path with the smaller cost saving. Charges for comparisons use every restored test. The ordinary output counts every copied continuation.
+The [earlier proof](paired.pdf#page=10) uses two paths. One covers rows that failed before the more expensive tests began. The other covers a remaining disjunction. They can be paths of different trees, since each bounds the same final weighted optimum. Taking the larger reserve works even when it comes from the path with the smaller cost saving. Charges for comparisons use every restored test. The ordinary output counts every copied continuation.
 
 For $AB\lor BC\lor CD$ a query of $B$ always eliminates either $A$ or $D$. Thus a rule that charges all four tests can already lose here. The [recursive family](paired.pdf#page=22) excludes the old private-mark description even allowing another formula. The [variant with growing prices](paired.pdf#page=25) defeats every fixed cap on the fee of a preliminary test in the stated table criterion. Checking every prefix of the sorted prices handles it, including witnesses that a failed scan never actually read.
 
-A concrete unresolved step is to bound the remaining search for arbitrary bounded-occurrence gates at arbitrary depth. Many light children can still occur together. In a long row with many equal prices the sum of the prefix costs can exceed the allowance for its last member. A successful proof must control what remains on every history or bound the total mass of the exceptions. General increasing targets also need a way around large occurrences on both sides.
+The [new search](bounded.pdf#page=18) resolves the earlier difficulty with many cheap children in one long row. The [family of stars](bounded.pdf#page=27) lies outside the old criteria even though each edge occurs only twice. This is a separation of sufficient conditions. A lower bound is proved only for the specified greedy rule.
 
 ## When can groups share a large child?
 

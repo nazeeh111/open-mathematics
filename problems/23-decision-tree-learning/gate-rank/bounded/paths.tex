@@ -1,0 +1,56 @@
+% Run pdfLaTeX, then pdftoppm -scale-to 1600 -png -singlefile paths.pdf paths
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,tikz}
+\definecolor{ink}{HTML}{122D45}
+\definecolor{quiet}{HTML}{415970}
+\definecolor{wire}{HTML}{6E8696}
+\definecolor{teal}{HTML}{006A62}
+\definecolor{ice}{HTML}{DEF4EE}
+\definecolor{warm}{HTML}{9C3A1E}
+\definecolor{peach}{HTML}{FEE8DA}
+\definecolor{paper}{HTML}{F7F9F6}
+\pagestyle{empty}
+\begin{document}
+\pdfpagewidth=680bp
+\pdfpageheight=318bp
+\pdfhorigin=0pt
+\pdfvorigin=0pt
+
+\setbox0=\hbox{%
+\begin{tikzpicture}[x=1bp,y=1bp,inner sep=0pt,outer sep=0pt,
+  every node/.style={font=\sffamily,text=ink},
+  title/.style={font=\sffamily\bfseries\fontsize{24}{27}\selectfont,anchor=west},
+  label/.style={font=\sffamily\fontsize{14.5}{18}\selectfont},
+  small/.style={font=\sffamily\bfseries\fontsize{12}{15}\selectfont,text=quiet},
+  large/.style={font=\sffamily\bfseries\fontsize{19}{22}\selectfont}]
+  \path[use as bounding box] (0,0) rectangle (680,318);
+  \fill[paper] (0,0) rectangle (680,318);
+  \node[title] at (24,287) {What can a decision tree forget?};
+  \node[label,anchor=west,text=quiet] at (24,258)
+     {Two paths have spent eight questions. Both now need $b$ and $d$ to be on.};
+  \draw[wire!50] (24,233)--(656,233);
+  \node[small] at (171,211) {Already known};
+  \node[small] at (353,211) {Question 9};
+  \node[small] at (564,211) {At the limit};
+  \foreach \yy/\pathname/\before/\fresh/\ans/\after/\tone/\bg in {
+    162/First/{$b'=1$}/{$b=1$}/{Unfinished}/{Still need $d$}/warm/peach,
+     91/Second/{$b=1$}/{$d=1$}/{Light on}/{Both known}/teal/ice}{
+    \node[label,anchor=west] at (24,\yy) {\pathname};
+    \draw[wire!85,fill=white,rounded corners=5bp] (100,\yy-24) rectangle (242,\yy+24);
+    \node[large] at (171,\yy) {\before};
+    \draw[->,wire,line width=1.1bp] (250,\yy)--(272,\yy);
+    \draw[wire!85,fill=white,rounded corners=5bp] (281,\yy-24) rectangle (425,\yy+24);
+    \node[large] at (353,\yy) {\fresh};
+    \draw[->,wire,line width=1.1bp] (433,\yy)--(455,\yy);
+    \path[fill=\bg,rounded corners=6bp] (464,\yy-28) rectangle (656,\yy+28);
+    \node[font=\sffamily\bfseries\fontsize{17}{19}\selectfont,text=\tone] at (560,\yy+9) {\ans};
+    \node[label] at (560,\yy-12) {\after};
+  }
+  \node[label,text=quiet] at (340,30) {The second path saves a question by remembering $b$. The switch $b'$ is a different one.};
+\end{tikzpicture}%
+}
+\pdfpagewidth=\wd0
+\pdfpageheight=\dimexpr\ht0+\dp0\relax
+\shipout\box0
+\end{document}

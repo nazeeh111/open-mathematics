@@ -1,5 +1,13 @@
 # 23 · Proper learning of decision trees
 
+**[Monotone targets · The ninth question](gate-rank/bounded/)**
+
+[![The first path still needs d. The second path remembers b, so its ninth test suffices to turn on the light.](gate-rank/bounded/paths.png)](https://nazeeh111.github.io/research/decision-tree-learning/saved-question/)
+
+[Try both paths](https://nazeeh111.github.io/research/decision-tree-learning/saved-question/) · [Illustrated guide](gate-rank/bounded/) · [32-page paper](gate-rank/bounded.pdf) · [Run the learner](gate-rank/code/README.md#bounded-occurrence-at-every-gate) · [Lean coverage](gate-rank/lean/README.md#bounded-occurrence-at-every-gate)
+
+**Constructive partial result.** The [new theorem](gate-rank/bounded.pdf#page=2) removes the extra condition on the children in each row. Hidden rules can have any depth and any row length when each gate has bounded occurrences or enough symmetry. The learner sees only membership answers. It counts every copy of the tree it writes, even on rare branches. The unrestricted monotone question remains open.
+
 **[Five voters · When does the fourth vote matter?](repetition/)**
 
 [![D can change two of four remaining ballots. These two are only a sixth of all D’s deciding ballots.](repetition/votes/ballots.svg)](https://nazeeh111.github.io/research/decision-tree-learning/repetition/)
@@ -51,6 +59,7 @@ When at most $q$ of $N>q$ bits matter, **$2q+1$ queries are necessary and suffic
 **Open for unrestricted increasing targets.** The [Section 4 investigation](gate-rank/) gives a deterministic [membership learner](gate-rank/code/adaptive.py) with explicit ordinary tree output. Every promised target has a polynomial output bound. The general search time here is quasipolynomial.
 
 * [Learning with repeated variables](repetition/) keeps the original leaf budget. For fixed error, a growing bound $r=s^{O(1/\log\log s)}$ on copies of each question suffices for polynomial time. [Two tests on a vote](repetition/repeat.pdf#page=5) · [Using fewer examples](repetition/repeat.pdf#page=17) · [Exact recovery from comparisons](repetition/repeat.pdf#page=32) · [Why the searches can still be slow](repetition/repeat.pdf#page=23).
+* [What can the search forget?](gate-rank/bounded/) Two paths can share the next calculation even when the tree has to ask different questions.
 * [How much do failed tests cost?](gate-rank/paired/) Two different paths can each bound the same final strategy. [Theorem 9.1](gate-rank/paired.pdf#page=25) also permits expensive early questions. The guarantee depends on the size of the remaining search. [Try all voting patterns](https://nazeeh111.github.io/research/decision-tree-learning/skipped-votes/).
 * [Which switch should you check first?](gate-rank/guards.pdf#page=8) [Compare all six starts](https://nazeeh111.github.io/research/decision-tree-learning/guards/). The [learner](gate-rank/code/README.md#nested-bounded-occurrence-gates) handles hidden groups that share large subtrees. The guarantee requires a private marked input for each group using marks, bounded local occurrence and a bounded number of unmarked steps per path. Gates with logarithmically many classes of interchangeable inputs are also allowed. [Paper](gate-rank/guards.pdf) · [LaTeX](gate-rank/guards.tex) · [Source bundle](gate-rank/guards.tar.gz) · [Lean 4](gate-rank/lean/README.md#nested-bounded-occurrence-gates) · [Evidence](gate-rank/verification.md)
 * [Can two changes hide each other?](test-lists/) Protecting the signs of a fixed list of polynomials has cost polynomial in the list length for fixed degree. The [learner](test-lists/code/API.md) can group changing edges by the compulsory bits of each explanation. On eight switches it wrote a 66-leaf tree with all 256 answers correct. [Try both examples](https://nazeeh111.github.io/research/decision-tree-learning/test-lists/) · [Paper](test-lists/lists.pdf) · [LaTeX](test-lists/lists.tex) · [Source bundle](test-lists/lists.tar.gz) · [Proof scope and replay](test-lists/verification.md) · [Remaining obstruction](test-lists/lists.pdf#page=23)

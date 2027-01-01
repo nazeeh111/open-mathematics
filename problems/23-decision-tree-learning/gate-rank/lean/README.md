@@ -12,7 +12,7 @@ The first step is optional with a matching populated dependency cache. The recor
 
 [Replay.lean](Replay.lean) reads the built project modules from the import root. It loads the external imports with zero trust level and replays the safe project declarations in dependency order. It rejects duplicates, preloaded project modules, missing expected names, new project axioms and unapproved transitive axioms. Runtime helpers marked unsafe or partial are excluded. A control removes `Quot.sound` from the allowlist and requires an axiom rejection.
 
-**Recorded check.** 663 named public statements among 2,403 safe declarations from 118 modules, including the root. There were 1,420 excluded unsafe or partial compiler declarations. All 226 consumer changes and the altered axiom list were rejected. The transitive axiom set was `Classical.choice`, `propext` and `Quot.sound`. No proof placeholders, native evaluation axioms or new axioms are used.
+**Recorded check.** 709 named public statements among 2,505 safe declarations from 125 modules, including the root. There were 1,465 excluded unsafe or partial compiler declarations. All 260 consumer changes and the altered axiom list were rejected. The transitive axiom set was `Classical.choice`, `propext` and `Quot.sound`. No proof placeholders, native evaluation axioms or new axioms are used.
 
 ## Scope of the formal results
 
@@ -149,6 +149,24 @@ The [paper](../pivots.pdf) adds 35 public statements across six modules. The con
 | [MajorityMoment](Monotone/MajorityMoment.lean) | The expansion of the second moment under the required moment assumptions, the two contraction estimates and the last error conversion. |
 
 The formal results do not implement the activation learner. The key search and universal families, probability estimates, growing hierarchy, window comparison and the complete end-to-end learning and lower bound theorems are written proofs. The [experiments](../code/README.md#hidden-addresses-and-pivot-orders) test the executable code separately.
+
+## Bounded occurrence at every gate
+
+[Paper](../bounded.pdf) · [The ninth question](../bounded/) · [Algorithm](../code/bounded.py)
+
+Seven modules add **46 named results** and 34 independent type consumers. The checks use the same mathlib pin and axiom allowlist as the earlier results. For each consumer an altered claim must produce a type mismatch at the intended site.
+
+| Component | Checked statements and hypotheses |
+| --- | --- |
+| [MarkRounding](Monotone/MarkRounding.lean) · 7 | Rounding the coordinates of a separately affine objective on a cube. The cross terms use different coordinates. |
+| [RowSelection](Monotone/RowSelection.lean) · 6 | Coverage, loss from a collision and the resulting selection bound under the finite incidence and price hypotheses. |
+| [ScanPrices](Monotone/ScanPrices.lean) · 7 | The earliest competing row, the stopping condition and numerical bounds on deletion, price and residual totals. |
+| [GroupGame](Monotone/GroupGame.lean) · 4 | A query-tree transformation for a conjunction group. A lifted input witnesses its value and bill. |
+| [StageBudget](Monotone/StageBudget.lean) · 8 | Geometric sums, capped child prices and the arithmetic that pays for scans. |
+| [Forgotten](Monotone/Forgotten.lean) · 6 | Real inputs satisfy their pins. A trigger is irrelevant if all its incident rows fail. A previous confirmation continues to count after a later failure. Witness and multiplicity hypotheses give credit for distinct probes. |
+| [TriggerFee](Monotone/TriggerFee.lean) · 8 | Rank decreases along a list, credit and the fee inequalities, including a sole cheap or tagged child. |
+
+The formal proofs work on finite sets, explicit query trees and numerical hypotheses. They do not construct the hidden decomposition, prove the complete search count or verify the composite learner. Those parts are in [Sections 2, 7 and 9](../bounded.pdf#page=4) and the cited papers.
 
 ## Accounting for failed tests
 
