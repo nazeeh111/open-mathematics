@@ -1,0 +1,1309 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amssymb,booktabs,microtype}
+\providecommand{\DoNotLoadEpstopdf}{}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Gaps in the binary images of sorting networks},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\cl}[1]{\lceil #1\rceil}
+\newcommand{\fl}[1]{\lfloor #1\rfloor}
+\newcommand{\word}[1]{\mathtt{#1}}
+\newcommand{\st}{(s,t)}
+\newcommand{\ranked}{\mathcal R}
+\definecolor{jade}{HTML}{006B60}
+\definecolor{rust}{HTML}{A5311B}
+\definecolor{slate}{HTML}{203D56}
+\definecolor{ice}{HTML}{DFEAF0}
+\definecolor{pale}{HTML}{DDF3EC}
+\definecolor{sand}{HTML}{FCE7D7}
+\tikzset{ink/.style={text=slate},thinwire/.style={slate!65,line width=.4pt},
+ slot/.style={rectangle,rounded corners=.8mm,fill=ice,text=slate,
+ minimum width=6mm,minimum height=6mm,inner sep=0pt}}
+\raggedbottom
+
+\title[Gaps in sorting networks]{Gaps in the binary images of sorting networks}
+\author{Nazeeh Abdul-Hadi}
+\date{January 1, 2027}
+\subjclass[2020]{Primary 68P10, 68Q17; Secondary 06A07}
+\keywords{sorting network, comparator network, order statistic, cover relation,
+ Boolean lattice, depth}
+
+\begin{document}
+\begin{abstract}
+At a cut in a sorting network, order all possible binary words
+coordinatewise. Two comparable words with no word strictly between
+them can differ in many positions. We determine the largest
+possible difference on $n$ wires with $h$ layers remaining.
+For $n\ge6$ and $h\ge2$ it is $\min(n-4,2^h-2)$, with a loss
+of one when $n=2^h+1$. The exception follows from the parity
+of an intersection of two sets of wires. We also determine the
+number of signals that must be checked together to decide extension
+to a monotone map preserving weight. On eighteen wires a difference
+of fourteen forces two particular contacts between a pair of inputs
+and the other sixteen. Using a previous endpoint theorem we prove
+that the least total depth subject to this condition is eleven.
+We give an example with $83$ comparisons. The unrestricted
+minimum depth on eighteen wires remains ten or eleven.
+\end{abstract}
+\maketitle
+
+\section{How far apart can consecutive words be?}
+
+Consider all $2^{18}$ binary inputs to the network in
+Table~\ref{tab:witness}. After five layers there are just $346$
+different words. Look at the words having zeroes on wires $1,17$
+and ones on wires $2,18$. There are exactly two. On the other
+fourteen wires, one word consists of zeroes and the other of ones
+(Figure~\ref{fig:large}). No word lies strictly between them in
+coordinatewise order, even though all intermediate weights occur.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=5.95mm,y=-1mm,font=\footnotesize]
+\foreach \j in {1,...,18}{
+ \node[ink,font=\scriptsize] at (\j,0) {\j};
+ \ifnum\j<3
+   \ifnum\j=1 \def\val{0}\else\def\val{1}\fi
+   \foreach \y in {7,14}\node[slot,minimum width=5.45mm] at (\j,\y) {$\val$};
+ \else
+   \ifnum\j>16
+     \ifnum\j=17 \def\val{0}\else\def\val{1}\fi
+     \foreach \y in {7,14}\node[slot,minimum width=5.45mm] at (\j,\y) {$\val$};
+   \else
+     \node[slot,minimum width=5.45mm,fill=pale,text=jade] at (\j,7) {$0$};
+     \node[slot,minimum width=5.45mm,fill=jade,text=white] at (\j,14) {$1$};
+   \fi
+ \fi
+}
+\node at (0,7) {$x$};
+\node at (0,14) {$y$};
+\draw[jade,line width=.75pt] (2.55,19)--(2.55,21)--(16.45,21)--(16.45,19);
+\node[text=jade] at (9.5,25) {fourteen changing positions};
+\end{tikzpicture}
+\caption{An inclusion cover at the fifth cut. Wires run from
+left to right. Fixing the four grey positions leaves exactly
+the two displayed words.}\label{fig:large}
+\end{figure}
+
+A layer on $n$ ordered wires is a matching, possibly empty.
+For $i<j$ a comparison $(i,j)$ puts the smaller value on wire
+$i$ and the larger on wire $j$. Idle wires retain their values. A network is a fixed sequence of layers.
+Its depth counts layers and its size counts comparisons.
+Sorting means nondecreasing output on the original wires.
+
+We use the zero-one principle. Thresholding the keys at any
+fixed value commutes with minimum and maximum. If two output
+values are inverted, putting a threshold between them gives a
+binary input with an inverted output. Thus it suffices to check
+every binary input.
+
+Write $[n]=\{1,\ldots,n\}$. Identify a binary word with the
+set of its one positions. Its weight is its cardinality.
+A prefix $P$ of a network gives the \emph{cut image}
+\[
+                  X=\{P(A): A\subseteq[n]\}.
+\]
+A pair $x\subsetneq y$ of words in $X$ is a \emph{cover}
+if no $z\in X$ satisfies $x\subsetneq z\subsetneq y$.
+Its \emph{gap} is $|y|-|x|$. The order is by inclusion even
+when a word is written as a string of bits.
+
+For $n\ge2$ and $h\ge0$ let $G(n,h)$ be the largest gap in
+any such image admitting a sorting completion in $h$ layers.
+We place no bound on the depth of $P$. Idle layers permit a
+shorter completion.
+
+\begin{theorem}\label{thm:gap}
+For $n\le5$ or $h\le1$ we have $G(n,h)=1$. Otherwise
+\[
+ G(n,h)=
+ \begin{cases}
+ n-5,& n=2^h+1,\\
+ \min\{n-4,2^h-2\},&\text{otherwise}.
+ \end{cases}
+\]
+\end{theorem}
+
+With three layers remaining the values for eight, nine and
+ten wires are $4,4,6$. The middle case is
+the first exception. Table~\ref{tab:values} shows the same
+effect at seventeen. In particular, a gap of fourteen with
+four layers left is possible on eighteen wires. Achieving
+it that late puts conditions on how much work the prefix
+must already have done.
+
+\begin{table}[ht]
+\caption{Largest gap for a given number of remaining layers.
+The exceptional entries are in bold.}\label{tab:values}
+\centering
+\begin{tabular}{c*{9}{r}}
+\toprule
+ &\multicolumn{9}{c}{Number of wires $n$}\\
+\cmidrule(lr){2-10}
+$h$&6&7&8&9&10&14&16&17&18\\
+\midrule
+1&1&1&1&1&1&1&1&1&1\\
+2&2&2&2&2&2&2&2&2&2\\
+3&2&3&4&\textbf{4}&6&6&6&6&6\\
+4&2&3&4&5&6&10&12&\textbf{12}&14\\
+5&2&3&4&5&6&10&12&13&14\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}\label{thm:depth}
+Among sorting networks on eighteen wires with a cover of gap
+fourteen at some cut, the minimum total depth is eleven.
+There is an attaining network of size $83$ with the cover
+after layer five.
+\end{theorem}
+
+Theorem~\ref{thm:gap} has a proof independent of computation.
+For Theorem~\ref{thm:depth} we identify the two extreme paths
+of a particular first comparison. The lower bound then uses
+the earlier endpoint result \cite[Theorem~10.43]{prior}.
+The upper bound is a finite construction. We print every layer
+and give two ways to check it.
+
+\subsection{Context}
+The depth question for eighteen inputs asks whether all inputs
+can be sorted in ten layers. Ehlers and M\"uller proved that
+seventeen inputs require ten layers and gave a matching
+construction \cite[Theorems~1 and~2]{em}. A maximum at input
+$18$ stays on that wire. Erasing the wire and its comparisons
+therefore gives a seventeen-wire sorter of no greater depth.
+Al-Haj Baddar and Batcher gave an eleven-layer sorter on
+eighteen wires \cite{bb}. Consequently
+\begin{equation}\label{eq:bounds}
+                         10\le D(18)\le11 .
+\end{equation}
+Dobbelaere's table \cite{table} lists $78$ comparisons in
+eleven layers and $77$ in twelve. The smaller size does not
+improve the depth. We use no bound on size beyond the matching
+condition. The record \cite{record} distinguishes literature
+bounds from its independently checked certificates.
+
+A usual cut test asks which inputs a proposed ending sorts.
+For example, the depth proofs in \cite{bcz,em} exploit
+inclusion between entire images after relabeling.
+Here we study the inclusion order \emph{inside} one image.
+The basic obstruction is that a cover of large gap forces two
+signals to admit many possible ranks at once. The equality
+case has considerably more structure. It contains the task
+of inserting two keys, in a specified order with two exceptional
+states, into a chain. Its construction uses a division into
+odd and even positions related to Batcher's merger \cite{batcher}.
+We give all the needed comparisons explicitly or recursively.
+
+\section{Two signals with a common range of ranks}\label{sec:rank}
+
+A comparison preserves the number of ones and is monotone
+in each bit. So $P$ preserves both weight and inclusion.
+It also fixes every sorted word. Comparable inputs differing
+in one bit map to comparable outputs differing in one bit.
+In particular every cut word lies on an increasing chain of
+cut words meeting every weight. One obtains the chain by
+choosing an input for that word and adding or removing ones
+one at a time. The chain need not pass through a specified
+second word of the image.
+
+Call the bit on a specified wire at a fixed cut a \emph{signal}.
+As a Boolean function $f$ of the original inputs it is monotone.
+Use the following two counts.
+\[
+ a(f)=\min\{|A|:f(A)=1\},\qquad
+ b(f)=1+\max\{|A|:f(A)=0\}.
+\]
+The integer interval $\ranked(f)=[a(f),b(f)]$ uses ranks
+counted from the largest key. In particular, introducing
+the $r$th one changes the sorted word at wire $n-r+1$.
+
+\begin{lemma}\label{lem:rank}
+For every $r\in\ranked(f)$ there are nested inputs of weights
+$r-1,r$ on which $f$ changes. There is no such pair for
+$r\notin\ranked(f)$. If $h$ layers finish the sorting,
+then $|\ranked(f)|\le 2^h$.
+\end{lemma}
+\begin{proof}
+For $r$ in the interval, $f$ gives one on some input of
+weight $r$ and zero on some input of weight $r-1$, by
+monotone extension. The incidence graph on these two levels
+of the full input cube is connected. Indeed, one can exchange
+one member of an $r$-set at a time, passing through the
+common $(r-1)$-set. Every smaller set in the graph has an
+upper neighbour. A change occurs on some edge, necessarily
+upwards. The converse follows from the two counts.
+
+On the two inputs, the change at the cut is confined to the
+specified wire. A comparison sends this single change to one
+of its outputs. Thus the wire must have a path to position
+$n-r+1$ for every such $r$. Each layer can at most double
+the number of reachable positions.
+\end{proof}
+
+We write $A+e$ for adjoining $e$ and $A-e$ for removing it.
+For a cover $x\subsetneq y$ of gap $d\ge2$, choose preimages
+$A,B$ respectively with $|A\cap B|$ largest. Put
+\[
+                         q=|A\setminus B|.
+\]
+
+\begin{lemma}\label{lem:pre}
+We have $q\ge2$ and $d+2q\le n$.
+For each $e\in B\setminus A$ there are positions
+$i\in x$, $j\notin y$ with
+\[
+               P(A+e)=x+j,\qquad P(B-e)=y-i .
+\]
+Both signals at $i,j$ have rank intervals containing
+$[|x|,|y|+1]$.
+\end{lemma}
+\begin{proof}
+If $q=0$ a chain from $A$ to $B$ supplies an intermediate
+word. If $q=1$, let $r$ be the unique member of $A\setminus B$
+and take $e\in B\setminus A$. Then $A-r+e\subseteq B$, and
+$P(A-r+e)$ has weight $|x|$. It differs from $x$ by the
+choice of preimages. Consequently $P(A+e)$ contains $x$ and
+another $|x|$-set contained in $y$. Its one extra member must
+be in $y$, which contradicts the cover. Thus $q\ge2$. Counting
+the two parts of the symmetric difference gives $d+2q\le n$.
+
+By monotonicity and weight, $P(A+e)$ adds one position to
+$x$, and $P(B-e)$ drops one from $y$. The cover forces the
+added position to lie outside $y$ and the dropped position
+to be in $x$. For any $r\in A\setminus B$, maximal overlap
+gives
+\[
+            P(A-r+e)\ne x,\qquad P(B-e+r)\ne y.
+\]
+The first is a subset of $x+j$ of weight $|x|$, so it
+contains $j$. The second contains $y-i$ and has weight $|y|$,
+so it omits $i$. At weight $|x|$ each of $i,j$ can thus be
+one, and at weight $|y|$ each can be zero. This proves the
+interval assertion.
+\end{proof}
+
+\begin{corollary}\label{cor:basic}
+Every cover of gap $d\ge2$ with $h$ layers left satisfies
+\[
+                    d\le n-4,\qquad d\le 2^h-2.
+\]
+\end{corollary}
+\begin{proof}
+Use Lemma~\ref{lem:pre} and apply Lemma~\ref{lem:rank} to
+either of the two positions. The common interval has $d+2$
+members.
+\end{proof}
+
+For the first bound we used only order and weight preservation.
+For the second we also used the restriction on the number of
+positions a single change can reach.
+
+\section{What equality forces}\label{sec:pattern}
+
+Suppose $d=n-4\ge2$, and put $m=n-2$. The next argument
+separates a pair of original inputs from the other $m$. It
+also identifies two particular \emph{output} sites of $P$.
+We will distinguish the input pair from the two output sites.
+
+\begin{lemma}\label{lem:extreme}
+The two endpoints have weights $2$ and $n-2$. They have
+unique preimages, complementary sets $A,B$ with $|A|=2$.
+The cut already contains the global minimum and maximum
+on wires $1,n$. There are two further sites $s,t$ such that
+\[
+              x=\{s,n\},\qquad y=[n]\setminus\{1,t\}.
+\]
+Write $u_L,u_H$ for the smaller and larger inputs on $A$,
+and $v_L,v_H$ for the minimum and maximum on $B$. At these
+two sites the values are
+\begin{equation}\label{eq:st}
+             s=\max(u_L,v_L),\qquad t=\min(u_H,v_H).
+\end{equation}
+Here the same letters denote sites and their values.
+\end{lemma}
+\begin{proof}
+Both inequalities $2\le q\le(n-d)/2$ are equalities.
+The symmetric difference already has $n$ members, so even
+the maximum possible intersection is empty. Holding either
+preimage fixed now forces the other to be its complement.
+
+Every singleton image lies in $x$. For a member of $A$
+this follows by inclusion. For $e\in B$, it lies in both
+$P(A+e)$ and $y$, hence in $x$ by Lemma~\ref{lem:pre}.
+If two different singleton images occurred, one could
+choose a mixed pair $a\in A,e\in B$ with distinct images.
+Its image would be $x$, violating uniqueness. Thus all
+nonzero inputs put a one on the same site. This is wire
+$n$ by the sorted input of weight one.
+
+Reverse the wires and complement the bits. This takes
+an ascending network to another ascending network and
+reverses the inclusion order. The same argument proves
+that wire $1$ holds the global minimum. This gives the
+locations of $s$ and $t$.
+
+For $e\in B$ the extra member of $P(A+e)$ can only be
+$t$, since the global minimum is zero. Thus $P(\{a,e\})$
+for $a\in A$ is a two-element subset of $\{s,t,n\}$
+containing $n$. It cannot be $x$, so it equals $\{t,n\}$.
+It follows that $t$ is one precisely on sets meeting both
+$A$ and $B$. Indeed, subsets of $A$ or of $B$ cannot
+turn it on. The dual argument gives the assertion about $s$.
+These binary identities also hold for general keys by
+thresholding.
+\end{proof}
+
+The remaining $d=m-2$ sites will be called $C$. For
+$Z\subseteq B$, let $C(Z)$ be their word when just $Z$
+is set to one. Their word is unchanged by the choice of
+bits on $A$. In fact, for nonempty proper $Z$, adding
+one and then both members of $A$ changes $\st$ from
+$\word{00}$ to $\word{01}$ to $\word{11}$. The two global
+extremes are constant. Monotonicity and weight leave no change
+on $C$. For $Z=\varnothing$ all those bits
+are zero even on $A$. For $Z=B$ they are one even without $A$.
+
+\begin{corollary}\label{cor:chain}
+After discarding the two global extremes, the image contains
+the following family on $m$ sites. There is a chain of words
+$C_k$, with $k$ zeroes for $0\le k\le d$, on which all
+three pairs
+\[
+                  \st=\word{00},\word{01},\word{11}
+\]
+occur. The additional pair $\word{10}$ occurs at $C_0$
+and $C_d$. No other word of the full image with $\st=\word{10}$
+is possible.
+\end{corollary}
+\begin{proof}
+Start with ones on $B$ and change them to zero one at
+a time, in any order. With $k+1$ zeroes on $B$, the
+word on $C$ has $k$ zeroes, for $0\le k\le d$. This
+gives the chain and the three pairs. Formula~\eqref{eq:st}
+allows $\word{10}$ only when all inputs in one group are
+zero and all in the other are one.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1mm,y=1mm,font=\small]
+\foreach \x/\k in {17/0,34/1,51/2,68/3,85/4,102/5}{
+ \node[ink] at (\x,29) {$C_{\k}$};
+ \foreach \y in {5,12,19}\fill[jade] (\x,\y) circle (1.25);
+ \draw[slate!40] (\x,5)--(\x,19);
+}
+\foreach \y/\pair in {5/00,12/01,19/11}{
+ \node[ink] at (5,\y) {$\word{\pair}$};
+ \draw[slate!40] (17,\y)--(102,\y);
+ \foreach \x in {17,34,51,68,85,102}\fill[jade] (\x,\y) circle (1.25);
+}
+\node[text=rust] at (5,40) {$\word{10}$};
+\draw[rust,line width=.85pt] (17,40)--(102,40);
+\foreach \x/\lab in {17/y,102/x}{
+ \fill[rust] (\x,40) circle (1.6);
+ \node[above,text=rust] at (\x,41) {$\lab$};
+}
+\node[fill=white,text=rust] at (59.5,40) {a single cover};
+\node[ink] at (5,29) {$\st$};
+\draw[slate,->] (17,-1)--(102,-1);
+\node[ink,below] at (59.5,-2) {more zeroes on $C$};
+\end{tikzpicture}
+\caption{The forced words for $m=7$. Each dot denotes one
+word. The exceptional row has just its two endpoints.
+The drawing shows selected relations only.}\label{fig:chain}
+\end{figure}
+
+\subsection{A smaller copy inside a larger image}
+The equality case is useful even when $n$ is larger than
+$d+4$. A restriction of the original inputs can produce
+that case exactly.
+
+\begin{proposition}\label{prop:pin}
+For a cover with $q=2$ in Lemma~\ref{lem:pre}, one can
+retain $d+4$ inputs and obtain a sorter on them with
+the same numbers of layers before and after the cut.
+Its cut has a cover of gap $d$.
+\end{proposition}
+\begin{proof}
+Fix $A\cap B$ to one and everything outside $A\cup B$ to
+zero. At every comparison a fixed zero can be routed to
+the smaller output and a fixed one to the larger. A
+comparison with just one unfixed value then just routes it.
+Comparisons of two fixed values route the constants in order.
+Delete the constant paths. On the cut, the positions fixed
+to one are $P(A\cap B)$ and those fixed to zero are the
+complement of $P(A\cup B)$, by monotonicity and weight.
+The two words project to comparable words with unchanged
+difference. Any intermediate word would lift to an intermediate
+word before projection.
+
+For clarity about wire order, number the surviving inputs
+and carry their labels along the routes. If a surviving gate
+would send the smaller key to the larger label, interchange
+the two outgoing labels and keep carrying their new locations.
+The resulting gates are ascending in label order.
+On distinct sorted inputs in that order no gate exchanges
+keys. The surviving outputs were already sorted in their
+original physical order, so their final labels must read
+$1,\ldots,d+4$ in that order. The relabeling at the cut
+is just a permutation, which preserves the cover. Empty
+layers can be retained.
+\end{proof}
+
+\section{The exceptional width}\label{sec:odd}
+
+We switch to counting \emph{zeroes}. In this section rank
+$r$ means the $r$th position in increasing key order, so
+the change from $r-1$ to $r$ zeroes must reach output $r$.
+The global extremes in Lemma~\ref{lem:extreme} occupy wires
+$1,n$, so comparisons using them do nothing. For the forced
+family we use words with bits zero and one there, respectively.
+Discard the two sites and number the remaining outputs from
+$1$ to $m$.
+
+On the domain in Corollary~\ref{cor:chain}, each of $s,t$
+can be the sole changing bit into \emph{every} rank.
+The following table records actual pairs of cut words.
+The arrow changes the indicated bit from one to zero.
+\[
+\begin{array}{cccl}
+\toprule
+\text{site}&r&\text{word on }C&\text{change in }\st\\
+\midrule
+s&1,\ldots,m-1&C_{r-1}&\word{11}\to\word{01}\\
+s&m&C_d&\word{10}\to\word{00}\\
+t&1&C_0&\word{11}\to\word{10}\\
+t&2,\ldots,m&C_{r-2}&\word{01}\to\word{00}\\
+\bottomrule
+\end{array}
+\]
+
+\begin{lemma}\label{lem:parity}
+For $h\ge3$ the family of Corollary~\ref{cor:chain}
+on $m=2^h-1$ sites cannot be sorted in $h$ layers.
+\end{lemma}
+\begin{proof}
+For one of $s,t$ mark its reachable sites just before
+the final matching. At a comparison either incoming site
+can reach both outgoing sites, whether or not an exchange
+occurs. An idle site has just one successor. Let $S$ and
+$T$ be the resulting marked sets for $s$ and $t$.
+
+Divide the final matching into blocks, each a pair or an
+idle site. Each of $S,T$ must meet every block by the
+table of changes. Each has size at most $2^{h-1}$. There
+are at least $\cl{m/2}=2^{h-1}$ blocks. Thus there is
+exactly one idle, and each marked set has exactly one site
+per block. Both have doubled at every preceding step.
+In particular each is a union of whole pairs in the
+penultimate layer, and
+\begin{equation}\label{eq:even}
+                         |S\cap T|\text{ is even}.
+\end{equation}
+
+Suppose a final pair with positions $r<r'$ has the same
+marked site for both sets. Let $f$ be the value there
+just before the final matching, as a function of the cut
+word. The change at $s$ into rank $r$ has to go through
+this site, since it is the only reachable one in that block.
+Hence
+\[
+                 f(C_{r-1},\word{01})=0 .
+\]
+The change at $t$ into rank $r'$ must also go through it,
+so
+\[
+                 f(C_{r'-2},\word{01})=1 .
+\]
+But $r-1\le r'-2$, and the chain adds zeroes. The second
+input is coordinatewise at most the first. This contradicts
+monotonicity. No final pair contributes to $S\cap T$.
+The idle contributes one, contrary to~\eqref{eq:even}.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1mm,y=1mm,font=\footnotesize]
+\foreach \x in {2,30,58}{
+ \fill[ice,rounded corners=1mm] (\x,0) rectangle ++(24,28);
+ \draw[slate!75] (\x+5,8)--(\x+19,8) (\x+5,20)--(\x+19,20);
+ \draw[slate,line width=1pt] (\x+16,8)--(\x+16,20);
+ \foreach \y in {8,20}\fill[slate] (\x+16,\y) circle (.9);
+ \fill[jade] (\x+7,20) circle (2.05);
+ \fill[rust] (\x+5.2,6.2) rectangle ++(3.6,3.6);
+}
+\fill[sand,rounded corners=1mm] (86,0) rectangle (110,28);
+\draw[slate!75] (91,14)--(105,14);
+\fill[rust] (94.5,10.5) rectangle (101.5,17.5);
+\fill[white] (98,14) circle (2.5);
+\fill[jade] (98,14) circle (1.9);
+\node[ink] at (42,33) {three final pairs};
+\node[ink] at (98,33) {one idle};
+\fill[jade] (7,-7) circle (1.5);
+\node[anchor=west] at (10,-7) {reachable from $s$};
+\fill[rust] (59,-8.5) rectangle ++(3,3);
+\node[anchor=west] at (64,-7) {reachable from $t$};
+\end{tikzpicture}
+\caption{With seven sites and three layers, each source needs
+four sites before the last layer. The marks on a pair must
+be separate, in either order. Only the idle can be common.
+A single common site cannot be a union of pairs.}\label{fig:parity}
+\end{figure}
+
+For $n=2^h+1$ the bound $n-4$ in Corollary~\ref{cor:basic}
+would give $m=2^h-1$. Lemma~\ref{lem:parity} lowers the
+bound by one. More generally, Proposition~\ref{prop:pin}
+excludes a gap of $2^h-3$ with $q=2$ at \emph{any} width
+when there are just $h\ge3$ layers left.
+
+\subsection{The neighbours of the two special sites}
+
+The same changes constrain the first comparison after the cut.
+Write $p$ for the number of layers before it. When $q=2$,
+pass to the restriction in Proposition~\ref{prop:pin}. In
+the next theorem the names $A,B$ refer to the two surviving
+groups, originally $A\setminus B$ and $B\setminus A$. In
+particular, the ranks on $B$ concern its $m$ free inputs.
+
+\begin{theorem}\label{thm:pivots}
+Suppose $q=2$, put $m=d+2$ and $K=2^{h-1}$, and assume
+$K+2\le m\le 2K$. On the restriction of
+Proposition~\ref{prop:pin}, each of $s,t$ must meet a
+different member of $C$ in the first layer after the cut.
+Among the $m$ keys of $B$, their respective partners have
+increasing ranks in
+\[
+                  [m-K+1,K+1],\qquad [m-K,K].
+\]
+In particular,
+\begin{equation}\label{eq:price}
+           p\ \ge\ \cl{\log_2(m-K)}+\cl{\log_2(m-K+1)}.
+\end{equation}
+If $m=2^h$, the prefix must give the two middle ranks
+of $B$ on fixed wires and $p\ge 2h-1$.
+\end{theorem}
+\begin{proof}
+An idle site can reach only $K$ outputs in the remaining
+layers. If $s,t$ meet, the first $m-1$ changes at $s$ in
+the table all go to the smaller output of that gate, also
+impossible. The two partners are therefore distinct sites of $C$.
+
+Choose any order in which to turn the keys of $B$ to zero.
+Along the resulting chain, the partner of $s$ changes from
+one to zero at some step $C_{j-1}\to C_j$. Thus exactly
+the first $j$ changes at $s$ have a partner bit one and go
+to the smaller output. The other $m-j$ go to the larger
+output, including the last exceptional change. Each group
+has size at most $K$. The partner changes with the $(j+1)$st
+zero on $B$, so its rank there is $j+1$. This gives the
+first interval. For the partner of $t$, if its step is
+$C_{i-1}\to C_i$, the smaller output takes $i+1$ changes,
+including the first exceptional one. Its rank on $B$ is $i+1$.
+This proves the second interval. Every strict ordering of
+the keys of $B$ gives such a chain by thresholding. The
+signals on $C$ are independent of the two bits on $A$.
+
+For a Boolean signal let $\alpha,\beta$ be its least zero
+and one forcing set sizes. Thus fixing $\alpha$ original
+inputs to zero suffices to force zero, and likewise for
+ones. At depth $p$,
+\[
+                \cl{\log_2\alpha}+\cl{\log_2\beta}\le p .
+\]
+Both terms vanish at an input. At a minimum gate the zero
+cost is the smaller input zero cost. The one cost is at
+most the sum of the two input one costs, by taking the
+union of forcing sets. Choose a parent with the larger
+one cost. Relative to that parent the first term cannot
+increase and the second increases by at most one. The
+maximum gate is dual and an idle leaves both costs unchanged.
+
+A value always between ranks $l,u$ of $m$ inputs needs at
+least $l$ zeroes to force zero and at least $m+1-u$ ones
+to force one. Indeed, use the opposite bit on all unfixed
+inputs. This applies to the two partners since their values
+are independent of $A$. The first interval gives lower
+bounds $m-K+1,m-K$ on the two costs, proving~\eqref{eq:price}.
+The other interval reverses the bounds. At $m=2K$ both
+intervals become singletons and the two ceilings sum to
+$2h-1$.
+\end{proof}
+
+For instance, if a gap of fourteen occurs on eighteen wires
+with exactly four layers left, the prefix has at least seven
+layers. This follows just from the two middle ranks on
+sixteen keys.
+
+\section{Attaining the bound}\label{sec:construction}
+
+We first construct a network on $N=m+2$ wires, with
+$d=m-2\ge2$. Its prefix will realize the pattern of
+Corollary~\ref{cor:chain} with $C$ itself sorted. We will
+finish in $h$ layers whenever
+\begin{equation}\label{eq:attain}
+ \begin{cases}
+   m\le 2^h,&m\text{ even},\\
+   m\le 2^h-3,&m\text{ odd}.
+ \end{cases}
+\end{equation}
+
+\subsection{Producing the cover}
+Sort the keys on wires $1,3,4,\ldots,N-2,N$ among themselves.
+Sort the remaining pair on wires $2,N-1$. Now compare
+\[
+                          (1,2),\quad (N-1,N)
+\]
+in one layer. The global minimum and maximum are in place.
+The interior in wire order is
+\[
+                       s,\ c_1,\ldots,c_d,\ t ,
+\]
+where $s,t$ satisfy~\eqref{eq:st} and $c_1\le\cdots\le c_d$.
+If $s=1,t=0$, one of the two groups consisted entirely
+of ones and the other entirely of zeroes. These two inputs
+give the two cut words
+\[
+                       x=\{2,N\},\qquad
+                       y=[N]\setminus\{1,N-1\}.
+\]
+Any word between them has the same values of $s,t$. Thus
+they form a cover of gap $d$.
+
+\subsection{Two parallel insertions}
+We need to insert an extra key at one end of an ordered list.
+Positions in such a list need not be consecutive wires.
+
+\begin{lemma}\label{lem:insert}
+With $L$ positions in all, insertion can be done in $b$
+layers for $L\le2^b$. If $b\ge1$ and $L\le2^b-1$, the
+last position can be free of comparisons in layer $b$ and
+already hold the maximum.
+\end{lemma}
+\begin{proof}
+Use an ordered full binary tree with $L$ leaves and height
+at most $b$. At an internal node with $p$ leaves on the
+left, compare the extra key with the $p$th of the sorted
+keys. The first $p$ positions now contain the smaller
+output together with the first $p-1$ sorted keys. The other
+positions contain the larger output and the remaining
+sorted keys. Every value in the first group is at most
+every value in the second. In each group the extra value
+is again at an end, whichever end was used originally.
+Continue in the two groups in parallel. The depth of each
+leaf gives the number of layers used on its path.
+
+A perfect tree of height $b$ can be reduced to any desired
+positive leaf count by replacing two sibling leaves with
+their parent. For the second assertion make the first
+replacement on the rightmost two leaves. The rightmost
+leaf then has depth at most $b-1$, a property preserved
+by further replacements.
+\end{proof}
+
+Form the following lists, both in physical order.
+\[
+ \begin{aligned}
+ E&=(s,c_2,c_4,\ldots),\\
+ O&=(c_1,c_3,\ldots,t).
+ \end{aligned}
+\]
+The order on the wires alternates between $E$ and $O$,
+starting with $E$, except for one extra $O$ position at
+the end when $d$ is odd. Use the following schedule.
+
+\begin{enumerate}
+\item In the first $h-1$ layers perform the two insertions
+in parallel. For odd $d$ use the early maximum option
+of Lemma~\ref{lem:insert} on both lists. This is possible
+by~\eqref{eq:attain}, since then the longer list has
+$(m+1)/2\le 2^{h-1}-1$ positions.
+\item For odd $d$, in layer $h-1$ compare the two maxima,
+placing the larger in the extra position of $O$.
+\item In layer $h$ compare $E_i$ with $O_i$ for each
+$i\le |E|$.
+\end{enumerate}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1mm,y=1mm,font=\small]
+\node[ink] at (9,32) {cut};
+\foreach \x/\v in {24/s,35/c_1,46/c_2,57/c_3,68/c_4,79/c_5,90/t}{
+ \node[slot] at (\x,32) {$\v$};
+}
+\foreach \x/\v in {24/s,46/c_2,68/c_4}{
+ \draw[jade,line width=.7pt] (\x,29)--(\x,22);
+ \node[slot,fill=pale,text=jade] at (\x,19) {$\v$};
+}
+\foreach \x/\v in {35/c_1,57/c_3,79/c_5,90/t}{
+ \draw[rust,line width=.7pt] (\x,29)--(\x,11);
+ \node[slot,fill=sand,text=rust] at (\x,8) {$\v$};
+}
+\node[text=jade] at (9,19) {$E$};
+\node[text=rust] at (9,8) {$O$};
+\foreach \x in {24,46,68}{
+ \draw[jade,line width=.75pt] (\x,-4)--(\x,-10);
+ \draw[rust,line width=.75pt] (\x+11,-4)--(\x+11,-10);
+ \draw[slate,line width=.8pt] (\x,-7)--(\x+11,-7);
+ \fill[slate] (\x,-7) circle (1.05) (\x+11,-7) circle (1.05);
+}
+\draw[rust,line width=.75pt] (90,-4)--(90,-10);
+\node[anchor=west,text=rust,font=\footnotesize] at (93,-7) {extra};
+\node[ink,font=\footnotesize] at (57,-.5) {after insertion and the comparison of maxima};
+\node[ink,font=\footnotesize] at (9,-7) {last};
+\end{tikzpicture}
+\caption{The seven interior sites for $d=5$. Insert $s$
+and $t$ into the two lists in parallel. The comparison of
+the maxima precedes the three horizontal pairs.}
+\label{fig:lanes}
+\end{figure}
+
+\begin{lemma}\label{lem:merge}
+The schedule sorts the interior.
+\end{lemma}
+\begin{proof}
+Suppose that the sorted list $C$ has $k$ zeroes. Immediately
+after insertion let $o,e$ be the counts of zeroes on $O,E$.
+Then
+\[
+ o-e=\cl{k/2}-\fl{k/2}
+                     +\mathbf1_{\{t=0\}}-\mathbf1_{\{s=0\}} .
+\]
+For $s\le t$ this difference belongs to $\{-1,0,1\}$.
+For $\st=\word{10}$ we have $k=0$ or $k=d$. The only
+additional possibility is a difference of two at $k=d$
+odd. In that case $O$ is all zero and $E$ has just one
+one, in its last position.
+
+For odd $d$ the comparison of maxima exchanges exactly
+in this additional case. Indeed an exchange requires
+$O$ to be all zero and $E$ to contain a one, so the
+difference must be at least two. It makes $E$ all zero
+and puts a one at the end of $O$. Now the counts agree,
+and both lists remain sorted. In all cases the counts
+are within one. The aligned pairs therefore consist of an
+initial run of $\word{00}$, at most one mixed pair, then
+$\word{11}$ pairs. A zero in the unpaired position is
+possible only when everything else is zero. Comparing
+the aligned pairs finishes the job.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:gap}]
+The sorted chain gives gap one for every $n,h$. This and
+Corollary~\ref{cor:basic} settle $n\le5$ or $h\le1$.
+In the remaining range choose the largest $m\le n-2$
+satisfying~\eqref{eq:attain}. It is $\min(n-2,2^h)$ unless
+$n=2^h+1$, in which case it is $2^h-2$. By the construction
+and Lemma~\ref{lem:merge} we obtain the required gap $m-2$
+on $N=m+2$ wires.
+
+If $N<n$, first put the $n-N$ largest keys in their final
+positions. For $j=n,n-1,\ldots,N+1$, use the comparisons
+$(i,j)$ for $1\le i<j$ one at a time. The first $N$
+wires now feed the construction. Putting ones on all the
+added inputs preserves every input of that construction.
+Any intermediate word between the two extended endpoints
+would have the same added ones and would restrict to an
+intermediate word on the first $N$ sites. Thus the cover
+survives. The upper bounds are Corollary~\ref{cor:basic}
+and Lemma~\ref{lem:parity}.
+\end{proof}
+
+\section{How many signals must be checked together?}\label{sec:arity}
+
+Suppose we are given proposed Boolean values on a few wires
+as functions of a word at a cut. Can they occur together?
+A necessary test is to demand a monotone, weight-preserving
+map to all $n$ wires that gives these values. Here is its
+exact strength.
+
+Let $X$ be a cut image. For $J\subseteq[n]$ let
+$f_j:X\to\bits$, $j\in J$, be monotone. Require $f_j$
+on each sorted word to equal that word's $j$th bit. An
+\emph{extension} assigns the remaining coordinates so the
+full map is monotone, preserves weight and fixes all
+sorted words. It need not be a comparator network.
+
+\begin{proposition}\label{prop:capacity}
+An extension exists exactly when for every cover $x\subsetneq y$
+of $X$,
+\begin{equation}\label{eq:cap}
+               \sum_{j\in J}(f_j(y)-f_j(x))\le |y|-|x|.
+\end{equation}
+\end{proposition}
+\begin{proof}
+In a full extension exactly $|y|-|x|$ signals rise, proving
+necessity. Conversely, the remaining number of ones
+\[
+                      R(x)=|x|-\sum_{j\in J}f_j(x)
+\]
+is nondecreasing along covers by~\eqref{eq:cap}. It is then
+nondecreasing on every comparable pair, since the poset
+is finite. On the two constant words it has values $0$
+and $n-|J|$. Place $R(x)$ ones in the highest-numbered
+unassigned positions. This preserves order and weight and
+also gives the right bits on every sorted word.
+\end{proof}
+
+\begin{theorem}\label{thm:arity}
+For $n\ge2$ and $h\ge1$ consider all cut images on $n$
+wires admitting completion in $h$ layers. The least number
+$r$ such that extendibility of every sublist of at most $r$
+proposed signals implies extendibility of the whole list is
+\[
+                                  r=G(n,h)+1 .
+\]
+In the lower examples every proper sublist can even be
+realized on its prescribed wires by at most $h$ layers
+of comparisons.
+\end{theorem}
+\begin{proof}
+If a cover of gap $d$ violates~\eqref{eq:cap}, select any
+$d+1$ signals rising on it. By Theorem~\ref{thm:gap} this
+requires at most $G(n,h)+1$ sites.
+
+Let $d=G(n,h)\ge2$. Use the attaining example of
+Section~\ref{sec:construction}, with any necessary extra wires.
+Prescribe the $d$ signals $c_i$ on their own sites and on
+site $t$ prescribe
+\begin{equation}\label{eq:helper}
+                        t\vee(s\wedge c_i).
+\end{equation}
+This function is independent of the choice of $i$ on the
+cut image. For $s\le t$ it just gives $t$, and otherwise
+all $c_i$ agree. It is monotone and fixes the intended bit
+on sorted words. It rises across the cover, as do the $d$
+unchanged signals. Thus $d+1$ rises would be required.
+Omitting the last signal leaves the identity. Omitting
+$c_i$ instead, compare $s$ with $c_i$ and then $s$ with
+$t$. The first gate puts the minimum on $s$ and the second
+puts~\eqref{eq:helper} on $t$. All other prescribed sites
+are untouched.
+
+For $d=1$, extract the $n-2$ largest inputs as in the
+padding construction. One comparison of the first two
+sites suffices to finish. For a word $z$ prescribe $z_1$
+on wire one and $z_1\vee z_2$ on wire two. They are
+individually realizable, by doing nothing or by making
+the comparison. Both rise from $\word{00}$ to $\word{10}$
+on the first two sites with all others fixed to one. The
+two words form a cover of gap one.
+\end{proof}
+
+\begin{example}\label{ex:pair}
+Condition~\eqref{eq:cap} alone does not characterize
+realization by comparisons. On the full four-dimensional
+cube write the input in wire order as $(a,b,c,d)$.
+Prescribe on wires two and three the functions
+\[
+                 f=d\wedge(b\vee(a\wedge c)),\qquad
+                 g=c\vee(a\wedge(b\vee d)).
+\]
+They are individually realizable by the following respective
+sequences of single comparisons.
+\[
+               (1,3),(1,2),(2,4)
+       \qquad\text{and}\qquad
+               (2,4),(1,4),(1,3).
+\]
+They never rise together on a single input change.
+For changes of $a$ or $b$, a rise in $f$ needs, respectively,
+$c=1$ or $d=1$. When $a$ changes and $c=1$, $g$ is already
+one. When $b$ changes and $d=1$, $g$ is independent of $b$.
+For a change of $c$, a rise in $f$ needs $a=d=1$, forcing
+$g=1$. For a change of $d$, a rise in $g$ requires
+$a=1,b=c=0$, forcing $f=0$. This proves~\eqref{eq:cap}.
+
+A first comparison would make both functions invariant
+under the transposition of its two inputs. The minimal
+one-sets for $f$ are $\{b,d\}$ and $\{a,c,d\}$. The only
+transposition preserving them is $(a,c)$. For $g$ the sets are
+$\{c\},\{a,b\},\{a,d\}$, permitting only $(b,d)$.
+There is no common first comparison, and neither function
+is a projection. This proves the claimed distinction.
+\end{example}
+
+\section{The depth cost on eighteen wires}\label{sec:path}
+
+In this section $d=n-4\ge2$. We use the two inputs of
+$A$ and the other $m$ inputs of $B$ from
+Lemma~\ref{lem:extreme}. A \emph{contact} means a comparison
+between a designated path and a wire outside that path.
+The cover determines the number of contacts without
+prescribing a single comparison of the network.
+
+\begin{lemma}\label{lem:contacts}
+In a sorter exhibiting a gap of $n-4$, one can place the
+comparison of the two inputs of $A$ in the first layer.
+After that comparison follow the smaller output along
+smaller exits, and the larger output along larger exits.
+After removal of ineffective comparisons, each of these two
+paths has exactly one further comparison.
+\end{lemma}
+\begin{proof}
+Work first in the prefix producing the cover. Order disjoint
+gates of the same layer arbitrarily. Until an input from
+$A$ first meets a signal on $B$, the two groups are separate.
+Some such comparison must occur since the global extremes
+are already present at the cut. Suppose the two members
+of $A$ have not yet met.
+
+Let $f$ be the signal from $B$ at that first comparison.
+As a monotone function of $B$ it goes from zero to one
+between the two constant inputs. Take any $U\subset B$
+and $e\in B\setminus U$ on which
+\[
+                          f(U)=0,\qquad f(U+e)=1.
+\]
+Immediately before the comparison the two states of the
+$B$ group differ just at $f$. Give the meeting input from
+$A$ the value one with $U$ and zero with $U+e$. The
+comparison makes the whole states equal, for either fixed
+choice of the other $A$ input. In particular the two
+expressions~\eqref{eq:st} must agree in the two runs.
+
+\begin{center}
+\begin{tabular}{clll}
+\toprule
+Other input of $A$&Use&Equality forced&Consequence\\
+\midrule
+$1$&$s$&$1=\min(B\text{ on }U+e)$&$U+e=B$\\
+$0$&$t$&$\max(B\text{ on }U)=0$&$U=\varnothing$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $B$ on $U$ means that the positions in $U$ are exactly
+the ones among the $B$ inputs. Since $m>1$, the two consequences
+contradict each other. The pair $A$ has therefore already
+been compared internally.
+
+Repeated internal comparisons can be erased. Suppose the
+first meeting involves the lower member $u_L$. Apply the
+first row of the table, holding $u_H=1$. Every change of
+$f$ must occur on entering the all-one word. Hence $f=v_L$.
+The smaller output is the global minimum, so it must be on
+wire one by the sorted word with one zero. Every later
+comparison there is ineffective.
+
+To examine the higher member, fix one of the original $A$
+inputs to zero. This makes $u_L=0$ and leaves $u_H$ free.
+The first meeting just routes the old $B$ value past this
+zero. Until the higher member meets the other group, the
+remaining $m$ values are therefore a monotone, weight-preserving
+function of the $B$ inputs alone. There must be a meeting by
+the cut, since the maximum of the whole input is required.
+At the first such meeting the second row of the table shows
+that every change of the partner is on leaving the all-zero
+word. The partner under the restriction is $v_H$.
+
+Thus the larger exit gives the global maximum whenever
+$u_L=0$. It also gives the global maximum when $u_L=1$,
+since then $u_H=1$. This exit must be on wire $n$ and
+all subsequent gates there are ineffective. If the higher
+member met the other group first, use the reflected,
+complemented argument.
+
+After these erasures neither input of $A$ was used before
+their internal comparison, which can therefore be moved
+to the first layer. The two paths now have the asserted
+contact counts. The argument allows both contacts in the
+same layer.
+\end{proof}
+
+\begin{corollary}\label{cor:time}
+For any cover with $q=2$, producing it takes at least
+$1+\cl{\log_2(d+2)}$ layers. In particular a gap of
+fourteen in an eighteen-wire sorter of depth at most ten
+would have to occur exactly at the fifth cut.
+\end{corollary}
+\begin{proof}
+Use Proposition~\ref{prop:pin}. Before the first contact
+in Lemma~\ref{lem:contacts} there is already a minimum or
+maximum of the $d+2$ inputs of $B$. After $j$ layers a wire
+can depend on at most $2^j$ inputs. This proves the time
+bound. For $d=14$ the cut is therefore at time five or
+later. It needs at least four further layers by
+Corollary~\ref{cor:basic}, and time six with four remaining
+layers is excluded by Theorem~\ref{thm:pivots}.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1mm,y=1mm,font=\footnotesize,ink]
+\foreach \y in {8,39}\draw[thinwire] (1,\y)--(111,\y);
+\foreach \y in {16,31}\draw[thinwire] (39,\y)--(111,\y);
+\draw[slate,line width=.9pt] (12,8)--(12,39);
+\foreach \y in {8,39}\fill[slate] (12,\y) circle (1.1);
+\foreach \x/\u/\v in {55/31/39,79/8/16}{
+ \draw[jade,line width=1pt] (\x,\u)--(\x,\v);
+ \foreach \y in {\u,\v}\fill[jade] (\x,\y) circle (1.2);
+}
+\node at (26,43) {$u_L$};
+\node at (26,4) {$u_H$};
+\node[fill=ice,rounded corners=1mm,align=center,minimum height=20mm,
+ minimum width=19mm] at (31,23.5) {$m$ old\\inputs};
+\node at (47,27) {$v_L$};
+\node[anchor=west] at (44,20) {partner};
+\draw[rust,line width=1.05pt] (55,39)--(111,39) (79,8)--(111,8);
+\node[anchor=east,text=rust] at (111,43) {minimum};
+\node[anchor=east,text=rust] at (111,4) {maximum};
+\node[align=center] at (96,23.5) {interior\\signals};
+\node[anchor=west,font=\scriptsize] at (1,23.5) {$A$};
+\end{tikzpicture}
+\caption{The two paths when the smaller member meets the
+other group first. After the first contact the minimum wire
+is finished. Pinning $u_L$ low identifies the later partner
+as $v_H$ on that restriction. The drawing suppresses other
+interior comparisons.}\label{fig:paths}
+\end{figure}
+
+\subsection{Earlier input to the lower bound}
+We use the following special case of
+\cite[Theorems~4.1 and~10.43]{prior}. Consider two
+seventeen-wire sorters in ten layers, on $[1,17]$ and
+$[2,18]$ respectively. Suppose they have the same sequence
+of matchings on $[2,17]$, with a perfect first matching there.
+The two outside wires are idle initially. Whenever both have
+partners in one layer the partners are distinct. Under
+these hypotheses the two outside wires \emph{cannot both}
+have just one contact after the first layer. The proof of this
+earlier theorem depends on computations. We use it to
+exclude the remaining possibility at time five.
+
+\begin{proof}[Proof of the lower bound in Theorem~\ref{thm:depth}]
+Pad a proposed sorter to ten layers if necessary.
+Apply Lemma~\ref{lem:contacts} and pair the remaining idle
+wires of the first layer. These new comparisons could
+equally well be applied before the sorter, since they are
+disjoint from the old first matching. Sorting is preserved.
+This modification may shrink the cut image. At this point
+we need only the two path counts, which are unchanged.
+
+Relabel the inputs so the marked pair uses $1,18$. Carry
+labels forward as in Proposition~\ref{prop:pin}, always
+putting the smaller label on the smaller exit of a gate.
+In particular $1$ follows the smaller path and $18$ the
+larger path. The ordered input in the new numbering shows
+that the final order of the labels is correct. Neither path
+meets the other after the marked comparison. Deleting a
+minimum on wire one and, separately, a maximum on wire
+eighteen gives exactly the two sorters just described.
+Each outside wire has one contact after layer one, a
+contradiction.
+\end{proof}
+
+The converse construction for compatible projections helps
+explain the test. Take their union and add the marked
+comparison in layer one. On every binary input this comparison
+leaves a zero at wire one or a one at wire eighteen.
+In the first case the remaining computation agrees with
+the projection deleting wire one, and in the second it
+agrees with the projection deleting wire eighteen. Both
+cases give sorted output. This reasoning requires common
+interior matchings and simultaneous disjointness. It does
+not require an exhaustive list of seventeen-wire sorters.
+
+\subsection{An eleven-layer construction}
+The first four layers in Table~\ref{tab:witness} use the
+sixteen interior positions as the vertices of a four-dimensional
+cube, comparing in one coordinate direction per layer. The
+outside pair is compared at the start. In layer five the
+two outside wires meet the two interior extremes. We searched
+over comparisons on the other sites of that layer and over
+the six subsequent layers, using the number of unsorted
+binary words as a score.
+
+\begin{table}[ht]
+\caption{An eighteen-wire sorter of depth eleven with a gap
+of fourteen. Each row is one matching. The line marks the cut.}
+\label{tab:witness}
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{r@{\quad}l}
+\toprule
+Layer&Comparisons\\
+\midrule
+1 & (1,18)\,(2,3)\,(4,7)\,(5,8)\,(6,10)\,(9,13)\,(11,14)\,(12,15)\,(16,17) \\
+2 & (2,4)\,(3,7)\,(5,9)\,(6,11)\,(8,13)\,(10,14)\,(12,16)\,(15,17) \\
+3 & (2,5)\,(3,8)\,(4,9)\,(6,12)\,(7,13)\,(10,15)\,(11,16)\,(14,17) \\
+4 & (2,6)\,(3,10)\,(4,11)\,(5,12)\,(7,14)\,(8,15)\,(9,16)\,(13,17) \\
+5 & (1,2)\,(7,9)\,(8,11)\,(10,12)\,(14,15)\,(17,18) \\
+\midrule
+6 & (2,12)\,(3,5)\,(4,6)\,(7,8)\,(9,11)\,(10,17)\,(13,15)\,(14,16) \\
+7 & (2,8)\,(3,4)\,(5,6)\,(10,13)\,(11,12)\,(14,17)\,(15,16) \\
+8 & (2,6)\,(4,5)\,(7,10)\,(8,11)\,(9,14)\,(12,15)\,(13,17) \\
+9 & (2,4)\,(5,7)\,(6,10)\,(8,9)\,(11,14)\,(12,13)\,(15,17) \\
+10 & (3,5)\,(4,7)\,(6,8)\,(9,10)\,(11,12)\,(13,14)\,(15,16) \\
+11 & (2,3)\,(4,5)\,(6,7)\,(8,9)\,(10,11)\,(12,13)\,(14,15)\,(16,17) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof of the upper bound in Theorem~\ref{thm:depth}]
+The pairs within each layer are disjoint and give
+$83$ comparisons in total. To check sorting, put
+$X_0=\bits^{18}$ and, for each row $L_i$ in the table,
+set $X_i=\{L_i(z):z\in X_{i-1}\}$. The sizes for
+$i=1,\ldots,11$ are
+\[
+ 19\,683,\ 3\,888,\ 1\,200,\ 504,\ 346,\ 180,\
+ 113,\ 63,\ 42,\ 27,\ 19 .
+\]
+All nineteen sorted words are fixed throughout, so the last
+set contains exactly the sorted words. At $i=5$ the inputs
+with one positions $\{1,18\}$ and $[2,17]$ give the words
+of Figure~\ref{fig:large}. Intersect $X_5$ with the condition
+\[
+                    z_1=z_{17}=0,\qquad z_2=z_{18}=1.
+\]
+The only results are $\{2,18\}$ and $[2,16]\cup\{18\}$.
+This proves the cover claim. The following section specifies
+the finite calculation completely.
+\end{proof}
+
+\section{Reproduction and limits}\label{sec:checks}
+
+The
+\href{https://github.com/nazeeh111/open-mathematics/blob/10f64531cd5b315da6487a08d0b07319abb3ec02/problems/42-ten-layers/gaps-replay.zip}{replay archive at revision \texttt{10f64531}}
+contains the networks, the checks and the reference data.
+Extract it and, from the directory containing \texttt{check.py},
+run
+\[
+                       \texttt{python3 -B gaps/replay.py}.
+\]
+Python 3.10 or newer suffices. A run without a progress
+file reads no saved results. The optional argument
+\texttt{--state progress.txt} records completed checks.
+Repeating the command with this option uses that trusted
+local file, checks program and data hashes and repeats
+the last completed check.
+
+\subsection{Independent tests of the construction}
+The file \texttt{gaps/gap18.txt} lists one-based pairs
+in the order of Table~\ref{tab:witness}. To check it alone,
+use \texttt{python3 -B check.py 18 11 gaps/gap18.txt}.
+This checks the indices and matching property, then uses
+one list of bits for each input and compares the output
+with the sorted input. The second implementation in
+\texttt{gaps/independent.py} computes the distinct images.
+In a separate calculation it uses a column of $2^{18}$ bits
+for each wire. Each gate acts on whole columns by conjunction
+and disjunction. An inversion on adjacent wires would give
+a set bit in the first column intersected with the complement
+of the second. It also checks the two specified preimages,
+the four fixed bits defining the interval and all
+$2^{17}$ inputs of each projection.
+
+The search that found this example is unnecessary for
+verification. Its initial result had $88$ gates, five
+of which never exchanged on any binary input. They were
+removed. The checks certify the printed network and use
+no claim that a particular search class is complete.
+
+\begin{table}[ht]
+\caption{Small controls and the eighteen-wire witness.
+The cut column counts completed layers.}
+\label{tab:controls}
+\centering
+\begin{tabular}{rrrrrr}
+\toprule
+Wires&Depth&Size&Cut&Gap&Inputs\\
+\midrule
+6&5&12&3&2&64\\
+10&8&32&4&6&1\,024\\
+18&11&83&5&14&262\,144\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Checks on the general arguments}
+For widths two through five the program starts from the
+full cube and closes the set of images under one comparison
+at a time. A comparison is itself a layer and a matching
+can be serialized, so this gives all images for unrestricted
+prefix depth. The counts are $2,7,44,581$. All covers in
+those images have gap one.
+
+The recursive construction is checked on $102$ whole
+networks, with $2\le n\le18$ and $0\le h\le5$. We also
+test all $105$ insertion schedules allowed by
+\eqref{eq:attain} for $2\le h\le6$ and $4\le m\le 2^h$,
+on a total of $7\,827$ words of the forced families.
+For Theorem~\ref{thm:arity}, $57$ lists obtained by one
+omission are each checked with the specified comparisons.
+None of these checks enumerates all ten-layer networks
+on eighteen wires.
+
+The short archive also checks reference sorters on seventeen
+and eighteen wires of depths ten and eleven respectively. It does not reproduce the
+earlier depth lower bounds. The programs and proof files for
+\cite{prior} are available in the
+\href{https://github.com/nazeeh111/open-mathematics/tree/9502d4630cff50fe6e379f4fda000a4e47df353a/problems/42-ten-layers}{earlier problem directory}.
+The command there is \texttt{python3 -B replay.py} with
+a C++17 compiler available. The lower bound for the restricted
+class in Theorem~\ref{thm:depth} uses the stated endpoint
+theorem. A ten-layer sorter avoiding gap fourteen is still
+possible as far as the results here are concerned.
+
+\section*{Acknowledgments}
+The reference networks are due to Bert Dobbelaere and the
+contributors credited in his tables. The eleven-layer
+upper bound and the seventeen-wire depth result are due
+to the authors credited in Section~1. The author used AI
+assistance for the proofs, the search, independent checks of
+the arguments and programs, and preparation of the manuscript.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{prior}
+N.~Abdul-Hadi, \emph{Two-layer filters and endpoint projections
+in the search for shallow sorting networks}, manuscript, 2026.
+\href{https://github.com/nazeeh111/open-mathematics/blob/9502d4630cff50fe6e379f4fda000a4e47df353a/problems/42-ten-layers/paper.pdf}{Text and references}.
+
+\bibitem{bb}
+S.~W. Al-Haj Baddar and K.~E. Batcher,
+\emph{An 11-step sorting network for 18 elements},
+Parallel Process. Lett. \textbf{19} (2009), 97--103.
+\href{https://doi.org/10.1142/S0129626409000092}{doi:10.1142/S0129626409000092}.
+
+\bibitem{batcher}
+K.~E. Batcher, \emph{Sorting networks and their applications},
+Proc. Spring Joint Computer Conference, AFIPS Conf. Proc.
+\textbf{32} (1968), 307--314.
+\href{https://doi.org/10.1145/1468075.1468121}{doi:10.1145/1468075.1468121}.
+
+\bibitem{bcz}
+D.~Bundala, M.~Codish, L.~Cruz-Filipe, P.~Schneider-Kamp and
+J.~Z\'avodn\'y, \emph{Optimal-depth sorting networks},
+\href{https://doi.org/10.1016/j.jcss.2016.09.004}{J. Comput.
+System Sci. \textbf{84} (2017), 185--204}.
+\href{https://arxiv.org/abs/1412.5302}{arXiv:1412.5302}.
+
+\bibitem{table}
+B.~Dobbelaere, \emph{Smallest and fastest sorting networks for
+a given number of inputs}.
+\href{https://bertdobbelaere.github.io/sorting_networks.html\#N18L77D12}{\texttt{N18L77D12}}
+and \href{https://bertdobbelaere.github.io/sorting_networks.html\#N18L78D11}{\texttt{N18L78D11}},
+accessed 31 December 2026.
+
+\bibitem{em}
+T.~Ehlers and M.~M\"uller, \emph{New bounds on optimal sorting
+networks}, Evolving Computability, Lecture Notes in Comput.
+Sci. \textbf{9136}, Springer, 2015,
+\href{https://doi.org/10.1007/978-3-319-20028-6_17}{167--176}.
+\href{https://arxiv.org/abs/1501.06946}{arXiv:1501.06946}.
+
+\bibitem{record}
+D.~Munro, \emph{Fastest sorting network $D(18)$}, Leaps in Bounds.
+\href{https://leapsinbounds.org/constants/sorting-network-depth-18/}{Record},
+accessed 31 December 2026.
+\end{thebibliography}
+\end{document}

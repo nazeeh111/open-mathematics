@@ -32,6 +32,8 @@ The classification of the first two layers leaves [411 representatives](prefixes
 
 [Rank intervals and paired changes in sorting networks](incidence/paper.pdf) · [LaTeX source](incidence/paper.tex) · [Source bundle](incidence/incidence-arxiv.zip) · [Illustrated guide](incidence/) · [Offline checks](incidence-replay.zip)
 
+[Gaps in the binary images of sorting networks](gaps/paper.pdf) · [LaTeX source](gaps/paper.tex) · [Source bundle](gaps/gaps-arxiv.zip) · [Illustrated guide](gaps/) · [Offline checks](gaps-replay.zip)
+
 ## Reproduce the bounds
 
 From this directory run the following commands with Python 3.10 or later.
@@ -126,6 +128,19 @@ An optional [second checker](selection/#independent-graph-check) builds a graph 
 
 ~~~sh
 python3 -B selection/graph.py --resume .graph-work
+~~~
+
+## How far apart can two consecutive outputs be?
+
+![Two binary outputs have the same four outside bits but differ at all fourteen middle positions.](gaps/cover.svg)
+
+After layer five of the [83-comparison sorter](gaps/gap18.txt) there are 346 possible words. Fix the grey positions as shown. Only these two words remain. Any word between them would have to agree on the grey positions, so there is none.
+
+The [illustrated proof](gaps/paper.pdf) gives the largest such gap for every width and number of remaining layers. On eighteen wires a gap of fourteen at any cut forces a total depth of at least eleven. This rules out that pattern in a ten-layer search. It leaves open the networks with smaller gaps. The [small replay archive](gaps-replay.zip) checks the example, all its cut sizes and the two seventeen-wire projections. The [guide](gaps/) explains the earlier result used in the proof.
+
+~~~sh
+python3 -B gaps/replay.py
+python3 -B check.py 18 11 gaps/gap18.txt
 ~~~
 
 ## Can three more layers finish the job?
