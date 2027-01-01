@@ -70,22 +70,22 @@ theorem common_multiple [Fintype A] [Fintype B] (r s : A → A) (u v : B → B)
   · exact equal_fibres U W u v (fun z => z.val.2) ub wb.bijective iu hv.injective
       (fun _ => rfl) (fun _ => rfl) b cb
 
-private abbrev I := Fin 60
-private def rotI (i : I) : I :=
+abbrev I := Fin 60
+def rotI (i : I) : I :=
   let l : List (List Nat) := [
     [1, 3, 5, 6, 8, 9, 11, 13, 14, 16, 18, 0, 19, 20, 22],
     [2, 15, 25, 26, 27, 29, 4, 21, 24, 32, 33, 35, 37, 7, 28],
     [31, 40, 41, 43, 10, 34, 12, 36, 39, 47, 48, 49, 17, 42, 45],
     [46, 52, 53, 54, 23, 51, 56, 57, 58, 30, 50, 59, 44, 38, 55]]
   ⟨((l.getD (i.val/15) []).getD (i.val%15) 0)%60, Nat.mod_lt _ (by decide)⟩
-private def revI (i : I) : I :=
+def revI (i : I) : I :=
   let l : List (List Nat) := [
     [2, 4, 0, 7, 1, 10, 12, 3, 15, 17, 5, 18, 6, 21, 23],
     [8, 24, 9, 11, 28, 30, 13, 31, 14, 16, 34, 36, 38, 19, 39],
     [20, 22, 42, 44, 25, 45, 26, 46, 27, 29, 49, 50, 32, 51, 33],
     [35, 37, 54, 55, 40, 41, 43, 58, 59, 47, 48, 57, 56, 52, 53]]
   ⟨((l.getD (i.val/15) []).getD (i.val%15) 0)%60, Nat.mod_lt _ (by decide)⟩
-private def parI (i : I) : I :=
+def parI (i : I) : I :=
   let l : List (List Nat) := [
     [0, 0, 0, 1, 1, 2, 3, 3, 4, 5, 5, 6, 6, 7, 8],
     [8, 9, 9, 10, 12, 13, 13, 14, 14, 16, 17, 18, 19, 19, 20],
@@ -94,18 +94,24 @@ private def parI (i : I) : I :=
   ⟨((l.getD (i.val/15) []).getD (i.val%15) 0)%60, Nat.mod_lt _ (by decide)⟩
 
 set_option maxRecDepth 6000
-set_option maxHeartbeats 1200000
+set_option maxHeartbeats 2800000
 
-private theorem ico : ∀ i : I, rotI^[5] i=i ∧ revI (revI i)=i ∧ (rotI ∘ revI)^[3] i=i ∧
+theorem ico : ∀ i : I, rotI^[5] i=i ∧ revI (revI i)=i ∧ (rotI ∘ revI)^[3] i=i ∧
     (i=0 ∨ ((parI i).val < i.val ∧ (i=rotI (parI i) ∨ i=revI (parI i)))) := by
   decide +kernel
 
-private theorem ico_paths (i : I) :
+theorem ico_paths (i : I) :
     Relation.ReflTransGen (fun a b => b=rotI a ∨ b=revI a) 0 i := by
   rcases (ico i).2.2.2 with eq|⟨lt,h⟩
   · rw [eq]
   · exact (ico_paths (parI i)).tail h
 termination_by i.val
+
+/-- The base turns have period five, and the two ends of each
+directed edge are in different turn cycles. -/
+theorem ico_local : ∀ i : I, rotI i≠i ∧ rotI (rotI i)≠i ∧ revI i≠i ∧
+    rotI (revI i)≠i ∧ ∀ j : Fin 5, rotI^[j.val] i ≠ revI i := by
+  decide +kernel
 
 /-- Every transitive size divides one of 60, 120, ..., 420. -/
 theorem divides_sheet_count [Fintype A] (r s : A → A)

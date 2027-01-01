@@ -87,3 +87,44 @@ assert.match(elements.get("conclusion").textContent,/Impossible/);
 elements.get("max").click();
 assert.match(elements.get("conclusion").textContent,/Equality/);
 console.log("Matched 420 Lean darts, "+checked+" moves, undo and 840 cycle bounds.");
+
+const {dartType,short,light,centres,positions,connectors}=run("({dartType,short,light,centres,positions,connectors})");
+const R=[4,0,1,2,3,6,5],S=[5,2,1,6,4,0,3],freq=Array(7).fill(0);
+for(let i=0;i<420;i++){
+  const j=dartType(i);
+  freq[j]++;
+  assert.equal(dartType(r(i)),R[j]);
+  assert.equal(dartType(s(i)),S[j]);
+}
+assert.deepEqual(freq,Array(7).fill(60));
+assert.equal(positions.size,12);
+assert.equal(connectors.size,19);
+for(const [record,weighted,steps,length] of [[short,false,6,66],[light,true,7,62]]){
+  assert.equal(record.dist[0],0);
+  assert.equal(record.dist[11],weighted?62:6);
+  assert.equal(record.route.length,steps+1);
+  let sum=0;
+  for(const [u,v] of darts) {
+    const cost=weighted?(u<12||v<12?11:6):1;
+    assert(Math.abs(record.dist[u]-record.dist[v])<=cost);
+    assert(positions.has(light.dist[u]));
+    assert.equal(centres.has(light.dist[u]),u<12);
+    if(u!==0)assert(link(u).some(w=>record.dist[w]+(weighted?(u<12||w<12?11:6):1)===record.dist[u]));
+  }
+  for(let t=1;t<record.route.length;t++){
+    const a=record.route[t-1],b=record.route[t];
+    assert(link(a).includes(b));
+    sum+=a<12||b<12?11:6;
+  }
+  assert.equal(sum,length);
+  elements.get(weighted?'leastWeight':'leastEdges').click();
+  assert.equal(elements.get(weighted?'leastWeight':'leastEdges')['aria-pressed'],"true");
+  assert(elements.get('pathCost').innerHTML.endsWith('<b>'+length+'</b></span>'));
+  for(const id of ['pathWide','pathMobile']){
+    const h=elements.get(id).innerHTML;
+    assert(!/NaN|Infinity|undefined/.test(h));
+    assert.equal((h.match(/<circle /g)||[]).length,12);
+    assert.equal((h.match(/stroke-width="5"/g)||[]).length,steps);
+  }
+}
+console.log("Seven types of 60 darts. Six steps weigh 66 and seven steps weigh 62.");

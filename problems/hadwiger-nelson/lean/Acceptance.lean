@@ -2,6 +2,7 @@ import DiscreteCurvature
 import Darts
 import Sharp
 import Examples
+import Classification
 import Sheets
 import Triangular
 import FiniteWitness
@@ -106,3 +107,22 @@ example {D : Type*} (r s : D → D) (hr : ∀ i, r^[10] i = i)
 #print axioms PlaneSix.Darts.size_gap
 #print axioms PlaneSix.Sharp.sharp
 #print axioms PlaneSix.Examples.all_attained
+
+open PlaneSix.Darts Function in
+example {α : Type*} (r s : α → α) (hr : ∀ x, r^[10] x=x)
+    (hs : Involutive s) (ht : ∀ x, (r ∘ s)^[3] x=x)
+    (hn : ∀ x, r^[5] x=x ∨ r^[5] (s x)=s x) (x : α) :
+    ∃ V : Finset α, V.card ∈ PlaneSix.Examples.sizes ∧ ∀ y,
+      y ∈ V ↔ Relation.ReflTransGen (fun a b => b=r a ∨ b=s a) x y :=
+  orbit_size r s hr hs ht hn x
+
+example (n : ℕ) : PlaneSix.Examples.Realized n ↔ n ∈ PlaneSix.Examples.sizes :=
+  PlaneSix.Darts.classification n
+
+#print axioms PlaneSix.Darts.integral_curvature
+#print axioms PlaneSix.Darts.sheet_degree
+#print axioms PlaneSix.Darts.integer_sieve
+#print axioms PlaneSix.Darts.exclude40
+#print axioms PlaneSix.Darts.exclude48
+#print axioms PlaneSix.Darts.classification
+#print axioms PlaneSix.Darts.orbit_size

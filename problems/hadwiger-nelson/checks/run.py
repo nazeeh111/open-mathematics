@@ -34,13 +34,14 @@ def saved(name):
 
 def basic():
     for name in ("compass", "band", "sectors", "switches", "arms",
-                 "wave", "walk", "propagate", "residue", "orbit", "sizes"):
+                 "wave", "walk", "propagate", "residue", "orbit", "sizes", "census"):
         require(json.loads(replay(name)) == saved(name), name)
         print("Matched", name, flush=True)
     require(replay("sharp") == (HERE.parent/"lean/Sharp.lean").read_text().strip(), "Sharp.lean")
     require(replay("examples") == (HERE.parent/"lean/Examples.lean").read_text().strip(), "Examples.lean")
     print("Matched the witness tables for all 22 orbit sizes", flush=True)
     print(replay("crosscheck"), flush=True)
+    print(replay("algebraic_test"), flush=True)
 
 
 def graphs():
@@ -80,6 +81,7 @@ def moving():
 
 
 def javascript():
+    print(execute("node", "census-audit.mjs"), flush=True)
     print(execute("node", "explorer.mjs"), flush=True)
     print(execute("node", "orbit.mjs"), flush=True)
     for file in ("star-audit.mjs","point-audit.mjs"):

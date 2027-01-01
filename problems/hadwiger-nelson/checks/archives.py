@@ -6,7 +6,8 @@ import re
 import zipfile
 
 ROOT=Path(__file__).resolve().parents[1]
-MODELS={'orbit.py','orbit.mjs','orbit.json','examples.py','sharp.py','sizes.json','sizes.py'}
+MODELS={'orbit.py','orbit.mjs','orbit.json','examples.py','sharp.py','sizes.json','sizes.py','census.py',
+        'census.json','census-audit.mjs'}
 README="""The article is main.tex. All figures, references and typography are
 defined there. Run pdflatex -halt-on-error -no-shell-escape main.tex
 three times to settle cross-references. No external figure files are required.
@@ -40,10 +41,14 @@ def contents(name):
     add('formal/LICENSE-OpenAI')
     add('formal/Resolution.lean')
     if name=='seven':
+        for path in ('marginals.md','search/algebraic.py','checks/algebraic_test.py'):
+            add(path)
         for p in sorted(MODELS):
             add('checks/'+p)
         note="""Run python3 -B checks/sizes.py to generate the 22 actions and
-their finite arithmetic. The exclusion argument is in the paper.
+their finite arithmetic. Check the polynomial search with
+python3 -B checks/algebraic_test.py. Run python3 -B checks/census.py and then
+node checks/census-audit.mjs for the 32 isomorphism types and distances.
 Run node checks/orbit.mjs to compare the figure against the Lean tables.
 The upstream specialization in formal/Resolution.lean requires Lean 4.34.1.
 """

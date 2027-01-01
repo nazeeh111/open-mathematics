@@ -1,6 +1,6 @@
 # Sources and verification of the plane theorem
 
-The answer is seven. The September release of family 158 excluded five colours. The December release [proves the sharp lower bound](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-chromatic-number-of-the-Euclidean-plane-is-seven-December-9-2026/paper.pdf). This note uses the latter at revision [`a2bbc6fd79ca`](https://github.com/openai/math/tree/a2bbc6fd79ca59f967fa6599169d1e688ca75185), checked on 1 January 2027. The supplementary finite graph bounds and the sharp orbit theorem in this directory are separate contributions.
+The answer is seven. The September release of family 158 excluded five colours. The December release [proves the sharp lower bound](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-chromatic-number-of-the-Euclidean-plane-is-seven-December-9-2026/paper.pdf). This note uses the latter at revision [`a2bbc6fd79ca`](https://github.com/openai/math/tree/a2bbc6fd79ca59f967fa6599169d1e688ca75185), checked on 1 January 2027. The supplementary finite graph bounds and the classification of auxiliary orbits in this directory are separate contributions.
 
 ## Exact statement
 
@@ -11,7 +11,7 @@ The answer is seven. The September release of family 158 excluded five colours. 
 * [ComparatorChallenges/PlaneColoring.lean](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/lean/ComparatorChallenges/PlaneColoring.lean) specifies a target. Its placeholder is part of the isolated comparison input. The [comparison instructions](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/lean/scripts/plane-coloring/README.md) compile this input with the solution excluded from its search path.
 * The companion [Finite tests for Euclidean distance colorings](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/Finite-tests-for-Euclidean-distance-colorings-December-9-2026/paper.pdf) concerns stronger finite conclusions including constructible points. [Family 158’s scope](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/lean/docs/158.md) excludes that companion from the Lean formalization. The [finite-witness argument here](lean/FiniteWitness.lean) uses arbitrary real points.
 
-See the [replay instructions and status](formal/) for exactly which parts were tested locally. The [first paper](seven.pdf) gives a self-contained proof of the sharp orbit theorem. It relies on the published transfer and obstruction results for the plane theorem.
+See the [replay instructions and status](formal/) for exactly which parts were tested locally. The [first paper](seven.pdf) gives a proof of the sharp orbit bound and the classification of the 32 transitive actions. The [Lean proof of the size list](lean/Classification.lean) checks both necessity and sufficiency. It relies on the published transfer and obstruction results for the plane theorem.
 
 ## Transfer before the sharp lower bound
 

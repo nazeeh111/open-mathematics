@@ -14,7 +14,7 @@ import zipfile
 HERE = Path(__file__).resolve().parent
 PIN = json.loads((HERE/'sources.json').read_text())
 BUNDLE = HERE/'family158.zip'
-SHA256 = '55afcdc58d5b6b96ee02f3c29d7a228e909bdd09c09a9e985d047cccbfd0f77b'
+SHA256 = '2be41dac9bfb133b1374b3069cedff60acb92ce781d61bbf710e3447ef73bc8a'
 PAPER = PIN['manuscript'] + '/build/verification/'
 TOOLCHAIN = 'leanprover/lean4:v4.34.1'
 BOOK = '324bc7e6d775d54181056b4c941c84b30d8bca23332ea625edab9d39e11768bc'
@@ -33,7 +33,7 @@ def read_archive():
     require(sha(BUNDLE.read_bytes()) == SHA256, 'family158.zip checksum mismatch')
     with zipfile.ZipFile(BUNDLE) as z:
         names = z.namelist()
-        require(len(names) == len(set(names)) == 1248, 'archive layout mismatch')
+        require(len(names) == len(set(names)) == 1266, 'archive layout mismatch')
         for name in names:
             p = PurePosixPath(name)
             require(not p.is_absolute() and '..' not in p.parts and str(p) == name
@@ -53,12 +53,54 @@ def read_archive():
     return files
 
 
+def check_transcript(files, log):
+    """Match the complete program trace and results, excluding host metadata."""
+    reference = files[PAPER+'verification.log'].decode().splitlines()
+    lines = log.splitlines()
+    begin = '+ export PYTHONHASHSEED=0'
+    def execution(rows):
+        require(rows.count(begin) == 1 and rows.count('OK') == 1, 'missing or repeated run')
+        return rows[rows.index(begin):rows.index('OK')+1]
+    require(execution(lines) == execution(reference), 'paper verification trace differs')
+    before, after = lines[:lines.index(begin)], lines[lines.index('OK')+1:]
+    for entry in files[PAPER+'original.sha256'].decode().splitlines():
+        tag = entry.split()[1]+': OK'
+        require(before.count(tag) == after.count(tag) == 1, 'missing digest check for '+tag)
+    require(lines[-2] == BOOK+'  book' and lines[-1].split() == ['10100346','book'],
+            'unexpected paper certificate digest or size')
+    print('Matched the saved paper trace, both input checks and certificate digest')
+
+
+def compare_statement(files):
+    """Compare the actual source declarations, without importing the challenge."""
+    goal = files['lean/ComparatorChallenges/PlaneColoring.lean'].decode()
+    proof = files['lean/OAI/Geometry/PlaneColoring/Erdos508.lean'].decode()
+    def header(text):
+        start = text.index('namespace SimpleGraph')
+        theorem = text.index('theorem HadwigerNelsonProblem :', start)
+        stop = text.index(':= by', theorem)
+        return text[start:stop]
+    target = header(goal)
+    require(header(proof).replace('open scoped SimpleGraph\n','') == target,
+            'statement text differs from the challenge')
+    require('Adj x y := Dist.dist x y = 1' in target and
+            'UnitDistancePlaneGraph Set.univ' in target and
+            'def HadwigerNelsonProblem.answer : ℕ∞ := 7' in target,
+            'unexpected unit graph or answer')
+    print('Matched the graph, answer and theorem source against the comparison target')
+
+
 def audit_imports(files):
     """Source inventory only. The Lean kernel is the proof checker."""
     prefix = 'OAI.Geometry.PlaneColoring.'
     jobs = {prefix + x for x in ['Band.CertificateData', 'Parity.Verified.Jobs',
             'Pipes.CertRaw.Jobs', 'Sixfold.Cut.Jobs', 'Sixfold.TileVerified.Jobs']}
-    todo = {prefix+'Erdos508'}
+    # External roots used only by the generated Lean jobs. A traversal
+    # from the theorem alone cannot see the relational compiler.
+    emitted = {'OAI.Tactic.RelationalAlgebra.Compiler.Compile',
+               prefix+'Parity.Verified.Setup', prefix+'Pipes.CertRaw.Setup',
+               prefix+'Sixfold.TileVerified.Setup'}
+    todo = {prefix+'Erdos508'} | emitted
     seen = set()
     generated = set()
     while todo:
@@ -80,7 +122,7 @@ def audit_imports(files):
     require(generated == jobs, 'unexpected set of generated imports')
     require({prefix+x for x in ['Main', 'Transfer.StationaryLabelField',
             'StationaryLawObstruction', 'Seven']} <= seen, 'missing theorem dependency')
-    print(len(seen), 'static OAI modules reached from Erdos508,',
+    print(len(seen), 'OAI modules from the theorem and generator roots,',
           len(generated), 'generated imports, no challenge import')
 
 
@@ -183,7 +225,8 @@ def lean(work, cache, comparator):
         print(output, end='')
         require('sorryAx' not in output and 'declaration uses' not in output, 'proof placeholder')
         expected = ['PlaneSix.six_fails', 'PlaneSix.seven_works', 'PlaneSix.exact_chromatic_number',
-                    'PlaneSix.finite_seven', 'Erdos508.HadwigerNelsonProblem']
+                    'PlaneSix.finite_seven', 'PlaneSix.finite_marginal_test',
+                    'Erdos508.HadwigerNelsonProblem']
         for name in expected:
             m = re.search(r"'" + re.escape(name) + r"' depends on axioms:\s*\[([^\]]*)\]", output)
             require(m is not None and {v.strip() for v in m.group(1).split(',')} <=
@@ -238,6 +281,8 @@ def main():
         parser.error('please give a separate --work path')
     files = read_archive()
     audit_imports(files)
+    compare_statement(files)
+    check_transcript(files, (HERE/'paper-replay.txt').read_text())
     if args.compare:
         compare(files, args.compare.resolve())
     if args.work:

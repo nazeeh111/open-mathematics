@@ -35,6 +35,13 @@ def scan(repo):
         src=(repo/name).read_text()
         return set(re.findall(r'^\s*(?:(?:public|private|all|meta)\s+)*import\s+(?:all\s+)?([\w.]+)',src,re.M))
     start.update(imports(native+'ExportPlaneColoring.lean'))
+    # The generated relation jobs have an extra root that never occurs
+    # in a static proof import. Follow the generator's own literal list.
+    relation = (repo/native/'driver/relation_modules.py').read_text()
+    compiler = re.search(r'^    compiler = (\[.*\])$', relation, re.M)
+    if compiler is None:
+        raise ValueError('missing generated compiler imports')
+    start.update(json.loads(compiler[1]))
     used = set()
     while start:
         m=start.pop()

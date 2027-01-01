@@ -68,6 +68,20 @@ footer {border-top:1px solid var(--hair); margin-top:22px; padding-top:12px}
   #link {max-width:270px}
   .key {margin:8px 0 0; font-size:15px}
 }
+.controls button[aria-pressed=true] {border-color:#111; box-shadow:inset 0 -2px #111}
+#pathways {margin:16px 0 6px;break-inside:avoid}
+#pathways figure {margin:0}
+#pathMobile {display:none}
+#pathWide {max-width:810px;margin:auto}
+#pathCost {display:flex;flex-wrap:wrap;justify-content:center;gap:0 1em;text-align:center;font-variant-numeric:tabular-nums}
+#pathCost b {font-weight:600}
+@media(max-width:415px) {#pathCost span{display:block} #pathCost{font-size:16px}}
+#pathDetail {font-size:16px;text-align:center;margin-top:2px}
+#localType {font-size:15px}
+@media(max-width:620px) {
+  #pathWide {display:none}
+  #pathMobile {display:block;max-width:238px;margin:0 auto}
+}
 @media(pointer:coarse) {button,input[type=range] {min-height:44px}}
 @media print {.controls,.row{display:none} main{padding:0} figure, .bound {break-inside:avoid}}
 </style>
@@ -97,11 +111,13 @@ footer {border-top:1px solid var(--hair); margin-top:22px; padding-top:12px}
 <div class="item" role="status" aria-live="polite">
 <p id="current"></p>
 <p id="statement"></p>
+<p id="localType"></p>
 </div>
 <figcaption><b>Figure 1.</b> The arrow marks an oriented edge, also called a dart. A turn moves its tip to the next neighbour. Reversal exchanges its two ends. Reverse and then turn to follow the shaded triangular face. Three such steps return to the starting dart.</figcaption>
 </figure>
 <h2>1. Why one end has period five</h2>
 <p>Each open circle is the centre of a decagon. Its ten neighbours are ordinary vertices. Every ordinary vertex has five neighbours. Try five turns, reverse the edge, then try five turns again. At least one end must return, since no edge joins two centres.</p>
+<p>The local type records the positions of the centres. Count the current direction as position 0 and turn to count the next positions. Type <i>j</i> means the centres occupy positions <i>j</i> and <i>j</i> + 2, counting modulo five. Reversing types 0 and 3 gives the two types at a centre, 5 and 6.</p>
 <p>At an ordinary vertex the neighbours form a pentagon. Consecutive neighbours are adjacent, so at most two of the five can be centres. Let <i>a</i> darts start at ordinary vertices and <i>b</i> at centres. Reversing the latter gives <i>b</i> darts among the first <i>a</i>. Counting five positions at a time gives</p>
 <div class="math">5<i>b</i> ≤ 2<i>a</i>, &emsp; <i>a</i> ≥ 5<i>n</i>/7, &emsp; <i>n</i> = <i>a</i> + <i>b</i>.</div>
 <h2>2. Why the count stops at 420</h2>
@@ -121,8 +137,21 @@ footer {border-top:1px solid var(--hair); margin-top:22px; padding-top:12px}
 <p>In order, the three lower bounds are (<i>n</i> + <i>a</i>)/10, <i>n</i>/2 and <i>n</i>/3. The calculation above rounds each up to a whole cycle. Even before rounding, their sum is at least <i>n</i> + <i>n</i>/210. Hence <i>n</i>/210 ≤ 2. The sphere in Figure 1 attains equality with 72 vertices, 210 edges and 140 triangles.</p>
 <h2>3. Why some smaller sizes fail</h2>
 <p>Follow each turn and reversal simultaneously on an icosahedron with 60 darts. Each dart there has the same number <i>k</i> of lifts. The combined orbit has 60<i>k</i> elements, a multiple of the original size. The 420 bound gives <i>k</i> ≤ 7. Counting centres over triangular faces and their corners leaves <i>k</i> = 1, 2, 4 or 7. Shorter periods account for a further restriction.</p>
-<p>The <a href="seven.pdf#page=9">classification in Section 6</a> leaves exactly 22 sizes. Choose a size to check its cycle count above.</p>
+<p>The <a href="seven.pdf#page=9">classification in Section 6</a> leaves exactly 22 sizes. Across these sizes the two moves give 32 distinct actions. Choose a size to check its cycle count above.</p>
 <div id="possible" class="choices" aria-label="All attainable sizes"></div>
+<h2>4. Distance between opposite centres</h2>
+<p>Give an edge weight 11 if it meets a centre and 6 otherwise. Between opposite centres, the path with the fewest edges uses only the heavier edges. One extra step can lower the total weight.</p>
+<figure id="pathways">
+<div class="controls" aria-label="Choose a shortest path">
+<button id="leastEdges" type="button">Fewest edges</button>
+<button id="leastWeight" type="button">Least weight</button>
+</div>
+<svg id="pathWide" role="img" viewBox="0 0 792 250" aria-label="Weighted distance groups between opposite centres"></svg>
+<svg id="pathMobile" role="img" viewBox="0 0 260 656" aria-label="Weighted distance groups between opposite centres"></svg>
+<div role="status" aria-live="polite"><p id="pathCost"></p><p id="pathDetail"></p></div>
+<figcaption><b>Figure 2.</b> The numbers are minimum weights from one pole. Each circle represents all vertices sharing that value. Centres are open and ordinary vertices are solid. A line joins two groups if an edge goes between them. The bold line follows the chosen path.</figcaption>
+</figure>
+<p>Each edge changes the number by at most its weight. Any route from 0 to 62 therefore costs at least 62. Choose “Least weight” to see a path that attains the bound. The <a href="seven.pdf#page=17">distance calculation</a> uses the same 72 vertices as Figure 1.</p>
 <p class="note">These 420 darts belong to the auxiliary surface. The existence of a finite seven-chromatic unit-distance graph follows separately by compactness. The labels <i>C</i> and <i>N</i> index vertices as in Section 5 of the paper. Dart numbers follow the Lean certificate, starting at zero.</p>
 <footer><a href="seven.pdf">Paper</a> &nbsp;·&nbsp; <a href="lean/Sharp.lean">Lean certificate</a> &nbsp;·&nbsp; <a href="circles.html">Two-circle figures</a> &nbsp;·&nbsp; <a href="https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-chromatic-number-of-the-Euclidean-plane-is-seven-December-9-2026/paper.pdf">Original proof by OpenAI</a></footer>
 </main>
@@ -198,12 +227,13 @@ function explanation(n){
     const source=n===240||n===80?'expanded cube':n===120||n===24?'antiprism':
       [1,5,6,10,12,15,20,30,60].includes(n)?'icosahedron':'triangulated truncated dodecahedron';
     const m=source==='icosahedron'?60:source==='antiprism'?120:source==='expanded cube'?240:420;
-    return 'A construction uses the '+source+(m===n?' directly.':' with '+(m/n)+' darts in each symmetry class.');
+    const types=({12:3,60:5,120:4,240:2})[n]||1;
+    return (types===1?'One action occurs. ':types+' distinct actions occur. ')+'A construction uses the '+source+(m===n?' directly.':' with '+(m/n)+' darts in each symmetry class.');
   }
   if(n>420)return 'The upper bound holds for every orbit, including ones with repeated corners.';
   if(n===360)return 'Six lifts per icosahedral dart would leave a total deficit of two. Any deficient vertex forces three different base vertices to contribute at least one each.';
   if(n===40)return 'The two marked darts would both have to be fixed by a face step. The cycle count permits only one such dart.';
-  if(n===48)return 'A fixed turn would use the entire deficit at six vertices, disconnecting the lifted action.';
+  if(n===48)return 'A fixed turn would exhaust the deficit at six darts, even though another vertex must contribute.';
   const all=[1,2,3,4,5,6,7].filter(k=>(60*k)%n===0);
   if(!all.length)return 'No positive multiple of '+n+' up to 420 is divisible by 60.';
   if(all.every(k=>[3,5,6].includes(k)))return 'The centre counts on the icosahedron exclude every available value of k ('+all.join(', ')+').';
@@ -311,6 +341,78 @@ function star(i){
   el('link').setAttribute('aria-label','The initial '+(u<12?'centre':'ordinary vertex')+
     ' has '+ring.length+' neighbours including '+ring.filter(x=>x<12).length+' centres.');
 }
+// Read the centre positions in the same order as the turn permutation.
+function dartType(i){
+  const [a,b]=darts[i];
+  if(a<12)return dartType(s(i))===0?5:6;
+  const isCentre=j=>darts[iterate(r,i,j)][1]<12;
+  for(let q=0;q<5;q++)if(isCentre(q)&&isCentre((q+2)%5))return q;
+  throw new Error('ordinary link has no pair of centre positions');
+}
+
+// Work on all 72 vertices, grouping them for display only.
+function routes(weighted){
+  const dist=xyz.map(()=>Infinity);
+  dist[0]=0;
+  const cost=(u,v)=>weighted?(u<12||v<12?11:6):1;
+  for(let k=0;k<xyz.length;k++){
+    let changed=false;
+    for(const [u,v] of darts)if(dist[u]+cost(u,v)<dist[v]){
+      dist[v]=dist[u]+cost(u,v);
+      changed=true;
+    }
+    if(!changed)break;
+  }
+  const route=[11];
+  while(route[0]!==0){
+    const v=route[0], prev=link(v).filter(u=>dist[u]+cost(u,v)===dist[v]);
+    if(!prev.length)throw new Error('shortest path has no predecessor');
+    route.unshift(Math.min(...prev));
+  }
+  return {dist,route};
+}
+const light=routes(true),short=routes(false);
+const positions=new Map([[0,[0,0]],[11,[1,0]],[17,[2,0]],[22,[3,-1]],[23,[3,0]],
+  [29,[4,0]],[33,[5,0]],[39,[6,0]],[40,[6,1]],[45,[7,0]],[51,[8,0]],[62,[9,0]]]);
+const centres=new Set(light.dist.slice(0,12));
+const connectors=new Map();
+for(const [u,v] of darts){
+  const a=light.dist[u],b=light.dist[v];
+  if(a<b)connectors.set(a*100+b,[a,b]);
+}
+function meridian(path,mobile){
+  const pos=d=>{
+    const [x,y]=positions.get(d);
+    return mobile?[130-y*103,31+x*66]:[31+x*(730/9),125+y*96];
+  };
+  let pic='';
+  for(const [a,b] of connectors.values())
+    pic+=line(pos(a),pos(b),'stroke="#8a8a8a" stroke-width="1.4"');
+  for(let i=1;i<path.length;i++)
+    pic+=line(pos(path[i-1]),pos(path[i]),'stroke="#111" stroke-width="5"');
+  for(const d of positions.keys()){
+    const [x,y]=pos(d),c=centres.has(d);
+    pic+='<circle cx="'+x+'" cy="'+y+'" r="18" stroke="#111" stroke-width="2" fill="'+(c?'#fff':'#111')+'"/>';
+    pic+='<text x="'+x+'" y="'+(y+6.2)+'" text-anchor="middle" fill="'+(c?'#111':'#fff')+'" font-size="19">'+d+'</text>';
+  }
+  return pic;
+}
+function selectPath(weighted){
+  const road=(weighted?light:short).route, path=road.map(d=>light.dist[d]);
+  const costs=road.slice(1).map((v,i)=>v<12||road[i]<12?11:6);
+  const total=costs.reduce((a,b)=>a+b);
+  for(const [id,mobile] of [['pathWide',false],['pathMobile',true]]){
+    el(id).innerHTML=meridian(path,mobile);
+    el(id).setAttribute('aria-label','Minimum weight labels along the selected route, '+path.join(', '));
+  }
+  el('leastEdges').setAttribute('aria-pressed',String(!weighted));
+  el('leastWeight').setAttribute('aria-pressed',String(weighted));
+  el('pathCost').innerHTML='<b>'+costs.length+' edges</b> <span>'+costs.join(' + ')+' = <b>'+total+'</b></span>';
+  el('pathDetail').textContent=weighted?'Three ordinary edges reduce the total by four.':'All six edges meet a centre.';
+}
+el('leastEdges').addEventListener('click',()=>selectPath(false));
+el('leastWeight').addEventListener('click',()=>selectPath(true));
+selectPath(true);
 function draw(i,reset=false){
   const [u,v]=darts[i];
   setView(i,reset);
@@ -318,6 +420,7 @@ function draw(i,reset=false){
   sphere(i); star(i);
   el('current').innerHTML='<b>Dart '+i+'</b> &nbsp; '+label(u)+' → '+label(v)+
     ' &emsp; <i>r</i> has period '+link(u).length+' at the tail and '+link(v).length+' at the tip.';
+  el('localType').innerHTML='Local type '+dartType(i)+' &emsp; after a turn '+dartType(r(i))+' &emsp; after reversal '+dartType(s(i));
   const k=iterate(r,i,5);
   el('statement').innerHTML=k===i?
     'Five turns fix this dart. '+(v<12?'Reversing it first gives a turn of period ten.':'They also fix the reversed dart.'):

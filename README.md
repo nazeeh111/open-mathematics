@@ -8,9 +8,9 @@ Public repository for open research in mathematics.
 
 Every one of twelve votes can matter. Yet the learned tree skips a group of three on every input. [Try the tree](https://nazeeh111.github.io/research/decision-tree-learning/skipped-votes/) and [see the proof](problems/23-decision-tree-learning/gate-rank/paired.pdf). The polynomial-time guarantee covers nested rules with bounded overlap and a limit on the complicated conditions per row. The general monotone problem remains open.
 
-## [Seven colours in the plane and a sharp bound for the auxiliary orbits](problems/hadwiger-nelson/)
+## [Seven colours in the plane and a classification of the auxiliary orbits](problems/hadwiger-nelson/)
 
-[OpenAI’s proof of the Hadwiger–Nelson theorem](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-chromatic-number-of-the-Euclidean-plane-is-seven-December-9-2026/paper.pdf) applies to arbitrary colourings. We classify all 22 possible orbit sizes in the curvature argument. The two largest are 420 and 240. A separate preprint proves that every finite unit-distance graph requiring seven colours has at least 11,161 vertices and 315,529 edges.
+[OpenAI’s proof of the Hadwiger–Nelson theorem](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-chromatic-number-of-the-Euclidean-plane-is-seven-December-9-2026/paper.pdf) applies to arbitrary colourings. We classify the actions behind the curvature argument. There are 32 types of 22 sizes. The unique largest example has 420 directed edges. Lean checks exactly which sizes occur. A separate preprint proves that every finite unit-distance graph requiring seven colours has at least 11,161 vertices and 315,529 edges.
 
 [Paper](problems/hadwiger-nelson/seven.pdf) · [Finite bounds](problems/hadwiger-nelson/unit-circles.pdf) · [Lean 4](problems/hadwiger-nelson/formal/) · [Interactive figure](problems/hadwiger-nelson/orbit.html)
 

@@ -6,25 +6,26 @@
 
 * The [original Lean statement and proof](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/lean/OAI/Geometry/PlaneColoring/Erdos508.lean) are in `Erdos508.HadwigerNelsonProblem`. The graph uses all of Euclidean two-space. The edge condition is equality of the distance to 1. The answer definition reduces to 7.
 * [Main.lean](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/lean/OAI/Geometry/PlaneColoring/Main.lean) proves the existence of a monochromatic unit pair for each function to six labels. [The transfer](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/lean/OAI/Geometry/PlaneColoring/Transfer/StationaryLabelField.lean) has no measurability assumption on that function. [The obstruction](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/lean/OAI/Geometry/PlaneColoring/StationaryLawObstruction.lean) excludes its stationary law. The [upper bound](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/lean/OAI/Geometry/PlaneColoring/Seven.lean) is Borel.
-* [Resolution.lean](Resolution.lean) combines these named inputs directly and applies the [separate compactness argument](../lean/FiniteWitness.lean). Its finite graph assertion is existential. It does not name an order or list coordinates.
-* The [comparison target](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/lean/ComparatorChallenges/PlaneColoring.lean) contains an intentional placeholder. That file is an input to the separate statement comparator. The solution imports no challenge. The static import audit stops at five generated modules, whose proof terms are built with Lake.
+* [Resolution.lean](Resolution.lean) combines these named inputs directly and applies the [separate compactness argument](../lean/FiniteWitness.lean). Its finite graph assertion is existential. `finite_marginal_test` uses the algebraic restriction of the transfer to give the [finite marginal inequality](../marginals.md). Neither argument gives a numerical order or a list of coordinates.
+* The [comparison target](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/lean/ComparatorChallenges/PlaneColoring.lean) contains an intentional placeholder. That file is an input to the separate statement comparator. The solution imports no challenge. The source audit compares the graph definition and theorem text to the challenge and tracks five generated module families and the compiler they import. Lake generates and checks the corresponding proofs.
 
 ## Local evidence
 
 | Check | Result |
 |---|---|
-| Pinned files | All 1,248 files in [the source bundle](family158.zip) matched their Git blob IDs. All 60 entries in [the selected-source manifest](sources.json) matched, including the manuscript files used in the exposition. |
-| Standalone formalization | Lean 4.19.0 checked the [local results](local-lean.txt), including the all-points upper bound, compactness, the weighted distance estimate, the 420 bound, the divisibility restriction and [examples at all 22 sizes](../lean/Examples.lean). The necessity of the full list also uses the mathematical classification in Section 6 of the [paper](../seven.pdf#page=9). |
+| Pinned files | All 1,266 files in [the source bundle](family158.zip) matched their Git blob IDs. All 60 entries in [the selected-source manifest](sources.json) matched, including the manuscript files used in the exposition. |
+| Standalone formalization | Lean 4.19.0 checked the [local results](local-lean.txt), including the all-points upper bound, compactness, the preliminary weighted bound of 290, the sharp size bound of 420, [the exclusion of all other sizes](../lean/Classification.lean) and [examples at all 22 sizes](../lean/Examples.lean). |
+| Classification up to isomorphism | Section 7 of the [paper](../seven.pdf#page=13) gives the proof. [Python](../checks/census.py) and [JavaScript](../checks/census-audit.mjs) reproduced the counts and both diameters for all 32 types. The Lean classification concerns sizes only. |
 | Ribbon SAT proofs | Two CaDiCaL runs reproduced the same input digests and counts. The two propagation checkers accepted [29 shortened derivations](independent/verification.txt). Each rejected four mutations of the first proof. |
 | Separate C++ port | The quiet, ribbon and parity programs passed using [the port](independent/solver.cpp). It shares the paper’s solver design. |
-| Upstream Lean 4.34.1 | Both certificate compilers and the initial atlases built. The build of the complete theorem has not yet been confirmed locally. |
-| Upstream computational supplement | All 30 input digests matched. A full successful local run of the paper’s verification script has not yet been recorded. |
+| Upstream Lean 4.34.1 | The certificate generators ran and the relational compiler built. A local check of the complete theorem is still in progress. |
+| Upstream computational supplement | The [local replay of the paper’s verification script](paper-replay.txt) reached `OK`. The command trace and results matched the original Linux run. All 30 input digests matched before and after, and `book` matched the expected SHA-256 and length of 10,100,346 bytes. |
 
 The orientation and parent tests in [the examples](../checks/sizes.py) concern directed edges of an auxiliary surface. They cannot establish seven-colourability or its failure for any finite set of plane points. The finite unit-distance bounds in the second paper have their [own reproduction instructions](../README.md#reproduce-the-calculations).
 
 ## What is bundled
 
-[family158.zip](family158.zip) contains 816 original Lean modules under `lean/OAI`, the generator source and inputs, Lean build configuration, the comparator statement, and the paper’s computational supplement. OpenAI’s [Apache 2.0 license](LICENSE-OpenAI) accompanies these sources. The ZIP retains the original file bytes. The upstream commit is [`a2bbc6fd79ca59f967fa6599169d1e688ca75185`](https://github.com/openai/math/tree/a2bbc6fd79ca59f967fa6599169d1e688ca75185). [collect.py](collect.py) reconstructs this selection from a matching checkout. Its input can be sparse.
+[family158.zip](family158.zip) contains 834 original Lean modules under `lean/OAI`, the generator source and inputs, Lean build configuration, the comparator statement, and the paper’s computational supplement. OpenAI’s [Apache 2.0 license](LICENSE-OpenAI) accompanies these sources. The ZIP retains the original file bytes. The upstream commit is [`a2bbc6fd79ca59f967fa6599169d1e688ca75185`](https://github.com/openai/math/tree/a2bbc6fd79ca59f967fa6599169d1e688ca75185). [collect.py](collect.py) reconstructs this selection from a matching checkout. Its input can be sparse.
 
 [replay.py](replay.py) verifies the ZIP, reads the 30 checksums shipped with the paper, and inspects the source imports. A fresh `--work` directory receives the original files under `source/` and a build copy under `family158/`. The build copy keeps the plane certificate targets and replaces the dependency list by the pinned Mathlib revision and its eight dependencies. It omits unrelated libraries and their compatibility hooks. No theorem, tactic or generator source is patched. The complete original build instructions are [upstream](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/lean/scripts/plane-coloring/README.md).
 
@@ -44,11 +45,11 @@ python3 -B replay.py --work build
 python3 -B replay.py --work build --lean --cache
 ~~~
 
-Omit `--cache` if compiled dependencies are already available. The build defaults to four Lean threads and one certificate worker. To adjust them, set `LEAN_NUM_THREADS` and `OAI_PLANE_COLORING_JOBS`. The final Lean file reports dependencies of the four local statements and of the original theorem. The script accepts only the standard axioms of propositional extensionality, classical choice and quotient soundness.
+Omit `--cache` if compiled dependencies are already available. The build defaults to four Lean threads and one certificate worker. To adjust them, set `LEAN_NUM_THREADS` and `OAI_PLANE_COLORING_JOBS`. The final Lean file reports dependencies of the five local statements and of the original theorem. The script accepts only the standard axioms of propositional extensionality, classical choice and quotient soundness.
 
 With [con-leche](https://github.com/leanprover/con-leche) available, add `--comparator` to the Lean command. That step compiles the target with the output library removed from the import path, then runs the verified comparison. It is a separate check.
 
-To reproduce the paper’s original computations without Lean, the authors recommend Linux x86-64 with Bash, Python 3.12 and Rust 1.95. The script uses a temporary copy since the authors’ programs write binary files. Success requires exit code zero, a final `OK`, unchanged input digests and the expected SHA-256 of the file `book`.
+The local replay used macOS on ARM64 with Python 3.14.7, Rust 1.95.0 and the original `verify.sh`. The default audit compares the saved trace and its results with the upstream `verification.log`. To repeat the computation without Lean, the authors recommend Linux x86-64 with Bash, Python 3.12 and Rust 1.95. The script uses a temporary copy since the authors’ programs write binary files. Success requires exit code zero, a final `OK`, unchanged input digests and the expected SHA-256 of the file `book`.
 
 ~~~sh
 python3 -B replay.py --work build --paper
