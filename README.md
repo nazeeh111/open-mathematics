@@ -27,7 +27,7 @@ Draw four points in a square. Keep the first two if both others lie inside the q
 - [39 · Birch–Swinnerton-Dyer rank conjecture](RESEARCH_PLAN.md#m39)
 - [41 · Length-333 Legendre pairs](RESEARCH_PLAN.md#m41)
 - [42 · Ten Layers — optimal sorting depth on 18 inputs](RESEARCH_PLAN.md#m42)
-- [Balan–Wang stability at the minimum measurement count](RESEARCH_PLAN.md#balan-wang) · [Open · 47-block certificate](problems/balan-wang/#a-certificate-for-47-sensors) · [Noise comparison](problems/balan-wang/tilt/)
+- [Balan–Wang stability at the minimum measurement count](RESEARCH_PLAN.md#balan-wang) · [Open · Two blocks out of 16 trillion](problems/balan-wang/#a-certificate-for-47-sensors) · [Noise comparison](problems/balan-wang/tilt/)
 - [Inverse physics · Schiffer’s single-wave problem](RESEARCH_PLAN.md#inverse-physics) · [Partial results and open cases](problems/inverse-physics/docs/results.md)
 
 ## Results
@@ -445,7 +445,7 @@ The [earlier 700-coordinate code](problems/40-shannon-capacity-c7/paper/main.pdf
 
 [Real phase retrieval at the minimum measurement count](problems/balan-wang/) · **Open.** With $2m-1$ sensors in dimension $m$, the [universal stability bound](problems/balan-wang/gain.pdf) is $O(m^{-2-2/55})$. The [design software](problems/balan-wang/gain/) certifies row weights and checks when a noisy fit survives arbitrary outliers. [Two-circle designs](problems/balan-wang/elliptic.pdf) force any exponential base to exceed 0.4784266948571. A [stronger limit for symmetric arrays](problems/balan-wang/symmetry.pdf) explains how [seven explicit designs](problems/balan-wang/symmetry/) beat every competitor with more projective symmetries than sensors.
 
-**47 blocks out of 16 trillion.** In a [24-dimensional example](problems/balan-wang/#a-certificate-for-47-sensors), one of 47 listed blocks has volume below $1/4096$ of the root mean square under *any* positive sensor gains. The [general theorem](problems/balan-wang/dispersion.pdf) works for arbitrary designs. The conjecture needs a bound on a single singular value. [Check the certificate](problems/balan-wang/dispersion/) · [Compare worst-case and average errors](problems/balan-wang/tilt.pdf)
+**Two blocks out of 16 trillion.** Choose two groups of 24 sensors before setting the gains. In a [47-sensor example](problems/balan-wang/#a-certificate-for-47-sensors), one of their volumes always falls below $1/79{,}000$ of the root mean square across all groups. The [two-block theorem](problems/balan-wang/pairs.pdf) works for every sufficiently large critical design. A separate [pair of signals](problems/balan-wang/pairs/witness/mod-24-1-omega.json) gives identical readings at 46 of 47 unit sensors. [At 22 bits](problems/balan-wang/rounding.md), two signals more than 1.36 apart in the unit ball produce identical codes. [Verify the certificates](problems/balan-wang/pairs/) · [Compare errors in noise](problems/balan-wang/tilt.pdf)
 
 [Finding weak sets of sensors](problems/balan-wang/spread.pdf) gives a randomized search with a guarantee for every fixed design. A separate construction shows how well a design can perform on a preselected list while failing on an omitted block. [Try seven sensors](https://nazeeh111.github.io/research/balan-wang/#neighbors) · [Algorithms and exact checks](problems/balan-wang/spread/)
 
