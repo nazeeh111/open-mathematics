@@ -18,7 +18,7 @@
 | Classification up to isomorphism | Sections 4–6 of the [paper](../seven.pdf#page=8) give the classification and sharp diameter proofs without computer enumeration. [Python](../checks/census.py) and [JavaScript](../checks/census-audit.mjs) reproduced the counts and both diameters for all 32 types. The Lean classification concerns sizes only. |
 | Ribbon SAT proofs | Two CaDiCaL runs reproduced the same input digests and counts. The two propagation checkers accepted [29 shortened derivations](independent/verification.txt). Each rejected four mutations of the first proof. |
 | Separate C++ port | The quiet, ribbon and parity programs passed using [the port](independent/solver.cpp). It shares the paper’s solver design. |
-| Upstream Lean 4.34.1 | The certificate generators ran and the relational compiler built. A local check of the complete theorem is still in progress. |
+| Upstream Lean 4.34.1 | The [local replay](lean-replay.txt) completed all 10,049 Lake jobs. Lean checked `Erdos508.HadwigerNelsonProblem` and the five local statements. All six axiom reports list only `propext`, `Classical.choice` and `Quot.sound`. |
 | Upstream computational supplement | The [local replay of the paper’s verification script](paper-replay.txt) reached `OK`. The command trace and results matched the original Linux run. All 30 input digests matched before and after, and `book` matched the expected SHA-256 and length of 10,100,346 bytes. |
 
 The orientation and parent tests in [the examples](../checks/sizes.py) concern directed edges of an auxiliary surface. They cannot establish seven-colourability or its failure for any finite set of plane points. The finite unit-distance bounds in the second paper have their [own reproduction instructions](../README.md#reproduce-the-calculations).
@@ -51,7 +51,7 @@ python3 -B replay.py --work build
 python3 -B replay.py --work build --lean --cache
 ~~~
 
-Omit `--cache` if compiled dependencies are already available. The build defaults to four Lean threads and one certificate worker. To adjust them, set `LEAN_NUM_THREADS` and `OAI_PLANE_COLORING_JOBS`. The final Lean file reports dependencies of the five local statements and of the original theorem. The script accepts only the standard axioms of propositional extensionality, classical choice and quotient soundness.
+Omit `--cache` if compiled dependencies are already available. Budget ample disk space for a fresh run. Our build used about 35 GiB including the temporary toolchains, compiled dependencies and generated certificates. The build defaults to four Lean threads and one certificate worker. To adjust them, set `LEAN_NUM_THREADS` and `OAI_PLANE_COLORING_JOBS`. The final Lean file reports dependencies of the five local statements and of the original theorem. The script accepts only the standard axioms of propositional extensionality, classical choice and quotient soundness.
 
 With [con-leche](https://github.com/leanprover/con-leche) available, add `--comparator` to the Lean command. That step compiles the target with the output library removed from the import path, then runs the verified comparison. It is a separate check.
 
