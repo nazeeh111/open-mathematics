@@ -33,6 +33,23 @@ For a quick way to check proposed signs, see [Verify a proposed solution](#verif
 The [audit](#audit-of-prior-exclusions) explains which earlier claims were checked.
 The rest of this page gives the hypotheses for each result and links to the proofs.
 
+## How close can the signs be to mirror symmetry?
+
+Choose a center in each word. Compare the signs one step to the left
+and right, then two steps away, and so on up to 166. For each word
+pick a rule to use throughout, either equal or opposite signs.
+
+**At least five of the 332 comparisons must fail.** Both centers and
+both rules are free. The result applies even when the pair has no
+nonidentity multiplier. Each failure needs a separate edit. Since
+the sum of each word must stay one, the number of edits is even.
+So every solution is at least **six sign changes** away from a pair
+in which each word is symmetric or skew about some center.
+
+[Illustrated proof](opposite/paper.pdf) · [LaTeX](opposite/paper.tex) ·
+[Source and certificates](opposite/arxiv.tar.gz) ·
+[Independent checks and coverage](opposite/anc/README.md)
+
 ## What if the words differ at exactly eight sites?
 
 Eight is the smallest distance still possible. **The positions alone
@@ -63,6 +80,28 @@ two autocorrelation tables modulo three in each of the fourteen
 rows. Only keeping or reversing the lag preserves either table,
 and no multiplication by a unit takes one to the other. The
 classification and the sign searches are separate.
+
+### What can a ninth root tell us about the eight sites?
+
+Take the half-difference of the two words. It is zero except at the
+eight disagreements, where it records the first word's sign.
+Suppose the squared Fourier magnitude at a primitive ninth root is
+rational for either word, their half-sum or their half-difference.
+
+The [signed-site paper](ninth/paper.pdf) reduces 10,560 possible
+placements in its normalization to **396 placements in 132 classes**.
+On that list two measurements over the field of eleven elements recover
+the sites and signs up to translation, reflection and overall sign.
+The second frequency may depend on the first reading. Three frequencies
+are necessary and sufficient if selected in advance. Finding the other
+325 signs remains open, as does the case without the rationality assumption.
+
+[LaTeX](ninth/paper.tex) · [Source and certificates](ninth/arxiv.tar.gz) ·
+[Check the list or decode a reading](ninth/anc/README.md).
+The [Lean proof](lean/LocalPower.lean) covers the correlation identity
+and the local obstruction under the stated ring hypotheses.
+The arithmetic tables and the searches in both articles are checked
+separately by programs.
 
 ## What if one word is skew?
 
@@ -868,6 +907,11 @@ In the degree-twelve review a separate calculation reproduced the
 five small supports, tested the sign formulas and verified all lags
 of both boundary trials. The degree argument now explicitly uses
 substitutions fixing the cube root of unity.
+The review of the five-comparison bound independently recovered the
+orbit counts and the 42 projected cases that require a row search.
+The signed-site reviewer checked the orbit counts, ranks, measurement
+bounds and two prime-square examples, and clarified how the determinant
+at order 37 gives the norm.
 The [references and acknowledgments](paper/references.tex) distinguish
 prior mathematical results and searches, including the contributors to
 the original multiplier exclusions.
