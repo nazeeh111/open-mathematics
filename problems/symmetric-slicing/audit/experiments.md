@@ -70,3 +70,21 @@ In the last [table](../evidence/rays.txt) the density is proportional to $\exp(-
 The transport and spherical arguments used numerical searches to choose trial functions, followed by separate exact verification. For the Gaussian comparison, constrained least-cost fitting varied coefficients on powers of the derivative eigenvalue and a logarithmic term. Slack was divided by a quantity vanishing quadratically at the contact point. A grid search alone cannot certify the contact or the tails. The retained rational coefficients are tested after clearing denominators, including the separate discriminant calculation at the extreme left. For the general entropy bound, retuning the slope values and the directional supporting parameters included the cost of interpolation between neighboring means. The released rational verifiers start from the resulting coefficients, so no optimizer, training run or floating-point tolerance is trusted for the uniform bounds.
 
 The quantity called $L$ in [limits.py](../experiments/limits.py) is the auxiliary integral $\int_0^\infty(\phi(t)-1)e^{-t}dt/t$ for the ray function $\phi$ of the partition-function section. It was used in an earlier gamma comparison. The final proof uses the simpler differential estimate on $\phi$, and the auxiliary numerical test is retained as a separate check.
+
+## A second-order term on each ray
+
+[height.py](../experiments/height.py) checks the gamma example in Theorem 5.2 of the [short paper](../same-dimension.pdf). Take a density proportional to the exponential of a negative norm on a block of dimension $a$, independently of a uniform law on a symmetric body in the remaining dimensions. The potential has the gamma law of shape $a$ and rate one. With $n=d+2$ and $q=2/n$, write $A(y)=\sum_{j\ge0}y^j/((n+1)\cdots(n+j))$. The scaled difference from Ball's body is exactly
+
+$$
+n^2\left(a-q^{-1}\log \mathbb E[e^{qY}A(Y)^{-q}]\right).
+$$
+
+For $Y\le n/4$, truncation at degree seven and a geometric remainder enclose $A$. Apply the binomial Taylor bounds of degrees six and seven at the lower and upper arguments respectively. Integrate the polynomial bounds on the half-line with the gamma rate changed by $q$. On $Y>n/4$, the correction for each polynomial uses its absolute coefficients plus one and the factor $e^{Y/2}(3/8)^{\lfloor n/8\rfloor}$. The final logarithm uses odd and even partial sums of its alternating series. Only the displayed endpoints use decimal rounding, outwards.
+
+The [twelve rational comparisons](../evidence/height.txt) use $a=1,2,4,8$ and $n=256,1024,4096$. A separate symbolic computation propagates the Taylor coefficients through the gamma moment polynomials to get $a^2/2+a/6$. Uniform remainder estimates and the limiting result for general inputs are proved in the paper.
+
+## The motion of a height with a flat part in the potential
+
+[quantiles.py](../experiments/quantiles.py) uses five truncated scalar laws proportional to $\exp(-(|x|-a)_+)$ on $|x|\le a+B$. The potential has an atom at zero. The program integrates the atom exactly, splits the continuous integral at the moving corner, and finds quantiles by inverting the integral of the conditional survival difference. All five distributions are evaluated at 144 and 216 Gauss–Legendre nodes per piece.
+
+A five-point difference of the log mass checks its analytic first derivative and curvature. Centered differences at seven probabilities check the signed velocity to within $2\times10^{-5}$, including an example with positive median velocity. The code also checks the midpoint derivative comparison and all 105 interval comparisons at each quadrature order. These are [numerical diagnostics](../evidence/quantiles.txt). [Quantile.lean](../formal/Quantile.lean) proves the deterministic finite estimate under its derivative hypotheses.

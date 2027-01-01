@@ -141,6 +141,38 @@ print(fit, rms)
 
 The fitted vector contains the center, two decreasing positive semiaxes and orientation in radians. The complex amplitude and derivative use the outgoing convention in [waves.py](../inverse_physics/waves.py). Ellipse fitting requires NumPy and SciPy. The [solver](../inverse_physics/ellipses.py) checks a radial Wronskian and integrates the differential equation to repair certain cancelling values. This does not remove errors at arbitrary frequency or eccentricity. The 180 remaining receiver directions and the unsampled wall defects are evaluated by [the benchmark](../benchmarks/ellipses.py).
 
+## Fit a general planar outline and predict the next reading
+
+A Laurent map represents the outside of the body by a circle coordinate. The [map module](../inverse_physics/maps.py) takes a real coefficient array in the order horizontal and vertical translation, scale, then real and imaginary parts of each negative power. A weighted coefficient budget keeps the numerical candidates regular and ensures the interior sources stay inside. Here is a replay of the eleventh-to-twelfth reading decision. All angles in the API are in radians and indices start at zero.
+
+~~~python
+import json
+from pathlib import Path
+import numpy as np
+from inverse_physics.maps import guarded_fit, propose
+
+data = json.loads(Path("benchmarks/maps.json").read_text())
+s = data["settings"]
+case = data["cases"][13]
+menu = 2*np.pi*np.arange(s["full_grid"])/s["full_grid"]
+menu = menu[::s["available_stride"]]
+used = s["initial"]
+pairs = np.array(case["decision"]["observations"])[used]
+readings = pairs[:, 0] + 1j*pairs[:, 1]
+v, history, audit = guarded_fit(
+    s["k"], s["incident"], menu[used], readings,
+    order=s["mfs_order"], noise=s["noise_modulus"],
+    steps=s["max_iterations"], trigger=.01, trust=.18,
+)
+design = propose(s["k"], s["incident"], menu, v, used, order=s["mfs_order"])
+i = design["index"]
+assert i not in used
+print(audit["chosen"], history[-1]["residual"], i, design["predicted"][i])
+print("Measured afterwards", complex(*case["decision"]["observations"][i]))
+~~~
+
+The retry uses a bank of translated disks and ellipses, followed by short coefficient steps. The measured residual selects between fits. No withheld readings enter that decision. The original [benchmark](../benchmarks/maps.py) used the unguarded fit. The proposed angle minimizes the trace of a regularized parameter covariance in the local linearization. It is a heuristic. Small response residuals can coexist with wrong wall geometry, especially if the assumed degree is too small.
+
 ## Recover a wall from measured voltages
 
 The homogeneous planar model assumes known perimeter 2π, known unit conductivity, calibrated arclength labels, no contact layer and the prescribed current density −sin(t). Feed the samples in order from t = 0, omitting the repeated endpoint. A common voltage offset is immaterial. The following inverts a trace obtained with the independent triangular mesh.

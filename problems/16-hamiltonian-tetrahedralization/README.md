@@ -11,6 +11,20 @@
 
 The general problem remains open. For an overview, see [simple polytopes](simple/), [two planes](two-plane-join.md), [maximum degree four](noncofacial.pdf) and the [computer-assisted theorem through 21 vertices](four-cycle-cuts.pdf). Degrees in the maximum-degree theorem count the original edges of the polytope.
 
+### Triangles among the distant vertices
+
+In a five-connected graph, choose a vertex and mark everything within two steps. **[A traversal exists if every simple cycle among the unmarked vertices is a triangle](blue-cacti.pdf).** The first step may even go across a facet, followed by one actual edge. There is no restriction on the number of triangles meeting at one vertex. Two triangles sharing an edge would give a four-cycle and fall outside this test.
+
+[The example on page 2](blue-cacti.pdf#page=2) has four quadrilateral facets. It passes this test and fails the forest test for every choice of center. See the [illustrated guide](guide.md#what-if-the-distant-vertices-form-triangles) for the gluing rule and verification files.
+
+### When the distant vertices form a forest
+
+**[The forest theorem](blue-forests.pdf)** applies to the actual edges of a five-connected convex three-polytope. From some vertex, mark everything reachable in at most two steps. If the unmarked vertices induce no cycle, there is a traversal. Polygonal facets are allowed. [Corollary 8.1](blue-forests.pdf#page=19) explains how to attach such a piece across a triangular section with three true edges, preserving a traversal or cycle on the host.
+
+How many times might one have to cross a layer? **[Crossings between layers](bent-layers.pdf)** gives five-connected examples in which this number grows without bound even when the coning vertex and both ends can be chosen. The bound concerns meshes obtained from a single vertex cone.
+
+See the [guide](guide.md#why-keep-track-of-two-paths) for the diagrams, numerical bounds and checks.
+
 ### Beyond a single center of radius two
 
 Two further results apply to simplicial convex polytopes, with separate versions for polygonal facets.

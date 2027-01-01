@@ -9,7 +9,7 @@ TOP = "inverse-physics"
 SUFFIXES = {
     "benchmarks": ("py", "json"),
     "demo": ("html", "css", "js", "md"),
-    "docs": ("md", "gif"),
+    "docs": ("md", "gif", "png"),
     "examples": ("json",),
     "inverse_physics": ("py",),
     "paper": ("py", "tex", "pdf", "sh", "zip"),
@@ -38,6 +38,8 @@ def sources():
                     "one-current-source.zip",
                     "contact-scan-source.zip",
                     "schiffer-source.zip",
+                    "exterior-maps-source.zip",
+                    "four-receivers-source.zip",
                     "one-sided-source.zip",
                     "one-tone-source.zip",
                     "second-look-source.zip",

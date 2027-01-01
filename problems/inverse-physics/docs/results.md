@@ -2,6 +2,31 @@
 
 A single experiment may return one number or an entire function. Count both the physical controls and the information in the reply. Fix the allowed error before deciding whether two explanations can be distinguished.
 
+## What a finite list cannot certify
+
+One full complex far-field pattern determines a ball among smooth rivals. Every finite transcript from that same ball can also come from a strictly convex analytic object that is **not round**. These claims have different quantifiers. The new rival can depend on the entire list of directions.
+
+| Result | What the proof uses |
+|---|---|
+| [Exact match at 20°, 75°, 145° and 235°](../paper/map-twin.tex) | Wavenumber 3.5 and radius 0.8. A continuous eight-parameter discrepancy and an integer enclosure put a Brouwer fixed point inside the coefficient box. The matching object exists near the supplied outline. The outline itself is an approximation. |
+| [A fifth reading](../paper/map-sweep.tex) | Every maximizing direction lies between 337.71875° and 337.8359375°. The preselected 337.78125° guarantees a gap of at least 0.053890288. Every whole degree has gap at most 0.053887505. Closed complex error disks touch when the gap equals twice the allowed error. |
+| [Every disk at every positive frequency](../paper/map-anydisk.tex) | A real rank test uses an exponential and a much smaller discrepancy of growth order at most one third. The argument is uniform through colliding receiver angles. The [small-radius version](../paper/map-cloak.tex) gives a sufficient exterior degree 10N + 3 and wall separation at least c(N) R (kR)^(10N+5) for N values. |
+| [Every ball in three dimensions](../paper/map-balljets.tex) | Complex circles on the sphere and interpolation on simplexes handle arbitrary directions of approach. At fixed budget and over compact positive size intervals the rival can have wall distance at least a fixed positive fraction of the radius. No explicit all-size constant is supplied. |
+| [Sound, mass and gravity together](../paper/map-inertia.tex) | At unit density, match any finite list of harmonic mass moments, exterior Newtonian or planar logarithmic potential values and finite derivatives along with the acoustic data. The construction uses the specified reference ball and fixed exterior probe locations. |
+
+A jet of order j means a value and its angular derivatives through order j. These results allow any finite jets and deterministic adaptive choices. For a preselected pair with different analytic patterns, a random direction drawn uniformly distinguishes them almost surely with exact data. A single pair fooling all choices would answer a different question.
+
+**One scalar changes the decision.** For unit radius and given mass let J be the integral of squared distance from the center over the body. It is the polar moment in a plane and half the sum of three orthogonal axial moments in space. The gap from the ball equals the integral of the absolute difference between squared radius and one over the material added and removed. Zero gap certifies the ball. With gap at most ε, the largest possible symmetric difference among strictly convex analytic rivals is asymptotic to √(A ε), where A is circumference 2π or surface area 4π. This holds even with all the preceding finite observations matched exactly. With absolute error η, the worst common reply permits a gap of 2η. Measuring this inertia is an extra mechanical capability. The gravity data alone do not supply it.
+
+## Which planar walls can be distinguished?
+
+The [exterior map draft](../paper/exterior-maps.pdf) parametrizes a plane wall from outside by a complex coordinate t. Its first family comprises all regular, one-to-one maps of the form a t + b + Σ bⱼ/tʲ with a positive leading scale a and a finite sum. The second family permits a single-valued holomorphic continuation off a compact countable subset strictly inside the circle and away from zero. Both objects must lie in the union. It is dense in C², which alone gives no theorem on its closure.
+
+- The [continuation argument](../paper/map-sheets.tex) identifies the inverse branch that still carries the incident exponential and compares closed paths. A [finite-area construction](../paper/map-grid.tex) treats countable exceptional sets.
+- A [transformed angular series](../paper/map-trace.tex) detects the wall scale for Laurent degree at least two. The [recovery formula](../paper/map-read.tex) needs infinite, exact coefficients. The [rational tests](../proofs/maps.py) check two initial-index terms and the characteristic integral algebra.
+- For degree at most m there are d = 2m + 3 real parameters. [Almost every fixed list](../paper/map-finite.tex) of 2d + 1 scalar receiver quadratures is injective and bi-Lipschitz on compact subfamilies. Exact deterministic adaptive sampling needs at least d on an open family and admits an upper bound d + 1. A quadrature means the real projection at a chosen phase. The proof gives no finite precision algorithm for finding a good list.
+- The [blind numerical test](../benchmarks/maps.json) uses 11 of 32 settings, an optional twelfth and 128 off-menu test directions. A local adaptive design improved the wall over the fixed addition in only 3 of 16 in-family trials. A [measured-residual restart](../benchmarks/restart.json) retries difficult fits. On the new 16 in-family cases it changed one answer. The largest sampled wall error fell from 1.525 to 0.0125. The four higher-degree controls received no retry and kept errors up to 0.0682. This check uses corresponding points of the parametrizations, which differs from Hausdorff distance.
+
 ## One wave
 
 [The focused paper](../paper/schiffer.pdf) uses one positive wavenumber, one fixed unit incident direction and the full complex angular pattern with the spatial origin known. The wall is sound-soft, so pressure vanishes there. The exterior is connected and the bounded open obstacle lies locally on one side of a C² boundary.

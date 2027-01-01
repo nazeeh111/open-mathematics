@@ -802,5 +802,45 @@ if __name__ == "__main__":
            "(Fintype.card J : ℝ)^(d+1)", TYPE_ERROR)
     reject("PolyAcceptance.lean", "votes z ≠ votes x",
            "votes z = votes x", TYPE_ERROR)
+    reject("RepeatAcceptance.lean", "3 * Fintype.card I + 2 * ∑",
+           "2 * Fintype.card I + 2 * ∑", TYPE_ERROR)
+    reject("RepeatAcceptance.lean", "S a k ⊆ S a h",
+           "S a h ⊆ S a k", TYPE_ERROR)
+    reject("RepeatAcceptance.lean", "B.card ≤ 5*D",
+           "B.card ≤ 4*D", TYPE_ERROR)
+    reject("RepeatAcceptance.lean", "U.card ≤ 2^(2*D)",
+           "U.card < 2^(2*D)", TYPE_ERROR)
+    reject("RepeatAcceptance.lean", "occurs j v ≤ occurs j t",
+           "occurs j v < occurs j t", TYPE_ERROR)
+    reject("RepeatAcceptance.lean", "markedSum t.run M blank t D / 2",
+           "markedSum t.run M blank t D / 4", TYPE_ERROR)
+    reject("RepeatAcceptance.lean", "2^(27*D +",
+           "2^(26*D +", TYPE_ERROR)
+    reject("RepeatAcceptance.lean", "(Unate.tau D ε))).card",
+           "(Unate.tau D ε / 2))).card", TYPE_ERROR)
+    reject("RepeatAcceptance.lean", "(1/4 : ℝ)^e.prior",
+           "(1/3 : ℝ)^e.prior", TYPE_ERROR)
+    reject("RepeatAcceptance.lean", "4 * ((errors f h).card",
+           "3 * ((errors f h).card", TYPE_ERROR)
+    reject("RepeatAcceptance.lean", "Y.card ≤ spent p",
+           "Y.card < spent p", TYPE_ERROR)
+    reject("RepeatAcceptance.lean", "spent p ≤ height t",
+           "spent p < height t", TYPE_ERROR)
+    reject("RepeatAcceptance.lean", "32*q*(∑ v",
+           "64*q*(∑ v", TYPE_ERROR)
+    reject("RepeatAcceptance.lean", "Poor (groups R (2*D))",
+           "Poor (groups R D)", TYPE_ERROR)
+    reject("RepeatAcceptance.lean", "m*d*δ :=",
+           "m*δ :=", TYPE_ERROR)
+    reject("RepeatAcceptance.lean", "2*L/δ",
+           "L/δ", TYPE_ERROR)
+    reject("RepeatAcceptance.lean", "depth o ≤ n*(k+k)",
+           "depth o ≤ n*k", TYPE_ERROR)
+    reject("RepeatAcceptance.lean", "Fintype.card (Input B) ≤ ε",
+           "Fintype.card (Input B) < ε", TYPE_ERROR)
+    reject("RepeatAcceptance.lean", "≤ 3 * (@Finset.filter",
+           "≤ 2 * (@Finset.filter", TYPE_ERROR)
+    reject("RepeatAcceptance.lean", "h.leaves ≤ s",
+           "h.leaves < s", TYPE_ERROR)
     reject("Replay.lean", ", `Quot.sound]", "]",
            "Unapproved transitive axiom Quot.sound", ("all",))

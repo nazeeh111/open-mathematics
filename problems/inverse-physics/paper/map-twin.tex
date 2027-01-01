@@ -1,0 +1,153 @@
+\section{An explicit collision at four receivers}\label{sec:maptwin}
+
+Consider a sound-soft disk of radius $4/5$ centered at zero, at wavenumber $7/2$, illuminated by $e^{7i x_1/2}$. Use the convention $u^s(r\theta)=r^{-1/2}e^{ikr}(F(\theta)+O(1/r))$. Reported receiver directions are in degrees counterclockwise from the incident direction. The analytic parameter $\phi$ and the arguments of trigonometric functions in the proof use radians unless degrees are explicitly indicated.
+
+\begin{theorem}[Four matching readings and a fifth that separates]\label{th:maptwin}
+There is a second strictly convex, real analytic obstacle of Laurent degree at most six, with wall Hausdorff distance greater than $0.188$ from the disk, such that the two complex far fields agree \emph{exactly} at
+\[
+                           20^\circ,\quad75^\circ,\quad
+                           145^\circ,\quad235^\circ .
+\]
+At $338^\circ$ their complex values differ by more than $0.053$ in modulus of the difference. Among the 360 integer-degree settings that one gives the strictly largest gap. In particular the additional reading distinguishes the two even with arbitrary complex error of modulus at most $0.026$ on a reading.
+\end{theorem}
+
+This is a finite-angle example. The disk and its rival disagree on other directions at the \emph{same} frequency and incidence. The proof uses an exact existence argument in a small parameter box with a computer-assisted bound on the discrepancy of the true continuum fields. It does not infer equality from the number of matching digits.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.99\linewidth]{twin-directions}
+\caption{The disk and the center of the proven parameter box at left. The ink dots mark the four matching directions. The graph at right uses the two trial far fields. Every true gap differs from the plotted value by less than $10^{-7}$ at the integer-degree settings, apart from display rounding.}
+\label{fig:twingap}
+\end{figure}
+
+\subsection{The inputs and the logic of the check}
+
+We specify the real constants defining the box and the approximate fields by the accompanying tables in \code{proofs/twins-input.json}. Each decimal string represents an exact rational. The accompanying checker is \code{proofs/twins.py} with its constant enclosures from \code{proofs/equator.py}. Run it without disabling assertions. For each object the parameters of the map $f$ on the unit circle are in the order
+\[
+      (\operatorname{Re}b,\operatorname{Im}b,a,
+                  \operatorname{Re}b_1,\operatorname{Im}b_1,\ldots).
+\]
+For the rival add $D h$ to these parameters, with $D$ the table \code{shifts} and $h\in\R^8$, $|h|_\infty\le\epsilon=10^{-10}$. Call the resulting map $f_h$, with $f=f_0$. The parameters of the disk are fixed. In formulas below take its shifts to be zero.
+
+If the number of rows of \code{strengths} is $J$, place sources at the fixed points $z_j=f(\rho\exp(2\pi i j/J))$, $0\le j<J$, with $\rho$ given by \code{source_radius}. Use the trial wave
+\[
+    \widetilde u_h(x)= e^{ik x_1}
+                +\sum_{j=0}^{J-1}(c_j+C_j h)\,\Phi(x-z_j),
+       \qquad\Phi(x)=\tfrac i4 H_0^{(1)}(k|x|).
+\]
+Each row of \code{strengths} gives the complex constant $c_j$ and the entries of $C_j$ as real and imaginary parts. The disk uses $J=108$, $\rho=0.70$, the rival $J=120$, $\rho=0.74$. The choice of coefficients need not be trusted. They were proposed using a layer-potential solve and a point-source approximation to the shape derivative, then fitted by linear algebra. All that is needed of the tables is checked below. In particular $C_j$ need not represent an exact derivative.
+
+The far field of the trial wave is the affine function
+\begin{equation}\label{eq:twintrial}
+      \widetilde F_h(\theta)=\frac{1+i}{\sqrt{16\pi k}}
+           \sum_j(c_j+C_j h)e^{-ik\theta\cdot z_j}.
+\end{equation}
+At the four readings put the four real parts first and the four imaginary parts next. Subtract the disk's trial readings. This gives $q+T h$ with an $8$-vector and an $8$-by-$8$ matrix. The checker proves
+\begin{equation}\label{eq:twinlinear}
+              |q|_\infty<10^{-12},\qquad
+              \|T-I\|_{\infty\to\infty}<10^{-6}.
+\end{equation}
+We prove that on the entire box the combined error in replacing the two true far fields by their trials is less than $3\cdot10^{-11}$ at any direction. Thus for the true four-sample difference $G(h)$ we have $|h-G(h)|_\infty<\epsilon$. The map $h\mapsto h-G(h)$ is continuous by smooth dependence of the exterior problem and maps the closed box into itself. Brouwer's theorem gives a fixed point. At that point $G(h)=0$ exactly.
+
+\subsection{Geometry and a bound on the exterior solution}
+
+The checker uses upper bounds for absolute values of complex coefficients. Among the inequalities checked are
+\[
+ \begin{split}
+  &0.79<a<0.84,\qquad
+  \sum_{l\ge1}l|b_l|/\rho^{l+1}<0.55 a,\qquad
+  \sum_{j,l}|D_{jl}|<20,\\
+  &\sum_{l\ge1} l(l+2)|b_l(h)|<a(h).
+ \end{split}
+\]
+The last inequality holds throughout the box by adding at most $48\cdot20\epsilon$ to the sum. It gives injectivity by factoring differences and strict convexity since $|t f_h''/f_h'|<1$ on the circle and the derivative of the tangent angle is $\operatorname{Re}(1+t f_h''/f_h')$. The second inequality makes $f$ one-to-one already on $|t|\ge\rho$. The source points are inside at $h=0$. Their distances from the unperturbed wall are at least $a(1-\rho)(1-0.55)$ by the same factorization, and the wall moves by at most $20\epsilon$. Thus the sources stay inside with clearance $>0.08$. At parameter angle $1^\circ$ on the rival, $|f_h(t)|>0.988$ by interval evaluation, proving the claimed geometric separation.
+
+The checks also give, for each wall $\Gamma$ with outward normal $\nu$,
+\[
+         |\Gamma|<7,\qquad |x|<1.1,\qquad
+                       d=x\cdot\nu>0.3 \quad(x\in\Gamma).
+\]
+Indeed with $a=a(h)$, $p=|b(h)|+\sum |b_l(h)|$, $v=\sum l|b_l(h)|$, use $|\Gamma|\le2\pi(a+v)$, $|x|\le a+p$ and $d\ge a(a-v)/(a+v)-p$ by $\nu=t f_h'(t)/|t f_h'(t)|$. These inequalities also place the origin inside.
+
+If the trial trace satisfies $\sup_\Gamma|\widetilde u_h|\le E$, then
+\begin{equation}\label{eq:twinstable}
+                       |F_h(\theta)-\widetilde F_h(\theta)|\le50 E .
+\end{equation}
+Here is a derivation of the constant. Green's identity and the far-field formula bound the left side by $(8\pi k)^{-1/2} E\int_\Gamma |\partial_\nu u_{-\theta}|$, where $u_{-\theta}$ is the exact total wave from direction $-\theta$. Indeed use the trace of the outgoing error in the far-field representation. The term with its normal derivative can be exchanged against the outgoing part for incidence $-\theta$, since the exterior bilinear Green pairing of two outgoing waves is zero.
+
+For the scattered part $v$ of $u_{-\theta}$ put $r=|x|$ and $M v=x\cdot\nabla v+(1/2-ikr)v$. The Morawetz--Ludwig identity \cite[Lemma 2.2]{ML} here is
+\[
+ \operatorname{div}\!\left(2\operatorname{Re}(\overline{M v}\nabla v)
+               +x(k^2|v|^2-|\nabla v|^2)\right)
+                        =|\nabla v-ik(x/r)v|^2 .
+\]
+It follows by differentiation and $(\Delta+k^2)v=0$. The integrated outer flux tends to zero by the outgoing expansion, so the integral of the flux in the direction $\nu$ on $\Gamma$ is nonpositive. Write $g=v|_\Gamma=-e^{-ik\theta\cdot x}$, $z=\partial_\nu v$, and let $\tau$ denote a unit tangent. The flux there is
+\[
+ d |z|^2+2\operatorname{Re}(\bar B z)
+                 +d(k^2|g|^2-|\partial_\tau g|^2),
+ \qquad B=(x\cdot\tau)\partial_\tau g+(1/2-ikr)g .
+\]
+The last term is nonnegative and $|B|\le1/2+2k(1.1)$. Cauchy--Schwarz bounds $\int_\Gamma |z|$ by $2(1/2+2k(1.1))|\Gamma|/0.3$. Add $k|\Gamma|$ for the incident part and use $(8\pi k)^{-1/2}<0.11$ to obtain \eqref{eq:twinstable}.
+
+\subsection{Why a finite trace check suffices}
+
+Write $B_h(\phi)=\widetilde u_h(f_h(e^{i\phi}))$. The input satisfies
+$\sum|c_j|<32$, $\sum_{j,l}|C_{jl}|<7000$. We bound $B_0$ and its eight parameter derivatives at zero by combining the following sample inequalities with an analytic strip. In the disk case there are no derivative columns. The integer calculation uses $N=640$ equally spaced angular arguments, beginning at zero, and gives at every one
+\begin{equation}\label{eq:twinsamples}
+  |B_0|<10^{-14},\qquad
+      \sum_l|\partial_{h_l}B_h|_{h=0}<10^{-8}.
+\end{equation}
+For each of these scalar functions of $\phi$ an upper bound $e$ on these samples gives a uniform bound $26e+10^{-18}$ on the entire real circle.
+
+To prove this, the functions are holomorphic on the closed strip $|\operatorname{Im}\phi|\le1/4$, meaning on an open neighborhood, and have modulus there at most $10^{14}$. Here are details of deliberately loose bounds. Put $t=e^{i\phi}$, so $|t|,|1/t|\le1.29$. For a fixed source parameter $p$ with $|p|=\rho$ write
+\[
+ f(t)-f(p)=a t(1-p/t)(1+L),\qquad
+                  |L|\le\sum_{l\ge1} l |b_l|/(a\rho^{l+1})<0.55 .
+\]
+There is a conjugate expression with $1/t$ and conjugated coefficients and source parameter. The two factors have moduli between $0.009$ and $2.5$ using $\rho\cdot1.29<0.96$, $|f(t)|<1.5$ and $|f(p)|<1$. The product times $k^2/4$ is the continued squared argument $X$ for the kernel, with $10^{-4}<|X|<20$. It has a single-valued logarithm of modulus below 20. Indeed $t$ cancels and each of the four remaining variable factors lies in the right half-plane. Their arguments sum in absolute bound to $2\pi$, and the real part of the logarithm has modulus below 10.
+
+For this argument use
+\begin{align*}
+   J(X)&=\sum_{j\ge0}\frac{(-X)^j}{(j!)^2},\qquad
+   H(X)=\sum_{j\ge1}\frac{(-X)^j}{(j!)^2}\sum_{l=1}^j\frac1l,\\
+   \Phi&=\tfrac i4 J-\frac{1}{2\pi}
+                  \left[(\tfrac12\log X+\gamma_{\rm E})J-H\right].
+\end{align*}
+These are the ordinary Bessel series \cite[10.8.2]{DLMF}. For $|X|\le20$ the absolute sum for $J$ is at most $e^{2\sqrt{20}}<10^4$. That for $H$ is at most $20\cdot10^4$ by bounding the harmonic number by $j^2$. The differentiated sums are at most $10^4$ each by bounding the differentiated numerators by $j^2$ before shifting the index. Thus $|\Phi|<10^6$, $|\Phi_X|<10^8$ on the strip. The complexified wall velocity components in the two factors above each have bound $1.29^6\cdot20<100$, so $|\partial_{h_l}X|<2000$. The continued incident wave has modulus $\le e^{1.5 k}$ and its differentiated value has bound $100k e^{1.5k}$. Together with the mass bounds this gives the claimed $10^{14}$ for the trace and for each derivative column.
+
+The outer Fourier tail at absolute orders $\ge N/2$ has sum at most $2\cdot10^{14}e^{-N/8}/(1-e^{-1/4})$ by shifting the contour. Interpolating on the $N$ nodes using orders $-N/2,\ldots,N/2-1$ costs at most twice this tail by aliasing, less than $10^{-18}$. The interpolant has sup norm at most $\sqrt{N}e$ by discrete Parseval and Cauchy--Schwarz. This proves the real-circle bound.
+
+\paragraph{Uniform remainder over the box.}
+For real source distances above $0.08$, $|\Phi'|\le4$ and the second derivative in any unit spatial direction has modulus at most 60. Indeed at argument $kr=1/4$ the series calculation gives $|\Phi|<1/2$, $|\Phi_X|<8$. Thus the modulus of the derivative in $kr$ there is below one. Both Hankel moduli of order zero and one decrease by Nicholson's integral \cite[10.9.30]{DLMF}, so the radial derivative bound follows. The radial equation gives $|\Phi''|\le k^2/2+4/0.08<60$, and the other Hessian eigenvalue is $\Phi'/r$.
+
+Expand $B_h$ to first order. Using the wall displacement bound $20\epsilon$, the second-order remainder in modulus is at most
+\[
+ \left(\tfrac12(k^2+32\cdot60)20^2+7000\cdot4\cdot20\right)\epsilon^2
+                                      <10^6\epsilon^2 .
+\]
+Use the second derivative for the unshifted strengths and the first derivative for the strength increments. The disk trace is bounded by $26\cdot10^{-14}+10^{-18}$, the rival trace by that quantity plus $8\epsilon(26\cdot10^{-8}+10^{-18})+10^6\epsilon^2$. Multiplication of their sum by 50 proves the combined error bound used for the fixed point.
+
+\paragraph{Separating the two objects.}
+The difference of the two trial patterns at the box center is within $10^{-7}$ of the true complex difference anywhere in the box, by the combined error estimate and $0.11\cdot7000\epsilon$ for the affine shift. The checker evaluates \eqref{eq:twintrial} with these error allowances at all 360 directions. The lower bound at $338^\circ$ exceeds both $0.053$ and every other upper bound. The two closed complex error disks are disjoint when twice the noise radius is strictly less than the gap. This proves Theorem~\ref{th:maptwin}.
+
+\begin{table}[htbp]\centering\small
+\begin{tabular}{lr}
+\toprule
+Quantity & Outward bound\\
+\midrule
+Disk trace on the grid & $\le 2.656\cdot10^{-15}$\\
+Rival center trace on the grid & $\le 2.128\cdot10^{-15}$\\
+Sum of column moduli on the grid & $\le 8.144529\cdot10^{-12}$\\
+Combined box estimate for $|h-G(h)|_\infty$ & $\le 6.694\cdot10^{-12}$\\
+Gap at $338^\circ$ & $[.053887350,.053887505]$\\
+Gap at every other integer degree & $\le .053854104$\\
+\bottomrule
+\end{tabular}
+\caption{Integer bounds for the fixed input tables. The proof also gives looser thresholds sufficient for existence.}
+\label{tab:twinbounds}
+\end{table}
+
+\subsection{Integer enclosures}
+
+The two tables and the proof program are part of the reproducibility package. Each check uses intervals with integer endpoints in units of $2^{-148}$, taking lower and upper integer quotients outward, including on signed products. Square roots use integer square roots rounded down and increased by one for the upper bound. The enclosures of $\pi$ and $\gamma_{\rm E}$ start at precision $10^{-230}$ in the shared primitives. They use Machin's formula with 125 alternating terms per arctangent and the harmonic number expansion at 256 through $B_{36}$ with next-term remainder \cite[\S5.11]{DLMF}. The logarithm of two in the latter uses 169 terms of the twice inverse hyperbolic tangent series at $1/3$.
+
+All other scalar function calls can be checked as follows. The series for $J,H$ and their first $X$ derivatives stop before index 48 on $0\le X\le32$ and use $X/32$ in Horner evaluation. Each tail is at most $2\cdot48^2\cdot32^{48}/(48!)^2$ by geometric comparison. For the real logarithm reduce to $1\le x\le2$ by powers of two and use the first 40 terms for $2\operatorname{atanh}((x-1)/(x+1))$, also for the factor $\log 2$. The tail is below $3/3^{80}$. For sine and cosine at $|x|\le8$ use the first 40 terms in $x^2/64$ after removing $x$ from sine. The bound $2\cdot 8^{81}/80!$ suffices. In each Horner call the tail allowance $10^{-32}$ exceeds the corresponding bound before restoring any extracted factor. Interval evaluation of the derivative columns uses $\nabla X=(49/8)(x-z_j)$ in real spatial coordinates. The far-field check uses the sum of the complex error moduli in each row to bound either real row sum. No sampled circular trace, computed density or forward solver output is taken as exact boundary data.

@@ -1,0 +1,7 @@
+**Pass, conditional on the preceding collision certificate.** Packet `e202b71a606b7a6097be97288e89559564a80f73516d704d5533d7dd2164bea6` supports the continuous receiver and area claims. No material defect found.
+
+- `paper/map-sweep.tex` lines 18–34. The projected real interpolation remainder, periodic wraparound, and Lagrange rounding allowance are valid. The combined allowance is below \(8.254\times10^{-8}\). Direct integer arithmetic on all 46,080 subintervals confirmed the 15 surviving cells, the stated endpoints, and both gap bounds. A separate outward square-root calculation gave area ratio at least 1.074482945438594.
+- `paper/map-sweep.tex` line 2. The noise threshold is a supremum. Equality allows the adversary to return the midpoint, as the strict criterion states.
+- `proofs/sweep.py` lines 94–147. **Informational.** The script assumes the prior residual certificate and directly asserts broader bounds than the printed results. The in-memory replay matched `proofs/sweep.json` exactly, including 752 visits. Adding \(3\times10^{-12}\) to the rival’s real reading at 337° triggered rejection. I did not rerun the prior continuum existence proof.
+
+Read `BRIEF.md`, `paper/map-sweep.tex`, `paper/map-twin.tex`, `proofs/sweep.py`, `proofs/sweep.json`, `proofs/twins.py`, `proofs/twins.json`, `proofs/twins-input.json`, `proofs/equator.py` for its constant primitives, and `benchmarks/twins.json`. No files changed.
