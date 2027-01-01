@@ -40,6 +40,36 @@ One construction begins with triangles on the surface. Pick a vertex $p$ and loo
 
 ## Which paper should I read?
 
+### How far can the distant vertices extend?
+
+**[Hamiltonian tetrahedralizations with polygonal blocks beyond two layers](polygon-blocks.pdf)** · 19 pages · 7 figures
+
+In a five-connected polytope set aside everything within distance two of a chosen vertex. Look at the maximal parts of the remaining graph that stay connected when any one vertex is deleted. These are its blocks of order at least three. In each block with four or more vertices, require each vertex to have at least three neighbors outside that block. Count these neighbors in the original graph. Then a traversal exists.
+
+[Figure 1](polygon-blocks.pdf#page=2) shows the gain. Four quadrilaterals surround an octagon. Every center leaves a four-cycle, so the [triangular cactus test](blue-cacti.pdf) always fails. The construction gives a walk through all 153 cells. The proof tracks seven contacts at a diagonal. It also permits a first step across a whole facet and gives prescribed ends after strict stacking on a triangular facet.
+
+[LaTeX](polygon-blocks.tex) · [arXiv source](polygon-blocks-arxiv.tar.gz) · [Checks and Lean scope](polygon-blocks/) · [81-vertex example](polygon-blocks/example.py)
+
+### Which choices at a pentagon suffice?
+
+**[Pentagonal openings and Hamiltonian tetrahedralizations of convex three-polytopes](pentagonal-reduction.pdf)** · 21 pages · 10 figures
+
+A passage through a five-sided opening may need one path or two. There are ten choices of a single pair of sides and ten noncrossing ways to pair four sides. Section 3 identifies exactly what survives every permitted sequence of two elementary gluing operations. All ten choices for two paths are needed. For each side, remove it from the cyclic order. Of the other four, no two consecutive ones can both be unavailable as its partners. Each minimal list has 17 choices, and there are 15 such lists. Choosing 17 arbitrarily need not work.
+
+Can the remaining pentagonal pieces always supply one of these lists? In the additional cases with straight angles from polygonal facets, can one find even one pair of ends? Section 6 exhibits a 17-vertex example where changing two tetrahedra to three supplies the missing pair at a four-sided opening.
+
+[LaTeX](pentagonal-reduction.tex) · [arXiv source](pentagonal-reduction-arxiv.tar.gz) · [Checks and Lean scope](pentagonal-reduction/) · [Exact example](pentagonal-reduction/family.py)
+
+### Can we arrange a single visit to each large piece?
+
+**[Contracting vertex stars in Hamiltonian tetrahedralizations](contracted-stars.pdf)** · 20 pages · 11 figures
+
+Group the triangles at selected vertices into disks. Short cycles of lengths five and six determine when the graph of the resulting pieces has the connectivity required by the theorem. There is also a geometric test for inserting missed triangles. In one family every independent selection passes the connectivity test, yet at least two more blocked triangles per repeated unit escape the selected disks. The original cone still gives all three possible traversals at the opening.
+
+On a polytope with 211 vertices, three flips give a single 416-cell mesh serving all ten pairs of end faces at one vertex. Keeping the specified interfaces, six is the smallest possible number of old cells lost to obtain such a common mesh.
+
+[LaTeX](contracted-stars.tex) · [arXiv source](contracted-stars-arxiv.tar.gz) · [Checks and Lean scope](contracted-stars/) · [Geometric check](contracted-stars/solid.py)
+
 ### What if the distant vertices form triangles?
 
 **[Hamiltonian tetrahedralizations with triangular cacti beyond two layers](blue-cacti.pdf)** · 26 pages · 9 figures
@@ -506,7 +536,7 @@ One round of disjoint flips can leave an unbounded number of paths necessary at 
 
 ## What has been checked
 
-All sixty-one papers above are author preprints. Each source contains its bibliography and vector figures. Each arXiv archive contains the standalone source, so no checkout is needed to typeset the paper. The separate checks link to the code and data needed to reproduce the computations. The [four figures in this guide](figures/) have their own source and a small exact test.
+All sixty-four papers above are author preprints. Each source contains its bibliography and vector figures. Each arXiv archive contains the standalone source, so no checkout is needed to typeset the paper. The separate checks link to the code and data needed to reproduce the computations. The [four figures in this guide](figures/) have their own source and a small exact test.
 
 Each of these manuscripts was reviewed in a separate Codex context. The programs were run again on copies of the release inputs. Both a clean direct build and a clean build from the unpacked archive produced the same PDF for each paper. The review is internal. The [Lean 4 record](lean/README.md) identifies exactly which statements have formal proofs. The general existence question has no formal proof here.
 

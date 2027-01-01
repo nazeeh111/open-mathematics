@@ -1,0 +1,1708 @@
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass{amsart}
+\usepackage{amsmath,amssymb,booktabs,tikz}
+\usepackage[expansion=false]{microtype}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage[pdfusetitle,hidelinks]{hyperref}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\source}[2]{\href{https://github.com/nazeeh111/open-mathematics/blob/81338b279b3fc123d0bc83caee64ffdaa0515a5f/problems/16-hamiltonian-tetrahedralization/#1.pdf}{\emph{#2}}}
+\definecolor{sea}{RGB}{0,74,114}
+\definecolor{brick}{RGB}{157,54,19}
+\definecolor{pine}{RGB}{16,96,63}
+\tikzset{
+ pic/.style={font=\footnotesize,line width=.48pt,line join=round,line cap=round},
+ pt/.style={circle,fill=black,inner sep=1.22pt},
+ centerpt/.style={circle,fill=white,draw=brick,line width=.85pt,inner sep=1.72pt},
+ chosen/.style={draw=sea,line width=1.25pt},
+ unused/.style={draw=brick,line width=.8pt,dashed},
+ vertex/.style={circle,fill=white,draw,inner sep=1.3pt,minimum size=12pt,font=\scriptsize},
+ crosscut/.style={draw=pine,line width=1.1pt},
+ labs/.style={fill=white,inner sep=1.2pt,font=\scriptsize},
+ arrow/.style={-{Stealth[length=4.6pt,width=4.3pt]}}}
+\title[Contracting stars in Hamiltonian tetrahedralizations]{Contracting vertex stars in
+Hamiltonian tetrahedralizations}
+\author{Nazeeh Abdul-Hadi}
+\date{January 1, 2027}
+\subjclass[2020]{Primary 52B45, 05C45. Secondary 05C10, 52B10}
+\keywords{Tetrahedralization, plane triangulation, Tutte path,
+Hamiltonian path, geometric flip}
+\begin{document}
+\begin{abstract}
+We give a criterion for walking through the tetrahedra of a convex
+three-polytope from one specified boundary triangle to another,
+using only the original vertices. We group the triangles opposite
+a vertex into disks. When the dual of this partition is essentially
+four-connected, a single passage per visited disk suffices under a
+local condition for inserting missed triangles. For disks obtained by
+deleting independent sites of a five-connected triangulation,
+we characterize this connectivity condition by cycles of lengths
+five and six.
+
+On a polytope with $211$ vertices and a quadrilateral facet,
+one mesh works for all ten pairs of end faces at a specified
+vertex. Relative to a pull, the least loss of old tetrahedra
+for such a common mesh is six when specified interfaces are
+retained. In another family, on $147k+32$ sites, every independent
+contraction has the required connectivity. Yet among $76k$ strictly
+blocked triangles the minimum number left uncovered by the
+contracted stars is $2k$. The unchanged cone still works for all
+three pairs of contacts at the opening.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+Suppose a walk through tetrahedra enters a region by one face and
+has to leave it by another. The region may admit a walk of its own
+with neither endpoint in the right place. If it must be visited
+twice, the two ways of pairing four specified faces can have
+different effects on the outside walk. We give a way of choosing
+the outside walk that needs at most one visit to each region.
+The price is a connectivity hypothesis on the graph of regions.
+We characterize that hypothesis for a class of partitions into
+vertex stars and triangles.
+
+A \emph{mesh} of a convex three-polytope is a face-to-face
+subdivision into positive-volume tetrahedra on the vertices of
+the polytope. Its dual has one node per tetrahedron, or \emph{cell},
+with adjacency across whole triangular faces. A \emph{traversal}
+is a Hamiltonian path in this dual. Problem~29 of the Open Problems
+Project~\cite{topp}, from the work of Arkin, Held, Mitchell and
+Skiena~\cite{arkin}, asks whether every convex three-polytope has
+such a mesh and traversal. The question remains open. A
+\emph{contact} at an end of a traversal is a specified boundary
+triangle that the corresponding end cell must own.
+
+\subsection{One visit per region}
+Triangulate the facets missing a vertex $p$, using no new
+vertices. The triangles form the \emph{far disk}. Cone them
+to $p$ to obtain the initial mesh, called a \emph{pull}. Use
+$pab$ for the triangle on $p,a,b$, and similar notation for
+other convex hulls. Each side $ab$ on the rim of the disk gives
+a boundary triangle $pab$. An interior side is \emph{free} if
+the two incident triangles form a strictly convex quadrilateral
+in central projection from $p$ to a plane separating it from the
+remaining vertices.
+
+Group the triangles into closed disks, called \emph{patches}.
+Their boundary edges, together with the rim, form a plane
+map $R$ with one additional face $O$ bounded by the rim,
+called the \emph{opening}. Use the embedding on the sphere.
+Require $R$ to be polyhedral, that is, simple and three-connected.
+A side $ab$ of a patch represents a \emph{port} $pab$ of its
+cone. A patch \emph{serves a pair} of its sides if its cone
+has a filling with a traversal between those ports. A filling
+uses only vertices of that cone, preserves all its ports and
+may change diagonals within a far facet.
+
+A graph is \emph{essentially four-connected} if it is
+three-connected and deleting any three vertices either leaves
+it connected or leaves a component consisting of one vertex.
+Write $H=R^*$ for the plane dual of $R$. The opening corresponds
+to a vertex $o$ of $H$.
+
+\begin{theorem}\label{glue}
+Assume $H$ is essentially four-connected. Every patch with
+three sides is required to be one original triangle. Such a
+patch is called ordinary. Require every other patch to serve
+any two distinct sides. Suppose that an ordinary triangle
+has a free side shared with another ordinary triangle whenever
+\begin{enumerate}
+\item it is disjoint from the rim, or
+\item it has a side on the rim and the opening has at least
+four sides.
+\end{enumerate}
+Then any two distinct rim sides can be prescribed as the contacts
+of a traversal in a mesh. The coordinates are unchanged. Each
+patch with at least four sides is visited once and all its ports
+survive.
+\end{theorem}
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[pic]
+\foreach \j in {0,1}{
+ \begin{scope}[shift={(\j*4.7,0)}]
+ \foreach \i in {0,...,4}
+   \coordinate (v\i) at ({90-72*\i}:1.36);
+ \fill[sea!7] (v0)--(v1)--(v2)--(v3)--(v4)--cycle;
+ \draw (v0)--(v1)--(v2)--(v3)--(v4)--cycle;
+ \coordinate (w) at (0,-1.91);
+ \draw (v2)--(w)--(v3);
+ \foreach \i in {0,...,4}\node[pt] at (v\i){};
+ \node[pt] at (w){};
+ \ifnum\j=0
+   \foreach \i in {0,...,4}\draw[unused] (v\i)--(0,0);
+   \node[centerpt,label={[yshift=-5pt]right:$u$}] at (0,0){};
+   \node at (0,-2.28){Original triangles};
+ \else
+   \draw[chosen] (v4)--(v0) (v1)--(v2);
+   \node[labs] at (-.96,.98){$a$};
+   \node[labs] at (1.37,-.48){$b$};
+   \draw[chosen,arrow] ($(v4)!.5!(v0)$)
+    .. controls (.2,.3) and (0,-.5) .. ($(v1)!.5!(v2)$);
+   \node at (0,-2.28){One prescribed passage};
+ \fi
+ \end{scope}
+}
+\draw[arrow] (1.68,0)--(2.94,0);
+\end{tikzpicture}
+\caption{Contracting a star in the triangle dual amounts to
+removing its center $u$ in the primal map. A visit to the
+resulting pentagon specifies two sides $a,b$. Its filling
+can be chosen after those sides are known.}
+\label{star}
+\end{figure}
+
+The opening may arise from strict stacking. Given a triangular
+facet $F$ of $Q$, take $p$ strictly beyond $F$ and strictly
+beneath every other facet. The enlarged polytope is $Q\cup pF$,
+since a segment from $p$ to $Q$ must enter on $F$. The far disk
+is the triangulated surface of $Q$ minus $F$. The theorem then
+prescribes any two of the three new facets. This is the data
+needed to substitute the enlarged region for a visit to $pF$
+if the adjoining cells meet it over the prescribed sides and
+the two meshes agree on their boundary of attachment.
+
+\subsection{Where the criterion applies}
+In a spherical triangulation $T$ call the vertices \emph{sites}.
+Let $U$ be an independent set of sites, meaning that no edge
+has both ends in $U$. Removing $U$ gives the map $R=T-U$
+in which each deleted site contributes a face bounded by
+its link. This corresponds in $T^*$ to contracting the cycle
+of triangles at each such site (Figure~\ref{star}). One
+face of $R$ can be the opening. It can either be an original
+triangle, as in strict stacking, or the link of a deleted
+coning vertex.
+
+\begin{theorem}\label{short}
+Suppose $T$ is five-connected and $U$ is independent.
+Then $T-U$ is polyhedral. If $H=(T-U)^*$ has at least
+seven vertices, it is essentially four-connected if and
+only if both conditions below hold.
+\begin{enumerate}
+\item Every five-cycle containing two sites of $U$ has an
+open side with at most one site.
+\item Every six-cycle containing three sites of $U$ has an
+open side with at most two sites, or an open side with exactly
+three sites, each adjacent to two of the three deleted sites
+of the cycle.
+\end{enumerate}
+\end{theorem}
+
+An open side excludes the cycle itself. For instance the
+conditions always hold if distinct sites of $U$ are at distance
+at least three. They also always hold if every five-cycle
+cuts off at most one site and every six-cycle cuts off at most
+two, regardless of the distances within $U$. We prove a
+version for four-connected triangulations as well.
+
+Two examples examine different restrictions of the method.
+Section~\ref{common} asks how many cells must change to
+make a single mesh serve all contact pairs on a pentagon.
+Section~\ref{miss} asks whether independent stars can always
+cover the triangles that have no free side. Even when every
+independent set satisfies the connectivity condition, the
+answer can be negative by a linear margin.
+
+\subsection{Prior work}
+A pull need not suffice, as shown by Chin, Ding and
+Wang~\cite{chin} and Escalona, Fabila-Monroy and
+Urrutia~\cite{esc}. Earlier work on Problem~29 treats simple
+polytopes and the two-plane case~\cite{notes}, and gives a
+general maximum-degree-four theorem~\cite{degree}. The
+fixed-contact obstruction at a triangular section is
+discussed in~\cite{notes}. Related results give passage
+criteria for individual stars~\cite{stars}, tests for retained
+interfaces~\cite{radial} and a disk of $41$ triangles with
+five ports~\cite{five}. We use that disk in
+Section~\ref{common}.
+
+We use Thomassen's theorem on paths in planar graphs~\cite{thom}.
+An isolating cycle leaves only isolated vertices. For extensions of such cycles in polyhedral graphs
+see Kessler and Schmidt~\cite{iso}. Earlier work uses
+Tutte paths directly in triangle duals~\cite{chambers,perimeter}
+and two-face methods to protect triangles meeting induced
+trees~\cite{blocked}. Our path argument takes place in a
+dual with larger degrees after contraction. At a contracted
+vertex, counting attachments to the path can give a much
+smaller number than counting incident edges. This accounts
+for the vertex cut condition. Encoding three-vertex cuts by
+short cycles in an incidence graph is classical in planar
+graph algorithms, see Eppstein and Reed~\cite{er}. Here
+we give a test in the original triangulation and identify
+the small regions on either side that do not obstruct
+essential four-connectivity.
+
+\section{Protecting the opening}\label{opening}
+
+We use the following form of the Tutte path theorem~\cite{thom}.
+In a two-connected plane graph fix two distinct vertices of
+the outer cycle and an edge of that cycle. There is a path between the
+vertices through the edge. Each component off the path has
+at most three distinct neighbors on the path, called
+\emph{attachments}. The bound is two if the component
+together with its edges to the path contains an outer edge.
+
+\begin{lemma}\label{turn}
+Let $H$ be a simple essentially four-connected plane graph.
+At a vertex $o$ choose any two incident edges.
+There is a cycle using these edges such that every component
+off it is a single vertex of degree three. Among vertices
+sharing a face with $o$, only neighbors of $o$ can be missed.
+If $o$ has degree three, all vertices sharing a face with $o$
+are visited.
+\end{lemma}
+
+\begin{proof}
+Write $A,B$ for the other ends of the specified edges.
+In the two-connected graph $J=H-o$, use the face left by the
+deletion as the outer face. Its cycle $D$ contains all the
+neighbors of $o$ and all other vertices sharing a face with
+$o$. Start with a Tutte path from $A$ to $B$ in $J$,
+choosing its required outer edge below. Close it through $o$
+to obtain $C$.
+
+In $H$ every missed component has at most three attachments
+on $C$. Indeed, a component meeting $D$ has at most two
+on the path, and only such a component can gain $o$. In
+particular, a missed component meeting $D$ must gain $o$,
+by three-connectivity. As long as $C$ has at least five
+vertices, deleting its at most three attachments leaves at
+least two other cycle vertices. A three-vertex cut in a
+polyhedral graph yields exactly two components. Each component
+has all three neighbors, and three or more components would
+give a $K_{3,3}$ minor. Essential four-connectivity thus
+forces each missed component to be one vertex. Its degree is
+three, and the observation about $D$ gives the assertion
+about shared faces.
+
+Suppose first that $\deg(o)=3$. Require an edge through the
+third neighbor. Since all three neighbors are visited,
+all of $D$ is visited. If $|D|\ge4$ we are done. If $D$ is
+a triangle and $H=K_4$, use a four-cycle. Otherwise $J$
+is three-connected, since removing $o$ with its neighbors
+forming a clique preserves connectivity after deletion of
+any two other vertices. Denote the third neighbor by $Y$.
+Delete $YB$ from $J$, leaving a two-connected graph.
+In fact after deleting any one vertex from $J$ there is no
+bridge. The edge $AY$ is still outer. Require this edge in
+a Tutte path from $A$ to $B$. The path must go from $Y$
+to at least one new vertex before reaching $B$. Restoring
+$YB$ adds no attachment since both ends are visited. We now
+have $|C|\ge5$.
+
+For $\deg(o)\ge4$, require an outer edge disjoint from $A,B$
+when possible. Again $|C|\ge5$. The only exception is a
+quadrangle $D$ with $A,B$ opposite. If $H$ has just five vertices,
+write $D=AYBZ$. When $YZ$ is present use the path $AYZB$.
+Otherwise use $AYB$, missing only $Z$, of degree three.
+Close through $o$ in either case.
+Otherwise one of the other two vertices of $D$, say $Y$,
+has a neighbor off $D$ in $J$. If neither did, $A,B$
+would separate all vertices off $D$ in $J$ from $o$.
+Require $AY$. If $C$ has length four, it runs through
+$o,A,Y,B$. Each of these has a neighbor off $C$, using
+the fourth vertex of $D$ for $o,A,B$. If a missed component
+had more than one vertex, its three attachments would
+separate it from the fourth cycle vertex, which also has
+a neighbor off $C$ and hence cannot be a singleton after
+the deletion. This contradicts essential four-connectivity.
+\end{proof}
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[pic]
+ \begin{scope}
+ \coordinate (a) at (-1.26,.85);
+ \coordinate (b) at (1.26,.85);
+ \coordinate (y) at (0,-1.38);
+ \draw (a)--(b)--(y)--cycle;
+ \draw (0,0)--(a) (0,0)--(b) (0,0)--(y);
+ \draw[unused] (y)--(b);
+ \draw[chosen] (a)--(y)--(0,0)--(b);
+ \node[vertex] at (a){$A$};
+ \node[vertex] at (b){$B$};
+ \node[vertex] at (y){$Y$};
+ \node[pt] at (0,0){};
+ \node at (0,-1.98){$|D|=3$};
+ \end{scope}
+ \begin{scope}[shift={(5,0)}]
+ \coordinate (a) at (-1.5,0);
+ \coordinate (b) at (1.5,0);
+ \coordinate (y) at (0,-1.33);
+ \coordinate (w) at (0,1.33);
+ \draw (a)--(y)--(b)--(w)--cycle;
+ \draw[chosen] (a)--(y)--(b);
+ \draw[unused] (y)--(0,0);
+ \node[vertex] at (a){$A$};
+ \node[vertex] at (b){$B$};
+ \node[vertex] at (y){$Y$};
+ \node[pt] at (0,0){};
+ \node[pt] at (w){};
+ \node at (0,-1.98){$|D|=4$};
+ \end{scope}
+\end{tikzpicture}
+\caption{The two small outer cycles of $H-o$. On the left
+delete $YB$ and prescribe $AY$, forcing a longer route.
+On the right, if the prescribed edge gives the short route
+$AYB$, the dashed edge from $Y$ ensures that every vertex
+of the closed four-cycle has a neighbor off it.}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{glue}]
+On every ray from $p$ entering the interior of the polytope
+there is a unique last point, on the far disk. This description
+extends to the boundary by taking the last points in the
+facets through $p$. Equivalently, intersection with a plane
+strictly separating $p$ from the other vertices projects
+the far disk to a straight triangulation of a convex polygon
+with possible subdivisions along its sides. Each far facet
+plane misses $p$. The cones over the triangles therefore
+give a mesh with positive volumes.
+
+Apply Lemma~\ref{turn} to the two edges at $o$ across the
+prescribed rim sides and remove $o$ from its cycle. At
+every visited patch use the two sides specified by the
+cycle. All patches having at least four sides are visited.
+The missed ones are isolated ordinary triangles. Those
+meeting the rim share a site with $O$ and hence their
+nodes lie on a common face of $H$ with $o$. These
+triangles must have a rim side, and they occur only for
+an opening of size at least four.
+
+Each missed triangle therefore has a free side to a
+visited ordinary triangle. A visited triangle uses two
+of its three sides, counting the two specified contacts
+as used. Thus the chosen pairs of triangles are disjoint.
+We recall the exchange from~\cite{radial}. Write $abc$
+for the visited triangle and $abd$ for the missed one.
+In projection the two diagonals cross strictly. In space
+$cd$ therefore meets $pab$ away from $pa,pb$, since on
+the crossing ray the point of $cd$ is no farther from
+$p$ than the far point on $ab$.
+
+If the intersection is interior to $pab$, replace the two
+cells by the three
+\[
+                         pacd,\quad abcd,\quad pbcd .
+\]
+The intersection subdivides each of the old cells into
+three positive tetrahedra. Pairing them across $pab$
+gives the displayed tetrahedra. If the intersection is
+on $ab$, a supporting plane through $ab$ contains $c,d$
+as well. Exchange the far diagonal and use $pacd,pbcd$.
+Either list, reversed if necessary, realizes the old
+visit between $pac,pbc$. All lateral boundary faces
+of the changed region survive. Make the exchanges and
+concatenate the chosen passages at the remaining used
+interfaces.
+\end{proof}
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[pic]
+ \coordinate (a) at (-1.45,.04);
+ \coordinate (b) at (1.45,-.04);
+ \coordinate (c) at (.4,1.19);
+ \coordinate (d) at (-.28,-1.1);
+ \fill[brick!9] (a)--(d)--(b)--cycle;
+ \draw (a)--(c)--(b)--(d)--cycle (a)--(b);
+ \draw[chosen] (a)--(c)--(b);
+ \draw[unused] (c)--(d);
+ \foreach \u/\dir in {a/left,b/right,c/above,d/below}
+   \node[pt,label=\dir:{$\u$}] at (\u){};
+ \begin{scope}[shift={(4.72,.67)}]
+   \foreach \i/\lab in {0/pacd,1/abcd,2/pbcd}
+    \node[labs] (z\i) at (1.42*\i,0){$\lab$};
+   \draw[chosen] (z0)--(z1) (z1)--(z2);
+   \node[labs] (x) at (0,-1.29){$pacd$};
+   \node[labs] (y) at (2.84,-1.29){$pbcd$};
+   \draw[chosen] (x)--(y);
+ \end{scope}
+ \draw[arrow] (1.92,0)--(3.6,0);
+\end{tikzpicture}
+\caption{The shaded triangle was missed. The two bold sides
+fix the visit. The upper order at right applies to a strict
+crossing and the lower to a switch of a facet diagonal.}
+\end{figure}
+
+\subsection{Local tests}
+A polygonal facet can serve any one pair by taking a
+triangulation whose triangle dual is a path with the specified
+ends. To see this, if the two marked sides are not adjacent,
+clip an ear at an end of the first side, leaving the second
+side untouched, and transfer the first mark to the new
+diagonal. For adjacent sides use the same operation at
+the unshared end of the first side. Stop at a triangle.
+Reversing the steps extends the path one triangle at a time.
+
+A four-spoke star serves every pair, including alignments
+and facet diagonals~\cite[Lemma~2.3]{two}. For five or six
+spokes the theorem of~\cite[Theorem~1.1]{stars} applies
+when the spokes are true edges of the polytope and no
+internal diagonal of the projected link contains its
+center. These hypotheses concern only stars whose fillings
+use that theorem. More generally the tests for individual
+stars in~\cite{stars} can be used. Section~\ref{common}
+uses a patch with nineteen interior sites.
+
+\section{Short cycles before contraction}\label{classification}
+
+Let $T$ be a four-connected triangulated sphere. Every three-cycle
+bounds a face, since otherwise its three sites separate the
+sphere. In particular each site's link is chordless. Fix an
+independent set $U$. The faces of $R=T-U$ are exactly the
+triangles disjoint from $U$ and the link polygons at sites
+of $U$. We call a cycle \emph{separating} when both its open
+sides contain sites of $T$.
+
+\begin{lemma}\label{poly}
+The map $R$ is polyhedral if and only if no separating four-cycle
+of $T$ contains two sites of $U$.
+\end{lemma}
+\begin{proof}
+In a forbidden cycle $uavb$ with $u,v\in U$, each open side
+contains some neighbor of $u$ other than $a,b$. Indeed the
+sector at $u$ on that side would otherwise be a single
+triangle $uab$, leaving on that side at most the triangle
+$vab$ by faciality. These neighbors survive deletion of $U$,
+so $a,b$ separate $R$.
+
+For the converse let $a,b$ be two retained sites. The link
+of a site $u\in U$ remains connected after removing $a,b$
+unless they occur nonconsecutively in it. Two such broken
+links would give a chordless four-cycle through $a,b$ and
+their two deleted centers. A chordless four-cycle in a
+triangulation is separating. Remove $a,b$ and the center of
+the possible single broken link. The remaining graph of
+$T$ is connected. Reroute any path between retained sites
+around all its remaining deleted centers by using the
+surviving links. These links contain no member of $U$.
+This proves connectivity of $R-\{a,b\}$. There are at least
+four retained sites since every deleted site has at least
+four neighbors.
+\end{proof}
+
+For a cycle $L$ containing exactly three sites outside $U$,
+associate to each open side the following count.
+Count one for every site of $U$ strictly on that side and
+one for every triangle disjoint from $U$ whose interior lies
+there. These objects are precisely vertices of $H$ lying
+on the chosen side when we place a vertex for a link polygon
+at its deleted center. Centers on $L$ do not count.
+
+\begin{theorem}\label{general}
+Suppose $R$ is polyhedral and $H=R^*$ has at least seven
+vertices. Then $H$ is essentially four-connected precisely
+when every cycle with exactly three retained sites has
+count at most one on some side.
+\end{theorem}
+
+\begin{proof}
+Let $L$ have three retained sites and $s$ deleted centers.
+Thus $0\le s\le3$, and $3-s$ sides have two retained
+ends. After removing the $s$ center vertices in $H$, the
+only links between the two open sides are across those
+$3-s$ sides of $L$. Indeed each triangle on a spoke of a
+center of $L$ belongs to the patch of that center. Every
+patch whose center is off $L$ lies on one side.
+
+Suppose the two counts are $a,b\ge2$. Since
+$a+b=|V(H)|-s\ge 7-s$, the two budgets $a-2,b-2$
+sum to at least $3-s$. Break every remaining link across
+$L$ by deleting one of its two ends, choosing the sides
+within these budgets. This removes at most three vertices
+in all and leaves at least two on each side. By
+three-connectivity and planarity there must be exactly
+three deletions and exactly two components, as in the
+proof of Lemma~\ref{turn}. This contradicts essential
+four-connectivity.
+
+Conversely, suppose $A$ is a cut of three vertices in $H$
+whose two components $B,C$ each have at least two vertices.
+Every member of $A$ has a neighbor in each component. The
+edges from $B$ to $A$ form a minimal nonempty edge cut
+because both $B$ and $A\cup C$ are connected. Their duals
+are the edges of a simple cycle $K$ in $R$. Indeed the
+dual edges have even incidence everywhere and every simple
+cycle among them separates the two sides of its edges.
+Minimality precludes any additional edges.
+
+Label each edge of $K$ by its owner in $A$, namely the
+face across it from $B$. We claim that the edges for each
+owner form a single run in cyclic order. Different labels
+cannot alternate $x,y,x,y$ in a subsequence. Connecting
+the two occurrences of each through its own face would give
+intersecting arcs outside $B$. If $x$ had two or more
+runs, each other label could appear in just one of the
+intervals between them. With only three labels this forces
+an interval consisting of a single run of one other face
+$y$, flanked on both sides by $x$.
+
+The two ends of this run of $y$ belong to the boundaries of
+both faces $x,y$. In a polyhedral map two distinct faces
+with two common vertices meet exactly along the edge
+between them. Thus the run of $y$ must use its whole
+boundary except the edge shared with $x$, which cannot
+be on $K$. This leaves $y$ no side to $C$, a contradiction.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[pic]
+\begin{scope}
+ \coordinate (r) at (0,1.1);
+ \coordinate (s) at (-1.4,-.8);
+ \coordinate (t) at (1.4,-.8);
+ \coordinate (u) at (-1.4,.57);
+ \coordinate (v) at (1.4,.57);
+ \coordinate (x) at (-1.94,.79);
+ \coordinate (y) at (1.94,.79);
+ \draw[black!60] (s)--(x)--(r)--(y)--(t);
+ \draw[black!60] (x)--(u) (y)--(v);
+ \fill[sea!8] (r)--(u)--(s)--(t)--(v)--cycle;
+ \draw[chosen] (r)--(u)--(s)--(t)--(v)--cycle;
+ \foreach \i in {r,s,t,u,v}\node[pt] at (\i){};
+ \foreach \i in {x,y}\node[centerpt] at (\i){};
+ \node at (0,.03){$B$};
+ \node at (0,-1.3){Boundary $K$ in $R$};
+\end{scope}
+\begin{scope}[shift={(5.45,0)}]
+ \coordinate (r) at (0,1.1);
+ \coordinate (s) at (-1.4,-.8);
+ \coordinate (t) at (1.4,-.8);
+ \coordinate (u) at (-1.4,.57);
+ \coordinate (v) at (1.4,.57);
+ \coordinate (x) at (-1.94,.79);
+ \coordinate (y) at (1.94,.79);
+ \fill[sea!8] (r)--(x)--(s)--(t)--(y)--cycle;
+ \draw[black!60] (r)--(u)--(s) (r)--(v)--(t)
+     (x)--(u) (y)--(v);
+ \draw[crosscut] (r)--(x)--(s)--(t)--(y)--cycle;
+ \foreach \i in {r,s,t,u,v}\node[pt] at (\i){};
+ \foreach \i in {x,y}\node[centerpt] at (\i){};
+ \node at (0,.03){$B$};
+ \node at (0,-1.3){Short cycle $L$ in $T$};
+\end{scope}
+\end{tikzpicture}
+\caption{Two of the three faces across the cut represent
+contracted stars. Each such run can be replaced by a
+two-edge path through its center. The three run endpoints
+are retained sites. Only the sectors used for the change
+are shown.}
+\label{separate}
+\end{figure}
+
+There are now three distinct run endpoints. Replace each
+run along an ordinary triangle by the direct edge between
+its ends. For a run along a link polygon go by its center
+in $T$ instead. The result is a simple cycle $L$ with
+exactly three retained sites. Its changes from $K$ take
+place within the three faces in $A$ and keep $B,C$ on
+opposite sides (Figure~\ref{separate}). Each side has
+count at least two, as required.
+\end{proof}
+
+\subsection{Counting sites instead of patches}
+\begin{proof}[Proof of Theorem~\ref{short}]
+Five-connectivity gives Lemma~\ref{poly} immediately.
+For the cycle test we apply Theorem~\ref{general}. A triangle
+bounds a face. A four-cycle cuts off two triangles, at
+least one touching the deleted center when $s=1$. So a
+side of count at most one is automatic in these two cases.
+
+Consider a cycle of length $m=5$ or $6$ with $s=m-3$
+deleted centers. If a side contains another site $u$ of
+$U$, it has count at least two. In fact, the patch at $u$
+has at least five sides and can lose at most $s$ neighbors
+to the centers of the cycle. Across a direct edge of the
+cycle it could have a neighbor on the opposite side.
+There are at most $3-s$ such edges. Simplicity of the
+dual leaves at least two neighbors counted on its own
+side, as well as $u$.
+
+Now take an open side containing $h$ sites, none of them
+in $U$. Each of these sites has degree at least five.
+If one sees at most one of the $s$ deleted centers then at
+least three of its incident triangles are disjoint from
+$U$. Thus a side of count at most one requires every
+interior site to be adjacent to at least two centers on
+the cycle.
+
+In a five-connected triangulation any two nonadjacent
+sites have at most two common neighbors. Indeed each pair
+of common neighbors is adjacent, by exclusion of a chordless
+four-cycle. Three would make a three-cycle whose two sides
+both contain sites, contrary to faciality. For each pair
+of centers on our cycle, one common neighbor already lies
+on the cycle. Thus with $s=2$ the condition just obtained
+forces $h\le1$. With $s=3$ it forces $h\le3$ and the
+asserted adjacency condition for $h=3$.
+
+For the converse suppose one of the stated small sides
+exists. If the cycle has a center of $U$ in its open
+side, the small counts require attention. An interior
+site of $U$ cannot be adjacent to any center on the cycle.
+There are only three other boundary sites, and at most
+one other interior site when $h\le2$. Thus degree five
+excludes such a site. For $h=3$ the prescribed adjacency
+excludes it as well.
+
+If $h=0$, at most one triangle can have all three corners
+on the three retained sites. For $h=1$ the single site
+is joined to at least five boundary sites. At $m=5$ its
+five triangles include just one on a direct boundary edge.
+At $m=6$ all boundary edges have a deleted end. If the
+site misses a boundary neighbor, that neighbor is the tip
+of an ear. It has to be a deleted center, since its two
+neighbors are joined and $U$ is independent. Only the
+triangle across the ear diagonal can be counted.
+
+It remains to handle $m=6$ and $h=2,3$. Euler's formula
+gives $3h+3$ nonboundary edges. The sum of interior
+degrees is at most $3h+3+\binom h2$, which equals $5h$
+in both cases. Thus there is no chord, the interior sites
+are pairwise adjacent and each has degree five. For $h=2$
+the two tips at their common edge are opposite on the
+six-cycle. Indeed each interior site sees four successive
+boundary sites between the two tips. One tip belongs to
+$U$. This leaves just one triangle disjoint from $U$.
+For $h=3$ each interior site sees exactly three boundary
+sites, two of them in $U$ by hypothesis. No triangle on
+an edge of the interior triangle can have a retained
+boundary tip. To see this, the three boundary neighbors of
+each interior site are consecutive. The middle one is the
+only retained boundary neighbor of that site, and the
+two boundary edges at this neighbor already use the site
+as their inner tip. Hence the only triangle counted is the
+interior triangle.
+\end{proof}
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[pic]
+\foreach \r/\offset in {0/0,1/4.9}{
+ \begin{scope}[shift={(\offset,0)}]
+  \foreach \i in {0,...,5}
+    \coordinate (v\i) at ({90-60*\i}:1.52);
+  \foreach \i in {0,1,2}
+    \coordinate (z\i) at ({30-120*\i}:.69);
+  \fill[sea!15] (z0)--(z1)--(z2)--cycle;
+  \draw (v0)--(v1)--(v2)--(v3)--(v4)--(v5)--cycle
+     (z0)--(z1)--(z2)--cycle;
+  \foreach \i/\a/\b/\c in {0/0/1/2,1/2/3/4,2/4/5/0}
+    \draw (v\a)--(z\i)--(v\b) (z\i)--(v\c);
+  \foreach \i in {0,1,2,3,4,5}{
+    \ifodd\numexpr\i+\r\relax
+      \node[pt] at (v\i){};
+    \else
+      \node[centerpt] at (v\i){};
+    \fi}
+  \foreach \i in {0,1,2}\node[pt] at (z\i){};
+  \node at (0,-1.96){\ifnum\r=0 One triangle\else Four triangles\fi};
+ \end{scope}
+}
+\end{tikzpicture}
+\caption{The exception with three sites inside a six-cycle.
+Hollow sites are deleted. In the left drawing all triangles
+except the shaded one meet a deleted site. In the right
+drawing the same three sites are inside but four ordinary
+triangles survive.}
+\label{threeinside}
+\end{figure}
+
+\section{A common mesh at five contacts}\label{common}
+
+A \emph{common mesh} here is one mesh allowing a traversal
+for every pair among the five contacts at a specified vertex.
+Orders for different pairs can differ. We will keep a
+specified set of \emph{interfaces}, requiring each triangle
+in this set to be a face of the mesh.
+
+\begin{theorem}\label{positive}
+There is a convex three-polytope with $211$ vertices,
+$416$ triangular facets and one quadrilateral facet,
+and a vertex $p$ incident with five triangular facets,
+with the following properties in every realization.
+\begin{enumerate}
+\item No pull at $p$ has a traversal between any two
+of the five contacts.
+\item Three disjoint strict flips give a common mesh with
+$416$ tetrahedra.
+\item Among common meshes keeping the interfaces specified
+below, the minimum number of cells lost from the chosen
+pull is six.
+\end{enumerate}
+\end{theorem}
+
+\subsection{The disk used in the construction}
+We recall exactly the local inputs from~\cite{five}. The disk
+$D$ of Figure~1 there has $41$ triangles, $19$ private sites
+and five boundary sites. Number its sides $0,\ldots,4$ in
+order. Its two distinguished corners, called black, are
+between sides $0,1$ and $3,4$. Write $ab$ for pairing ports
+$a,b$, and $ab\mid cd$ for pairing $a$ with $b$ and $c$
+with $d$. We sort each pair and put the pair with smaller
+first label first. We use the following facts.
+
+\begin{enumerate}
+\item On the original cones over $D$, disjoint paths covering
+the cells with all ends at different ports give precisely the
+five pairings
+\[
+ \mathcal A=\{12\mid34,\ 02\mid34,\ 01\mid34,\ 01\mid24,\ 01\mid23\}.
+\]
+In particular four sides are used. At either black corner
+whose two sides are used, they are paired.
+\item When the triangles are true facets and $p$ is outside
+the disk, one strict flip in the cone over $D$ gives a
+\emph{single} new filling serving all ten single pairs and
+the five further double pairs
+\[
+ \mathcal B=\{04\mid23,\ 04\mid13,\ 04\mid12,\ 03\mid12,\ 14\mid23\}.
+\]
+\end{enumerate}
+
+The first statement is~\cite[Lemma~2.1]{five}. For the uniformity
+in the second, use the proof of~\cite[Theorem~3.1]{five}.
+Choose any flippable spoke in the five-sector star at private
+site $3$ of that disk. Such a spoke always exists. For
+each of the fifteen requests the listed alternative omissions
+include at least one member of each consecutive pair. Thus the same choice
+of spoke works for every request, changing the path as needed.
+A strict flip replaces two tetrahedra on a common face by three
+around the segment joining the two opposite tips. The segment
+pierces the open common face. In the order, replace the visited
+one of the original two cells by the three new cells between
+its two used contacts.
+
+\subsection{A split pentagon}
+Start with a dodecahedral map. Use site labels $0,\ldots,19$.
+With $j=i+1$ modulo five the twelve faces are
+\[
+\begin{array}{cl}
+0 &(0,1,2,3,4),\\
+i+1 &(i,j,5+j,10+i,5+i),\\
+i+6 &(10+i,5+j,10+j,15+j,15+i),\\
+11 &(15,16,17,18,19).
+\end{array}
+\]
+Mark the independent set $\{1,4,7,8,10,14,16,18\}$ black.
+Each face has two black corners. In face $0$ put the vertex
+$p$ joined to the five corners. Split face $1$ along $1,10$
+into the triangle $(1,6,10)$ and the quadrilateral
+$(0,1,10,5)$. In each face $2$ through $11$ place a copy
+of $D$, matching the black corners and using fresh private
+sites (Figure~\ref{dodec}).
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[pic]
+\foreach \i in {0,...,4}{
+ \pgfmathtruncatemacro{\j}{\i+5}
+ \pgfmathtruncatemacro{\k}{\i+10}
+ \pgfmathtruncatemacro{\l}{\i+15}
+ \coordinate (a\i) at ({90-72*\i}:1.08);
+ \coordinate (b\i) at ({90-72*\i}:1.93);
+ \coordinate (c\i) at ({54-72*\i}:2.29);
+ \coordinate (d\i) at ({54-72*\i}:3.34);
+}
+\fill[sea!12] (a0)--(a1)--(c0)--(b0)--cycle;
+\fill[brick!11] (a1)--(b1)--(c0)--cycle;
+\foreach \i in {1,2,4}{
+ \pgfmathtruncatemacro{\j}{mod(\i+1,5)}
+ \fill[pine!11] (a\i)--(a\j)--(b\j)--(c\i)--(b\i)--cycle;
+}
+\foreach \i in {0,...,4}{
+ \pgfmathtruncatemacro{\j}{mod(\i+1,5)}
+ \draw (a\i)--(a\j) (a\i)--(b\i)--(c\i)--(b\j)
+       (c\i)--(d\i)--(d\j);
+ \draw[unused] (a\i)--(0,0);
+}
+\draw[chosen] (a1)--(c0);
+\foreach \letter/\add in {a/0,b/5,c/10,d/15}{
+ \foreach \i in {0,...,4}{
+  \pgfmathtruncatemacro{\j}{\i+\add}
+  \node[vertex] at (\letter\i){$\j$};
+ }}
+\foreach \letter/\i/\j in {a/1/1,a/4/4,b/2/7,b/3/8,c/0/10,c/4/14,d/1/16,d/3/18}
+ \node[vertex,fill=black,text=white] at (\letter\i){$\j$};
+\node[centerpt,label={[yshift=-5pt]right:$p$}] at (0,0){};
+\begin{scope}[shift={(5.4,.1)}]
+ \foreach \i in {0,...,4}
+  \coordinate (v\i) at ({90-72*\i}:1.48);
+ \draw (v0)--(v1)--(v2)--(v3)--(v4)--cycle;
+ \foreach \i in {0,...,4}{
+  \node[vertex] at (v\i){};
+  \node at ({54-72*\i}:1.52){$\i$};}
+ \foreach \i in {1,4}\node[vertex,fill=black] at (v\i){};
+ \node at (0,0){$D$};
+ \draw[chosen] ($(v0)!.5!(v1)$) to[bend right=15]
+  ($(v1)!.5!(v2)$) ($(v3)!.5!(v4)$) to[bend right=15]
+  ($(v4)!.5!(v0)$);
+ \node at (0,-2.06){$01\mid34$};
+\end{scope}
+\end{tikzpicture}
+\caption{The $211$-vertex construction. Left, the original
+twenty sites and the split pentagon. The three lightly shaded
+pentagons at the opening receive the three flips. Each of the
+ten intact pentagons, including the outside one, receives
+a copy of $D$. Right, port numbers and one pairing at the
+black corners.}
+\label{dodec}
+\end{figure}
+
+The resulting map is polyhedral. One can add each disk
+to the dodecahedral graph without losing three-connectivity.
+Indeed its rim has no chord and adding an external vertex
+joined to the rim gives a spherical triangulation all of
+whose three-cycles are facial, by the disk properties
+in~\cite{five}. After deleting at most two sites, every
+surviving interior site still reaches the surviving rim,
+by connectivity to that external vertex. The star at $p$
+has the same property. Steinitz's theorem~\cite{ziegler} gives a convex
+realization. There are $20+1+10\cdot19=211$ sites and
+$5+1+10\cdot41=416$ triangular facets.
+
+Take as interfaces the cones from $p$ over all dodecahedral
+edges off the rim and over the side $1,10$ of the split.
+They keep the ten disk regions, the one triangular cone
+and the quadrilateral pyramid separate. A cell cannot
+straddle one of these regions. Otherwise an interior
+segment could be chosen to cross an interface transversely
+in its relative interior. The vertices available in a region
+are just its own, by extremality. In particular the single
+triangle forces one cell and the quadrilateral pyramid
+uses one of its two base diagonals.
+
+Theorem~\ref{glue} already gives a traversal for each
+prescription separately. The plane dual before the split
+is the icosahedron. Splitting the pentagon replaces one
+vertex by two adjacent vertices of degrees three and four.
+The other eleven vertices induce a four-connected graph,
+since the icosahedron is five-connected. Removing at most
+three vertices leaves all its survivors connected.
+The two new vertices, if both retained, have five different
+neighbors there. If only one is retained, isolating it
+requires at least three deletions in all and leaves a
+singleton. Thus the new dual is essentially four-connected.
+The only ordinary triangle touches the rim at just one site.
+We now keep the same mesh for all ten prescriptions.
+
+\subsection{Why the pull fails}
+Consider a traversal between prescribed contacts at $p$.
+On adding one formal visit through the opening, the order
+becomes a circuit through the regions. The restriction to a
+disk gives paths from port to port. No path can end inside
+the disk or close there. In the original pull each disk
+therefore spends exactly one unused side.
+
+Five black sites belong to neither face $0$ nor face $1$.
+At each such site the three incident disks cannot use
+all three intervening interfaces. Otherwise all three pair
+their two sides there, giving a separate circuit. An unused
+interface there spends an unused side in two disks, and can
+be charged only once by independence. Thus these sites
+require all ten unused sides. At least two of the three
+unused sides of the opening lead to disks as well, a
+contradiction. This proves part~(1) of Theorem~\ref{positive}.
+
+\subsection{Three changes suffice}
+Triangulate the quadrilateral along $1,5$. Label the
+triangles $(0,1,5),(1,6,10),(1,10,5)$ as regions
+$1,12,13$, respectively. In a triangle use the sides
+in the displayed order, starting at $0$ with the side
+joining the first two sites. Rotate each pentagon in the
+displayed order so that its two black corners are in
+positions $1$ and $4$, counting from $0$. Again start
+with the side between the first two sites. Number the
+opening sides by $i$ on $i,i+1$ modulo five.
+
+Perform one strict flip as above in each of disks $2,3,5$.
+Table~\ref{routes} gives one circuit for each pair of
+contacts. The entry in a column is the matching of that
+region's sides, omitting the bar. To check a row, identify
+equal geometric sides in the two regions having them.
+Follow the entries from the first port of region $0$.
+Each paired connection must be used once before returning.
+In particular the rows for the three changed disks use
+only single pairs or $\mathcal B$. This proves part~(2).
+The initial pull has $10\cdot41+3=413$ cells, and the three
+flips increase this by three.
+
+\begin{table}[tb]
+\centering
+\caption{Ten orders on one mesh. Column $0$ gives the two
+contacts. The three changed disks are indicated in bold
+in the heading.}
+\label{routes}
+\small
+\setlength{\tabcolsep}{2.3pt}
+\begin{tabular}{@{}*{14}{c}@{}}
+\toprule
+$0$&$1$&$\mathbf 2$&$\mathbf 3$&$4$&$\mathbf 5$&$6$&$7$&$8$&$9$&$10$&$11$&$12$&$13$\\
+\midrule
+$01$&$01$&$0423$&$0413$&$1234$&$04$&$0123$&$1234$&$1234$&$0234$&$0123$&$0124$&$01$&$12$\\
+$02$&$01$&$23$&$0423$&$1234$&$04$&$0123$&$1234$&$1234$&$0234$&$0123$&$0124$&$01$&$12$\\
+$03$&$01$&$12$&$04$&$0123$&$03$&$0124$&$0123$&$0234$&$0124$&$1234$&$1234$&$12$&$02$\\
+$04$&$01$&$0312$&$0413$&$1234$&$0413$&$0234$&$0124$&$1234$&$0234$&$1234$&$0123$&$02$&$02$\\
+$12$&$12$&$24$&$0423$&$1234$&$0423$&$0123$&$1234$&$1234$&$0234$&$1234$&$0124$&$12$&$02$\\
+$13$&$12$&$1423$&$04$&$0123$&$0423$&$0234$&$0124$&$1234$&$0234$&$1234$&$0123$&$02$&$02$\\
+$14$&$12$&$0423$&$0413$&$1234$&$0412$&$0123$&$1234$&$1234$&$0234$&$0123$&$0124$&$01$&$12$\\
+$23$&$12$&$01$&$0412$&$0123$&$0423$&$0134$&$0124$&$1234$&$0234$&$1234$&$0123$&$12$&$02$\\
+$24$&$12$&$23$&$0423$&$1234$&$0412$&$0123$&$1234$&$1234$&$0234$&$0123$&$0124$&$01$&$12$\\
+$34$&$12$&$0312$&$0413$&$0234$&$1423$&$0234$&$0124$&$1234$&$0234$&$1234$&$0123$&$02$&$02$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Optimality under the interfaces}
+In a changed disk we allow all ten single pairs and all
+fifteen pairings on four of the five ports, including
+crossings. This is a relaxation. Each passage has two ends,
+each port can be used only once and a traversal visits
+every region.
+
+Fix two disks to have this larger menu. At every other
+disk use $\mathcal A$. For each diagonal of the quadrilateral
+we give the two resulting triangles all three single pairs.
+For diagonal $0,10$ use $(0,1,10)$ and $(0,10,5)$ for
+regions $1,13$. The calculation below counts the choices
+of two disks by the number $r$ of opening pairs they permit.
+\[
+\begin{array}{lrrrrrrrrr}
+\toprule
+ r &0&1&2&3&4&5&6&7&8\\
+\midrule
+ 0,10 &8&0&10&12&3&10&1&1&0\\
+ 1,5  &1&0&4&11&7&7&7&7&1\\
+\bottomrule
+\end{array}
+\]
+Here is a complete enumeration rule. Begin with no region
+assigned. At a free region discard matchings whose used
+sides disagree with decisions at already assigned neighbors.
+Select a free region with fewest remaining matchings and
+branch over all of them. At a complete assignment trace the
+circuit as for Table~\ref{routes}, recording the opening pair
+if and only if every passage occurs on it. The row sums are
+both $\binom{10}2=45$. No choice allows all ten opening pairs.
+
+In a common mesh the diagonal is fixed. At least three
+disks must have changed, since the larger menus include all
+original choices. Each changed disk loses at least two
+original cells. If just one were missing, it would have to
+be subdivided and by extremality it contains no other
+available vertex. Thus at least six cells are lost.
+The three strict flips attain this, proving part~(3).
+
+\section{A linear obstruction to covering blocked triangles}\label{miss}
+
+The success of a star contraction depends on which triangles
+remain. Work with a strict stack beyond a triangular opening
+$F$. Call a triangle \emph{interior} if it avoids all sites
+of $F$, and \emph{strictly blocked} if at every side the
+two triangles in projection have nonconvex union with a
+reflex angle. Every such interior triangle must meet $U$
+to satisfy the ordinary triangle hypothesis of
+Theorem~\ref{glue} when the only grouping operation is
+contraction of independent stars.
+
+Can the absence of small separating cycles guarantee such a
+choice of stars? The next example has only the small sides
+from Lemma~\ref{tiny}. The obstruction comes from edges
+between two strips of triangles. Each strip separately lets
+us cover every one of its triangles. The connecting edges
+force us to miss some of them, even when every site is
+eligible for contraction.
+
+\begin{theorem}\label{obstruction}
+For every integer $k\ge1$ there is a simplicial convex
+three-polytope $Q_k$ on $147k+32$ sites with triangular
+facet $F$ and a point $p$ strictly stacked on $F$, all
+with rational coordinates, having the following properties.
+\begin{enumerate}
+\item The triangulation of $Q_k$ is five-connected, with
+degrees from five through eight. Contracting the stars
+of any independent set of sites gives an essentially
+four-connected dual.
+\item There is a set of $76k$ strictly blocked interior
+triangles such that the minimum number disjoint from an
+independent set of sites is $2k$.
+\item The original pull of the enlarged polytope from $p$
+has a traversal for each choice of two of its three
+new facets. This holds for every convex realization and
+strict stack with the given incidences.
+\end{enumerate}
+\end{theorem}
+
+Thus the obstruction is specific to a sufficient condition.
+We first explain the two long strips where it occurs.
+They will be the two branches of one triangulated polygon.
+
+\subsection{Two advancing sides}
+Start with an oriented edge $(a,b)$ called the current pair.
+At each step attach a fresh triangle $abc$. For a step $R$
+replace $b$ by $c$, and for a step $L$ replace $a$ by $c$.
+Call $a$ the pivot and $b$ the end. The two instructions used
+for advancing are
+\[
+                   1=R,\qquad 2=RLR .
+\]
+Thus $1$ adds one triangle, while $2$ adds three. In either
+case, each new end extends the path of ends by an edge,
+and a change of pivot extends the path of pivots by an edge.
+
+Start two disjoint current pairs, denoted $X,Y$, with
+an edge called a rung joining their ends. Advance each
+by the corresponding instruction in one column of
+\begin{equation}\label{steps}
+\begin{array}{c|cccccccc}
+ X&1&2&2&1&2&2&1&2\\
+ Y&2&1&2&2&2&1&2&2 .
+\end{array}
+\end{equation}
+After each column join the new ends by a rung. There are
+nine rungs including the initial one. An eight-column
+\emph{stage} uses the two rows of~\eqref{steps} in either
+order, with all $38$ new strip triangles designated.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[pic]
+\begin{scope}
+ \coordinate (a) at (0,1.34);
+ \coordinate (b) at (0,0);
+ \coordinate (w) at (1.88,0);
+ \fill[sea!9] (a)--(b)--(w)--cycle;
+ \draw (a)--(b)--(w)--cycle;
+ \draw[chosen] (a)--(w);
+ \foreach \p/\dir/\lab in {a/above/a,b/below/b,w/below/c}
+   \node[pt,label=\dir:{$\lab$}] at (\p){};
+ \node at (.89,-.89){$1=R$};
+\end{scope}
+\begin{scope}[shift={(4,0)}]
+ \coordinate (a) at (0,1.34);
+ \coordinate (b) at (0,0);
+ \coordinate (c) at (1.4,0);
+ \coordinate (d) at (1.81,1.34);
+ \coordinate (e) at (3.25,0);
+ \fill[sea!9] (a)--(b)--(c)--(e)--(d)--cycle;
+ \draw (a)--(b)--(c)--(e)--(d)--cycle (a)--(c)--(d);
+ \draw[chosen] (d)--(e);
+ \foreach \p/\dir in {a/above,b/below,c/below,d/above,e/below}
+   \node[pt,label=\dir:{$\p$}] at (\p){};
+ \node at (1.56,-.89){$2=RLR$};
+\end{scope}
+\end{tikzpicture}
+\caption{Advancing one strip from the edge $ab$.
+The heavy edge is the new current pair. In both drawings
+the path of pivots is above and the path of ends below.}
+\label{moves}
+\end{figure}
+
+\begin{lemma}\label{rungs}
+Every independent set misses at least one designated triangle
+in a stage.
+\end{lemma}
+\begin{proof}
+Color the initial pair on each side $0,1$ and give each new
+site the remaining one of the three colors $0,1,2$. If
+all the designated triangles are met, each is met exactly
+once by independence. The first triangle fixes one selected
+color on its side. Since successive triangles share two
+sites, this choice propagates throughout that strip.
+
+On a current pair of colors $(a,b)$ instruction $1$ gives
+$(a,3-a-b)$ and instruction $2$ gives $(b,a)$. In the order
+displayed, the end colors on the nine rungs are
+\[
+        11,\quad 20,\quad 02,\quad 21,\quad 12,\quad
+        01,\quad 10,\quad 22,\quad 00 .
+\]
+Equivalently one can verify that all nine ordered pairs
+occur by following the two permutations. Swapping rows
+swaps the two coordinates. A rung therefore joins the two
+selected classes, a contradiction.
+\end{proof}
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[pic,x=.82cm,y=.90cm]
+ \foreach \j/\u/\v in {0/1/1,1/2/0,2/0/2,3/2/1,4/1/2,5/0/1,6/1/0,7/2/2,8/0/0}{
+    \draw[black!55] (\j,0)--(\j,1.36);
+    \node[vertex] at (\j,1.36){$\u$};
+    \node[vertex] at (\j,0){$\v$};}
+ \node at (-.66,1.36){$X$};
+ \node at (-.66,0){$Y$};
+ \draw[chosen] (3,1.09)--(3,.27);
+ \foreach \j/\i in {3/2,7/2,1/2}
+   \node[vertex,draw=sea,line width=1pt] at (\j,1.36){$\i$};
+ \foreach \j in {0,3,5}
+   \node[vertex,draw=sea,line width=1pt] at (\j,0){$1$};
+\end{tikzpicture}
+\caption{The nine rungs, shown without the intervening
+triangles. Selecting color $2$ on $X$ and $1$ on $Y$ would
+select both ends of the fourth rung.}
+\label{rungpic}
+\end{figure}
+
+\subsection{The two end disks and the repeating band}
+We give the full incidence description, in part to make a
+small calculation of short cycles reproducible. Number the
+sites in construction order, starting at zero. For two
+ordered lists $A=(a_i), B=(b_i)$ of lengths equal or
+differing by one use a strip of triangles
+\begin{equation}\label{ladder}
+                  a_i a_{i+1} b_i,\qquad
+                  b_i b_{i+1} a_{i+1}
+\end{equation}
+where the indicated indices exist. We denote it by $[A,B]$.
+All indices start at zero. Only lists of equal length
+or with $A$ longer by one occur here. A \emph{cap} on a
+cycle adds a new site and its fan over that cycle.
+
+\smallskip
+\noindent\emph{Left disk.}
+Use $F=ABC$ with labels $0,1,2$ respectively.
+Start $X,Y$ at $(A,B),(C,B)$ and on each in turn perform
+$RLRLR$, calling the successive new sites $u,v,w,x,y$
+with subscripts $X,Y$. Add the cap on
+\[
+                      B u_X w_X y_X y_Y w_Y u_Y .
+\]
+The last two ends $y_X,y_Y$ form the first rung.
+Complete the disk on the other side of the two strips.
+Take the list
+\[
+             E=(x_X,v_X,A,C,v_Y,x_Y)
+\]
+and new lists $G,H'$ of lengths six and five, in that order.
+Insert $[E,G]$ and $[G,H']$, then add a new site $z$ and
+its fan on the four edges of the path $H'$. Write $g_X,h_X$
+for the first sites of $G,H'$, and $g_Y,h_Y$ for their last
+sites. For current pairs $(a_X,b_X),(a_Y,b_Y)$ the boundary
+cycle now reads
+\begin{equation}\label{seam}
+                 a_X b_X b_Y a_Y g_Y h_Y z h_X g_X .
+\end{equation}
+In this first instance the pairs are $(x_X,y_X),(x_Y,y_Y)$.
+
+\smallskip
+\noindent\emph{One band.}
+Use a stage of~\eqref{steps} followed by one with the rows
+interchanged. In each column advance $X$ before $Y$,
+then insert a cap between successive rungs along the two
+paths of ends. Its perimeter is five or six, since the
+two instructions are never both $1$ (Figure~\ref{columns}). This operation uses
+$76+16=92$ new sites.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[pic,x=1.53cm,y=1.02cm]
+ \coordinate (a) at (-.2,2.05);
+ \coordinate (b) at (0,.81);
+ \coordinate (c) at (2,.81);
+ \coordinate (d) at (3,.81);
+ \coordinate (e) at (3.72,2.05);
+ \coordinate (f) at (4,.81);
+ \coordinate (g) at (-.2,-2.05);
+ \coordinate (h) at (0,-.81);
+ \coordinate (i) at (1,-.81);
+ \coordinate (j) at (1.72,-2.05);
+ \coordinate (k) at (2,-.81);
+ \coordinate (l) at (4,-.81);
+ \coordinate (u) at (1,0);
+ \coordinate (v) at (3,0);
+ \fill[sea!10] (a)--(b)--(f)--(e)--cycle;
+ \fill[sea!10] (g)--(h)--(l)--(j)--cycle;
+ \draw (a)--(b)--(f)--(e)--cycle (a)--(c) (a)--(d)--(e);
+ \draw (g)--(h)--(l)--(j)--cycle (g)--(i)--(j)--(k);
+ \foreach \x in {b,c,h,i,k}\draw[black!62] (u)--(\x);
+ \foreach \x in {c,d,f,k,l}\draw[black!62] (v)--(\x);
+ \draw[crosscut] (b)--(h) (c)--(k) (f)--(l);
+ \foreach \x in {a,b,c,d,e,f,g,h,i,j,k,l}\node[pt] at (\x){};
+ \foreach \x in {u,v}\node[centerpt] at (\x){};
+ \node[left] at (a){$a_X$};
+ \node[left] at (b){$b_X$};
+ \node[left] at (g){$a_Y$};
+ \node[left] at (h){$b_Y$};
+ \node[right] at (e){$a'_X$};
+ \node[right] at (f){$b'_X$};
+ \node[below] at (j){$a'_Y$};
+ \node[right] at (l){$b'_Y$};
+\end{tikzpicture}
+\caption{The first two columns. From left to right the upper
+strip receives $1,2$ and the lower strip $2,1$. The vertical
+edges are rungs. The open circles cap the two pentagons
+between them. The shading marks exactly the triangles used
+in the lower bound for missed triangles.}
+\label{columns}
+\end{figure}
+
+Each path of pivots has advanced eleven steps. Fill the
+remaining part of the band by matching these steps in
+order. At one step write $a,b$ for the old and new pivots
+on a side, and $g,h$ for its old $g,h$ sites. Create one
+new common site $z'$ and two new sites $u,v$ for each side,
+first $z'$, then the pair on $X$, then the pair on $Y$.
+On $X$ use the strip $[(b,a),(u,g)]$, and on $Y$
+use $[(a,b),(g,u)]$. On both sides use
+\[
+                 [(u,g),(v,h)],\qquad [(v,h),(z',z)] .
+\]
+Update $(g,h)$ to $(u,v)$ on each side and $z$ to $z'$.
+After the eleven steps the new boundary has again the
+form~\eqref{seam}. This completes one band with
+$92+55=147$ new sites.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[pic,x=.72cm,y=.69cm]
+ \begin{scope}
+  \foreach \i in {0,...,8}{
+    \draw[black!50] (0,-\i)--(1.8,-\i);
+    \node[pt] at (0,-\i){};
+    \node[pt] at (1.8,-\i){};}
+  \draw[crosscut] (0,0)--(0,-8) (1.8,0)--(1.8,-8);
+  \foreach \i/\lab in {0/a_X,1/b_X,2/b_Y,3/a_Y,4/g_Y,5/h_Y,6/z,7/h_X,8/g_X}{
+    \node[left] at (-.09,-\i){$\lab$};}
+  \draw[gray] (0,-8.35)--(1.8,-8.35);
+  \node[align=center] at (.9,.71){Boundary\\order};
+  \node[align=center] at (.9,-9){Cut open at\\$g_X a_X$};
+ \end{scope}
+ \begin{scope}[shift={(5.0,-.15)}]
+  \foreach \i/\lab in {0/a_X,1/g_X,2/h_X,3/z,4/h_Y,5/g_Y,6/a_Y}{
+    \node[pt,label=left:{$\lab$}] at (0,-.97*\i){};
+    \node[pt] at (3,-.97*\i){};
+    \draw (0,-.97*\i)--(3,-.97*\i);}
+  \draw[crosscut] (0,0)--(0,-5.82) (3,0)--(3,-5.82);
+  \foreach \i in {0,1,2}
+     \draw (0,-.97*\i)--(3,-.97*\i-.97);
+  \foreach \i in {3,4}
+     \draw (0,-.97*\i-.97)--(3,-.97*\i);
+  \draw (0,-4.85)--(3,-5.82);
+  \node at (1.5,.70){A single pivot step};
+  \node at (0,-6.43){Old};
+  \node at (3,-6.43){New};
+ \end{scope}
+ \begin{scope}[shift={(4.2,-8)}]
+   \foreach \i/\lab in {0/0,1/1,2/2,3/3}{
+     \draw (1.3*\i,0)--(1.3*\i,-.74);
+     \node[pt] at (1.3*\i,0){};
+     \node[pt] at (1.3*\i,-.74){};}
+   \draw (0,0)--(3.9,0) (0,-.74)--(3.9,-.74);
+   \foreach \i in {0,...,2}
+     \draw (1.3*\i,-.74)--(1.3*\i+1.3,0);
+   \node at (1.95,.61){$[A,B]$ with $A$ above};
+ \end{scope}
+\end{tikzpicture}
+\caption{The band has two different subdivisions along its
+length. Sixteen columns advance the two strips of triangles.
+Eleven pivot steps fill the remaining part. At left, horizontal
+lines indicate corresponding boundary sites. At right the
+diagonals show the actual triangulations.}
+\label{bandfig}
+\end{figure}
+
+\smallskip
+\noindent\emph{Right disk.}
+After $k$ bands the path of four sites
+$P=(a_Y,b_Y,b_X,a_X)$ runs between the last pivots.
+Create a list $I$ of length four from $g_Y$ to $g_X$
+with two new middle sites, and a list $J$ of length five
+from $h_Y$ to $h_X$ with three new middle sites.
+Add $[P,I]$ and $[J,I]$. Put one last new site $s$
+on the remaining side. Add the fan from $s$ on $J$,
+and the triangles $szh_X,szh_Y$.
+
+The construction joins a disk, $k$ annuli and another
+disk along the cycles~\eqref{seam}. Each new triangular
+strip or cap is on a fresh set of sites apart from its
+specified boundary. For another check of the topology,
+the two disks have $26,15$ sites and $41,19$ triangles
+respectively. A band including both boundaries has $156$
+sites and $294$ triangles. Checking that every link is a
+path at a boundary site and a cycle elsewhere, with just
+the stated boundary cycles, gives connected surfaces of
+Euler characteristics $1,0,1$ respectively. The resulting
+triangulated sphere has $32+147k$ sites.
+
+\subsection{Short cycles and connectivity}
+The following small calculation concerns only the incidence
+lists just given. The distance between the two boundary cycles
+of a band is eleven. Start with its nine entering sites, add
+unseen neighbors one layer at a time and record the first
+layer meeting the second boundary. In particular no simple
+cycle of length at most six meets both boundaries. Every
+such cycle in the sphere therefore lies in one of three
+regions. These are the left disk with a band, two bands,
+or a band with the right disk. They suffice also for $k=1$.
+
+\begin{lemma}\label{tiny}
+Every cycle of length three or four has a side with no
+interior site. Every cycle of length five or six has a
+side with at most one or two interior sites, respectively.
+\end{lemma}
+\begin{proof}
+For each of the three regions, list simple cycles of length
+at most six. Start at each site $a$ and extend simple paths
+by neighbors whose numbers exceed $a$. Whenever a path of
+three through six sites ends at a neighbor of $a$, record
+the cycle if the second site has smaller number than the last.
+This records each cycle once.
+
+Starting on either side of the first edge of the cycle, take
+all reachable triangles without crossing cycle edges. Stop
+and reject that side on reaching a boundary edge of the region
+outside the cycle or on exceeding eight triangles. Accept a
+side only if the edges used once by its triangles are exactly
+the cycle and the number of sites off the cycle is within
+the bound. Since the union then gives a whole side already
+in the tested region, any such certificate works in the
+entire sphere. A side with $m$ boundary sites and $h$ interior
+ones has $m+2h-2$ triangles, so the cutoff loses no
+certificate. In the following counts the columns are
+indexed by $(m,h)$.
+\[
+\begin{array}{lrrrrrrr}
+\toprule
+ & (3,0)&(4,0)&(5,0)&(5,1)&(6,0)&(6,1)&(6,2)\\
+\midrule
+\text{Left}&335&498&987&40&2283&299&16\\
+\text{Middle}&588&873&1728&64&3992&495&20\\
+\text{Right}&313&465&921&37&2129&279&14\\
+\bottomrule
+\end{array}
+\]
+The algorithm rejects the assertion if any cycle has no
+accepted side. The three calculations have no rejection.
+\end{proof}
+
+Counting neighbors gives minimum degree five and maximum
+degree eight. This can be checked in the sphere with two
+bands, which contains every type of site with its full
+link. To see five-connectivity directly, in a minimal
+separating set every site has neighbors in all remaining
+components. Its cyclic link therefore has at least two
+members of the set. A set of size three would give a
+triangle, whose other two sites are consecutive at each
+corner. A set of size four with all induced degrees two
+would give a chordless four-cycle, excluded by
+Lemma~\ref{tiny}. If a four-site set has higher induced
+degree it contains a triangle. A fourth site adjacent to
+just two corners of that triangle has consecutive neighbors
+there and cannot separate its own link. Adjacency to all
+three would give a tetrahedron with all faces facial,
+impossible here. This proves five-connectivity.
+Theorem~\ref{short} gives the required contraction property,
+including small dual orders since a three-connected plane
+graph of order at most six is essentially four-connected.
+
+\subsection{Strict blocking and the sharp number of misses}
+Take the polygon consisting of $F$ and the two strips built
+by the instructions $L,R$, including the initial parts.
+It is a rooted polygon in the sense of~\cite{blocked}. Each
+triangle after $F$ was added on a current boundary edge with
+a new third site. Each of the three branches over $AB,BC,CA$
+is induced. Indeed the added rungs join distinct branches,
+the caps introduce fresh sites and every edge of a strip
+in~\eqref{ladder} between old sites was already present.
+The branch over $CA$ consists just of that edge.
+
+By~\cite[Theorem~1.1]{blocked} there is a rational simplicial
+realization with a rational strict stack in which every
+nonrim edge of the polygon is strictly blocked. This use
+of a realization theorem chooses an example. The $76k$
+designated triangles of the bands avoid all three sites of
+$F$. Lemma~\ref{rungs} on each of the $2k$ stages gives
+at least $2k$ misses.
+
+For equality in this bound, on each band start with neither
+site of either current pair selected. In the order in which
+each strip creates sites, put a one at a selected site and
+a zero elsewhere. Use the two strings
+\[
+\begin{array}{ll}
+ X&\texttt{10100010100100101000101001001000100100}\\
+ Y&\texttt{10001001001001010001010010010100010100}.
+\end{array}
+\]
+Following the instructions, each triangle has at most one
+selected site and each rung at most one selected end.
+In each stage one designated triangle is missed. Both
+final pairs again have all entries zero. The other sites
+can all be left unselected, since edges in the complement
+between strip sites are just the rungs and the already
+present boundary edges. Thus these choices can be made
+independently in all $k$ bands.
+
+\subsection{Paths without changing a cell}
+Number the sides of each occurrence of~\eqref{seam}
+from $0$ through $8$ starting at $a_X b_X$. Color the
+sites in a piece with two colors by reading its binary
+word in Table~\ref{words}. Use the following local site
+orders for every copy of a piece. In the left disk use the
+creation order. In a band list the entering sites as
+\[
+                    a_X,b_X,a_Y,b_Y,g_X,g_Y,h_X,h_Y,z,
+\]
+then the new sites in order of creation. In the right
+disk the old sites come in the order
+\[
+                    a_X,b_X,a_Y,b_Y,z,g_X,h_X,g_Y,h_Y ,
+\]
+followed by the six new ones in construction order.
+In particular, when a list of new sites is inserted
+along a path, the order is that of the path as specified.
+
+\begin{table}[tb]
+\centering
+\caption{The three left disk words prescribe the common corner
+of the contacts at $F$. Each band word consists of three
+successive lines of $52$ entries.}
+\label{words}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Piece & Site colors\\
+\midrule
+Left, $A$&\texttt{10010100110110101101100011}\\
+Left, $B$&\texttt{01001100110110101101100011}\\
+Left, $C$&\texttt{11001100100110101101100011}\\
+Repeat&\texttt{0011111111001001110011011000010101101011010001010011}\\
+&\texttt{0011011001010110010101011100001010101110101000110010}\\
+&\texttt{0010101010101001011100010111101010000111110000011111}\\
+Last&\texttt{0011111111001011010001010100111110011001101010100100}\\
+&\texttt{1110100100011101101011010001010100101110111010010000}\\
+&\texttt{1011100000011011000101001010011011001001010111100000}\\
+Right&\texttt{010100000011011}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Join the midpoints of the two sides with unlike ends in
+each triangle. Every triangle has both colors and tracing
+from the boundary visits each triangle once. More explicitly,
+for a word list the two sides with unlike ends of each
+triangle. From a used boundary side take its triangle,
+exit across the other listed side, and continue until
+reaching the boundary. Start again at any remaining
+used boundary side. Require that the triangles encountered
+are distinct and their total equals the number of triangles
+of the piece. The results are shown in Figure~\ref{traces}.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[pic,x=.80cm,y=.84cm]
+ \foreach \l/\r/\name in {0/1.8/Left,2.22/5.02/Repeat,5.44/8.24/Last,8.66/10.46/Right}{
+   \draw[black!65] (\l,0) rectangle (\r,1.9);
+   \node at ({(\l+\r)/2},2.34){\name};}
+ \draw[chosen] (1.8,1.55).. controls (.1,1.55) and (.1,.36)..(1.8,.36);
+ \draw[chosen] (2.22,1.55)--(5.02,1.55) (2.22,.36)--(5.02,.36);
+ \draw[chosen] (5.44,1.55)--(8.24,1.55) (5.44,.36)--(8.24,.36);
+ \draw[chosen] (8.66,1.55).. controls (10.36,1.55) and (10.36,.36)..(8.66,.36);
+ \foreach \x in {1.8,2.22,5.02,5.44}{
+    \node[labs] at (\x,1.55){$1$};
+    \node[labs] at (\x,.36){$8$};}
+ \foreach \x in {8.24,8.66}{
+    \node[labs] at (\x,1.55){$0$};
+    \node[labs] at (\x,.36){$2$};}
+ \node at (.9,-.44){$41$};
+ \node at (3.62,-.44){$294$};
+ \node at (6.84,-.44){$294$};
+ \node at (9.56,-.44){$19$};
+\end{tikzpicture}
+\caption{Numbered boundary sides used by the paths. The numbers
+below count triangles. The repeating word is used $k-1$
+times and the last band word once.}
+\label{traces}
+\end{figure}
+
+The left path includes $F$ and the two used sides there
+have the chosen common corner. Joining the paths across
+equal numbered sides gives just one cycle. Delete $F$.
+The remaining triangles, coned to $p$, give a traversal
+with the prescribed two contacts. This completes the proof
+of Theorem~\ref{obstruction}.
+
+\section{Verification and limitations}
+
+The supplementary files~\cite{data} contain the two finite
+calculations and exact spatial examples. For
+Theorem~\ref{positive} the first program enumerates matchings
+of patches. A separate check recovers the two histograms by coloring
+the twenty original sites. The sides used by a circuit meet
+each region boundary evenly. Thus they are exactly the sides
+whose endpoint colors differ for some binary coloring,
+since the facial boundaries generate the cycle space. Fixing
+one color removes global complementation. For each diagonal
+there are $327\,680$ colorings with two changes around the
+opening. Retain only colorings with two changes at each
+triangle, four at each unchanged disk and two or four at each
+changed disk. Suppress the forced pairs at the unchanged
+disks. Connectivity of the used links after suppression is
+equivalent to the existence of the relaxed circuit, by taking
+an Euler tour. The sets of available pairs agree separately
+for all ninety choices of two disks and a diagonal.
+
+Another program expands the paths of the ten rows into
+actual tetrahedra using the disk certificates of~\cite{five}. Those certificates use a disk adapted from
+record $792$ of the order-$44$ catalogue in~\cite{catalogue}.
+For one integer realization we verify all supporting facets,
+the three strict crossings, the boundary and interior
+incidences, positivity, the total volume and all ten orders
+on one set of cells. The coordinates can be generated by
+solving the barycentric equations with one triangular outer
+face and using the equilibrium lift of~\cite{blocked}.
+
+For Theorem~\ref{obstruction} the programs check the incidence
+rules, short cycles, site words and passages. An optional
+coordinate check for $k=1$ starts the two branches at
+midpoints, computes the exact equilibrium lift of the
+complement and applies the construction of~\cite{blocked}
+with $\varepsilon=2^{-72}$. It checks strict support and
+the required strict blockages before applying the projective
+map that puts the viewer at finite distance. The three
+orders then use the same $353$ tetrahedra.
+
+The Lean~4 file \texttt{ContractedStars.lean} proves the
+eight-column obstruction from the two advances and checks the
+repeating independent selection with two misses in sixteen
+columns. In particular it verifies that zero misses in a
+legal step force the stated transition of the selected
+sites. The graph embedding, connectivity proofs, larger
+enumerations, geometric arguments and passage certificates
+are outside this formalization.
+
+The first lower bound requires the named interfaces. The
+second excludes one way of choosing regions even when the
+initial pull works. Neither excludes a traversal in every
+mesh of a polytope. The general insertion problem still
+requires control of the visited patches when ordinary
+triangles without a free side remain, or a different
+partition into regions.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi selected the problem, developed the research
+framework, directed the investigation and specified the
+requirements for exact geometry, prescribed contacts,
+verification and publication. OpenAI Codex developed
+the arguments, constructions, computer checks, formal
+proofs, figures and manuscript.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{blocked}
+N.~Abdul-Hadi, \source{blocked-triangles}{Blocked triangles
+in projections of convex three-polytopes and prescribed paths
+through tetrahedra}, preprint, Open Mathematics (2026).
+
+\bibitem{chambers}
+N.~Abdul-Hadi, \source{chambers}{Chambers in triangulated
+spheres and marked tetrahedralizations}, preprint,
+Open Mathematics (2026).
+
+\bibitem{perimeter}
+N.~Abdul-Hadi, \source{perimeter}{Deep chambers of prescribed
+perimeters in marked tetrahedralizations}, preprint,
+Open Mathematics (2026).
+
+\bibitem{two}
+N.~Abdul-Hadi, \source{radius-two}{Hamiltonian
+tetrahedralizations of convex three-polytopes of graph radius
+at most two}, preprint, Open Mathematics (2026).
+
+\bibitem{degree}
+N.~Abdul-Hadi, \source{noncofacial}{Noncofacial vertices
+and Hamiltonian tetrahedralizations of convex three-polytopes},
+preprint, Open Mathematics (2026).
+
+\bibitem{stars}
+N.~Abdul-Hadi, \source{star-routing}{Prescribed paths through
+an edge star in a tetrahedralization of a convex three-polytope},
+preprint, Open Mathematics (2026).
+
+\bibitem{radial}
+N.~Abdul-Hadi, \source{radial-interfaces}{Preserving radial
+interfaces in Hamiltonian tetrahedralizations of convex
+three-polytopes}, preprint, Open Mathematics (2026).
+
+\bibitem{five}
+N.~Abdul-Hadi, \source{five-connected}{Pulling and Hamiltonian
+tetrahedralizations of five-connected convex three-polytopes},
+preprint, Open Mathematics (2026).
+
+\bibitem{arkin}
+E.~M. Arkin, M.~Held, J.~S.~B. Mitchell and S.~S. Skiena,
+\href{https://doi.org/10.1007/BF01782475}{\emph{Hamiltonian
+triangulations for fast rendering}}, The Visual Computer
+\textbf{12} (1996), 429--444.
+
+\bibitem{chin}
+F.~Chin, Q.-H. Ding and C.~A. Wang,
+\href{https://www.aporc.org/LNOR/5/ISORA2005F16.pdf}{\emph{On
+Hamiltonian tetrahedralizations of convex polyhedra}},
+Operations Research and Its Applications, Lecture Notes in
+Operations Research \textbf{5} (2005), 206--216.
+
+\bibitem{er}
+D.~Eppstein and B.~Reed,
+\href{https://doi.org/10.1137/1.9781611975482.37}{\emph{Finding
+maximal sets of laminar $3$-separators in planar graphs in
+linear time}}, Proceedings of the 30th Annual ACM--SIAM
+Symposium on Discrete Algorithms (2019), 589--605.
+
+\bibitem{esc}
+F.~Escalona, R.~Fabila-Monroy and J.~Urrutia,
+\href{https://doi.org/10.1007/s40590-015-0080-8}{\emph{Hamiltonian
+tetrahedralizations with Steiner points}}, Bol. Soc. Mat. Mex.
+\textbf{23} (2017), 537--547.
+
+\bibitem{iso}
+J.~Kessler and J.~M. Schmidt,
+\href{https://arxiv.org/abs/2002.07698}{\emph{Dynamics of cycles
+in polyhedra I: The isolation lemma}}, arXiv:2002.07698 (2020).
+
+\bibitem{catalogue}
+B.~D. McKay, \href{https://users.cecs.anu.edu.au/~bdm/data/planegraphs.html}{\emph{Plane graphs}},
+non-Hamiltonian cubic polyhedral graphs without triangular faces,
+Australian National University, \href{https://users.cecs.anu.edu.au/~bdm/data/}{data}
+under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+
+\bibitem{notes}
+Open Mathematics, \emph{Hamiltonian tetrahedralizations},
+problem~16, notes on
+\href{https://github.com/nazeeh111/open-mathematics/blob/81338b279b3fc123d0bc83caee64ffdaa0515a5f/problems/16-hamiltonian-tetrahedralization/simple/README.md}{\emph{simple polytopes}}
+and \href{https://github.com/nazeeh111/open-mathematics/blob/81338b279b3fc123d0bc83caee64ffdaa0515a5f/problems/16-hamiltonian-tetrahedralization/two-plane-join.md}{\emph{vertices on two planes}} (2026).
+
+\bibitem{data}
+Open Mathematics,
+\href{https://github.com/nazeeh111/open-mathematics/tree/main/problems/16-hamiltonian-tetrahedralization/contracted-stars}{\emph{Verification
+materials for this article}}, Research Problem~16, directory
+\texttt{contracted-stars} (2027).
+
+\bibitem{topp}
+The Open Problems Project,
+\href{https://topp.openproblem.net/p29}{\emph{Hamiltonian
+tetrahedralizations}}, Problem~29, accessed January 1, 2027.
+
+\bibitem{thom}
+C.~Thomassen,
+\href{https://doi.org/10.1002/jgt.3190070205}{\emph{A
+theorem on paths in planar graphs}}, J. Graph Theory
+\textbf{7} (1983), 169--176.
+
+\bibitem{ziegler}
+G.~M. Ziegler,
+\href{https://doi.org/10.1007/978-1-4613-8431-1}{\emph{Lectures
+on Polytopes}}, Graduate Texts in Mathematics \textbf{152},
+Springer, 1995.
+\end{thebibliography}
+\end{document}

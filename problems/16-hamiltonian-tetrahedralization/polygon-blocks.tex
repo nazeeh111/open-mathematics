@@ -1,0 +1,1588 @@
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass{amsart}
+\usepackage{amsmath,amssymb,booktabs,tikz}
+\usepackage[expansion=false]{microtype}
+\usetikzlibrary{arrows.meta,calc,positioning,decorations.pathreplacing}
+\usepackage[pdfusetitle,hidelinks]{hyperref}
+\hypersetup{pdftitle={Hamiltonian tetrahedralizations with polygonal blocks beyond two layers},pdfauthor={Nazeeh Abdul-Hadi}}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\DeclareMathOperator{\conv}{conv}
+\newcommand{\source}[2]{\href{https://github.com/nazeeh111/open-mathematics/blob/b9808432bdcf93879cab9913694ef002c5f1e184/problems/16-hamiltonian-tetrahedralization/#1}{\emph{#2}}}
+\definecolor{sea}{RGB}{1,75,110}
+\definecolor{brick}{RGB}{157,54,19}
+\definecolor{pine}{RGB}{14,95,60}
+\tikzset{
+ pic/.style={font=\footnotesize,line join=round,line cap=round,line width=.47pt},
+ g/.style={circle,draw=pine,fill=white,inner sep=1.65pt,line width=.8pt},
+ r/.style={circle,draw=brick,fill=brick,inner sep=1.6pt},
+ b/.style={rectangle,draw=sea,fill=sea,inner sep=1.8pt},
+ dot/.style={circle,fill=black,inner sep=1.35pt},
+ patha/.style={draw=sea,line width=1.2pt},
+ pathb/.style={draw=brick,line width=1.1pt,densely dashed},
+ port/.style={draw=black,line width=1.2pt},
+ aux/.style={draw=black!62,densely dashed},
+ textnode/.style={fill=white,inner sep=1pt,font=\scriptsize},
+ arrow/.style={-{Stealth[length=4.5pt,width=4pt]}},
+ vertex/.style={circle,inner sep=1pt,draw=black,fill=white,minimum size=12pt,font=\scriptsize}}
+
+\newcommand{\JJ}{\mathsf J}
+\newcommand{\PP}{\mathsf P}
+\newcommand{\RR}{\mathsf R}
+\newcommand{\II}{\mathsf I}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\WW}{\mathcal W}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\BB}{\mathcal B}
+\newcommand{\DD}{\mathcal D}
+\newcommand{\UU}{\mathcal U}
+\newcommand{\VV}{\mathcal V}
+\newcommand{\CC}{\mathcal C}
+\newcommand{\rev}[1]{\overline{#1}}
+\DeclareMathOperator{\cl}{close}
+\DeclareMathOperator{\seal}{seal}
+\DeclareMathOperator{\trim}{trim}
+\title[Hamiltonian tetrahedralizations with polygonal blocks]{Hamiltonian tetrahedralizations with
+polygonal blocks beyond two layers}
+\author{Nazeeh Abdul-Hadi}
+\date{January 1, 2027}
+\subjclass[2020]{Primary 52B45, 05C45. Secondary 52B10, 05C10}
+\keywords{Convex polytope, tetrahedralization, Hamiltonian path, plane
+triangulation, outerplanar graph}
+\begin{document}
+\begin{abstract}
+Let $G$ be the edge graph of a convex three-polytope. Suppose that
+$G$ is five-connected. Delete all vertices within distance two of
+some vertex. For each block $Q$ of the remaining graph with at
+least four vertices, suppose every vertex of $Q$ has at least
+three neighbors in $G$ outside $Q$. We prove that the polytope
+admits a tetrahedralization on its own vertices with a Hamiltonian
+path in the face-adjacency dual. Polygonal facets and arbitrary
+coplanarities are allowed. After strict stacking on any triangular
+facet, any two new facets can be prescribed as end faces.
+
+The blocks may contain arbitrarily many triangles sharing edges.
+To handle a diagonal we record disjoint paths at seven contacts.
+A finite calculation reduces the exceptional cases to fans.
+Three triangles at a vertex of degree five supply a choice of
+local insertions for arbitrarily long fans. We give two checks of
+the calculation and an example with integer coordinates.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+Can one cut a convex three-polytope into tetrahedra and walk
+through them all, exactly once, stepping across a whole triangular
+face each time? In Problem~29 of the Open Problems Project
+\cite{topp}, only the vertices of the given polytope may be used.
+We call such a face-to-face tetrahedralization with positive
+cell volumes a \emph{mesh}. Its \emph{dual} has a node for each
+tetrahedron, or \emph{cell}, and an edge for each shared triangular
+face. A \emph{traversal} is a Hamiltonian path in the dual.
+
+Let $G$ denote the true edge graph of the input $P$. A block of
+order at least three is a maximal two-connected subgraph.
+Consider the following condition on $S\subseteq V(G)$.
+For each block $Q$ of $G[S]$ with $|V(Q)|\ge4$, require
+\begin{equation}\label{eq:degree}
+ |N_G(x)\setminus V(Q)|\ge3\qquad (x\in V(Q)).
+\end{equation}
+Here $N_G(x)$ is the set of neighbors of $x$. We count neighbors
+in the \emph{original} graph, including vertices deleted when
+passing to $G[S]$.
+
+\begin{theorem}\label{th:main}
+Suppose $G$ is five-connected. If for some vertex $p$ the set
+\[
+             S=\{x\in V(G):d_G(p,x)\ge3\}
+\]
+satisfies \eqref{eq:degree}, then $P$ has a mesh with a traversal.
+\end{theorem}
+
+The condition imposes no restriction on blocks that are
+triangles. At larger blocks the number of neighbors required
+outside the block is independent of its size. For example, a
+vertex of degree five can lie at an ear of a triangulated polygon,
+and a vertex of degree eight can have five neighbors inside the
+same polygon. Figure~\ref{fig:intro} gives an example where
+every vertex of the block has exactly three neighbors outside.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[pic,scale=.93]
+\foreach \j in {0,...,31}{
+ \coordinate (g\j) at ({11.25*\j+5.625}:3.35);
+ \coordinate (r\j) at ({11.25*\j}:2.55);}
+\foreach \j in {0,...,15}{
+ \coordinate (x\j) at ({22.5*\j+11.25}:1.64);}
+\fill[sea!7] (x0)--(x3)--(x4)--(x7)--(x8)--(x11)--(x12)--(x15)--cycle;
+\foreach \j in {0,...,31}{
+ \pgfmathtruncatemacro{\a}{mod(\j+1,32)}
+ \draw[black!60] (g\j)--(g\a) (r\j)--(r\a)--(g\j)--cycle;}
+\foreach \j in {0,...,15}{
+ \pgfmathtruncatemacro{\a}{mod(\j+1,16)}
+ \foreach \k in {0,1,2}{
+  \pgfmathtruncatemacro{\m}{mod(2*\j+\k,32)}
+  \draw (x\j)--(r\m);}
+ \draw[patha] (x\j)--(x\a);}
+\foreach \j in {0,4,8,12}{
+ \pgfmathtruncatemacro{\a}{\j+3}
+ \draw[patha] (x\j)--(x\a);}
+\foreach \j in {0,...,15}{\node[b] at (x\j) {};}
+\foreach \j in {0,...,31}{\node[r] at (r\j) {};\node[g] at (g\j) {};}
+\node[sea] at (0,0) {$Q$};
+\end{tikzpicture}
+\caption{Join $p$ to the outermost ring on the back. The sixteen
+square sites form one block $Q$. Its four quadrilaterals and
+central octagon are facets. No center gives only triangular
+cycles beyond two steps. Section~\ref{sec:family} supplies
+coordinates and a traversal of $153$ cells.}
+\label{fig:intro}
+\end{figure}
+
+We can also cross a facet on the first step. Let $A$ be the set
+of other vertices on facets through $p$, and put
+\[
+ B=\{v\in V(G)\setminus(A\cup\{p\}):N_G(v)\cap A=\varnothing\}.
+\]
+We say that $q$ is \emph{strictly stacked} on a triangular
+facet $F$ if $q$ is strictly beyond its supporting plane and
+strictly beneath every other facet. Write $qF$ for the convex
+hull of $q$ and $F$, and similarly for an edge. The three new
+facets of $P\cup qF$ are $qe$, with $e$ an edge of $F$.
+A prescribed end face specifies the cell incident with it.
+
+\begin{theorem}\label{th:marked}
+Suppose $G$ is five-connected and \eqref{eq:degree} holds for
+$S=B$ at some $p$.
+\begin{enumerate}
+\item The polytope $P$ has a mesh with a traversal.
+\item If $q$ is strictly stacked on any triangular facet $F$,
+then for any two distinct edges $e,f$ of $F$ the enlarged
+polytope has a mesh with a traversal from $qe$ to $qf$.
+If $p\in F$, a mesh with a Hamiltonian dual cycle also exists.
+\end{enumerate}
+\end{theorem}
+
+The mesh can depend on the pair of faces. Theorem~\ref{th:main}
+follows since $B$ is contained in the distance set of that theorem.
+Every two-connected subgraph of an induced subgraph is
+contained in a block of the larger graph, so
+\eqref{eq:degree} passes to subsets of $S$ with $G$ fixed.
+
+\subsection{Prior work and approach}
+Arkin, Held, Mitchell and Skiena~\cite{arkin} studied Hamiltonian
+triangulations in the context of rendering. Coning from one
+vertex alone can fail at every vertex~\cite{chin,esc}.
+Positive results for the vertex-only problem include the simple
+and two-plane cases~\cite{notes}, maximum degree four~\cite{degree}
+and graph radius at most two~\cite{two}. A separate result
+allows an independent third layer~\cite{deep}. Prescribed
+contacts matter when inserting one region into another, as
+the examples in~\cite{marks} show.
+
+This paper continues the five-connected cases of~\cite{forest,cactus}.
+The latter treats the case where every cycle of $G[B]$ is a triangle.
+We use its result on how paths pass through bridges and
+triangles. The new issue is that a triangle can share all three
+of its sides with other triangles in one and the same block.
+
+We first show that each such block is a triangulated polygon
+after a suitable boundary triangulation. Cutting it at a
+diagonal adds a seventh contact to the six in the earlier
+calculation. The pairing of the used contacts describes how
+a path may leave and return. We prove that, once its parts
+have been joined, the whole block can take the place of a
+triangular block in the earlier argument. We also handle an
+opening in the block itself. The proof uses finite calculations,
+with details of what is checked in Sections~\ref{sec:arms}--\ref{sec:open}.
+
+\section{The rings and the blocks}\label{sec:rings}
+
+Assume the hypotheses of Theorem~\ref{th:marked}.
+From now on $S$ denotes a triangulated surface. We call the vertices
+\emph{sites}. Give the sites in $A$
+the color green, the sites in $B$ blue, and all sites left
+over except $p$ red. A block of the blue graph having at least
+four vertices will be called a \emph{large block}.
+
+\begin{lemma}\label{lem:rings}
+There is a boundary triangulation $S$ on the given sites such
+that the following hold.
+\begin{enumerate}
+\item The graph of $S$ is five-connected. The green sites
+form the chordless link of $p$, a cycle of true edges.
+\item The red sites, precisely the sites at distance two
+from $p$ in $S$, form a simple polygon, possibly with chords.
+Each red site sees one green site or two consecutive ones.
+\item Each blue site has a red neighbor. Each nontriangular face
+of the red dissection contains a single connected blue graph.
+Every large block in it is a triangulated polygon, with at
+least three neighbors outside the block at every site of
+the block.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Triangulate every facet through $p$ by a fan from $p$. Every
+completion contains $G$ and hence has no separating triangle
+or quadrangle. In particular, every three-cycle bounds a face
+and every four-cycle has a chord. No facet missing $p$ has
+nonconsecutive green corners. Drawing the diagonal between
+them would give a nonfacial triangle with $p$, since both
+triangles at the diagonal are on the facet.
+
+Orient the sphere. On every remaining polygonal facet with
+a red corner use a fan from a red corner. If the facet also
+has blue corners, choose a red corner immediately following a
+blue one in this orientation. This is possible since there
+is no green--blue edge. The only other facets of length at
+least four are entirely blue. Triangulate those arbitrarily.
+
+The green rim is the link of $p$. A chord would form a
+nonfacial triangle with $p$. No green--blue edges have been
+introduced. Two nonconsecutive green neighbors of a red
+site would give a chordless quadrangle through $p$. The red
+neighbors of a green site form a path in its link, of at
+least two sites by minimum degree. Successive paths share
+exactly the red site opposite their common green edge, since
+every three-cycle is facial. Concatenating the paths gives
+the red polygon. The region between it and the green rim
+has now been triangulated.
+
+An added blue edge has both ends in one original blue block,
+because the boundary of an all-blue facet is a cycle.
+Adding edges within blocks preserves their vertex sets.
+Indeed a cut site separating two blocks still separates their
+other vertices, since each added edge can be replaced by a
+path in its old block avoiding the cut site unless that site
+is an endpoint. Thus the outside-neighbor bound for a large
+block still holds. If a blue site had no red neighbor, its
+entire link would be blue. The link and all spokes would
+belong to the same large block, contrary to this bound.
+
+Inside a nontriangular face of the red dissection, the sites
+opposite its sides are blue. At the common endpoint of two
+successive sides their opposite sites are joined, if distinct,
+by a path of blue neighbors in its link. These paths account
+for all blue sites in the face. Each is incident with the
+outer face of this blue graph, by its edge to a red site.
+Consequently a two-connected block has a simple outer
+cycle through all its sites. The interior of this cycle is
+triangulated with no other sites. This proves the lemma.
+\end{proof}
+
+The edges between blue and red sites occur along a single
+closed contour in each of the nontriangular faces just
+described. To see this, join the midpoints of the two
+bichromatic edges in every triangle with both colors.
+The resulting disjoint circles separate the connected red
+boundary from the connected blue subcomplex. More precisely
+each side, taken over all triangles, retracts onto the
+subcomplex of its color by normalizing the corresponding
+barycentric coordinates. Thus there is just one circle.
+Following it advances either one red edge at a blue site or
+one step in the outer boundary walk of the blue graph at a
+red site. A bridge occurs twice. At a cut site the blocks
+occupy disjoint intervals of the link with a red neighbor
+between successive intervals. Consecutive blue neighbors
+would form a common triangle with the site.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[pic]
+\coordinate(h)at(-2.45,0);
+\coordinate(u)at(-.95,.85);
+\coordinate(v)at(.45,.7);
+\coordinate(w)at(.55,-.45);
+\coordinate(x)at(-1.18,-.8);
+\coordinate(t)at(2.1,.38);
+\foreach \i/\a/\c in {0/-3.4/-.71,1/-3.38/.76,2/-2.04/1.56,
+3/-.45/1.85,4/1.14/1.59,5/2.62/1.45,6/3.25/.22,
+7/2.71/-.72,8/1.45/-1.37,9/-.22/-1.82,10/-2.23/-1.49,11/-1.3/1.84}{
+ \coordinate (r\i) at (\a,\c);}
+\fill[sea!7] (h)--(u)--(v)--(w)--(x)--cycle;
+\foreach \i/\j in {0/1,1/2,2/11,11/3,3/4,4/5,5/6,6/7,7/8,8/9,9/10,10/0}
+ \draw (r\i)--(r\j);
+\foreach \q/\j in {h/0,h/1,h/2,u/2,u/11,u/3,v/3,v/4,t/4,t/5,t/6,t/7,
+ v/7,w/7,w/8,w/9,x/9,x/10,x/0}{
+ \draw[black!65] (\q)--(r\j);
+ \coordinate (\q\j) at ($(\q)!.5!(r\j)$);}
+\draw[patha] (h)--(u)--(v)--(w)--(x)--cycle (u)--(w) (u)--(x) (v)--(t);
+\draw[pathb] (h0)--(h1)--(h2)--(u2)--(u11)--(u3)--(v3)--(v4)--(t4)--(t5)
+ --(t6)--(t7)--(v7)--(w7)--(w8)--(w9)--(x9)--(x10)--(x0)--cycle;
+\foreach \i in {0,...,11}{\node[r]at(r\i){};}
+\foreach \q in {h,u,v,w,x,t}{\node[b]at(\q){};}
+\node[below left]at(v){$v$};
+\node at(1.86,.18){$t$};
+\end{tikzpicture}
+\caption{Contour of a polygonal block and a bridge. The dashed
+curve crosses the edge to each red neighbor. At $v$ it goes out
+along the bridge and returns on the other side. The diagram
+shows the order of the steps only.}
+\label{fig:contour}
+\end{figure}
+
+\section{What a piece must supply}\label{sec:ports}
+
+\subsection{Paths and pairings}
+Choose a coning vertex $q$, later either a stacked vertex or
+a site having only triangular incident facets. The triangles
+of the facets missing $q$ form its \emph{far disk}. Their
+cones to $q$ give positive tetrahedra forming a mesh, by
+taking the last point on each ray from $q$ into the interior.
+Central projection onto a plane separating $q$ from the
+other sites gives a straight triangulation of a convex
+polygon, allowing subdivisions of boundary sides. We will
+apply geometric tests only to actual regions of this disk.
+
+For a patch of the disk, a boundary side $ab$ is a \emph{port}
+representing the face $qab$. A \emph{request} pairs some of
+the ports. To supply it, fill the coned patch and link the
+owners of the paired faces by disjoint paths covering all
+cells. One cell can serve two ports. We keep the lateral
+faces fixed. The filling may depend on the request. A
+\emph{table} lists requests that can all be supplied in
+this sense. We require only pairings that do not cross in
+cyclic order. Write pairs in increasing order and list them
+by increasing first member. Thus $0312$ means $03$ and $12$.
+
+For a string $s$ of labels, assign those labels to ports
+$0,1,\ldots$ of a table $M$ and write $s[M]$. In the join
+\[
+           \langle t\mid s_1[M_1],\ldots,s_k[M_k]\rangle
+\]
+choose one request per table and draw its pairs as edges
+between the corresponding labels. Identical internal labels
+glue ports in pairs. Each internal label must have degree
+zero or two and each exterior label, listed in $t$, degree
+zero or one. Reject all cycles, including two parallel edges.
+Follow the paths to pair their exterior ends, numbering
+them in the order $t$. Take all outputs. Replacing each
+edge by its actual path proves this rule. A cycle closed
+inside a partial join can never be extended. Thus the rule
+is associative for successive gluings and is monotone
+under inclusion of the tables. One ordinary triangle has
+table $\TT=\{01,02,12\}$. A wire with no cell carries
+$\{\varnothing,01\}$.
+
+\subsection{A red side and a blue site}
+We recall the local rules of~\cite[Secs.~3, 6--9]{cactus}.
+Take a red side or chord $yz$ and an arc of the red rim from
+$y$ to $z$. Include the region between the side and the arc
+and continue out to the green rim, then to $p$. Let $a,b$
+be the greens opposite the first and last red steps. Include
+the triangles at $p$ on this green arc. The patch, denoted
+$Y$, has width the number of green edges traversed. Its ports
+are
+\[
+              pa,\quad pb,\quad ay,\quad bz,\quad yz.
+\]
+For now every arc uses less than the full green rim. At width
+zero the patch is a single leaf triangle with a top wire,
+by faciality of the three-cycle $ayz$. Positive width is at
+least two. At width one the quadrangle $a,y,z,b$ would
+have to have a chord. Either chord puts $y$ or $z$ opposite
+the green edge $ab$, whereas the two end sites see only
+$a$ and $b$, respectively, in the patch.
+
+The leaf table is
+$\LL=\{23,24,34,0123,0124,0134\}$. For positive width the
+goal is the full table $\WW$ of twenty nonempty requests
+in cyclic order $0,2,4,3,1$. At an intermediate red site
+$r$ insert a column $X_i$. For one green neighbor there
+are just two wires. For two green neighbors $a,b$ use
+the triangles $pab,rab$. In port order $pa,pb,ra,rb$,
+\[
+ X_0=\{\varnothing,01,23,0123\},\qquad
+ X_1=\{02,03,12,13,0123\}.
+\]
+If the triangle on $yz$ inside $Y$ has a red third corner,
+split there into two smaller such patches with the column
+between. Both cannot be leaves by the minimum degree
+condition at that corner. The join with the red triangle
+then gives $\WW$ by~\cite[Sec.~3]{cactus}.
+
+Otherwise call the blue third corner $h$. Starting at the
+spoke $hy$, read the part of its link away from the triangle
+$hyz$, ending at $hz$. At a position with green $a$ and
+red $r$ we have three contacts, $pa,ar,rh$ from top to
+bottom. A portion between two positions has six ports
+$0,1,2$ on the left and $3,4,5$ on the right, in both
+cases from top to bottom. Its cyclic order is $0,1,2,5,4,3$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[pic]
+\coordinate(p)at(0,2.0);
+\coordinate(h)at(0,-2.0);
+\foreach \i/\u in {0/-2.55,1/0,2/2.55}{
+ \coordinate(g\i)at(\u,.77);}
+\foreach \i/\u in {0/-2.94,1/-1.32,2/1.32,3/2.94}{
+ \coordinate(r\i)at(\u,-.71);}
+\fill[sea!10] (g0)--(r0)--(h)--(r1)--cycle;
+\fill[brick!10] (p)--(g0)--(r1)--(g1)--cycle;
+\draw[port] (p)--node[above left]{$0$}(g0)--node[left]{$1$}
+ (r0)--node[below left]{$2$}(h)--node[below right]{$5$}
+ (r3)--node[right]{$4$}(g2)--node[above right]{$3$} cycle;
+\draw (g0)--(g1)--(g2) (p)--(g1)
+ (r0)--(r1)--(r2)--(r3) (r1)--(h)--(r2)
+ (g0)--(r1)--(g1)--(r2)--(g2);
+\foreach \i in {0,1,2}{\node[g]at(g\i){};}
+\foreach \i in {0,1,2,3}{\node[r]at(r\i){};}
+\node[dot,label=above:$p$]at(p){};
+\node[b,label=below:$h$]at(h){};
+\node[sea]at(-2.22,-.28){$C$};
+\node[sea]at(-1.455,-1.155){$B$};
+\node[brick]at(-.99,1.14){$T$};
+\node[brick]at(-1.28,.27){$S$};
+\end{tikzpicture}
+\caption{The strip $\JJ\PP\JJ\PP\JJ$. The first leaf station
+uses the triangles $C,B$, and the first nonempty column uses
+$T,S$. At the top and bottom a common corner is retained
+throughout the strip.}
+\label{fig:strip}
+\end{figure}
+
+The product of two six-port tables and the operation of adding
+the root triangle $hyz$ are
+\begin{align*}
+ MN&=\langle ABCDEF\mid ABCuvw[M],uvwDEF[N]\rangle,\\
+ \cl(M)&=\langle ABCDE\mid ACuBDv[M],uvE[\TT]\rangle .
+\end{align*}
+The column acting on the first two rows and passing the
+bottom row unchanged is $\PP_i$. Write $\II=\PP_0$ for
+the identity and $\PP=\PP_1$. Between successive red
+neighbors of $h$ in link order we have a letter of one
+of the following kinds.
+\begin{enumerate}
+\item A direct red step gives a triangle $hrr'$ and a
+smaller $Y$ patch on $rr'$. For a leaf or a positive patch
+we obtain respectively the stations
+\begin{align*}
+  \JJ&=\langle ABCDEF\mid ADBEu[\LL],CFu[\TT]\rangle,\\
+  \RR&=\langle ABCDEF\mid ADBEu[\WW],CFu[\TT]\rangle.
+\end{align*}
+\item A block at $h$ gives an excursion out along the contour
+and back to $h$. This \emph{child} includes the triangles
+in the block and all the intervening arms.
+\end{enumerate}
+Insert the indicated column between successive letters. A
+word has no end columns. Between consecutive $\JJ$'s the column
+must be $\PP$, since otherwise their common red site would
+have degree four. Call a word with only $\JJ$ letters
+\emph{pure}. All others are \emph{mixed}.
+
+\subsection{Weights and the input from the cactus calculation}
+
+At a site $x$ of a block $Q$, the \emph{arm} at $x$ reads
+the contour between the two edges of $Q$ bordering its
+outside interval, with no column at either end. In a bridge
+the same edge occurs twice. The arm contains the other
+blocks at $x$. The block-cut tree gives the nesting of
+these excursions. The strips partition the triangles
+because the contour encounters each mixed triangle exactly
+once, and each red step takes the outside $Y$ while each
+shared red corner contributes its column once.
+
+Assign a station weight one. A child on a block $Q$ at $x$
+has weight $d_Q(x)+1$, the number of link steps from one
+of its red contacts to the other. For degrees in this
+paragraph we use the triangulated graph and its blocks.
+Thus a bridge has weight two and a triangular block weight
+three. Behind a child, at each site $x$ of $Q$ other than
+the attachment, the arm has weight
+\begin{equation}\label{eq:arm}
+                        d_S(x)-d_Q(x)-1.
+\end{equation}
+Indeed all neighbors in the outside interval are consecutive
+between the two outside edges of $Q$. The first and last
+are red, and the weight counts the steps between them. This
+gives at least three at a bridge, at least two at a triangle
+and at least two at a large block by Lemma~\ref{lem:rings}.
+In particular every arm advances at least one red edge and
+one green edge. For pure words this follows from the column
+rule. Otherwise use the positive width of $\RR$ or induct
+on the children. A bridge advances at least two green edges
+and a child at a block with $k\ge3$ sites advances at least
+$k-1$.
+
+For the calculations \emph{count every large child as weight
+three}. This preserves every lower bound on an arm just
+given. The root word has true weight $d_S(h)-1\ge4$.
+The only way to lose this threshold is a root word consisting
+of one large child. That would leave only $y,z$ outside
+its block at $h$, contrary to Lemma~\ref{lem:rings}.
+
+We specify the earlier finite input to make clear what
+will have to be proved about a new child. The lists in
+\cite[Sec.~6]{cactus} consist of $286$ six-port tables for
+bridges, denoted $\KK$, and $121$ for triangular children,
+denoted $\HH$ here. They are recorded in
+\texttt{mixedbases.txt} in the verification materials
+of~\cite{cactus}. A family suffices if for each realization
+one entire table from the family is supplied. The member
+of the family may depend on the realization.
+
+\begin{proposition}[Substitution]\label{prop:sub}
+Suppose that each large child, on a proper green arc, supplies
+a member of $\HH$ whenever all its smaller patches and children
+supply their required tables. Then every positive $Y$ on a
+proper arc supplies $\WW$. The unclosed words of weights
+at least two, three and four satisfy the same bounds as in
+\cite[Sec.~8]{cactus}.
+\end{proposition}
+\begin{proof}
+We give the reduction to the local results of~\cite{cactus}.
+In induction on the number of triangles, retain each large
+child as one letter from $\HH$ with its two end columns
+left out. The column, weight and width rules above are those
+used for triangular children.
+
+For a bridge, the two triangles on the bridge edge finish
+the word at its other end. For a pure word the pure strip
+and chain calculation of~\cite[Sec.~6]{cactus} applies
+directly. For a mixed word the prefix calculation there
+gives a member of $\KK$ after this operation. At the root,
+a pure word or a word with at least two children or an $\RR$
+is settled by the same two calculations. Otherwise there
+is one child with pure flanks. Follow the chain through
+such single bridge children. Every $\HH$ letter ends
+the search with a table meeting all required demands at
+weight three. Here a demand is a set of matchings of
+which at least one has to be available. The chain ending
+in a pure bridge uses only its own ordinary triangles, as
+in~\cite[Sec.~6]{forest}.
+
+At a triangular child the two arms each have weight at
+least two. The proof in~\cite[Sec.~7]{cactus} uses the
+products of the above alphabet and geometric tests on
+exposed triangles. It treats an unseen letter as its table,
+advancing both color indices. In particular, in its last
+inverse calculation a nonleaf letter needing to be exposed
+further is always a \emph{bridge}. No test exposes the
+interior of a letter from $\HH$. The proof of the auxiliary
+bridge demand uses the same alphabet at a mixed bridge and
+the ordinary strips at a pure one. Thus none of these steps
+requires an $\HH$ letter to have the internal triangles of
+a triangular block.
+
+The same argument supplies the bounds on unclosed words.
+The pure words are unchanged, the mixed words are products
+of the same alphabet, and the test using strict convexity
+at the center of an opening concerns pure words alone.
+This verifies the substitution in each use of the earlier
+calculation.
+\end{proof}
+
+\section{Lower bounds on the arms}\label{sec:arms}
+\subsection{Inserting a missing triangle}
+We recall the geometric test in~\cite[Secs.~3, 6]{forest}.
+An ordinary triangle is one whose cone is still available as
+one cell. In the central projection a common side of two
+triangles is \emph{free} when their union is a strictly
+convex quadrilateral. Otherwise it is \emph{blocked}.
+
+\begin{lemma}\label{lem:omit}
+Omit any pairwise nonadjacent ordinary triangles in a proposed
+cover. If each has a free side with a visited ordinary triangle,
+the same request can be supplied on the entire patch.
+\end{lemma}
+\begin{proof}
+Suppose $abd$ is omitted and $abc$ visited, with $ab$ free.
+The projected diagonals cross. At their crossing the point
+on $cd$ lies no farther along the ray than the point on
+$ab$, since the latter belongs to the far disk. Thus $cd$
+meets $qab$ off $qa,qb$. If it meets the interior, the two
+cones can be divided into three positive cells
+\[
+                          qacd,\quad abcd,\quad qbcd
+\]
+in this order. This follows by subdividing both cones at
+the intersection and regrouping the six pieces around $cd$.
+If $cd$ meets $ab$, a supporting plane through $ab$ contains
+both $c,d$. Change the boundary diagonal and use just
+$qacd,qbcd$. In either case the two used faces $qac,qbc$
+are retained at opposite ends. The visited cell has only
+one unused lateral face, so no two insertions use it. The
+changes therefore occur in disjoint cell pairs.
+\end{proof}
+
+In a simple projected disk with $b$ boundary sites consider
+any tested internal sides between ordinary triangles.
+Direct a blocked side toward the endpoint where the two
+incident angles sum to at least $\pi$. The choice is
+unique because the other two corners have positive angles.
+We use three necessary conditions.
+\begin{enumerate}
+\item At most two arrows enter a site. Two must bound a common
+triangle. Indeed disjoint angle pairs would use at least
+$2\pi$, leaving no room for a fifth angle at an interior
+site. At a boundary site the available angle is less than
+$2\pi$.
+\item At most $b-3$ boundary sites receive arrows, since
+a simple polygon has at least three strictly convex corners.
+\item At an interior site of degree $d$, at most $d-3$
+arrows leave. Each points to a straight or reflex corner
+of the link polygon.
+\end{enumerate}
+All interior degrees here are at least five. If a region is
+unseen we use no side incident to its triangles and drop
+the outgoing bound at its sites.
+
+For each request $w$ list alternative sets of omissions
+$\mathcal A_w$, each giving a cover of every remaining
+cell. If $w$ fails, the triangles with all tested sides
+blocked meet every alternative, by Lemma~\ref{lem:omit}.
+To find possible obstructions, start with the empty set.
+Choose an alternative disjoint from the current set and
+branch on adding each of its triangles. Reject an extension
+if the tested sides at these triangles cannot be oriented
+under the three conditions. To check orientation try both
+directions of each required side, pruning whenever a condition
+fails. Call a surviving set meeting all the alternatives a
+\emph{hit}. Thus no hit proves the request. We infer no
+geometric realization from a surviving orientation.
+
+\subsection{Pure and mixed arms}
+For a family of lower bounds retain only inclusion-minimal
+tables. All products and unions of families below include
+this last operation. It is valid by monotonicity of the join.
+
+\begin{lemma}\label{lem:arm}
+An arm of weight at least two can be supplied from a family
+$\BB$ of $503$ tables. More precisely, a pure two-station
+arm can be supplied from five tables $\BB_0$. All other
+arms can be supplied from $681$ tables $\BB_1$.
+\end{lemma}
+\begin{proof}
+For a pure word $\JJ(\PP\JJ)^{n-1}$ at $x$, the triangles
+and indexing are as in Figure~\ref{fig:strip}. The station
+at $r_i r_{i+1}$ has triangles $C_i=g_i r_i r_{i+1}$ and
+$B_i=xr_i r_{i+1}$. The column at $r_i$ has
+$T_i=pg_{i-1}g_i$ and $S_i=r_i g_{i-1}g_i$. Use the
+six-site boundary $p,g_0,r_0,x,r_n,g_{n-1}$, without adding
+end triangles. For every matching take all covers omitting
+at most two nonadjacent triangles. Compute these by the
+ordinary product with the empty matching alone in place of
+each omitted triangle.
+
+Here the hits must be considered simultaneously. From a set
+$D$ of obstructed triangles, let
+\[
+ U(D)=\{w:D\cap A\ne\varnothing\text{ for every }A\in\mathcal A_w\}.
+\]
+Start at $D=\varnothing$. For each $w\notin U(D)$ extend
+$D$ by the union with any hit for $w$, testing orientation
+again. Visit each set once. Retain the minimal complements
+of $U(D)$ within the $50$ nonempty matchings. If several
+requests really fail, hits for each can be chosen inside
+the actual obstructed set. Every subset inherits its
+orientation, so this process reaches some $D$ with all
+the actual failures in $U(D)$. This proves simultaneous
+validity of one of the retained tables.
+
+Lengths two through eleven suffice. At lengths nine through
+eleven protect copies four through six of $\PP\JJ$.
+No triangle in them is omitted, no side touching them
+tested, and no outgoing bound imposed at sites on them.
+As shown in~\cite[Sec.~6]{forest},
+$(\PP\JJ)^3=(\PP\JJ)^6$ by ordinary multiplication. Hence
+the protected interval represents any positive multiple
+of three copies. The unchanged triangles on opposite sides
+keep distinct red and green ends, and only degrees at sites
+touching the interval can change. This proves the reduction
+for all $n\ge9$. The counts are
+\[
+\begin{array}{c|rrrrrrrrrr}
+ n&2&3&4&5&6&7&8&9&10&11\\ \hline
+ \text{tables}&5&16&31&14&9&5&2&11&7&6 .
+\end{array}
+\]
+The union for $n\ge3$ reduces to $33$ tables.
+
+For mixed words use the letters $\JJ,\RR$ and the members of
+$\KK,\HH$. Retain a prefix by its table, weight capped at two,
+whether the last letter is $\JJ$, and whether a nonleaf has
+appeared. Start with all one-letter words. Extend a retained
+prefix $M$ by $M\PP_i N$ for every letter $N$ and both
+flags, subject to the column rule. If in the same class a
+smaller table already occurs, discard the new one.
+Otherwise insert it, discard its strict supersets and
+extend it in turn. There are finitely many subsets of the
+$51$ matchings. Each discarded table always has a retained
+subset, so the process terminates. Directly testing all
+starts and extensions of the final $868$ prefixes gives
+$710\,104$ successful inclusions in the required classes.
+By induction, this proves coverage of arbitrary words.
+
+The mixed results at weight two or higher reduce to $724$
+tables. Adding the $33$ pure tables and minimizing gives
+$\BB_1$. Adding $\BB_0$ and minimizing again gives $\BB$.
+\end{proof}
+
+\section{Cutting at a diagonal}\label{sec:sector}
+
+\subsection{Seven ports}
+Fix a large block $Q$. Take a side $uv$ or a diagonal and
+read a boundary arc of $Q$ from $u$ to $v$. Include the
+blue triangles between the arc and $uv$. At each intermediate
+site take its entire arm. For each boundary edge $xy$ on
+the arc take the triangle $xyr$ on its red side and the column
+at $r$. The arms advance both colors. Thus successive
+boundary edges have distinct red third sites, and the
+columns are counted exactly once. At the extreme ends
+the column can instead belong to the outside word.
+Use flag zero for such a column inside the sector.
+
+This \emph{sector} has three ports at each end and one
+additional port, numbered six, at $uv$. In cyclic order
+the ports read $0,1,2,6,5,4,3$. There are $127$ partial
+noncrossing matchings including the empty matching. A
+boundary edge with just its red triangle and column gives
+\[
+ E_i=\langle ABCDEFG\mid ADBE[X_i],CFG[\TT]\rangle,
+                \qquad \EE=\{E_0,E_1\}.
+\]
+The nominal top corners agree when there is just a wire.
+Each sector containing a blue triangle advances at least one
+green edge. All geometric tests in it take place inside the
+individual arms.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[pic]
+\coordinate (p)at(0,2.8);
+\coordinate (a)at(-3.1,1.32);
+\coordinate (b)at(3.1,1.32);
+\coordinate (c)at(-.85,1.36);
+\coordinate (d)at(.85,1.36);
+\coordinate (y)at(-3.15,-.08);
+\coordinate (z)at(3.15,-.08);
+\coordinate (l)at(-.91,.08);
+\coordinate (r)at(.91,.08);
+\coordinate (u)at(-1.98,-1.39);
+\coordinate (v)at(1.98,-1.39);
+\coordinate (w)at(0,-.55);
+\fill[sea!9] (p)--(a)--(y)--(u)--(w)--(l)--(c)--cycle;
+\fill[brick!9] (p)--(b)--(z)--(v)--(w)--(r)--(d)--cycle;
+\fill[pine!9] (p)--(c)--(l)--(w)--(r)--(d)--cycle;
+\draw[port] (p)--node[above left]{$0$}(a)--node[left]{$1$}(y)
+ --node[below left]{$2$}(u)--node[below]{$6$}(v)
+ --node[below right]{$5$}(z)--node[right]{$4$}(b)--node[above right]{$3$}cycle;
+\draw (p)--(c)--(l)--(w)--(r)--(d)--(p);
+\draw[patha] (u)--(w)--(v);
+\node[sea] at(-1.91,.43){left sector};
+\node[brick] at(1.91,.43){right sector};
+\node[pine] at(0,.77){arm};
+\node[dot,label=above:$p$] at(p){};
+\foreach \q in {a,b,c,d}{\node[g]at(\q){};}
+\foreach \q in {y,z,l,r}{\node[r]at(\q){};}
+\node[b,label=left:$u$]at(u){};
+\node[b,label=right:$v$]at(v){};
+\node[b,label=below:$w$]at(w){};
+\end{tikzpicture}
+\caption{Splitting the sector at the triangle $uwv$. The arm
+at $w$ goes between the two sectors. Its bottom ports
+point to the red sites on either side of $w$. The remaining
+triangle creates port six.}
+\label{fig:cut}
+\end{figure}
+
+For seven-port tables $A_1,A_2$ and a six-port arm $M$ use
+\begin{align*}
+ A_1 M&=\langle ABCDEFG\mid ABCuvwG[A_1],uvwDEF[M]\rangle,\\
+ A_1\star A_2&=\langle ABCDEFG\mid ABCuvwi[A_1],
+              uvwDEFj[A_2],ijG[\TT]\rangle,\\
+ \seal(A_1,A_2)&=\langle ABCDEF\mid ABCuvwi[A_1],
+              uvwDEFi[A_2]\rangle.
+\end{align*}
+The first product appends an arm. With the arm in place the
+second adds the triangle on the two last ports, giving
+$(A_1M)\star A_2$ in Figure~\ref{fig:cut}. The third
+operation identifies the last ports directly. We use it
+to finish the entire excursion. Reflection $\rev M$ exchanges
+the two triples in order, retaining port six if present.
+It also defines left multiplication of a sector by an arm.
+
+\begin{lemma}\label{lem:sector}
+For sectors containing at least one blue triangle, a family
+$\DD$ of $1\,899$ seven-port tables suffices.
+\end{lemma}
+\begin{proof}
+Each such sector splits at the blue triangle incident with the
+last port. Each of the two smaller sectors is either a
+boundary edge or again has at least one blue triangle.
+The intermediate arm uses Lemma~\ref{lem:arm}. Put
+$\UU=\EE\BB$ and start with $D=\UU\star\EE$.
+Replace $D$ repeatedly by the union of itself with
+\[
+            \UU\star D,\qquad (D\BB)\star D
+\]
+and the reflections of both families. As always we retain
+only minimal tables. The missing order with one boundary
+edge is covered by reflection, since $\BB$ is closed under
+reflection. The successive sizes are
+\[
+                525,\quad 1745,\quad 1895,\quad 1899,\quad 1899 .
+\]
+The last two families are equal. This calculation also
+checks inclusion at the final list by testing the indicated
+products. Hence induction on the number of blue triangles
+proves the lemma, with $\DD$ the final list. We use
+$|\UU|=518$ and $|\VV|=2155$ for $\VV=\DD\BB$.
+\end{proof}
+
+\subsection{Where to make the cut}
+Let $h$ be the attachment of the block to the surrounding word.
+Leave out the two end columns. Write $x_1,\ldots,x_k$ for
+the neighbors of $h$ in $Q$ in order from one boundary edge
+to the other. Write $e_j=x_jx_{j+1}$. At each $x_j$ we have
+an arm. It is \emph{short} if it consists of just two leaf
+stations with their intervening nonempty column. These are
+exactly the arms for which we use $\BB_0$.
+If there are further sites of $Q$ between $x_j$ and $x_{j+1}$
+on the outside cycle, the sector on $e_j$ comes from $\DD$.
+Otherwise it comes from $\EE$.
+
+\begin{lemma}\label{lem:diagonal}
+If the block is not a fan at $h$ with every arm short, its
+child supplies a member of $\HH$.
+\end{lemma}
+\begin{proof}
+If $k=2$, the sector on $e_1$ is internal since the block
+has at least four sites. Join the two arms using
+\[
+              \seal\big((\UU\star\DD)\BB,\EE\big).
+\]
+The fifteen minimal outputs each contain a member of
+$\HH$. Allowing both choices of the end columns in this
+test includes in particular the two zero flags we need.
+
+If $k\ge3$, cut on $hx_j$ for $1<j<k$. The two sectors
+on the diagonal can be joined by inserting the arm at
+$x_j$ and identifying their last ports. The calculation
+$\seal(\DD\BB_1,\DD)$ gives fourteen minimal outputs, all
+containing a member of $\HH$. Thus we can suppose that
+every intermediate arm is short.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[pic]
+\foreach \i in {0,...,4}{
+ \begin{scope}[shift={({2.18*\i-4.36},0)}]
+  \coordinate (h)at(-.82,-.46);
+  \coordinate (u)at(0,.65);
+  \coordinate (v)at(.82,-.46);
+  \coordinate (l)at(-.89,.49);
+  \coordinate (r)at(.89,.49);
+  \draw[patha] (h)--(v);
+  \draw (h)--(u)--(v);
+  \ifnum\i>2
+    \fill[sea!13] (h)--(l)--(u)--cycle;
+    \draw (h)--(l)--(u);
+    \node[b]at(l){};
+  \fi
+  \ifodd\i\else
+    \ifnum\i>0
+     \fill[brick!14] (u)--(r)--(v)--cycle;
+     \draw (u)--(r)--(v);
+     \node[b]at(r){};
+    \fi
+  \fi
+  \node[b]at(h){};
+  \node[b]at(u){};
+  \node[b]at(v){};
+  \ifnum\i<2
+   \node[above]at(u){$\BB_{\i}$};
+  \fi
+  \node[below]at(0,-.5){$\CC_{\i}$};
+ \end{scope}}
+\end{tikzpicture}
+\caption{One side of the diagonal, read from $h$ at the lower
+left to $x_j$ at the lower right. A shaded triangle stands for
+an arbitrary nonempty sector. Classes $\CC_1,\CC_2,\CC_4$
+allow the chosen cut.}
+\label{fig:types}
+\end{figure}
+
+Read each side starting at $h$. According to the two other
+edges of the triangle at the cut we have the five classes
+in Figure~\ref{fig:types}. For the boundary edge starting at
+$h$ put $E^-=\{E_0\}$, since its column has been set aside.
+The first two rows distinguish the arm at the third corner.
+\[
+\begin{array}{cl r}
+ \toprule
+ \text{Class}&\text{Products}&\text{Minimal tables}\\ \midrule
+ \CC_0&(E^-\BB_0)\star\EE&10\\
+ \CC_1&(E^-\BB_1)\star\EE&813\\
+ \CC_2&(E^-\BB)\star\DD&1132\\
+ \CC_3&\VV\star\EE&1265\\
+ \CC_4&\VV\star\DD&323\\
+ \bottomrule
+\end{array}
+\]
+Use $\mathcal A=\CC_1\cup\CC_2\cup\CC_4$ and
+$\mathcal P=\bigcup_{i=0}^4\CC_i$. Each of the eleven
+minimal outputs of
+\begin{equation}\label{eq:choose}
+             \seal(\mathcal A\BB_0,\rev{\mathcal P})
+\end{equation}
+contains a member of $\HH$. The bar reverses the second
+side since we have read both from $h$. Either side may be
+chosen first by reflection of $\HH$.
+
+If some $e_i$ carries an internal sector, choose the cut to
+one of its endpoints other than $x_1,x_k$. The corresponding
+side is in $\CC_2$ or $\CC_4$. Otherwise every $e_i$ is
+a boundary edge and all diagonals meet $h$. If the first or
+last arm is not short, use $hx_2$ or $hx_{k-1}$, respectively.
+The side just cut off is in $\CC_1$. The only remaining
+configuration is the stated fan.
+\end{proof}
+
+\section{A fan of short arms}\label{sec:fan}
+In a fan all the triangles of $Q$ are
+$hx_jx_{j+1}$ for $1\le j<k$. We have $k\ge3$ and
+every arm at $x_j$ is $\JJ\PP\JJ$. We first consider
+the quadrilateral $k=3$.
+
+\begin{lemma}\label{lem:four}
+The four choices of the two intervening columns in a
+quadrilateral of short arms each supply a member of $\HH$.
+\end{lemma}
+\begin{proof}
+Take red sites $r_0,\ldots,r_6$. At $r_0,r_2,r_4,r_6$
+take the mixed triangles on the four boundary edges of the
+block in order. The end columns are empty and the other
+two columns have flags $i,j$. At $r_1,r_3,r_5$ take the
+nonempty columns of the short arms. There is one leaf
+station on each red step, at $x_1,x_2,x_3$ for the successive
+pairs of steps. Add $hx_1x_2,hx_2x_3$. This gives
+$24+2(i+j)$ ordinary triangles. The boundary is
+$p,g_0,r_0,h,r_6,g_{3+i+j}$, where the green index advances
+at each nonempty column.
+
+For each matching use the hit test of Section~\ref{sec:arms}
+with the omission limit in Table~\ref{tab:quad}. To find
+the covers after omissions, choose one unused side per
+remaining triangle, forcing any side to an omitted triangle
+to be unused. When two remaining triangles share a side
+they must agree on its use. Trace paths from the used
+ports and reject if any remaining triangle has not been
+traced. This gives the alternatives in the test. For each
+pair of flags, all but one matching pass. The last column
+counts the members of $\HH$ contained in the resulting
+lower bound.
+\begin{table}[htbp]
+\centering
+\caption{The short quadrilateral. The unproved matching may
+still be possible.}\label{tab:quad}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+Flags&Triangles&Omission limit&Unproved&Members of $\HH$\\
+\midrule
+$00$&24&1&$14$&19\\
+$01$&26&1&$13$&19\\
+$10$&26&1&$04$&19\\
+$11$&28&2&$03$&21\\
+\bottomrule
+\end{tabular}
+\end{table}
+\end{proof}
+
+\begin{lemma}\label{lem:fan}
+Every fan of $k\ge4$ short arms supplies a member of $\HH$.
+\end{lemma}
+\begin{proof}
+Keep the last two arms for a separate test. The part before
+them is a seven-port sector with at least two arms. Define
+\[
+ F(D)=(D\BB_0)\star\EE.
+\]
+Start at $F(F(E^-))$ and repeatedly adjoin the image under
+$F$, minimizing the union. At equality this gives a family
+$\mathcal S$ of $190$ tables. It covers every prefix of at
+least two arms by induction. We have used an empty column
+at the first boundary edge and either choice at every
+intermediate boundary edge.
+
+For $s\in\mathcal S$, $u,v\in\BB_0$ and $i\in\{0,1\}$ form
+\begin{equation}\label{eq:finish}
+               \seal\big(((su)\star E_i)v,E_0\big).
+\end{equation}
+Of the $190\cdot5^2\cdot2=9\,500$ products, $9\,496$
+contain a member of $\HH$. Each exception has $i=1$.
+The sets of missing requests are
+\[
+            \{0415,1425\}\quad\text{twice},\qquad
+            \{1324,1425\}\quad\text{twice}.
+\]
+Each table missing only one of these three requests
+contains a member of $\HH$.
+
+We can arrange to treat the first kind of exception.
+Indeed the same physical piece can be read in reverse.
+After renumbering, the actual set of requests contains the
+bounds obtained in both readings. The reflection exchanges
+$0415$ and $1324$ and fixes $1425$. If both readings in
+their own orders give the second kind, at most $1425$
+is missing in the common order. This already suffices.
+This argument does not require the two choices of minimal
+prefix table to agree.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[pic]
+\coordinate(p)at(.15,3.03);
+\coordinate(u)at(-2.05,-1.13);
+\coordinate(z)at(1.86,-.83);
+\coordinate(h)at(0,-2.71);
+\foreach \i/\a in {0/-3.58,1/-1.22,2/1.22,3/3.58}
+ \coordinate(g\i)at(\a,1.58);
+\foreach \i/\a in {0/-3.85,1/-2.33,2/0,3/2.33,4/3.85}
+ \coordinate(r\i)at(\a,0);
+\fill[sea!13](p)--(g0)--(g1)--cycle;
+\fill[brick!15](g0)--(g1)--(r1)--cycle;
+\fill[pine!16](g1)--(g2)--(r2)--cycle;
+\draw[port](p)--(g0)--(r0)--(u)--(h)--(r4)--(g3)--cycle;
+\draw (p)--(g1)--(r1)--(g0)--(g1)--(g2)--(g3)--(r3)--(g2)--(p);
+\draw (g1)--(r2)--(g2) (r0)--(r1)--(r2)--(r3)--(r4)
+ (r1)--(u)--(r2)--(z)--(r3) (u)--(z)--(h) (z)--(r4);
+\draw[patha] (g1)--(p) (g1)--(g0) (g1)--(g2) (g1)--(r1) (g1)--(r2);
+\foreach \i in {0,...,3}{\node[g] at(g\i){};}
+\node[above] at(g0){$g_0$};
+\node[above,xshift=-2pt] at(g1){$g_1$};
+\node[above,xshift=2pt] at(g2){$g_2$};
+\node[above] at(g3){$g_3$};
+\foreach \i in {0,...,4}{\node[r] at(r\i){};}
+\node[dot,label=above:$p$]at(p){};
+\node[b,label=left:$u$]at(u){};
+\node[b,label=right:$z$]at(z){};
+\node[b,label=below:$h$]at(h){};
+\node at(-1.74,2.00){$T_1$};
+\node at(-2.34,1.01){$S_1$};
+\node at(0,1.03){$S_2$};
+\node[below]at(r2){$r_2$};
+\node[below right]at(r1){$r_1$};
+\end{tikzpicture}
+\caption{The last two arms of an exceptional fan. The prefix
+fits along $pg_0,g_0r_0,r_0u,uh$. The three shaded triangles
+together touch all five heavy edges from $g_1$. Any one
+of these triangles can be omitted for the indicated repair.}
+\label{fig:last}
+\end{figure}
+
+Use local indices as in Figure~\ref{fig:last}. The final
+arms are at $u=x_{k-1},z=x_k$. In each of the two first-kind
+exceptions try omitting one of
+\[
+             T_1=pg_0g_1,\qquad
+             S_1=r_1g_0g_1,\qquad S_2=r_2g_1g_2 .
+\]
+The first two triangles form the column of the arm at $u$,
+and the third is in the intervening column of flag one.
+In~\eqref{eq:finish}, keep the chosen $s$, replace both
+last arms by their ordinary products $\JJ\PP\JJ$, and
+use the empty matching alone at the omitted triangle.
+All six tests supply both $0415$ and $1425$. In particular
+no previous change to the exposed triangles is needed.
+
+At $g_1$ all five incident triangles are ordinary, with
+neighbors $p,g_0,r_1,r_2,g_2$ in cyclic order. At most
+two blocked sides can point into this site and at most
+two out. Thus at least one spoke is free. It belongs
+to one of the three proposed omissions, with a visited
+ordinary triangle on its other side. Lemma~\ref{lem:omit}
+now supplies the required request.
+\end{proof}
+
+\begin{theorem}\label{th:patch}
+Every large child on a proper green arc with its end columns
+left out supplies a member of $\HH$. Every positive $Y$ on
+a proper green arc supplies $\WW$.
+\end{theorem}
+\begin{proof}
+Induct simultaneously on the number of triangles, taking
+the results on smaller patches and children when constructing
+the arms. Lemmas~\ref{lem:diagonal}--\ref{lem:fan} give
+the required child table. Proposition~\ref{prop:sub} gives
+the stated conclusion for $Y$ and preserves the other
+children's bounds.
+\end{proof}
+
+\section{Opening the surface at a triangular facet}\label{sec:open}
+
+Let $q$ be strictly stacked on a true triangular facet $F$.
+Its far disk is $S$ with $F$ removed. To prescribe the end
+faces, it suffices to supply all three single pairs on the
+boundary of this disk.
+
+\subsection{The earlier openings}
+First consider a $Y$ occupying the entire green rim. The
+end greens then coincide at a site $g$. Since $g,y,z$ form
+a face, this $Y$ is the complement of just the leaf $gyz$.
+Cut along $pg$, keeping the two copies of this side as ports.
+There is no geometric test on the whole slit disk. At a red
+split both smaller patches are proper. At a blue root
+the counted weight is at least four, so there are at least
+two letters. Neither extreme letter can be a leaf station,
+as its extreme red site would have degree four. There are
+therefore two letters of positive width. Each leaves a proper
+arc for the other, and the mixed prefix calculation applies.
+The same reasoning handles a full turn when the root
+triangle itself has been removed.
+
+For clarity we list the uses of the opening calculation
+of~\cite[Sec.~8]{cactus} that are now unchanged.
+\begin{enumerate}
+\item At a green edge $ab$, set aside the triangles $pab,rab$.
+The long side, using a positive $Y$, supplies all eight
+nonempty noncrossing matchings on four ports. Restore the
+triangle different from $F$. The three requests on $F$
+follow. If $F=pab$, choose on the long side a path from
+$ra$ to $rb$ and close it through the cell $qrab$.
+\item With one green and two reds take the opposite $Y$
+and its two end columns. With three reds, use three $Y$
+patches and their columns. At least one is positive, since
+three columns do not cover the green rim.
+\item With one blue and two reds the word around the blue
+site has counted weight at least four. At a blue bridge
+the two words have weight at least three. At a triangular
+blue block the three arms have weight at least two.
+Proposition~\ref{prop:sub} supplies exactly the hypotheses
+of the unclosed word checks for these cases, including
+the extra pure requests at a strictly convex corner of $F$.
+\end{enumerate}
+The four-port count in the first case uses the cyclic order
+of the four contacts. The path closed there has at least
+two cells before restoring $qrab$, since the long side
+contains more than four extreme sites.
+
+\subsection{The two new openings}
+When the opening lies on or in a large block, use the
+whole boundary cycle of $Q$, with an arm at \emph{each}
+of its sites. Each arm has weight at least two by
+\eqref{eq:arm}. It uses a proper arc, since there are at
+least three more arms and each advances at least one
+green edge. This applies to all geometric tests inside
+the arms, also when the combined product goes around the
+whole green rim.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[pic]
+\begin{scope}[shift={(-2.9,0)}]
+ \coordinate(x)at(-1.5,-.78);
+ \coordinate(y)at(1.5,-.78);
+ \coordinate(r)at(0,-1.6);
+ \fill[sea!8](x)--(-1.8,.45)--(-.5,1.55)--(1.17,1.4)--(1.85,.35)--(y)--cycle;
+ \draw[patha](x)--(-1.8,.45)--(-.5,1.55)--(1.17,1.4)--(1.85,.35)--(y)--cycle;
+ \draw[aux](x)--(r)--(y);
+ \foreach \q in {x,y}{\node[b] at(\q){};}
+ \node[r]at(r){};
+ \node at(0,.41){$\DD$};
+ \node at(0,-.53){$C$};
+ \node at(-.87,-1.39){$A$};
+ \node at(.87,-1.39){$B$};
+ \node[left]at(x){$x$};
+ \node[right]at(y){$y$};
+\end{scope}
+\begin{scope}[shift={(2.9,0)}]
+ \coordinate(u)at(90:1.45);
+ \coordinate(v)at(210:1.45);
+ \coordinate(w)at(330:1.45);
+ \fill[sea!8](u)--(150:2)--(v)--cycle;
+ \fill[sea!8](w)--(30:2)--(u)--cycle;
+ \fill[black!7](v)--(270:1.73)--(w)--cycle;
+ \draw[patha](u)--(150:2)--(v)--(270:1.73)--(w)--(30:2)--cycle;
+ \draw[aux](u)--(v)--(w)--cycle;
+ \foreach \q in {u,v,w}{\node[b] at(\q){};}
+ \node at(-1,.61){$A$};
+ \node at(1,.61){$B$};
+ \node at(0,-1.09){off};
+ \node at(0,.03){$F$};
+\end{scope}
+\end{tikzpicture}
+\caption{Two openings at a large block. On the left remove
+the mixed triangle on $xy$, leaving $xy$ as the seventh port
+of the opposite sector. On the right leave the bottom
+sector's port at $F$ unused, joining the other two.
+The arms at the corners are suppressed.}
+\label{fig:open}
+\end{figure}
+
+\begin{lemma}\label{lem:open}
+All three boundary pairs can be supplied if $F$ is either
+a triangle on a boundary edge of $Q$ with red third site
+or a triangle inside $Q$.
+\end{lemma}
+\begin{proof}
+In the first case, remove the triangle on $xy$ with red
+third site $r$. The sector on the long side of $xy$ has
+a table in $\DD$. Add the arms at $x$ and $y$, getting
+a member of $\BB\DD\BB$. Finally join the top two pairs
+of contacts through the column at $r$. The following test
+passes for both columns and every one of the $701$ minimal
+tables $M$ of $\BB\DD\BB$. We get
+\[
+              \langle ABC\mid abAcdBC[M],acbd[X_i]\rangle
+                       =\TT .
+\]
+Here $A,B$ denote the two red--blue edges and $C$ the
+blue edge $xy$.
+
+In the second case, read the three sectors on the sides of
+$F$ in cyclic order. Each is from
+$\mathcal R=\EE\cup\DD$. Two must pass their last ports
+to the path ends. On the other discard every matching
+using port six, then forget that port. Call this operation
+$\trim$. The reduced classes have sizes
+\[
+\begin{array}{c|r}
+ \text{Family} &\text{Minimal tables}\\ \hline
+ \mathcal F=\trim(\mathcal R)&330\\
+ \mathcal G=\BB\mathcal F\BB&363\\
+ \mathcal M=\mathcal R\BB&1824\\
+ \mathcal N=\mathcal R\mathcal G&1769 .
+\end{array}
+\]
+Thus the first active sector and the following arm give
+$M\in\mathcal M$. The second active sector followed by
+the two remaining arms with the inactive sector between
+them gives $N\in\mathcal N$. For each of the
+$1\,824\cdot1\,769=3\,226\,656$ pairs the join
+\[
+                   \langle AB\mid abcdefA[M],defabcB[N]\rangle
+\]
+contains $01$. No step depends on which side of $F$
+was selected as inactive. This proves the lemma.
+\end{proof}
+
+These cases exhaust the colors of $F$ and prove
+Theorem~\ref{th:marked}(2).
+
+\section{An ordinary apex and a gluing rule}\label{sec:apex}
+
+\begin{proof}[Proof of Theorem~\ref{th:marked}(1)]
+We need a site of $P$ whose incident triangles in $S$ are
+true facets. Choose a face of the red dissection meeting
+at most one chord. Such a face exists by the dual tree
+of the dissection. It cannot be a triangle, since its ear
+would have two red neighbors, at most two greens and no
+blue neighbor. The undissected red polygon itself has at
+least five sites.
+
+If the blue graph in the face has an edge, there are at least
+two sites belonging to only one block each. Use two sites
+of a single block, or use noncut sites at two different end
+blocks. At each such site $w$ all its blue neighbors are
+consecutive in the link. The red neighbors give a run of
+\[
+                         t=d_S(w)-d_Q(w)-1\ge2
+\]
+red steps, where $Q$ now denotes its block of any order.
+The inequality follows by minimum degree for bridges and
+triangles, and by the outside-neighbor condition otherwise.
+The runs have no common edge. Take one missing the possible
+chord. If the face contains only a single blue site, take
+a run of $d_S(w)-1$ steps avoiding the chord.
+
+List the run as $r_0,\ldots,r_t$ so that $(w,r_1,r_0)$
+is positively oriented for the convention of
+Lemma~\ref{lem:rings}. Interior red sites of the run have
+just two red neighbors, one blue neighbor and hence two green
+neighbors. Write $a_i$ for the green opposite $r_i r_{i+1}$.
+The site $q=r_1$ has degree five with link
+$a_0,a_1,r_2,w,r_0$. Its incident edges are true by minimum
+degree in $G$.
+
+The edge $a_0a_1$ is true. If $r_0$ sees only one green
+then $a_0r_0$ is true by the definition of red. Otherwise
+$r_0,r_1$ are consecutive ends of the red link path at
+$a_0$, making $a_0$ of degree five and $a_0r_0$ true.
+The same applies to $a_1r_2$. If $wr_0$ were a diagonal,
+its facet would have been fanned at $r_0$ preceded by a
+blue site. The oriented face $(w,r_1,r_0)$ and true side
+$r_1r_0$ instead give a red predecessor. For $t\ge3$
+we have $wr_2$ true by degree five at $r_2$.
+
+There is a remaining issue at $t=2$. On a triangle block
+$w$ has degree five, giving the claim. At a large block
+we may choose $w$ to be an ear of its triangulated polygon
+as follows. A polygon with at least four vertices has two
+ears, by considering leaves of the tree of its triangles.
+At least one ear of an end block is not its cut vertex.
+Thus the two runs in our choice above can be chosen at
+ears whenever the chosen block is large. With a single block
+choose its two ears. This ensures $d_Q(w)=2$ and hence
+$d_S(w)=5$ also in the remaining case. All triangles
+through $q$ therefore have three true edges and are facets.
+
+Cone from $q$. The top triangle $pa_0a_1$ remains. In the
+rest of the far disk read from $r_2$ to $r_t$ and then
+around the unique block at $w$ to $r_0$. The resulting word
+and cap are
+\[
+ M=(\PP\JJ)^{t-2}\PP_i H\PP_j,\qquad
+ \langle ABCDE\mid vABzCD[M],vzE[\TT]\rangle.
+\]
+Here $H$ is a bridge child from $\KK$ or a child from
+$\HH$ by Theorem~\ref{th:patch} and the triangular case
+of~\cite{cactus}. All arcs used inside it are proper as the
+green edge $a_0a_1$ is absent. For one blue site in the
+face with a chord take $H=\RR$. With a single site and
+no chord take $M=(\PP\JJ)^{d_S(w)-2}\PP$ instead.
+The cap test of~\cite[Sec.~9]{cactus} supplies a single
+pair in all these cases, including $t=2$ for a child
+from $\HH$. Thus the entire polytope has a traversal.
+\end{proof}
+
+\begin{corollary}\label{cor:replace}
+Let a mesh of a convex polytope $P_1$ have a traversal
+visiting a cell $qF$ on a triangular facet $F$. Suppose
+$P_2$ is a convex polytope satisfying the hypotheses of
+Theorem~\ref{th:marked}, with $P_1\cap P_2=F$. Suppose
+$P_1\cup P_2$ is convex, all the original vertices remain
+vertices of the union, and $q$ is strictly stacked on $F$
+relative to $P_2$. Then the union has a mesh with a
+traversal retaining the order of all cells other than $qF$.
+\end{corollary}
+\begin{proof}
+The visit to $qF$ has at most two neighbors in the order.
+They meet it across distinct lateral faces. Specify these
+faces, adding arbitrary other lateral faces to make a pair
+when necessary. Apply Theorem~\ref{th:marked}(2) to
+$P_2\cup qF$ and replace the visit by its whole traversal
+in the required direction. The three lateral faces are
+unchanged, so the fillings meet face to face.
+\end{proof}
+
+\section{A family with polygonal facets}\label{sec:family}
+
+For $k\ge12$ divisible by four, take sites
+\[
+ p,\qquad g_i,r_i\ (i\bmod 2k),\qquad x_j\ (j\bmod k).
+\]
+Put each indexed set on a cycle in index order as in
+Figure~\ref{fig:intro}. Connect $p$ to every green $g_i$,
+each $g_i$ to $r_i,r_{i+1}$, and each $x_j$ to
+$r_{2j},r_{2j+1},r_{2j+2}$. Add the chords $x_jx_{j+3}$
+for $j$ divisible by four.
+
+\begin{proposition}\label{prop:family}
+These graphs are five-connected and satisfy
+Theorem~\ref{th:main}. For every choice of center, even
+allowing the first step across any incident facet, the
+remaining graph contains a four-cycle.
+\end{proposition}
+\begin{proof}
+Consider up to four deletions. In each surviving component
+of the $x$ cycle with at least two sites, the sites together
+had at least five distinct red neighbors. For a singleton
+to be isolated from the red sites requires deleting both
+cycle neighbors and all three red neighbors. Thus each
+component reaches a red site.
+
+If $p$ is lost, the two outer rings form the square of
+the alternating cycle on the $r_i,g_i$. At most three more
+deletions cannot separate it since each break requires
+two consecutive losses. If $p$ survives, all remaining
+green sites are connected. A maximal run of $s$ surviving
+reds with no surviving green neighbor and disconnected
+on the rings from all greens would require $s+1$ deleted
+greens and two deleted red delimiters. A run of length
+at least $2k-1$ would require all greens lost. The only
+possibility is one red site with four deletions on the
+rings. The intact $x$ cycle connects that site to the rest.
+
+The plane graphs thus have convex realizations by
+Steinitz's theorem~\cite{ziegler}. At $p$ the remaining
+graph is exactly the single block on the $x_j$, with three
+neighbors outside it per site. At a green center $g_i$ the only
+two-step routes to blue sites use $r_i$ or $r_{i+1}$.
+For $i=2j$ they reach $x_{j-1},x_j$, and for $i=2j+1$
+they reach $x_j,x_{j+1}$. Thus one of the $k/4\ge3$ disjoint
+quadrilaterals survives. At a red center the first step
+still uses only edges, since all its facets are triangular.
+All reached reds and greens have indices within two of the
+center's index in cyclic order. Two successive untouched
+indices $i,i+1$ give the cycle
+$g_i,g_{i+1},r_{i+1},r_i$. Finally, at an $x_j$ center
+the first step can reach many blue sites, but among the red
+sites it reaches just the three given neighbors. The second
+step thus reaches at most four greens and misses $p$.
+Three consecutive surviving greens with $p$ give a four-cycle.
+\end{proof}
+
+\subsection{An integer realization}
+For $k=16$ take $p=(0,0,5000)$. For each of $g,r,x$ start at
+index zero, reading across and continuing on the next line
+where needed. Repeat each list of horizontal coordinate
+pairs after successive positive quarter turns.
+\[
+\begin{array}{c|rrrr}
+ g_i&(3981,392)&(3828,1161)&(3528,1886)&(3092,2538)\\
+    &(2538,3092)&(1886,3528)&(1161,3828)&(392,3981)\\
+ r_i&(3000,0)&(2942,585)&(2772,1148)&(2494,1667)\\
+    &(2121,2121)&(1667,2494)&(1148,2772)&(585,2942)\\
+ x_j&(981,195)&(831,556)&(556,831)&(195,981)
+\end{array}
+\]
+The heights are $3000$ at the greens, zero at the reds, and
+$-990$ at $x_j$ for $j\equiv1,2\pmod4$, with $-1000$
+at the other blue sites. Determinants give the $149$
+supporting facets, consisting of $144$ triangles, four
+quadrilaterals and the central octagon. The file
+\texttt{example.py} checks all supporting signs, polygon
+orders and incidences. Each polygon edge is on two
+listed facets, so the list is complete by connectedness
+of the hull dual.
+
+Here a simple cone at $r_1$ suffices. Fan each quadrilateral
+at its first site $x_{4i}$ and the octagon at $x_0$.
+The accompanying order visits the $153$ cells once each,
+with all $152$ steps across whole triangles. The sum of
+the absolute volume determinants is $974\,595\,217\,280$,
+also six times the hull volume. The smallest determinant
+in absolute value is $22\,620\,000$.
+
+\section{Verification and scope}\label{sec:scope}
+The verification files accompany this article~\cite{data}.
+For each cyclic order generate the noncrossing partial
+matchings by leaving the first port unused or pairing it and
+recursing on the two intervening intervals. Sort the words
+lexicographically with the empty word first, at index zero.
+Represent a table by the integer having bit $i$ set exactly
+when matching $i$ is present. To reproduce a product compute
+the join on all pairs of singleton matchings and take unions
+over the input tables. This also gives an implementation
+using at most two $64$-bit words per table.
+
+The Python calculation uses the strip and orientation
+routines of~\cite{forest} and the lists from~\cite{cactus}.
+It searches unused sides for Table~\ref{tab:quad}. The first
+C++ calculation joins paths by merging components. An
+independent calculation instead maintains paired path ends.
+It also checks the pure strip and quadrilateral data using
+two colors on disk sites. The two sides with unlike ends in
+a nonmonochromatic triangle give its visit. Monochromatic
+triangles are omitted. Conversely the bits recording crossed
+sides in a cover sum to zero modulo two around each triangle.
+Integration from a fixed site on the simply connected disk
+therefore gives such a coloring. Both implementations test
+actual table inclusions and the opening requests.
+
+Lean~4 checks the combinatorial choice of a diagonal,
+reflection of the exceptional matchings and the counting
+argument for five spokes. The geometric lemmas, the
+application of the earlier results, the finite table
+calculations and the unrestricted induction are outside
+that formal verification.
+
+The theorem does not settle Problem~29 in general. For
+example, if a site in a large block has only two neighbors
+outside it, its arm can consist of just one leaf station.
+The lower bounds of Lemma~\ref{lem:arm} need not describe
+such an arm. The proof also uses five-connectivity in the
+control of the rings and the angle tests.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi selected the problem, developed the
+research framework, directed the investigation and specified
+the requirements for exact geometry, verification and
+publication. OpenAI Codex developed the arguments,
+computational checks, Lean proofs, examples, figures and
+manuscript. The independent implementations are internal
+checks of this work.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{cactus}
+N.~Abdul-Hadi,
+\source{blue-cacti.pdf}{Hamiltonian tetrahedralizations
+with triangular cacti beyond two layers}, companion preprint,
+Open Mathematics (2027).
+
+\bibitem{two}
+N.~Abdul-Hadi,
+\source{radius-two.pdf}{Hamiltonian tetrahedralizations of
+convex three-polytopes of graph radius at most two},
+companion preprint, Open Mathematics (2026).
+
+\bibitem{forest}
+N.~Abdul-Hadi,
+\href{https://github.com/nazeeh111/open-mathematics/blob/b9808432bdcf93879cab9913694ef002c5f1e184/problems/16-hamiltonian-tetrahedralization/blue-forests.pdf}{\emph{Hamiltonian
+tetrahedralizations of five-connected polytopes with a forest
+outside a two-step neighborhood}}, companion preprint,
+Open Mathematics (2027).
+
+\bibitem{deep}
+N.~Abdul-Hadi, \source{deeper-layers.pdf}{Hamiltonian
+tetrahedralizations with an independent third layer},
+companion preprint, Open Mathematics (2026).
+
+\bibitem{marks}
+N.~Abdul-Hadi,
+\source{marked-contacts.pdf}{Marked contacts in Hamiltonian
+tetrahedralizations of convex three-polytopes}, companion
+preprint, Open Mathematics (2026).
+
+\bibitem{degree}
+N.~Abdul-Hadi, \source{noncofacial.pdf}{Noncofacial vertices
+and Hamiltonian tetrahedralizations of convex three-polytopes},
+preprint, Open Mathematics (2026).
+
+\bibitem{arkin}
+E.~M. Arkin, M.~Held, J.~S.~B. Mitchell and S.~S. Skiena,
+\href{https://doi.org/10.1007/BF01782475}{\emph{Hamiltonian
+triangulations for fast rendering}}, The Visual Computer
+\textbf{12} (1996), 429--444.
+
+\bibitem{chin}
+F.~Chin, Q.-H. Ding and C.~A. Wang,
+\href{https://www.aporc.org/LNOR/5/ISORA2005F16.pdf}{\emph{On
+Hamiltonian tetrahedralizations of convex polyhedra}},
+Operations Research and Its Applications, Lecture Notes in
+Operations Research \textbf{5} (2005), 206--216.
+
+\bibitem{esc}
+F.~Escalona, R.~Fabila-Monroy and J.~Urrutia,
+\href{https://doi.org/10.1007/s40590-015-0080-8}{\emph{Hamiltonian
+tetrahedralizations with Steiner points}}, Bol. Soc. Mat. Mex.
+\textbf{23} (2017), 537--547.
+
+\bibitem{notes}
+Open Mathematics, \emph{Hamiltonian tetrahedralizations},
+problem~16, notes on \source{simple/README.md}{simple polytopes}
+and \source{two-plane-join.md}{vertices on two planes} (2026).
+
+\bibitem{data}
+Open Mathematics,
+\href{https://github.com/nazeeh111/open-mathematics/tree/main/problems/16-hamiltonian-tetrahedralization/polygon-blocks}{\emph{Verification
+materials for this article}}, Research Problem~16, directory
+\texttt{polygon-blocks} (2027).
+
+\bibitem{topp}
+The Open Problems Project,
+\href{https://topp.openproblem.net/p29}{\emph{Hamiltonian
+tetrahedralizations}}, Problem~29, accessed January 1, 2027.
+
+\bibitem{ziegler}
+G.~M. Ziegler,
+\href{https://doi.org/10.1007/978-1-4613-8431-1}{\emph{Lectures on
+Polytopes}}, Graduate Texts in Mathematics \textbf{152},
+Springer, New York, 1995, Chapter~4.
+\end{thebibliography}
+\end{document}

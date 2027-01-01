@@ -11,6 +11,14 @@
 
 The general problem remains open. For an overview, see [simple polytopes](simple/), [two planes](two-plane-join.md), [maximum degree four](noncofacial.pdf) and the [computer-assisted theorem through 21 vertices](four-cycle-cuts.pdf). Degrees in the maximum-degree theorem count the original edges of the polytope.
 
+### Larger blocks and the remaining local questions
+
+**[The polygonal block theorem](polygon-blocks.pdf)** allows arbitrarily many distant triangles to share edges. In a five-connected polytope remove the vertices within distance two of a chosen vertex. In every remaining maximal two-connected block of order at least four, require each vertex to have at least three neighbors outside the block in the original graph. Then there is a traversal. The [81-vertex example](polygon-blocks/example.py) includes quadrilateral and octagonal facets.
+
+**[The pentagonal reduction](pentagonal-reduction.pdf)** identifies 15 minimal lists of 17 choices of connections that suffice for its gluing rules. Existence of a suitable list on every reduced pentagonal piece would settle the simplicial case. For general facets the reduction leaves an additional question about finding one pair of ends at certain openings with straight angles.
+
+**[Contracting stars](contracted-stars.pdf)** gives a different rule for gluing disks. Even when all independent selections pass the graph test, every selection can miss many triangles that cannot be inserted by the local exchange. The polytope in that construction has a traversal.
+
 ### Triangles among the distant vertices
 
 In a five-connected graph, choose a vertex and mark everything within two steps. **[A traversal exists if every simple cycle among the unmarked vertices is a triangle](blue-cacti.pdf).** The first step may even go across a facet, followed by one actual edge. There is no restriction on the number of triangles meeting at one vertex. Two triangles sharing an edge would give a four-cycle and fall outside this test.
