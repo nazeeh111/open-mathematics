@@ -15,25 +15,25 @@ import unequal as U
 if not __debug__:raise RuntimeError("Enable assertions.")
 
 
-def census(cases):
+def census(cases,limit=4):
     # Recover the one-word even counts by deconvolving the counts
     # for ordered pairs. For an odd row of weight i, choose the
     # occupied coordinates, signs, and positive multiplicities.
-    pair=C.labelled(3)
+    pair=C.labelled(limit)
     even=[1]
     odd=[1]
-    for i in range(1,4):
+    for i in range(1,limit+1):
         even.append(C.exact(pair[i]-sum(even[j]*even[i-j]for j in range(1,i)),2))
         odd.append(sum(comb(18,j)*2**j*comb(i-1,j-1) for j in range(1,i+1)))
-    want=[sum(even[j]*odd[i-j]for j in range(i+1))for i in range(4)]
-    covered=[0]*4
+    want=[sum(even[j]*odd[i-j]for j in range(i+1))for i in range(limit+1)]
+    covered=[0]*(limit+1)
     seen=set()
     assert len({pow(2,i,37)for i in range(36)})==36
     for key,row in cases:
         a,b=map(tuple,key)
         C.valid(a);C.valid(b)
         cost=C.mass(a)+len(b)
-        assert 0<=cost<=3
+        assert 0<=cost<=limit
         orbit=set()
         for j in range(36):
             orbit.add((a,b));orbit.add((a,U.negate(b)))
@@ -172,7 +172,7 @@ def vectors(x,t,factors,extra):
     inv=parity_inverse(x)
     gaps=[]
     bound=668-sum(map(abs,x))**2
-    assert bound>=619
+    assert bound>=587
     for b in groups:
         require(len(b)==37 and all(type(i) is int for i in b) and sum(b)==0,'test vector')
         require(all(divides(b,f,p) for p,f in fixed),'fixed prime')
@@ -196,17 +196,17 @@ def vectors(x,t,factors,extra):
     return count,min(gaps)
 
 
-def verify(data,primes):
-    census(data)
+def verify(data,primes,limit=4):
+    census(data,limit)
     counts=Counter()
     gaps=[]
-    for (a,b),(tag,cert) in data:
+    for item,((a,b),(tag,cert)) in enumerate(data,1):
         d=C.mass(a)+len(b)
         x=[u+v for u,v in zip(C.unpack(a),U.odd(b))]
         assert sum(x)==1 and sum(map(abs,x))<=1+2*d
         t=[668*(j==0)-w for j,w in enumerate(U.ac(x))]
         n=C.det(C.matrix(t))
-        assert 619**18<=n<=668**18 and n%37==1
+        assert 587**18<=n<=668**18 and n%37==1
         if tag=='divisor':
             u=cert
             assert type(u)is int and u>1 and n%u==0 and gcd(u,n//u)==1 and u%37!=1
@@ -224,16 +224,22 @@ def verify(data,primes):
             counts[d,'multiples']+=len(v)
             gaps.append(gap)
         counts[d,tag]+=1
-    for i in range(4):
+        if item%800==0:print('Verified',item,flush=True)
+    for i in range(limit+1):
         print('Cost',i,sorted((tag,v)for (m,tag),v in counts.items() if m==i))
     print('Least positive gap',min(gaps))
     return counts
 
 
 if __name__=='__main__':
-    path=Path(__file__).with_name('mixed.json.xz')
+    import argparse
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--limit',default=4,type=int,choices=[3,4])
+    level=p.parse_args().limit
+    path=Path(__file__).with_name('mixed'+('-4'if level==4 else '')+'.json.xz')
     data=json.loads(lzma.decompress(path.read_bytes()))
-    assert data['kind']=='cross'
-    print('Prime proofs',len(data['primes']),Counter(p[1]for p in data['primes']))
-    verify(data['columns'],ec_proofs.proven(data['primes']))
-    print('Agreements in one word plus disagreements in the other total at least four.')
+    assert data['kind']=='cross' and data.get('limit',3)==level
+    print('Prime proofs',len(data['primes']),Counter(p[1]for p in data['primes']),flush=True)
+    verify(data['columns'],ec_proofs.proven(data['primes']),limit=level)
+    print('Checked',len(data['columns']),'mixed profiles through cost',level)
+    print('Agreements in one word plus disagreements in the other total at least',level+1)

@@ -1,23 +1,23 @@
 # Signs at opposite positions
 
-Choose a center independently in each circle of 333 signs. There are 166 unordered pairs at equal nonzero distances from each center. In each word choose a rule, either “equal” or “opposite”. **At least four of the 332 comparisons must break their rule** in any solution. This holds for all choices of centers and both rules independently. No multiplier is assumed.
+Choose a center independently in each circle of 333 signs. There are 166 unordered pairs at equal nonzero distances from each center. In each word choose a rule, either “equal” or “opposite”. **At least five of the 332 comparisons must break their rule** in any solution. This holds for all choices of centers and both rules independently. No multiplier is assumed.
 
-**At least five pairs agree and at least five pairs disagree** across the two words, for any centers. Each such pair would take a separate change to reverse its status. Preserving the sum of each word takes an even number of changes. Thus a solution is at least six sign changes from any two normalized skew words, and also from any two normalized symmetric words.
+Every solution is **at least six sign changes** from any pair of normalized words in which each word is either symmetric or skew about its own center. Each failed comparison takes a separate change to fix. Keeping each sum equal to one forces the number of changes to be even.
 
-The existence problem stays open. A skew circle has zero such agreements about its skew center. If it is part of a solution, the other circle must supply the whole minimum about *every* center.
+The existence problem stays open. If a skew or symmetric word is part of a solution, the other word has at least five agreements and at least five disagreements about *every* center.
 
 ## Run the verification
 
-Use a standard Python 3.11 or later with assertions enabled. Run from this directory.
+Use a standard Python 3.11 or later with assertions enabled. The last command needs a C++17 compiler. Run from this directory.
 
 ```sh
 python3 -B verify.py --limit 4
 python3 -B unequal.py --limit 4
-python3 -B mixed.py
+python3 -B mixed.py --limit 4
 python3 -B run_rows.py
 ```
 
-Use `--limit 3` with `verify.py` or `unequal.py` for a smaller test. The full bound for disagreements uses both `unequal.py --limit 4` and `run_rows.py`. A local cache for the first command is optional. Append `--cache ../cache` to keep completed blocks after an interruption. Use an empty directory for an independent run. Only reuse files produced by your own checker. The checker rechecks the full orbit count and prime certificates before using any cached results.
+Use `--limit 3` with any of the first three commands for a smaller test. The full bound for disagreements uses both `unequal.py --limit 4` and `run_rows.py`. A local cache for the first command is optional. Append `--cache ../cache` to keep completed blocks after an interruption. Use an empty directory for an independent run. Only reuse files produced by your own checker. The checker rechecks the full orbit count and prime certificates before using any cached results.
 
 ## Counting agreements
 
@@ -77,14 +77,15 @@ Count agreements in the first word and disagreements in the second. Exchanging t
 | 1 | 54 | 2 | 2 | 0 | 0 |
 | 2 | 1,620 | 54 | 43 | 1 | 10 |
 | 3 | 34,041 | 1,028 | 749 | 12 | 267 |
+| 4 | 552,339 | 16,083 | 11,963 | 144 | 3,976 |
 
-Each class in the last column can have several ways to distribute prime factors between Y and its reversal. The checker covers all 1,862 distributions using 1,860 vectors. A vector can work for more than one distribution. The least positive gap is 9,736.
+Each class in the last column can have several ways to distribute prime factors between Y and its reversal. The checker covers all 28,206 distributions using 28,130 vectors. A vector can work for more than one distribution. The least positive gap is 8,968.
 
 ## Files
 
 * `columns-4.json.xz` is a compressed JSON object. Each column record lists two signed supports and a certificate. A zero denotes the central case. A positive integer specifies a coprime divisor congruent to 3 modulo 4. Other records specify a factorization and all required residue classes with a short multiple for each, or a rank obstruction. For a subdivided case the file also supplies the prime, its residue field data, and a vector for each choice.
 * `unequal.py` checks `unequal-4.json.xz` using 12,153 Lucas and 2,985 elliptic primality certificates. The smaller file `unequal.json.xz` also provides the earlier order-111 prime proofs for `central4.py`.
-* `mixed.py` checks `mixed.json.xz` using 1,207 Lucas and 294 elliptic primality certificates. It tests every allocation directly, without an ideal character test.
+* `mixed.py` checks `mixed-4.json.xz` using 18,260 Lucas and 4,606 elliptic primality certificates. It tests every allocation directly, without an ideal character test.
 * `ec_proofs.py` checks the prime certificates for all three files. The larger agreement file has 13,248 prime certificates. The elliptic proofs are PARI Atkin–Morain chains. Every chain ends at a separately proved prime. Nothing requires a number field package or an elliptic curve package to verify.
 * `verify.py` checks the agreement bound. Finding the short vectors used lattice reduction. Checking their stated divisibility and inequalities uses only integers.
 
