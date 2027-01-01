@@ -9,7 +9,7 @@ $$
 \rho=(3+i\sqrt7)/4.
 $$
 A unit-distance graph drawn anywhere in the real plane in which every edge $uv$ satisfies
-$
+$$
  v-u\in U\ \cup\ \rho U\ \cup\ \rho^2 U\ \cup\ \rho^3 U
 $$
 has a **six-colouring**. More generally this holds for every such rotation whose coordinates are integral at the chosen place over 11, as defined below. We always require the difference vector itself to belong to the displayed union. The vertices themselves need no arithmetic restriction. If every unit edge of a point set satisfies the direction hypothesis, all those unit edges are covered. Using these directions to generate points does **not** guarantee that additional unit edges between the resulting points satisfy the hypothesis.
@@ -95,9 +95,9 @@ Use the integer representative from 0 to 10, and colour it by its quotient on di
 This proves the four-rotation assertion by a check of at most $10\cdot48$ offsets. For the displayed example $a=(3-2)/4=3$ modulo 11, so $h=9$. The argument works for any four consecutive powers by a common rotation. Including a fifth direction family, with exponent $4$, adds the class $9^4=5$ in this example. No rule of the displayed scalar form works for that enlarged set of full residue classes.
 
 The extra edge warning already matters for this example. Put $w=(3+i\sqrt{55})/8\in U$. Then
-$
+$$
  \rho^4=2w\rho^3+2\overline{w}\rho^3-\rho^2 ,
-$
+$$
 where $\overline{w}$ here is the ordinary complex conjugate. Indeed $2(w+\overline{w})=3/2=\rho+\rho^{-1}$. Thus the sum of five allowed unit steps is an additional unit difference, in class 5. The graph on all the generated points with *all* unit edges must be checked again.
 
 [The enumeration](checks/residue.py) finds all 14,641 linear forms. Every subset of three classes admits such a form, including three arbitrary rotations with integral coordinates. Of the 210 four-class sets, 70 work. No set of five does. These negative results only concern this rule on the **full** classes.

@@ -36,6 +36,13 @@ for(const [i,j,k] of faces){
   const [a,b,c]=[xyz[i],xyz[j],xyz[k]];
   assert(dot(cross(plus(b,scale(a,-1)),plus(c,scale(a,-1))),a)>0);
 }
+const modelSizes=run("actions.map(a=>a.name+' '+a.n).sort().join(',')");
+const census=JSON.parse(read("census.json"));
+const expected=census.models.flatMap(m=>m.quotients.map(q=>
+  m.model.replace("2","₂").replace("3","₃").replace("4","₄")+" "+q.order));
+assert.equal(modelSizes,expected.sort().join(','));
+assert.equal(expected.length,32);
+const deficit=new Map();
 let checked=0;
 for(let i=0;i<420;i++){
   assert.equal(r(i),turn[i]);
@@ -48,6 +55,11 @@ for(let i=0;i<420;i++){
   assert.equal(ring.filter(j=>j<12).length,u<12?0:2);
   for(let j=0;j<ring.length;j++)assert(ring[j]>=12||ring[(j+1)%ring.length]>=12);
   draw(i);
+  const loss=420-faces.filter(f=>f.includes(u)).reduce((a,f)=>
+    a+(u<12?40:f.some(j=>j<12)?85:70),0);
+  assert.equal(loss,2*ring.length);
+  assert.equal(elements.get("defect").textContent.endsWith("= "+loss+" for "+ring.length+" darts."),true);
+  deficit.set(u,loss);
   for(const key of ["globe","link","statement","current"]){
     const out=elements.get(key).innerHTML;
     assert(out.length>0&&!/NaN|undefined|Infinity/.test(out));
@@ -61,6 +73,8 @@ for(let i=0;i<420;i++){
     checked++;
   }
 }
+assert.equal(deficit.size,72);
+assert.equal([...deficit.values()].reduce((a,b)=>a+b,0),840);
 elements.get("start").click();
 assert.equal(run("active"),2);
 assert(elements.get("back").disabled);
@@ -86,7 +100,7 @@ elements.get("more").click();
 assert.match(elements.get("conclusion").textContent,/Impossible/);
 elements.get("max").click();
 assert.match(elements.get("conclusion").textContent,/Equality/);
-console.log("Matched 420 Lean darts, "+checked+" moves, undo and 840 cycle bounds.");
+console.log("Matched 420 Lean darts, "+checked+" moves, undo, 72 angle deficits, 32 quotient sizes and 840 cycle bounds.");
 
 const {dartType,short,light,centres,positions,connectors}=run("({dartType,short,light,centres,positions,connectors})");
 const R=[4,0,1,2,3,6,5],S=[5,2,1,6,4,0,3],freq=Array(7).fill(0);

@@ -15,7 +15,7 @@
 |---|---|
 | Pinned files | All 1,266 files in [the source bundle](family158.zip) matched their Git blob IDs. All 60 entries in [the selected-source manifest](sources.json) matched, including the manuscript files used in the exposition. |
 | Standalone formalization | Lean 4.19.0 checked the [local results](local-lean.txt), including the all-points upper bound, compactness, the preliminary weighted bound of 290, the sharp size bound of 420, [the exclusion of all other sizes](../lean/Classification.lean) and [examples at all 22 sizes](../lean/Examples.lean). |
-| Classification up to isomorphism | Section 7 of the [paper](../seven.pdf#page=13) gives the proof. [Python](../checks/census.py) and [JavaScript](../checks/census-audit.mjs) reproduced the counts and both diameters for all 32 types. The Lean classification concerns sizes only. |
+| Classification up to isomorphism | Sections 4–6 of the [paper](../seven.pdf#page=8) give the classification and sharp diameter proofs without computer enumeration. [Python](../checks/census.py) and [JavaScript](../checks/census-audit.mjs) reproduced the counts and both diameters for all 32 types. The Lean classification concerns sizes only. |
 | Ribbon SAT proofs | Two CaDiCaL runs reproduced the same input digests and counts. The two propagation checkers accepted [29 shortened derivations](independent/verification.txt). Each rejected four mutations of the first proof. |
 | Separate C++ port | The quiet, ribbon and parity programs passed using [the port](independent/solver.cpp). It shares the paper’s solver design. |
 | Upstream Lean 4.34.1 | The certificate generators ran and the relational compiler built. A local check of the complete theorem is still in progress. |
@@ -31,7 +31,13 @@ The orientation and parent tests in [the examples](../checks/sizes.py) concern d
 
 ## Reproduction
 
-Run commands from the directory containing this file. The default audit needs Python 3.11 or later and no network access. An optional checkout comparison uses Git.
+Run these commands from the directory containing this file. The standalone proofs use [Lean and Mathlib 4.19.0](../lean/lakefile.toml). With those dependencies installed, check the theorems and print their axiom dependencies as follows.
+
+~~~sh
+(cd ../lean && lake build && lake env lean Acceptance.lean)
+~~~
+
+The separate family 158 source audit needs Python 3.11 or later and no network access. An optional checkout comparison uses Git.
 
 ~~~sh
 python3 -B replay.py
