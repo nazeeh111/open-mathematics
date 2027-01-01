@@ -1,0 +1,8 @@
+**No consequential divergence found** in packet `17e33c02e9ef739a2f2118d084a2fe1a820656f712f1d2d1fd4f39375d4f78b1`. The ordered comparison, geometric error exponent, compatible-set corollary and connected backscatter reversal hold under the stated assumptions. They leave the general prescribed-frequency uniqueness question open.
+
+- **Low severity** — `paper/order-check.tex:6–15` should specify \(l\ge1\) for the recurrence and ratio estimates. At planar degree zero, \(v=0\) makes \(x/(v-x)\) negative despite a positive ratio. The tail argument uses only \(l\ge12\), so the correction leaves all bounds unchanged.
+- **Optional simplification** — `paper/order-limit.tex:32` relies on a ball recognition theorem outside the packet. The construction allows \(d<r<a\) with \(kr<\pi\) and both obstacles inside \(B_r\). Equal patterns would force the smaller ball’s field to vanish on the outer wall by Rellich’s lemma. Coercivity in the intervening region and unique continuation yield a contradiction.
+
+Independent integer interval calculations using direct series for each regular Bessel order reproduced every reported margin, upper bound and reversal interval in `proofs/order.json`. The narrowest margin was about \(0.01500859\) against \(0.015\). I inspected the Python checker without running it.
+
+Checked `BRIEF.md`, `paper/order.tex`, `paper/order-check.tex`, `paper/order-limit.tex`, `paper/order-stability.tex`, `paper/tone-intro.tex`, `paper/tone-verify.tex`, `proofs/order.py`, `proofs/order.json` and the relevant helpers in `proofs/barrier.py`, `proofs/equator.py` and `proofs/noisy_wave.py`. No files changed.

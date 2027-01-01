@@ -112,7 +112,7 @@ def check_math():
     require(lo <= F(1, 25) <= hi and hi - lo < F(1, 1000), "spread witness")
     end = record("enclosure")["steps"][-1]
     require(end["unprocessed"] == 0 and set(end["parameter_hulls"]) == {"two"}, "box hulls")
-    for label in ("barrier", "noisy_wave", "mask", "separation"):
+    for label in ("barrier", "noisy_wave", "mask", "separation", "order"):
         data = subprocess.run(
             [sys.executable, "-B", str(ROOT / "proofs" / (label + ".py"))],
             check=True,
@@ -318,6 +318,86 @@ def added_evidence():
     print("Probe, strip, contact, shape and unknown-geometry records checked")
 
 
+def finite_data_checks():
+    from statistics import mean, median
+
+    for filename, protocol in [("paths", "path_protocol"), ("buffered", "buffered_protocol")]:
+        require(
+            record(filename)["protocol_sha256"]
+            == digest(ROOT / "benchmarks" / (protocol + ".json")),
+            filename + " protocol",
+        )
+    a = record("buffered")
+    require(len(a["cases"]) == 24 and len(record("paths")["held"]) == 12, "case counts")
+    for q in a["cases"] + [a["negative"]]:
+        require(
+            len(q["clean_readings"]) == 192 and q["diagnostics"]["refinement"] < 2e-13,
+            "independent angular solve " + q["label"],
+        )
+    for i, eps in enumerate([1e-10, 1e-7]):
+        for j, method in enumerate(["initial", "revised"]):
+            row = a["summary"][2 * i + j]
+            measurements = [q["tests"][i] for q in a["cases"]]
+            require(
+                row["method"] == method
+                and row["error"] == eps
+                and all(q["error"] == eps for q in measurements),
+                "noise",
+            )
+            vals = [q[method]["overlap"] for q in measurements]
+            require(
+                abs(mean(vals) - row["mean"]) < 1e-12
+                and median(vals) == row["median"]
+                and min(vals) == row["worst"]
+                and row["leaking"] == sum(q[method]["leaked_fraction"] > 0.1 for q in measurements)
+                and row["below_90"] == sum(x < 0.9 for x in vals),
+                "replay scores",
+            )
+        pair = a["negative"]["tests"][i]["revised"]
+        require(
+            pair["components"] == 1 and pair["overlap"] < 0.61, "reported two-component failure"
+        )
+    require(
+        min(a["summary"][j]["mean"] for j in (1, 3)) > 0.97 and a["summary"][0]["leaking"] == 18,
+        "pressure results",
+    )
+    q = record("crossed")
+    require(len(q["grids"]) == 2 and q["grids"][-1]["sectors"] == 128, "two drive meshes")
+    for g in q["grids"]:
+        require(
+            [item["radius"] for item in g["records"]] == [2**-j for j in range(2, 7)],
+            "resolved radii",
+        )
+        for item in g["records"]:
+            require(
+                item["ideal_subspace"] > 0 and item["max_relative_residual"] < 2e-8,
+                "electrical solve",
+            )
+            for p in item["powers"]:
+                require(
+                    abs(p["change"] - (p["before"] - p["after"])) < 1e-13
+                    and p["lower"] - 1e-10 <= p["change"] <= p["upper"] + 1e-10,
+                    "variational comparison",
+                )
+            for nu, old, new in zip(
+                q["angular_eigen_exponents"], item["modal_exact"], item["modal_numeric"]
+            ):
+                power = item["radius"] ** (2 * nu)
+                require(
+                    abs(0.4 * power / (1 + 0.2 * power) - old) < 1e-13
+                    and abs(new / old - 1) < (0.011 if g["sectors"] == 64 else 0.0028),
+                    "transmission mode",
+                )
+    first, second = q["tensor"]["constructed_on_this_mesh"]["powers"]
+    require(
+        abs(first["change"]) < 1e-12
+        and 0.0788 < second["change"] < 0.079
+        and 0.028 < q["tensor"]["false_change_from_contact_drift"] < 0.029,
+        "tensor null and drift",
+    )
+    print("Path failures, new boundary solver records, switched powers and separated modes checked")
+
+
 def documents():
     for p in [ROOT / "README.md", ROOT / "THIRD_PARTY.md", *(ROOT / "docs").glob("*.md")]:
         for url in re.findall(r"\]\(([^)]+)\)", p.read_text()):
@@ -330,7 +410,14 @@ def documents():
         all(v not in html for v in ("fetch(", "XMLHttpRequest", "<script src=")),
         "runtime network dependency",
     )
-    for paper in ("inverse-physics", "one-current", "contact-scan", "schiffer"):
+    for paper in (
+        "inverse-physics",
+        "one-current",
+        "contact-scan",
+        "schiffer",
+        "one-tone",
+        "two-drives",
+    ):
         pdf = (ROOT / "paper" / (paper + ".pdf")).read_bytes()
         require(pdf.startswith(b"%PDF-") and b"%%EOF" in pdf[-80:], "PDF container " + paper)
     print("Local links, offline assets and PDF container checked")
@@ -344,6 +431,7 @@ if __name__ == "__main__":
     evidence()
     added_evidence()
     scattering_checks()
+    finite_data_checks()
     documents()
     print(
         "Verification complete. Full numerical regeneration, browser layout and review of PDE proofs are separate checks."

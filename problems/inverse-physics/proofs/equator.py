@@ -134,7 +134,7 @@ def size(ceiling):
 
 @lru_cache(maxsize=1024)
 def starts(x):
-    assert STEP // 4 <= x <= FAR * STEP
+    assert 1 <= x <= FAR * STEP
     m = size(up(x, STEP))
     # Series for J_0, its derivative and the two harmonic-number terms.
     f, h = ONE, ZERO

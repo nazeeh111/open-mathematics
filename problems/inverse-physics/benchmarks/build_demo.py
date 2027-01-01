@@ -46,6 +46,13 @@ def bundle():
         )
     }
     bench["masks"] = read("benchmarks/masks.json")
+    bench["crossed"] = read("benchmarks/crossed.json")
+    bench["fronts"] = read("work/buffered-views.json")
+    cases = read("benchmarks/buffered.json")["cases"]
+    bench["fronts"]["traces"] = [
+        [[v["tests"][i][algo]["overlap"] for algo in ("initial", "revised")] for v in cases]
+        for i in (0, 1)
+    ]
     bench["preview"] = read("work/preview.json")
     bench["ellipses"] = read("benchmarks/ellipses.json")
     bench["shape"] = {}

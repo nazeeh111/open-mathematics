@@ -1,0 +1,68 @@
+\subsection{Checking the constants and a reversal of order}\label{sec:ordercheck}
+
+The program \code{proofs/order.py} uses integer interval operations, independent of the floating-point simulations. We give the details needed to repeat the estimates.
+
+\paragraph{Tails.}
+For $0<s\le1/2$ the Frobenius series of $j_l(s)$ alternates with decreasing terms and first correction of relative magnitude $s^2/(2(2l+n))$. For each tested $\mu$, the denominator $Z_l=\mu j_l(x)-y_l(x)$ satisfies $Z_1>Z_0>0$ by the finite check, hence increases by the recurrence for $l\ge1$
+\[
+                 Z_{l+1}=\frac{2l+n-2}{x} Z_l-Z_{l-1}.
+\]
+Consequently, writing $v=2l+n-2$, one has for $l\ge1$
+\[
+ \frac{T_{l+1}}{T_l}\le
+   \frac{x}{(v+2)(1-x^2/(2(v+2)))}\,\frac{x}{v-x}.
+\]
+Also $|H_{l+1}(t)|/|H_l(t)|\le v/t+1$ by the recurrence and monotonicity in the order of the Hankel modulus, from Nicholson's integral \cite[10.9.30]{DLMF}. Thus after $l=N=12$ the next term of each $W_q$ for $q=0,1,2$ is at most the preceding one times
+\[
+  \frac{(1+1/N)(1+t/(2N))^2(x/t)^2}
+       {(1-x/(2N))(1-x^2/(4N))}\le 1/4 .
+\]
+This bounds each omitted tail by a third of the term at 12. The nonnegative sum for $W_0$ also converges uniformly for radii near the indicated $x$.
+
+\paragraph{Finite values.}
+Intervals use denominator $10^{230}$ and outward rounding at every operation, including square roots by integer square root. For orders zero and one, \code{proofs/equator.py} uses the power series for $\sin,\cos,J_0$, the harmonic-number series for $Y_0$ \cite[10.8.2]{DLMF}, and the first derivatives. Specifically with $f_j=(-s^2/4)^j/(j!)^2$ and $H_j^{\rm harm}=\sum_{a=1}^j 1/a$,
+\[
+  Y_0(s)=\frac2\pi\left((\gamma+\log(s/2))J_0(s)
+                         -\sum_{j\ge1}H_j^{\rm harm}f_j\right).
+\]
+Truncate before $j=200+3\lceil s\rceil$ for $0<s\le6$ here. For the Bessel sums, including differentiated ones, the omitted terms together in any one series are bounded by $16j^2\lceil s\rceil^{2j}/(4^j(j!)^2)$ by geometric comparison. Differentiation involves $s^{2j-1}\le\lceil s\rceil^{2j}$ even below $1/4$. The sine and cosine tails are bounded by $2\lceil s\rceil^{2j+1}/(2j)!$. The checker verifies these are below $10^{-150}$ and widens before the remaining operations. It uses 100 terms for the separate trigonometric evaluations of the rotation and phase bound. Machin's formula with 125 terms per arctangent, the $2\operatorname{atanh}$ series with 169 terms at arguments at most $1/3$ for logs, and Euler--Maclaurin for $\gamma$ from the harmonic number at 256 with remainder bounded by the term in $B_{38}$ supply the constants \cite[\S5.11]{DLMF}. Generate the remaining orders by recurrence.
+
+Rounded down in millionths, the two margins in \eqref{eq:dualvalue} in table order are
+\[
+        (91443,82974),\quad(122941,114791),\quad
+        (15008,18176),\quad(46318,37663).
+\]
+The bounds on $|u|/j_0(t)$ are below $1.731,1.329,1.858,1.481$. This completes the checks of \eqref{eq:sectorclaim}.
+
+\paragraph{Even concentric balls can reverse the amplitude order.}
+Consider
+\[
+  Z_l(c)=
+ \begin{cases}
+     \cos(l\arccos c),& n=2,\\
+     \text{Legendre polynomial of degree }l\text{ at }c,& n=3 .
+ \end{cases}
+ \qquad
+ Q(s,c)=\left|\sum_{l\ge0} d_l Z_l(c)\frac{j_l(s)}{H_l(s)}\right| .
+\]
+For a concentric ball $s$ is its frequency times radius and $c=p\cdot\theta$. The ordinary far-field modulus equals $Q$ times $\sqrt{2/(\pi k)}$ in the plane or $1/k$ in space by separation. The same integer check gives the following strict order reversal. Each listed value is truncated down with error less than $0.000002$.
+\[
+\begin{array}{cccccc}
+ n&c&s_1,s_2,s_3&Q(s_1,c)&Q(s_2,c)&Q(s_3,c)\\
+ \hline
+ 2&3/4&1/4,\ 7/4,\ 3 &.777348&1.674591&1.428112\\
+ 3&7/8&1/4,\ 4,\ 6&.260278&5.743532&4.932146
+\end{array}
+\]
+For the tail after degree 36, at $l\ge37$ majorize the summand by $d_l p_l s^{2l+n-2}/C_l$, where
+\[
+ (p_l,C_l)=
+ \begin{cases}
+ (1/(2^l l!),\,2^l(l-1)!/\pi),&n=2,\\
+ (2^l l!/(2l+1)!,\,(2l)!/(2^l l!)),&n=3.
+ \end{cases}
+\]
+The upper bound for $j_l$ follows from its alternating series here. The lower bound $|H_l(s)|\ge C_l s^{-(l+n-2)}$ follows from Nicholson's integral. For ordinary Hankel order $\nu=l+(n-2)/2\ge1$ substitute $w=s\sinh u$ in that integral. With $v=2\nu-1$, use
+$\cosh((v+1)u)/\cosh u=\cosh(vu)+\tanh u\,\sinh(vu)$ and the bound
+$\cosh(2\nu u)\ge 2^{2\nu-1}\sinh^{2\nu-1}u\cosh u$.
+Indeed $2\sinh u\le e^u$, and more precisely on writing $z=e^{-2u}$ the latter bound reduces to $1+z^{2\nu}\ge (1-z)^{2\nu-1}(1+z)$. Integration of $w^{2\nu-1}K_0(2w)$ by \cite[10.43.19]{DLMF} gives the bound, with the spherical conversion when required. Successive majorants shrink by at least a factor two. Use twice the first omitted one. The continuous function $Q$ therefore takes the same value at $s_3$ and at some radius parameter strictly between $s_1$ and $s_2$ in each row. This is an exact coincidence of a single modulus. It leaves the other receiver directions and the phases free.

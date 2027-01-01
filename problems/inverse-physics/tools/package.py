@@ -38,6 +38,8 @@ def sources():
                     "one-current-source.zip",
                     "contact-scan-source.zip",
                     "schiffer-source.zip",
+                    "one-tone-source.zip",
+                    "two-drives-source.zip",
                 }:
                     continue
                 if p.is_file() and not p.is_symlink() and not p.name.startswith("."):

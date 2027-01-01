@@ -965,7 +965,173 @@ function scattering(){
 }
 const whiteEcho="#fcfaf3";
 
-const pages={scattering,tank,resolution,reconstruct,waves,data:water,design,bead,strip,walls};
+// Finite pressure-path replay. The images are run-length encoded grids.
+const pathState={id:"02",error:0,revision:false,truth:false};
+function maskFromRuns(runs,n){
+  const data=new Uint8Array(n*n);
+  for(let j=0;j<runs.length;j+=2)data.fill(1,runs[j],runs[j+1]);
+  return data;
+}
+function pathFigures(s){
+  const pack=DATA.fronts, n=pack.size, row=pack.cases[s.id].frames[s.error];
+  const name=s.revision?"revised":"initial";
+  const truth=maskFromRuns(row.truth,n);
+  const reach=maskFromRuns(row[name].reached,n);
+  const estimate=maskFromRuns(row[name].estimate,n);
+  let overlap=0,either=0,area=0,leak=0,count=0;
+  for(let j=0;j<truth.length;j++){
+    area+=truth[j];count+=estimate[j];
+    overlap+=truth[j]&estimate[j];either+=truth[j]|estimate[j];
+    leak+=truth[j]&reach[j];
+  }
+  return {n,truth,reach,estimate,score:overlap/either,fraction:leak/area,count};
+}
+function passage(){
+  const s=pathState, d=pathFigures(s);
+  const controls=select("frontCase","Target",Object.keys(DATA.fronts.cases).map(v=>opt(v,v==="pair"?"Two disks":"Shape "+v,v===s.id)))+
+    select("frontError","Added error",[opt(0,"10⁻¹⁰",!s.error),opt(1,"10⁻⁷",!!s.error)])+btn("frontReset","Reset");
+  const heading=s.truth?(s.id==="pair"?"One component where there should be two":(d.fraction>.1?"The path crossed the wall":"Check the outline")):"Which pixels are solid?";
+  const details=s.truth?(s.id==="pair"?"The search joins two separated disks. Good overlap alone would not establish the correct topology.":"Orange marks solid pixels the search incorrectly reached. The dark band may include free space as well as missed material."):"The recorded algorithm starts outside and follows paths through sufficiently strong pressure. It places a disk wherever the search could not reach a neighborhood.";
+  const method=s.revision?"Wider guard band":"Original search";
+  const level=s.revision?(s.error?"0.080":"0.050"):"0.022";
+  const col=s.revision?1:0, summary=DATA.fronts.summary[2*s.error+col];
+  render(title("When a path crosses the wall","Reconstruct an unknown outline from 192 complex readings of one wave. Replay the same data with two stopping rules.",controls)+
+    '<div class="layout"><section class="board"><div class="board-head"><span>'+method+'</span><span class="mono">k = 4.3</span></div>'+
+    '<div class="figure">'+canvas("frontMap","Simulated exterior paths and reconstructed solid with optional true outline")+'</div>'+
+    '<div class="board-footer legend">'+key(cool,"Estimated solid")+key("#659292","Reached")+(s.truth?key(hot,"False passage")+key("#ffffff","True wall",true):"")+'</div></section>'+
+    '<section class="sheet">'+grid([["Receivers",192],["Cutoff",s.revision&&s.error?15:18],["Threshold",level]])+
+    '<div class="prompt"><h2>'+heading+'</h2><p>'+details+'</p></div>'+
+    '<div class="controls">'+btn("frontReveal",s.truth?"Hide reference":"Reveal reference",!s.truth)+btn("frontMethod",s.revision?"Use original rule":"Widen the guard band",s.truth&&!s.revision)+'</div>'+
+    (s.truth?'<div><div class="entry"><span>Intersection over union</span><span class="mono">'+pct(d.score)+'</span></div>'+
+    '<div class="entry"><span>Solid reached in error</span><span class="mono">'+pct(d.fraction)+'</span></div></div>':"")+
+    '<div class="stacked"><h3>Across 24 fresh outlines</h3><p>Each line connects two reconstructions of the same noisy wave. Higher overlap is better.</p>'+
+    '<div class="chart">'+canvas("frontCurve","Overlap on each of the 24 independent outlines before and after the change")+'</div>'+
+    '<p class="minor">'+method+' · mean '+pct(summary.mean)+' · worst '+pct(summary.worst)+'. The disk pair is scored separately.</p></div></section></div>'+
+    '<section class="details split"><div class="stacked"><h3>Why widen the band?</h3><p>One narrow opening can make the search treat the inside as free space. The revised rule stops earlier, keeps fewer angular modes at higher noise, and removes a thin outer layer from the estimate.</p></div>'+
+    '<div class="stacked"><h3>What the test covers</h3><p>A boundary integral solver produced these new data. An inward Taylor expansion supplied the predictions. This finite shortcut has no coverage guarantee. Some paths enter the solid even after the change.</p></div></section>',
+    "Simulated pressure paths · reference data used only for scoring and display");
+  draw=()=>{
+    const [c,w]=area("frontMap",1),n=d.n,step=w/n;
+    c.fillStyle="#14292c";c.fillRect(0,0,w,w);
+    for(let y=0;y<n;y++){
+      let last=-1,start=0;
+      for(let x=0;x<=n;x++){
+        const j=y*n+x;
+        const kind=x===n?-2:s.truth&&d.truth[j]&&(!d.truth[j-1]||!d.truth[j+1]||!d.truth[j-n]||!d.truth[j+n])?4:
+          s.truth&&d.truth[j]&&d.reach[j]?3:d.estimate[j]?2:d.reach[j]?1:0;
+        if(kind!==last){
+          if(last>0){
+            c.fillStyle=["","#365e60",cool,hot,"#fff"][last];
+            c.fillRect(start*step,y*step,(x-start)*step+.3,step+.45);
+          }
+          start=x;last=kind;
+        }
+      }
+    }
+    const [g,width,height]=area("frontCurve",.43);
+    const left=49,right=width-42,at=x=>height-28-(height-44)*x;
+    for(const t of [0,.5,1]){
+      line(g,left,at(t),right,at(t),"#ced8d5",1);
+      label(g,Math.round(100*t)+"%",left-6,at(t),mute,"right",10);
+    }
+    for(const [i,q] of DATA.fronts.traces[s.error].entries()){
+      const active=s.id!=="pair"&&i===Number(s.id)-1;
+      if(active)continue;
+      line(g,left,at(q[0]),right,at(q[1]),"#7b989494",1.15);
+      for(const j of [0,1])disk(g,j?right:left,at(q[j]),2.1,j?accent:"#ad642c");
+    }
+    if(s.id!=="pair"){
+      const q=DATA.fronts.traces[s.error][Number(s.id)-1];
+      line(g,left,at(q[0]),right,at(q[1]),"#162e30",2);
+      for(const j of [0,1])disk(g,j?right:left,at(q[j]),4.5,j?accent:"#aa5316","#fff",1);
+    }
+    label(g,"Original",left,height-10,s.revision?mute:ink,"center",10);
+    label(g,"Revised",right,height-10,s.revision?ink:mute,"center",10);
+  };
+  $("frontCase").onchange=e=>{s.id=e.target.value;passage()};
+  $("frontError").onchange=e=>{s.error=+e.target.value;passage()};
+  $("frontReveal").onclick=()=>{s.truth=!s.truth;passage()};
+  $("frontMethod").onclick=()=>{s.revision=!s.revision;passage()};
+  $("frontReset").onclick=()=>{Object.assign(s,{id:"02",error:0,revision:false,truth:false});passage()};
+  draw();
+}
+
+const crossState={axis:1,level:4,scenario:"scalar",noise:2};
+function crossed(){
+  const s=crossState, data=DATA.crossed, levels=data.grids[1].records;
+  const tensor=s.scenario!=="scalar";
+  const row=tensor?data.tensor[s.scenario]:levels[s.level], drive=row.powers[s.axis];
+  const eps=[.000001,.00001,.0001,.001,.01][s.noise];
+  const gap=Math.max(0,drive.change), succeeds=gap>2*eps;
+  const controls=select("crossType","Change",[opt("scalar","Central disk",!tensor),
+    opt("constructed_on_this_mesh","Hidden from A",s.scenario==="constructed_on_this_mesh"),
+    opt("different_fixed_contacts","Same material, new contacts",s.scenario==="different_fixed_contacts")])+
+    select("crossNoise","Power error",[.000001,.00001,.0001,.001,.01].map((x,i)=>opt(i,"±"+x,i===s.noise)));
+  const fmtgap=x=>Math.abs(x)<1e-11?"< 10⁻¹¹":x<.0001?x.toExponential(2):fmt(x,6);
+  const desc=tensor?"The material changes in a direction perpendicular to the field of drive A with the original contacts. The changed cells are shown in gold. The simulation uses the same mesh for design and evaluation.":"A central region becomes 50% more conductive. The background has two conductivities. They meet along the diagonal lines. Only the selected pair of metal arcs is active.";
+  render(title("Which current can see the change?","Separate two states with one real voltage drop. Switch to the perpendicular drive to test what the first one missed.",controls)+
+    '<div class="layout"><section class="board"><div class="board-head"><span>Electrical tank</span><span class="mono">Drive '+("AB"[s.axis])+'</span></div>'+
+    '<div class="figure">'+canvas("crossMap","Four electrodes in alternating pairs with a central or directional material change")+'</div>'+
+    '<div class="legend board-footer">'+key(cool,"Active pair",true)+key("#829492","Insulated",true)+key(hot,"Material change")+'</div>'+
+    (tensor?'<p class="minor">Geometry of a directional change · the tensor axes vary across the tank.</p>':'<label class="minor">Changed radius <output>1/'+(2**(s.level+2))+'</output><input id="crossScale" type="range" min="0" max="4" step="1" value="'+s.level+'"></label>')+'</section>'+
+    '<section class="sheet"><div class="prompt"><h2>'+(succeeds?"The readings separate":"The intervals overlap")+'</h2><p>'+desc+'</p></div>'+
+    '<div><div class="entry"><span>Power change with A</span><span class="mono">'+fmtgap(row.powers[0].change)+'</span></div>'+
+    '<div class="entry"><span>Power change with B</span><span class="mono">'+fmtgap(row.powers[1].change)+'</span></div>'+
+    '<div class="entry"><span>Required gap</span><span class="mono">&gt; '+fmtgap(2*eps)+'</span></div></div>'+
+    '<div class="controls">'+btn("crossFlip","Use drive "+(s.axis?"A":"B"),true)+'</div>'+
+    '<div class="stacked"><h3>Possible readings for drive '+("AB"[s.axis])+'</h3>'+
+    '<div class="chart">'+canvas("crossBars","Closed observation intervals for the two states on a common scale")+'</div>'+
+    '<p class="minor">Independent bounded errors on the two candidate readings. A gap of exactly twice the error admits a common reply.</p></div></section></div>'+
+    '<section class="details split"><div class="stacked"><h3>Why two?</h3><p>For a fixed interior increase, the two power changes together bound the largest signal in the full boundary response up to constants. This comparison holds for unknown rough materials with fixed contact impedances. It gives no general image from two numbers.</p></div>'+
+    '<div class="stacked"><h3>Contacts can imitate a change</h3><p>Reducing the contact impedance by 15% on the directional example moved the reading by '+fmt(data.tensor.false_change_from_contact_drift,5)+' with no material change. Keep the contacts fixed between readings.</p></div></section>',
+    "Switched electrodes · simulated triangular mesh · 35,968 triangles");
+  draw=()=>{
+    const [c,w,h]=area("crossMap",.9);
+    const cx=w/2,cy=h/2,r=h*.392;
+    disk(c,cx,cy,r,tensor?"#335555":"#204345","#658080",1.1);
+    if(tensor){
+      for(let j=-74;j<=74;j++)for(let i=-74;i<=74;i++){
+        const x=i/124,y=j/124;
+        if(x*x+(y-.07)**2<.55**2&&Math.sin(17*x+9*y)>-.4){
+          c.fillStyle=hot;c.fillRect(cx+r*x,cy-r*y,r/124+.5,r/124+.5);
+        }
+      }
+    }else{
+      for(const q of [0,Math.PI]){
+        c.beginPath();c.moveTo(cx,cy);c.arc(cx,cy,r,q-Math.PI/4,q+Math.PI/4);
+        c.closePath();c.fillStyle="#3e6666";c.fill();
+      }
+      for(const i of [-1,1]){
+        label(c,"2",cx+i*r*.57,cy,light,"center",12);
+        label(c,"0.5",cx,cy+i*r*.57,light,"center",12);
+      }
+      disk(c,cx,cy,r*row.radius,hot);
+    }
+    for(let i=0;i<4;i++){
+      const a=i*Math.PI/2;
+      c.beginPath();c.arc(cx,cy,r+3,a-Math.PI/8,a+Math.PI/8);
+      c.strokeStyle=(i%2===s.axis)?cool:"#829492";c.lineWidth=i%2===s.axis?6:3;c.lineCap="round";c.stroke();
+      label(c,"AB"[i%2],cx+(r+19)*Math.cos(a),cy+(r+19)*Math.sin(a),i%2===s.axis?cool:light,"center",12);
+    }
+    const [g,W,H]=area("crossBars",.41);
+    const x=v=>25+(W-50)*(v-drive.after+1.3*eps)/(gap+2.6*eps);
+    for(const [i,v] of [drive.before,drive.after].entries()){
+      const y=H*(.31+.46*i);
+      label(g,["Before","After"][i]+"   "+v.toFixed(7),20,y-17,ink,"left",11);
+      line(g,20,y,W-18,y,"#cbd7d5",1);
+      const color=i?accent:"#af5921";
+      line(g,x(v-eps),y,x(v+eps),y,color,6);
+      disk(g,x(v),y,3.3,"#fff",color,1.8);
+    }
+  };
+  if(!tensor)$("crossScale").oninput=e=>{s.level=+e.target.value;crossed()};
+  $("crossNoise").onchange=e=>{s.noise=+e.target.value;crossed()};
+  $("crossType").onchange=e=>{s.scenario=e.target.value;crossed()};
+  $("crossFlip").onclick=()=>{s.axis=1-s.axis;crossed()};
+  draw();
+}
+
+const pages={scattering,passage,crossed,tank,resolution,reconstruct,waves,data:water,design,bead,strip,walls};
 function route(){
   const name=Object.hasOwn(pages,location.hash.slice(1))?location.hash.slice(1):"scattering";
   for(const a of document.querySelectorAll("nav a")){
@@ -976,7 +1142,7 @@ function route(){
   pages[name]();window.scrollTo(0,0);
 }
 $("about").onclick=()=>{
-  $("copy").innerHTML="<h2>How the instrument decides</h2><p>One wave replays an ellipse fit. The field image is computed from the known simulator. The estimator received only the 12 indicated complex amplitudes, the incidence, the frequency and an initial parameter guess.</p><p>In the tank library, each candidate predicts an interval of readings for each experiment. A measurement rules out exactly the candidates whose intervals miss it. The count is known within the library when all survivors have the same number of inclusions.</p><p>In Blind tank, the 25 candidates use a Fourier and electrode-panel solver. The hidden readings use an independent triangular mesh, with shifts in geometry, conductivity and contacts. The uncertainty allowance was calibrated on four other simulations. A larger noise setting widens the allowance on the same observations.</p><p>The ring shows a background field computed before any reading. It does not display the hidden material. Check the candidate comparison below the evidence log for a direct disagreement test.</p><p>Wave imaging searches a radial wall or traces an energy current. External probe compares a separate point-source solver against an angular expansion. Two wires replays 28 scalar readings and a passive matrix inversion. Tank shape inverts the selected raw voltages directly in this browser. Its ambiguity test uses a separate model with unknown contact and physical arc lengths.</p><p>Resolution uses rational error bounds for two specified physical models. Real data uses archived water-tank voltages. Neither the translated disks nor the radial sound example answers the connected plane-wave conjecture.</p>";
+  $("copy").innerHTML="<h2>How the instrument decides</h2><p>One wave replays an ellipse fit. Pressure paths compares two stopping rules on the same measured signal. Two drives tests before and after readings with one active electrode pair at a time. The field image is computed from the known simulator. The estimator received only the 12 indicated complex amplitudes, the incidence, the frequency and an initial parameter guess.</p><p>In the tank library, each candidate predicts an interval of readings for each experiment. A measurement rules out exactly the candidates whose intervals miss it. The count is known within the library when all survivors have the same number of inclusions.</p><p>In Blind tank, the 25 candidates use a Fourier and electrode-panel solver. The hidden readings use an independent triangular mesh, with shifts in geometry, conductivity and contacts. The uncertainty allowance was calibrated on four other simulations. A larger noise setting widens the allowance on the same observations.</p><p>The ring shows a background field computed before any reading. It does not display the hidden material. Check the candidate comparison below the evidence log for a direct disagreement test.</p><p>Wave imaging searches a radial wall or traces an energy current. External probe compares a separate point-source solver against an angular expansion. Two wires replays 28 scalar readings and a passive matrix inversion. Tank shape inverts the selected raw voltages directly in this browser. Its ambiguity test uses a separate model with unknown contact and physical arc lengths.</p><p>Resolution uses rational error bounds for two specified physical models. Real data uses archived water-tank voltages. Neither the translated disks nor the radial sound example answers the connected plane-wave conjecture.</p>";
   $("guide").showModal();
 };
 window.addEventListener("hashchange",route);

@@ -535,6 +535,125 @@ def acoustic():
     writer.save()
 
 
+def pressure_paths():
+    import numpy as np
+
+    start("pressure-paths", 224)
+    d = json.loads((ROOT / "work/buffered-views.json").read_text())
+    n = d["size"]
+    text(4, 211, "A narrow break lets the search cross the wall", 10.6, ink, bold=True)
+    for i, (name, m, tag) in enumerate(
+        [
+            ("02", "initial", "Initial rule"),
+            ("02", "revised", "Revised rule"),
+            ("pair", "revised", "Two disks, revised rule"),
+        ]
+    ):
+        obj = d["cases"][name]
+        maps = obj["frames"][0]
+        row = obj["score"][0][m]
+
+        def recover(code):
+            arr = np.zeros(n * n, dtype=bool)
+            for a, b in zip(code[::2], code[1::2], strict=True):
+                arr[a:b] = True
+            return arr.reshape((n, n))
+
+        truth = recover(maps["truth"])
+        found = recover(maps[m]["estimate"])
+        reach = recover(maps[m]["reached"])
+        boundary = truth & (
+            ~np.roll(truth, 1, 0)
+            | ~np.roll(truth, -1, 0)
+            | ~np.roll(truth, 1, 1)
+            | ~np.roll(truth, -1, 1)
+        )
+        boundary = boundary | np.roll(boundary, 1, 0) | np.roll(boundary, 1, 1)
+        a = np.zeros((n, n, 3), dtype=np.uint8)
+        a[:] = [229, 234, 231]
+        a[found] = [4, 114, 100]
+        a[truth & reach] = [223, 132, 68]
+        a[boundary] = [15, 31, 32]
+        x = 4 + 149 * i
+        text(x, 188, tag, 9.0, ink, bold=True)
+        writer.drawImage(ImageReader(Image.fromarray(a)), x, 42, 139, 139)
+        text(x, 27, "Overlap %.1f%%" % (100 * row["overlap"]), 8.6, ink)
+    for x, c, t in [
+        (4, green, "Reconstruction"),
+        (132, "#df8444", "False passage"),
+        (265, ink, "Reference outline"),
+    ]:
+        block(x, 3.5, 7, 7, c)
+        text(x + 12, 4, t, 8, gray)
+    writer.save()
+
+
+def two_drives():
+    from math import cos, pi, sin
+
+    start("crossed", 201)
+    d = json.loads((ROOT / "benchmarks/crossed.json").read_text())
+    data = d["grids"][-1]["records"]
+    text(3, 188, "One change, two signals", 10.1, ink, bold=True)
+    text(185, 188, "Measured power drop", 10.1, ink, bold=True)
+    cx, cy, r = 76, 110, 53
+    dot(cx, cy, r, "#dee9e5", ink, 0.6)
+    for sg in (-1, 1):
+        path = writer.beginPath()
+        path.moveTo(cx, cy)
+        for v in range(-45, 46):
+            path.lineTo(cx + sg * r * cos(v * pi / 180), cy + sg * r * sin(v * pi / 180))
+        path.close()
+        writer.setFillColor(HexColor("#b9d5ce"))
+        writer.drawPath(path, stroke=0, fill=1)
+    for i in range(4):
+        q = i * pi / 2
+        arc = [
+            (cx + (r + 1) * cos(q + v * pi / 320), cy + (r + 1) * sin(q + v * pi / 320))
+            for v in range(-20, 21)
+        ]
+        stroke(arc, copper if i % 2 else green, 4.8)
+    dot(cx, cy, r / 4, "#ffffff", ink, 1)
+    text(cx, cy - 2, "s", 8.5, ink, "mid", True)
+    text(cx + 31, cy - 3, "2", 10, ink, "mid")
+    text(cx, cy + 28, "0.5", 10, ink, "mid")
+    text(cx + 64, cy - 3, "A", 9.5, green, "mid", True)
+    text(cx, cy + 61, "B", 9.5, copper, "mid", True)
+    text(cx, 33, "Central disk at s = 1/4", 8.4, gray, "mid")
+    text(cx, 18, "Conductivity multiplied by 1.5", 8.1, gray, "mid")
+
+    def point(j, h):
+        return 220 + 52 * j, 38 + (5.5 + log10(h)) * 28.4
+
+    for i in range(1, 6):
+        y = point(0, 10.0 ** (-i))[1]
+        text(211, y - 3, "0." + "0" * (i - 1) + "1", 7.7, gray, "right")
+        stroke([(218, y), (430, y)], line, 0.62)
+    for axis, color in enumerate([green, copper]):
+        pts = [point(j, item["powers"][axis]["change"]) for j, item in enumerate(data)]
+        stroke(pts, color, 1.6)
+        for x, y in pts:
+            dot(x, y, 2.35, "#ffffff", color, 1.35)
+        text(440, y - 3, "AB"[axis], 9, color, "mid", True)
+    for j in range(5):
+        text(point(j, 1)[0], 24, "1/" + str(2 ** (2 + j)), 8, gray, "mid")
+    text(320, 5, "Radius of changed disk", 8.5, gray, "mid")
+    writer.save()
+
+
 if __name__ == "__main__":
-    for fun in (rates, waves, maps, principle, explore, probe, strip, shape, mask, acoustic):
+    for fun in (
+        rates,
+        waves,
+        maps,
+        principle,
+        explore,
+        probe,
+        strip,
+        shape,
+        mask,
+        acoustic,
+        pressure_paths,
+        two_drives,
+    ):
         fun()
