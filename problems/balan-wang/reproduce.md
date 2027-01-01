@@ -12,6 +12,20 @@ python3 -B -O four/verify.py
 
 The first command tests examples from each family, including the two implementations on all 35 bases in dimension four. The second checks the two limiting rates with outward rounding and rational inequalities over the full parameter ranges. The third verifies the global seven-measurement optimum by regenerating the normalized signs and checking each polynomial root and comparison. Expect the unique winning orbit to be class 6.
 
+## Check two fixed blocks and two signals
+
+~~~sh
+python3 -B -O pairs/certificate.py dispersion/large/mod-24.json pairs/records/mod-24-23-volume.json --volume-below 1/79000
+python3 -B -O pairs/certificate.py dispersion/large/mod-24.json pairs/records/mod-24-1-omega.json --omega-below 1/29500
+python3 -B -O pairs/signals.py dispersion/large/mod-24.json pairs/witness/mod-24-1-omega.json --check
+python3 -B -O figures/two.py --check
+python3 -B -O replay.py pairs
+~~~
+
+The first two checks cover every positive gain setting and invertible common change of coordinates. The third directly evaluates the two unit-row measurement vectors. The fourth checks the [selection figure](figures/two.svg), including the one differing sensor. The fifth compares all 23 records and witnesses by two methods. The [search guide](pairs/) includes both exact objectives, checkpoint rules and a fresh regeneration at the stored trial weights. NumPy is needed to generate a new trial field.
+
+The [22-bit example](rounding.md) uses a second choice of scales for the two signals. Run `python3 -B -O figures/rounding.py` to check every reading and bit depth on the unit ball. Add `--json` for the signal construction and all 2,820 integer codes.
+
 ## Check the short list or compare gains
 
 ```sh
@@ -131,6 +145,7 @@ The second command rechecks every stored orbit mask and rebuilds the integer scr
 | `replay.py independent` | All direction records, including those underlying the equal elliptic grids, using a separate column-side integer calculation. This can take hours. |
 | `replay.py amplification` | Checks all seven worst-case least-squares intervals and their input directions with C++17 acceleration. The single-record `--direct` alternative in [the decoder guide](decoder/) needs only the standard library. |
 | `replay.py paley` | Compiles the two integer checkers, verifies the orbit data and replays the screen and final characteristic polynomial tests at 29 and 37 with 128 candidates for refinement. |
+| `replay.py pairs` | Recompute the two-block bounds, exchanges, signal pairs, seven table rows and slot example. |
 | `replay.py dispersion` | Recheck the 26 short lists, independent exterior sums, three large examples and figure values. |
 | `replay.py tilt` | Reproduce the gain intervals, independent audit, exact noise comparison, a sharp family and the displayed numbers. |
 | `replay.py tilt-noise` | Independently replay the 20 simulation summaries with NumPy and SciPy. |

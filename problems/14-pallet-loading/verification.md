@@ -14,6 +14,23 @@ The [word guide](replay-crossings.md) walks through a 61-bit certificate. [The c
 
 [Uniform wall lengths](threshold.md) · [Dense grids](dense-checkerboards.md) · [Corner tests](uncovered-corners.md) · [Lattice bounds](mesh-bound.md) · [Equal signs](signed-strips.md) · [Several residues](several-residues.md) · [Two-class tables](two-class-tables.md)
 
+## Three area-bound tests
+
+The [22 by 22 example](return-levels.md) illustrates a tie. Run the two command-line branches and check a physical witness for the other selection with `python3 -B verify_ties.py`. The [near-half change of lengths](inverse-intervals.md) and [two-fifths limit](two-fifths.md) apply under different hypotheses.
+
+~~~sh
+python3 -B verify_ties.py
+python3 -B pinwheel_figure.py --check
+python3 -B verify_returns.py
+python3 -B extract_returns.py
+python3 -B audit_transport.py
+python3 -B audit_intervals.py
+python3 -B audit_chambers.py
+python3 -B audit_two_fifths.py
+~~~
+
+For the finite perimeter argument compile the C++17 listing as explained in [the instructions](inverse-intervals.md). With six rows it finds 9,366 orders, 1,863,461 compatible pairs and terminal bound −145. The matching two-fifths construction is a separate proof. Its Python audit checks 219,876 physical envelopes and compares ranked access against enumerated boxes. The return-level replay checks 715,417 placements across 331 layouts. These are mathematical arguments with executable checks. No Lean formalization of these three papers is claimed.
+
 ## Diagonal packets and sweeps
 
 [Replay the examples and both Lean readers](replay-sweeps.md). The [scope table](lean/README.md#packets-and-their-unions) separates results for all accepted physical records from the written proof that short records exist on a promised family. The first figure of the [sweep paper](prefix-sweeps.pdf) has a direct check in [test_prefix_sweeps.py](test_prefix_sweeps.py) which paints each of its 579 tiles and checks every vacant square. The same file tests both sides of five sharp thresholds through the shared classifiers.

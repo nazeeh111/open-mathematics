@@ -27,7 +27,7 @@ Draw four points in a square. Keep the first two if both others lie inside the q
 - [39 · Birch–Swinnerton-Dyer rank conjecture](RESEARCH_PLAN.md#m39)
 - [41 · Length-333 Legendre pairs](RESEARCH_PLAN.md#m41)
 - [42 · Ten Layers — optimal sorting depth on 18 inputs](RESEARCH_PLAN.md#m42)
-- [Balan–Wang stability at the minimum measurement count](RESEARCH_PLAN.md#balan-wang) · [Open · 47-block certificate](problems/balan-wang/#a-certificate-for-47-sensors) · [Noise comparison](problems/balan-wang/tilt/)
+- [Balan–Wang stability at the minimum measurement count](RESEARCH_PLAN.md#balan-wang) · [Open · Two blocks out of 16 trillion](problems/balan-wang/#a-certificate-for-47-sensors) · [Noise comparison](problems/balan-wang/tilt/)
 - [Inverse physics · Schiffer’s single-wave problem](RESEARCH_PLAN.md#inverse-physics) · [Partial results and open cases](problems/inverse-physics/docs/results.md)
 
 ## Results
@@ -48,7 +48,9 @@ Draw four points in a square. Keep the first two if both others lie inside the q
 
 [14 · Binary pallet loading](problems/14-pallet-loading/) · **TOPP 55 remains open.** How much evidence does it take to check a layout too large to list? On one infinite family, the [same 61 bits](problems/14-pallet-loading/replay-crossings.md) certify both a 300-tile optimum and one with an 8,198-bit tile count. The [forced crossing theorem](problems/14-pallet-loading/forced-crossings.pdf) recovers missing rectangles from the order of the ones that remain. A [separate theorem](problems/14-pallet-loading/threshold.md) treats arbitrary residues on large pallets.
 
-[See the packing](problems/14-pallet-loading/#how-short-can-a-packing-proof-be) · [Build one in ten steps](https://nazeeh111.github.io/research/pallet-loading/#sweep) · [Verify the word](problems/14-pallet-loading/verify_61.py) · [Lean scope](problems/14-pallet-loading/lean/README.md#recovering-omitted-boxes) · [Papers and source archives](problems/14-pallet-loading/PAPERS.md)
+[Explore the 61 bits](https://nazeeh111.github.io/research/pallet-loading/#sixty-one) · [Build one in ten steps](https://nazeeh111.github.io/research/pallet-loading/#sweep) · [Verify the word](problems/14-pallet-loading/verify_61.py) · [Lean scope](problems/14-pallet-loading/lean/README.md#recovering-omitted-boxes) · [Papers and source archives](problems/14-pallet-loading/PAPERS.md)
+
+**Can one failed test rule out a packing?** [On a 22 by 22 pallet](problems/14-pallet-loading/#why-one-exclusion-can-miss-an-optimum), two choices tie in the waste bound. One fails and the other fits all 24 tiles. [Another change of lengths](problems/14-pallet-loading/inverse-intervals.md) preserves attainment of the area bound in two specified ranges. [A sharp two-fifths limit](problems/14-pallet-loading/two-fifths.md) has a matching family of finite packings.
 
 <details>
 <summary>Earlier results, hypotheses and certificates for TOPP 55</summary>
@@ -449,7 +451,7 @@ The [earlier 700-coordinate code](problems/40-shannon-capacity-c7/paper/main.pdf
 
 [Real phase retrieval at the minimum measurement count](problems/balan-wang/) · **Open.** With $2m-1$ sensors in dimension $m$, the [universal stability bound](problems/balan-wang/gain.pdf) is $O(m^{-2-2/55})$. The [design software](problems/balan-wang/gain/) certifies row weights and checks when a noisy fit survives arbitrary outliers. [Two-circle designs](problems/balan-wang/elliptic.pdf) force any exponential base to exceed 0.4784266948571. A [stronger limit for symmetric arrays](problems/balan-wang/symmetry.pdf) explains how [seven explicit designs](problems/balan-wang/symmetry/) beat every competitor with more projective symmetries than sensors.
 
-**47 blocks out of 16 trillion.** In a [24-dimensional example](problems/balan-wang/#a-certificate-for-47-sensors), one of 47 listed blocks has volume below $1/4096$ of the root mean square under *any* positive sensor gains. The [general theorem](problems/balan-wang/dispersion.pdf) works for arbitrary designs. The conjecture needs a bound on a single singular value. [Check the certificate](problems/balan-wang/dispersion/) · [Compare worst-case and average errors](problems/balan-wang/tilt.pdf)
+**Two blocks out of 16 trillion.** Choose two groups of 24 sensors before setting the gains. In a [47-sensor example](problems/balan-wang/#a-certificate-for-47-sensors), one of their volumes always falls below $1/79{,}000$ of the root mean square across all groups. The [two-block theorem](problems/balan-wang/pairs.pdf) works for every sufficiently large critical design. A separate [pair of signals](problems/balan-wang/pairs/witness/mod-24-1-omega.json) gives identical readings at 46 of 47 unit sensors. [At 22 bits](problems/balan-wang/rounding.md), two signals more than 1.36 apart in the unit ball produce identical codes. [Verify the certificates](problems/balan-wang/pairs/) · [Compare errors in noise](problems/balan-wang/tilt.pdf)
 
 [Finding weak sets of sensors](problems/balan-wang/spread.pdf) gives a randomized search with a guarantee for every fixed design. A separate construction shows how well a design can perform on a preselected list while failing on an omitted block. [Try seven sensors](https://nazeeh111.github.io/research/balan-wang/#neighbors) · [Algorithms and exact checks](problems/balan-wang/spread/)
 

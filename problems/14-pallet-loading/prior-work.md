@@ -1,6 +1,6 @@
 # What is known about TOPP 55
 
-Checked on 14–31 December 2026. The question uses **five positive binary integers**, independent quarter turns, arbitrary real translations and pairwise disjoint interiors. An optimum for a particular set of dimensions, a polynomial algorithm in the *numerical* dimensions or a short description for a specified class of layouts leaves the unrestricted certificate question open.
+Checked from 14 December 2026 through 1 January 2027. The question uses **five positive binary integers**, independent quarter turns, arbitrary real translations and pairwise disjoint interiors. An optimum for a particular set of dimensions, a polynomial algorithm in the *numerical* dimensions or a short description for a specified class of layouts leaves the unrestricted certificate question open.
 
 ## Status
 
@@ -13,6 +13,12 @@ Checked on 14–31 December 2026. The question uses **five positive binary integ
 - [Atlas Lean proposal 41926](https://github.com/facebookresearch/atlas-lean/pull/41926), checked at [1a029c4](https://github.com/facebookresearch/atlas-lean/commit/1a029c488adfc65fa1cfda473745c960009d7929), separates the encoding and certificate questions. Stating those targets does not prove the existence of the requested verifier.
 
 Searches covered the problem name, the TOPP number and identifier, manufacturer’s pallet loading, congruent rectangle packing, short certificates, high multiplicity, recent complexity claims, bar bounds, strip restrictions, width periodicity, shorter tile side two, special strip heights, repeated diagonal blocks, floor and row bounds, and claims about membership in NP. The checks included paper records and accessible full texts, arXiv, public proof discussions, GitHub repositories, issues and pull requests. No verified prior resolution of this precise question was located. The search cannot establish priority or exclude unpublished work.
+
+## January 1 comparison
+
+The [return-level results](return-levels.md) concern the simultaneous counts in two residue systems. The negative example concerns individual packets for a prescribed table. The [inverse intervals](inverse-intervals.md) concern a change of tile dimensions near one half and a separate six-row exclusion. The [two-fifths paper](two-fifths.md) proves a limit in the signed unit-residue range by matching an upper bound with actual finite packings. These results build on [diagonal packets](diagonal-packets.pdf), [two-class tables](two-class-tables.pdf), [the half-step construction](inverse-half.pdf) and [the earlier lattice count](mesh-bound.pdf).
+
+A new check of [the problem entry](https://topp.openproblem.net/p55), [Marenco's article](https://doi.org/10.1016/j.disopt.2025.100927), [the fixed-strip discussion](https://github.com/We-Solve/research/issues/187) and [the public progress page](https://aixiv.online/problems/complexity-of-pallet-loading-problem-open-problems-project-problem-55), together with searches for binary pallet loading and compressed tiling certificates, found no verified general classification. This search cannot establish priority by itself.
 
 ## Forced crossings and wall thresholds
 

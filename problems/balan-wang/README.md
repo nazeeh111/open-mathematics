@@ -8,19 +8,33 @@ Each sensor reports a magnitude. In dimension $m$, the fewest real sensors that 
 
 ## A certificate for 47 sensors
 
-Take the [47 sensor directions](dispersion/large/mod-24.json) of a 24-dimensional example. Each group of 24 sensors forms a square block. Its volume is the absolute value of its determinant. There are **16,123,801,841,550** blocks. We can name just **47** in advance of any choice of gains. For every choice of positive gains, at least one listed block has volume below **1/4096** of the root mean square across all the blocks at those gains.
+**Two blocks out of 16 trillion.** Take [47 sensor directions](dispersion/large/mod-24.json) in dimension 24. Each group of 24 sensors forms a square block. Its volume is the absolute value of its determinant. The two blocks below share sensor 24. Choose any positive gains. At least one of the two has volume below **1/79,000** of the root mean square across all 16,123,801,841,550 blocks at those gains. Which one is smaller can change.
 
-[![The 47 rows of the selection grid each mark 24 sensors. For any positive gains on this array, a listed volume is less than 1/4096 of the root mean square.](figures/blocks.svg)](dispersion/large/list-24.json)
+[![Two selections share sensor 24. In a separate test, two signals produce the same magnitudes at every unit sensor except number 17.](figures/two.svg)](pairs.pdf)
 
-**Check it yourself** with Python 3.11 or newer. Run from this directory. Only the standard library is needed.
+**Why two?** For every sufficiently large critical array of full column rank, the [two-block theorem](pairs.pdf) gives two choices with a bound of $\exp(-c\sqrt m)$ times the root mean square. Pick their shared sensor in advance. For full spark one fixed block can never suffice. Turn up just its gains and its volume will dominate the average.
 
-```sh
-python3 -B -O dispersion/verify.py dispersion/large/mod-24.json dispersion/large/list-24.json --require-bits 24
-```
+**What if each sensor has 22 bits?** Two signals more than 1.3617 apart in the unit ball yield the same 47 rounded magnitudes on this array. Any decoder returning one answer must miss at least one by more than **0.68085**. The calculation uses a uniform grid on $[0,1]$ and no additional noise. [Try 22 or 23 bits](https://nazeeh111.github.io/research/balan-wang/#two-blocks) · [Derive the signals](rounding.md) · [Check every reading](figures/rounding.py)
 
-Expect 47 distinct blocks and a saving of at least **24.386604593 bits** in squared volume. Each two bits halve the volume bound. The checker evaluates the listed blocks and Gram determinants. [How the certificate works](dispersion/) · [Independent calculation](dispersion/audit_large.py) · [Figure source](figures/blocks.py)
+**What this says about stability.** Volume measures a product of singular values. Stability depends on the smallest one. We use a separate pair of blocks and exchange sensors 42 and 17 to obtain the second bound below. Labels here start at one. In the files they start at zero.
 
-**What generalizes?** For every full-spark array at the critical count, we can choose at most $2m-1$ blocks so that under every positive row scaling one listed volume is at most $\exp(-c\sqrt m)$ times the root mean square, for all sufficiently large $m$. The [proof and counting result](dispersion.pdf) allow arbitrary deterministic designs. A determinant is a product of singular values. Balan and Wang need a single exponentially small singular value.
+| Check on the 47-sensor array | Guaranteed upper bound |
+| --- | --- |
+| [Two selected volumes](pairs/records/mod-24-23-volume.json), any positive gains | Smaller volume divided by the root mean square is below **1/79,000**. |
+| [A single swap](pairs/records/mod-24-1-omega.json), any positive gains and any invertible right transformation | The stability score divided by the largest row length is below **1/29,500**. |
+| [Two explicit signals](pairs/witness/mod-24-1-omega.json), all rows of length one | Readings agree at 46 sensors. Their distance is below **1/5,700,000** of the signal distance up to sign. |
+
+Run the three checks from this directory with the Python 3.11+ standard library.
+
+~~~sh
+python3 -B -O pairs/certificate.py dispersion/large/mod-24.json pairs/records/mod-24-23-volume.json --volume-below 1/79000
+python3 -B -O pairs/certificate.py dispersion/large/mod-24.json pairs/records/mod-24-1-omega.json --omega-below 1/29500
+python3 -B -O pairs/signals.py dispersion/large/mod-24.json pairs/witness/mod-24-1-omega.json --check
+~~~
+
+[Search your own array](pairs/) · [Independent calculation](pairs/dualcheck.py) · [All 23 results](pairs/results.csv) · [Figure source](figures/two.py)
+
+The [earlier 47-block list](figures/blocks.svg) guarantees **1/4096** on the same array. Its [independent certificate](dispersion/large/list-24.json) proves a saving of at least 24.386604593 bits in squared volume. The [counting theorem](dispersion.pdf) also estimates how many small blocks must exist. [Check the list](dispersion/) · [Generate the grid](figures/blocks.py)
 
 **Try the smaller example.** [Change the gains on seven sensors](https://nazeeh111.github.io/research/balan-wang/#gain-list) or open [the standalone HTML](figures/gains.html) in a local checkout. Double sensor 1. The volume of sensors 3, 4, 5 and 6 drops below 4.43% of the new root mean square. [Check the demonstration](figures/check_gains.py)
 
@@ -150,6 +164,7 @@ Here the extra energy constraint requires each unit signal to produce at least 9
 
 | Preprint | Result | Files |
 | --- | --- | --- |
+| [Two fixed row sets certify small volume under all sensor gains](pairs.pdf) | Two fixed choices at the critical count, short lists at other proportions and a separate stability test. | [LaTeX](pairs.tex) · [Archive](pairs-arxiv.tar.gz) · [Software](pairs/) |
 | [Small maximal minors under arbitrary row scalings](dispersion.pdf) | A short list for all gains and a count of small blocks. | [LaTeX](dispersion.tex) · [Archive](dispersion-arxiv.tar.gz) · [Software](dispersion/) |
 | [Two determinant criteria for real phase retrieval](tilt.pdf) | A reduction to tight arrays, sharp gain comparisons and a noise trade-off. | [LaTeX](tilt.tex) · [Archive](tilt-arxiv.tar.gz) · [Software](tilt/) |
 | [Finding weak row sets and unequal determinants in real frames](spread.pdf) | Circular search, a deterministic volume gap and designs for prescribed blocks. | [LaTeX](spread.tex) · [Archive](spread-arxiv.tar.gz) · [Software](spread/) |
