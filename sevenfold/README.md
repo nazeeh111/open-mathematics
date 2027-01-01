@@ -49,6 +49,20 @@ python3 -B join.py 105 > "$out/joined.json"
 python3 -B walk.py "$out/joined.json" --minimum 2
 ```
 
+## Seven boxes, pair by pair
+
+At area 418 the [diagonal construction](diagonal.py) covers seven boxes with **a 404-square disk and 14 loose squares**. Its central strip has 314 squares. Keep that strip and pick any two boxes. You can complete it to a single disk for the pair. No grid completion of that strip works for three.
+
+[Check all 16,720 starts](spine_check.py) on the ten integer cuboids of that area, or generate a disk for the 1 × 4 × 41 and 1 × 9 × 20 boxes.
+
+```sh
+python3 -B walk.py certificates/diagonal-105-seeds.json --pieces 15 --minimum 7
+python3 -B spine_check.py
+out=$(mktemp -d)
+python3 -B spine.py 105 5 21 > "$out/pair.json"
+python3 -B verify.py "$out/pair.json" --minimum 2
+```
+
 ## Reproduce the evidence
 
 ```sh
@@ -61,6 +75,8 @@ The first command uses Python and a C++17 compiler to regenerate certificates, r
 - [Generate the sheet](sheet.py) from [52 letters](certificates/six-6802.json). Compare [signed residues](verify.py), [physical vertices](physical.py) and [edge propagation](walk.py).
 - [Exhaust all 1,251,568 starts](allboxes.cpp), [inspect the six boundary pairings](certificates/six-6802-tours.json) or [build a family of six-box disks](staircase.py).
 - [Recompute the 198 path cases](path_check.py) by moving across physical box edges. Compare every [row](certificates/path-census.txt) with the [refined-grid calculation](path_census.cpp).
-- Read the Lean proofs for [the six surface maps](formal/SixPanels.lean), [two strips](formal/TwoPanels.lean) and [two paths](formal/PathPanels.lean). The uniform theorem `Nets.Grid.negative_answer` uses directed edge coverage. The [sharper recurrence](formal/ProbeCost.lean) is a separate calculation.
+- [Read the axis constraints](formal/Offsets.lean) and [check the smallest area for seven targets](offsets.py) with one fixed placement in thin charts and unrestricted pieces. The general generator uses separate squares. The [34-cell example](certificates/offsets-34.json) attains two different offsets on a common quotient.
+- [Test a false lead for seven](row_obstruction.py). All seven lattice matchings work, but the sides reverse order in five rows. [Lean checks](formal/RowExample.lean) the matchings and proves that integer affine corrections and integer-valued corrections with periods three and five cannot restore the required widths.
+- Read the Lean proofs for [the six surface maps](formal/SixPanels.lean), [two strips](formal/TwoPanels.lean), [two paths](formal/PathPanels.lean) and the [two-target limit under the strip matching rule](formal/Spine.lean). The uniform theorem `Nets.Grid.negative_answer` uses directed edge coverage. The [sharper recurrence](formal/ProbeCost.lean) is a separate calculation.
 
 The continuous geometry, planar topology arguments and geometric reductions behind the finite checks are outside the formal proofs.
