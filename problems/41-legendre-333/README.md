@@ -33,6 +33,30 @@ For a quick way to check proposed signs, see [Verify a proposed solution](#verif
 The [audit](#audit-of-prior-exclusions) explains which earlier claims were checked.
 The rest of this page gives the hypotheses for each result and links to the proofs.
 
+## What happens when positions move in cycles of three?
+
+Take a map $i \mapsto hi+c$ on the positions of each word. Use the
+same $h$ in both words, but choose the two offsets separately. Suppose
+three applications return every position to its start. On each cycle
+of three positions, a pattern such as $++-$ changes two signs. A
+constant pattern changes none.
+
+**Either no cycle changes or at least four cycles change across the
+two words.** This covers pairs with only the identity as a common
+multiplier. There is a sharper test for one word. If multiplying lags
+by $h$ preserves that word's autocorrelation, then any change affects
+at least nine cycles in that word.
+
+The proof uses the positions of the minority signs. Even when their
+contributions cancel in every sum over triples, the original positions
+still have to pass a test on all 333 sites. [Example 5.2](chord/paper.pdf#page=12)
+shows the last two cases failing because a difference of four zeros
+and ones would have to equal $-3$.
+
+[Illustrated article](chord/paper.pdf) · [LaTeX](chord/paper.tex) ·
+[Source and computations](chord/arxiv.tar.gz) · [Replay](chord/anc/README.md) ·
+[Lean lemmas](lean/Chord.lean)
+
 ## How close can the signs be to mirror symmetry?
 
 Choose a center in each word. Compare the signs one step to the left
