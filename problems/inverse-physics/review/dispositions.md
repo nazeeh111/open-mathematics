@@ -95,3 +95,9 @@ The following are bounded, independent AI-assisted checks against the cited snap
 - **R5** [Nearly cancelling poles](polerate.md). Wrote the common disk prefactor and the simplex volume factor in the divided difference formula. The normal derivative condition is required at lower degree.
 - **E1** [Optimal counts](feedback.md). Specified the unit-norm opening currents at the centered location. The optional rescaling for conformally displaced cases does not apply here.
 - **E2** [Finite comparisons](gates.md). Retained all six ordered comparisons, with a [separate rational check](../proofs/feedback.py) for the integer budgets. The [implementation](../inverse_physics/feedback.py) additionally screens raw floating-point resolution. A test at radius 10⁻¹⁸ exposed loss of the entire signal on top of the baseline. [Regression cases](../tests/test_feedback.py) exercise both the controller and its opening routine. The proof uses real arithmetic.
+
+## A single illumination and the cost of information
+
+- The [annihilator review](annihilator.md) covers the real adjoint equation, exponential estimates, Volterra continuation and restriction to a backward patch. It concerns the linearized map. The draft now includes the [outgoing flux estimate](../paper/wall-flux.tex).
+- The [realization review](realization.md) assumes that control statement. It examines common moments, the coordinate frame, the controller comparison and the compact example. The [radial derivative argument](../paper/menu-local.tex) now supplies the uniform nonlinear remainder requested in the review.
+- The 64-wall integer checks, local minimax paper and its six integer examples were developed separately. They fall outside the scope of those two independent AI checks. The code records inequalities with exact integer endpoints and explicitly bounded tails. It does not formally prove the analytic arguments.

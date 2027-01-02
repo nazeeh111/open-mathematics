@@ -1,0 +1,69 @@
+\section{Six readings against every fixed array of 62}\label{sec:menucert}
+
+The existence theorem allows arbitrarily small physical signals. A separate calculation gives explicit walls, a noise interval, and a decision tree. The additional ingredient is an integer check between \emph{every} pair of successive sample angles.
+
+\begin{theorem}[A numerical certificate at one frequency]\label{th:menu64}
+Consider the $64$ planar sound-soft obstacles of \code{proofs/receivers-input.json} with illumination $e^{120 i x_1}$. They are pairwise noncongruent strictly convex analytic domains of area $\pi$, with pairwise Hausdorff distances at least $1.11\cdot 10^{-8}$ in units of the reference radius. At any absolute complex error radius in the closed interval
+\[
+             \frac1{2\,400\,000}\le\epsilon\le\frac1{1\,500\,000},
+\]
+exact identification of the index takes precisely $6$ adaptive point receivers, or precisely $63$ chosen in advance, in the worst case. Both may use the entire receiver circle. The upper bounds even work with one specified real projection per measurement.
+\end{theorem}
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=\linewidth]{wave-menu}
+\caption{The response of each candidate at each of the $63$ designated receivers. Each column uses its own decision axis. On the right a sequence of common replies keeps the entire indicated group possible. The illumination stays fixed.}
+\label{fig:menu64}
+\end{figure}
+
+\paragraph{What the integer file specifies.}
+For each index the array \code{walls} gives the real and imaginary parts of $Z_l$ in units of $10^{-16}$, ordered from $-224$ to $224$. The wall radius is $\rho=\sqrt{1+2Z}$, where $Z=\sum Z_l e^{il\varphi}$ is real. The constant and first harmonics vanish. For $j=0,1,2$, coefficient sums $\sum |l|^j |Z_l|$ are bounded by $0.000031$, $0.00276$, $0.323$ respectively. Hence the geometric bounds used below hold by $\rho'=Z'/\rho$ and $x\cdot\nu=\rho^2/\sqrt{\rho^2+(\rho')^2}$. The curvature numerator
+\[
+             \rho^2+2(\rho')^2-\rho\rho''
+                 =1+2Z-Z''+3(Z')^2/(1+2Z)
+\]
+is positive. The area follows by integration.
+
+Write $E$ for the circular mean of $Z^2$. The centroid $c$ has $|c|\le 2E$ by integration of $(1+2Z)^{3/2}e^{i\varphi}/(3\pi)$ and Taylor expansion at zero. Indeed the constant and linear terms integrate to zero and the quadratic remainder has modulus at most $2Z^2$. The polar moment about the centroid divided by area is $1/2+2E-|c|^2$. The checker verifies that the $64$ intervals $[2E-4E^2,2E]$ are disjoint. The equal-moment claim of Theorem~\ref{th:menureal} is separate. Here the common constraint is area alone. Since all objects contain the disk of radius $.99$ and lie in the disk of radius $1.01$, Hausdorff distance $d$ implies each lies in the other's dilation by $1+d/.99$ by convexity. Thus $d$ is at least $.97$ times the uniform difference in $Z$, by the exact difference of squared radii. The recorded lower bound uses its root mean square from Parseval.
+
+\input{wall-arithmetic}
+
+\subsection{From the wall to the angular grid}
+
+For the $64$ examples use $k=120$, $N=550$, $a=1/128$, $J=8$, $S=10^{30}$ and $|d_N|<10^{-23}$. The array \code{traces} specifies $a_l$ in units $10^{-21}$ for $l=-550,\ldots,550$. With $z=(r^2-1)/2$, use
+\[
+ C_{j+2}=-2(2j+1)C_{j+1}-(4j^2+k^2-n^2)C_j-2k^2j C_{j-1},
+\]
+omitting the last term for $j=0$. For speed the integer convolution evaluates signed coefficient lists in a base $256^w$. For each real or imaginary output digit, twice the shorter length times the largest absolute input component in each factor bounds its modulus. Choose half the base strictly larger. Adding the number with every digit equal to half the base leaves all digits in range, so extraction and subtraction of the bias recover the exact convolution. A zero factor gives the zero product directly.
+
+Use the normalized signal
+\[
+                   Y_D(\theta)=L(F_D(\theta)-F_{\rm disk}(\theta)),
+                              \qquad L=600\,000 .
+\]
+The trial signal has coefficients $c_l=L P_n a_l$, with $\sum |c_l|\le100$ checked by enclosures. The error from the trace estimate times $130L$ is below $0.001334$. Evaluate the trial polynomial at $8192$ equally spaced angles by a positive-sign radix-two Fourier transform with integer centers. For one step of size $2\pi/8192<10^{-3}$, Taylor cosine and sine through powers $12,13$ with the angle rounded to one tick have complex error less than $40/S$. Indeed each recurrence for the next positive term multiplies by at most $10^{-6}$ before flooring, so each term has accumulated flooring error below $2/S$. The degree-$14$ and higher tails cost less than one tick, and changing the angle costs at most one tick for the exact exponential. Repeated multiplication by the step with roundoff below $2/S$ gives complex error less than $10^{-21}$ over the full circle, by summing $8192$ errors with growth per step at most $1+40/S$. All exact butterfly partial sums have modulus at most $100$. The error starting from $2/S$ is therefore bounded after each stage by $3$ times its old bound plus $101\cdot10^{-21}+2/S$, below $10^{-11}$ after $13$ stages.
+
+Between neighboring angles the error of linear interpolation of the \emph{trial} is at most
+\[
+                 \frac18(2\pi/8192)^2\sum_l l^2|c_l|
+                                   <0.023482.
+\]
+This follows by integrating the second derivative against the interval Green kernel. The bound on the nonlinear remainder is already uniform.
+
+\subsection{A lower simulation at every angle}
+
+On each angular grid cell take a split $j$ maximizing the distance of consecutive predictions at its left endpoint. At \emph{both} endpoints form the smallest coordinate rectangles enclosing the predictions for $1,\ldots,j$ and for $j+1,\ldots,64$ separately. Use this same split throughout the cell. The largest rectangle half-diagonal is below $0.170116$. Interpolate the centers of the rectangles linearly. The triangle inequality, the trial interpolation error and the full trace allowance give two centers at each physical angle, every wall on its assigned side lying within $0.194931$ of that side's center in normalized signal. The last cell wraps through angle zero.
+
+Since $L\epsilon\ge1/4$, an adversary can report that center, undoing the normalization, for \emph{every} wall on the same side. This simulates any chosen angle by one binary comparison. A fixed list omitting a split leaves the adjacent pair there indistinguishable. For adaptive lists each answer has at most two branches under this adversary. These are the lower bounds of Theorem~\ref{th:menu64}.
+
+\subsection{A controller with margin}
+
+The file \code{proofs/receiver-plan.json} uses ticks of $10^{-7}$ in normalized signal. Its $j$th designated angle is $2\pi h_j/4096$, with $h_j$ the $j$th entry in \code{targets}. For each such angle the file gives a reference $L F_{\rm disk}$ and a normalized change for each index. Compute the reference by directly summing the disk coefficients $-L P_n i^n J_n$ through order $N$. Their enclosed absolute sum is below $10^8$, so the indicated rotation errors, center conversion and flooring before the final tick conversion cost below $10^{-10}$. The omitted reference terms cost less than $10^{-14}$ by the $H_n$ ratio, $|J_n|\le1$ and the bound on $d_N$. The sum of both final complex tick conversion errors is below $10^{-6}$ in normalized units. The resulting common error radius for the sum of each prediction and the reference is $0.0013347$, including the trial error.
+
+Use the difference of the centers of candidates $j+1$ and $j$ as projection direction. Take the midpoint between the largest projected center on the first side and the smallest on the second. The checker bounds the minimum gap in unit-length projection \emph{after} deducting twice the prediction radius from below by $0.8544067$, greater than $2L\epsilon\le0.8$. For the record the test uses an unnormalized integer dot product and twice the midpoint. All true readings fall strictly on the correct side. Query every split for a fixed design, or bisect the surviving interval for six adaptive readings. Moreover a pair of stored replies for each split keeps its whole respective side possible even at the smallest allowed noise. This completes the proof.
+
+\paragraph{How the example was found.}
+The search in \code{benchmarks/receiver_design.py} concentrates the disk shape derivative near each designated angle. It maximizes squared target magnitude against a quadratic penalty on energy elsewhere and on high orders, and accumulates the resulting wall changes. The grid is wider near the forward direction. Nine residual updates give trial coefficients. The proof accepts a wall only by the residual on that wall. It does not assume convergence of these iterations or trust the optimization. A first $64$-wall design failed the common-reply bound.
+
+\paragraph{Independent simulation.}
+A combined-field boundary integral calculation on $896$ and $1024$ nodes uses different quadratures and coupling strengths. On all $64$ walls it agreed with the trial signals within $6.47\cdot10^{-8}$ in normalized units over the $63$ settings and $113$ off-grid angles. Raw values from a separate shifted $960$-node grid drive the controller in the accompanying replay. These comparisons are numerical checks. No physical scattering data were used.

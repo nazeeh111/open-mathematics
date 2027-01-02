@@ -1689,7 +1689,193 @@ function bandLab(){
 }
 
 
-const pages={scattering,twins,bands:bandLab,split,passage,crossed,tank,resolution,reconstruct,waves,data:water,heat,design,bead,strip,walls};
+// One plane wave. All controller decisions below operate on integer ticks.
+const aperture=DATA.receivers;
+const wallGame={hidden:63,mode:"adaptive",source:"common",manual:null,hist:[]};
+const waveNoise=3000000;
+function boardAlive(s){
+  return s.hist.length?s.hist[s.hist.length-1].after:Array.from({length:aperture.candidates},(_,i)=>i+1);
+}
+function nextSlot(s){
+  const live=boardAlive(s);
+  if(live.length<2)return null;
+  if(s.mode==="fixed")return s.hist.length+1;
+  return s.manual??live[Math.floor(live.length/2)-1];
+}
+function wallColor(j,index){
+  return index<=j?cool:hot;
+}
+function asPair(v){
+  return fmt(v[0]/aperture.unit,4)+(v[1]<0?" − ":" + ")+fmt(Math.abs(v[1])/aperture.unit,4)+"i";
+}
+function aim(j){
+  return aperture.tests[j-1].slot*360/aperture.angles_per_turn;
+}
+function takeFromWall(s){
+  const live=boardAlive(s), j=nextSlot(s);
+  if(j===null)return;
+  const t=aperture.tests[j-1];
+  // Common replies are legal for every wall on their entire side of a split.
+  // The alternate instrument uses independent CFIE readings. Add a deterministic
+  // disturbance in eight directions, leaving 1000 ticks for rounding.
+  let reply=t.common[Number(s.hidden>j)];
+  if(s.source==="computed"){
+    const z=t.observed[s.hidden-1];
+    const d=[[5,0],[3,4],[0,5],[-3,4],[-5,0],[-3,-4],[0,-5],[3,-4]][(s.hist.length+3*j)%8];
+    reply=z.map((v,i)=>v+d[i]*(waveNoise-1000)/5);
+  }
+  const allowance=BigInt(waveNoise+aperture.radius);
+  const after=live.filter(i=>{
+    const y=t.predictions[i-1], x=BigInt(y[0]-reply[0]), w=BigInt(y[1]-reply[1]);
+    return x*x+w*w<=allowance*allowance;
+  });
+  if(!after.includes(s.hidden))throw Error("Measurement outside the discrete model");
+  s.hist.push({j,reply,after});
+  s.manual=null;
+}
+function panelFor(s){
+  const live=boardAlive(s), done=live.length===1, j=nextSlot(s)??s.hist[s.hist.length-1].j;
+  const t=aperture.tests[j-1], last=s.hist[s.hist.length-1];
+  const ids=done?(s.hist.length>1?s.hist[s.hist.length-2].after:Array.from({length:64},(_,i)=>i+1)):live;
+  const len=Math.hypot(...t.normal);
+  const project=z=>(z[0]*t.normal[0]+z[1]*t.normal[1]-t.twice_threshold/2)/(aperture.unit*len);
+  const allowance=(waveNoise+aperture.radius)/aperture.unit;
+  const parts=[ids.filter(i=>i<=j),ids.filter(i=>i>j)].map(group=>{
+    const y=group.map(i=>project(t.predictions[i-1]));
+    return y.length?{n:y.length,lo:Math.min(...y)-allowance,hi:Math.max(...y)+allowance,peaks:y}:null;
+  });
+  return {live,done,j,t,last,ids,parts,project,allowance};
+}
+function drawWallSearch(){
+  const [c,w,h]=area("searchView"), s=wallGame, {live,done,j,parts,last,project}=panelFor(s);
+  const compact=w<450, ink2="#a9c1c3";
+  const upper=h-(compact?131:142), R=Math.min(upper*.365,w*(compact ? .20 : .206));
+  const ox=w*(compact ? .23 : .245),oy=upper*.51, a=aim(j)*rad;
+  const left=w*.51, cols=8, dx=Math.min((w-left-1)/cols,(upper-38)/8);
+  const start=left+(w-left-8*dx)/2, top=oy-4*dx;
+  c.clearRect(0,0,w,h);
+  label(c,done?"Recovered wall":"Receiver angle",ox,11,ink2,"center",compact?10:12);
+  label(c,done?"Identified":"Possible walls",start+4*dx,11,ink2,"center",compact?10:12);
+  // The incoming plane wave travels from left to right.
+  for(let l=-6;l<=6;l++){
+    const x=ox+l*.143*R;
+    const dy=Math.sqrt(R*R-(x-ox)**2);
+    line(c,x,oy-dy,x,oy+dy,"#274448",1);
+  }
+  disk(c,ox,oy,R,null,"#526d70",1);
+  for(const t of aperture.tests){
+    disk(c,ox+R*Math.cos(aim(t.split)*rad),oy-R*Math.sin(aim(t.split)*rad),1.6,"#728d8f");
+  }
+  for(const shot of s.hist){
+    const b=aim(shot.j)*rad;
+    disk(c,ox+R*Math.cos(b),oy-R*Math.sin(b),3.1,cool);
+  }
+  if(!done){
+    line(c,ox,oy,ox+R*Math.cos(a),oy-R*Math.sin(a),light,1.6);
+    disk(c,ox+R*Math.cos(a),oy-R*Math.sin(a),6,"#fff",accent,2);
+  }
+  disk(c,ox,oy,R*.53,"#152e33","#6c8c8f",1);
+  if(done){
+    const values=aperture.walls[live[0]-1];
+    c.beginPath();
+    values.forEach((z,i)=>{
+      const r=R*.53*(1+30000*z/1e9),b=2*Math.PI*i/values.length;
+      const x=ox+r*Math.cos(b),y=oy-r*Math.sin(b);
+      if(i)c.lineTo(x,y);else c.moveTo(x,y);
+    });
+    c.closePath();c.strokeStyle=cool;c.lineWidth=1.05;c.stroke();
+  }else{
+    label(c,"?",ox,oy,light,"center",Math.max(19,R*.27));
+  }
+  label(c,done?"Relief ×30,000":fmt(aim(j),3)+"°",ox,oy+R+16,"#eef7f5","center",compact?10.5:13);
+  const active=new Set(live);
+  for(let index=1;index<=64;index++){
+    const x=start+((index-1)%8+.5)*dx,y=top+(Math.floor((index-1)/8)+.5)*dx;
+    const color=done?cool:wallColor(j,index);
+    if(active.has(index)){
+      c.fillStyle=color;c.fillRect(x-.434*dx,y-.423*dx,.868*dx,.846*dx);
+      label(c,two(index),x,y+.65,"#102729","center",Math.max(8,Math.min(13,dx*.46)));
+    }else{
+      disk(c,x,y,Math.max(1.2,dx*.092),"#42595d");
+    }
+  }
+  const x0=compact?16:27,x1=w-x0,y0=upper+56;
+  line(c,0,upper+8,w,upper+8,"#365459");
+  label(c,done?"Final measurement":"Predicted noisy readings",x0,upper+29,light,"left",compact?11:13);
+  const limit=Math.max(.65,...parts.filter(Boolean).flatMap(o=>[Math.abs(o.lo),Math.abs(o.hi)]))+.05;
+  const xp=x=>(x0+x1)/2+x*(x1-x0)/(2*limit);
+  line(c,x0,y0+12,x1,y0+12,"#617b7d");
+  line(c,xp(0),y0-10,xp(0),y0+36,"#8ea6a9",1);
+  parts.forEach((o,index)=>{
+    if(!o)return;
+    const color=index===0?cool:hot;
+    c.fillStyle=color;c.globalAlpha=.23;c.fillRect(xp(o.lo),y0,xp(o.hi)-xp(o.lo),24);c.globalAlpha=1;
+    line(c,xp(o.lo),y0,xp(o.lo),y0+24,color,1.3);
+    line(c,xp(o.hi),y0,xp(o.hi),y0+24,color,1.3);
+    for(const p of o.peaks)line(c,xp(p),y0+6,xp(p),y0+18,color,2);
+    label(c,(index===0?"A":"B")+" · "+o.n,(xp(o.lo)+xp(o.hi))/2,y0+41,color,"center",compact?10:12);
+  });
+  if(done){
+    const x=xp(project(last.reply));
+    line(c,x,y0-8,x,y0+29,"#ffffff",2);
+    disk(c,x,y0+12,4,"#ffffff","#1f4142",1);
+  }
+  label(c,"0",xp(0),y0+41,ink2,"center",11);
+  label(c,"Projection relative to the decision threshold",w/2,h-10,ink2,"center",compact?9:11);
+}
+function wallSearch(){
+  const s=wallGame, {live,done,j,t,last,parts}=panelFor(s), adaptive=s.mode==="adaptive";
+  const mode=select("searchMode","Receiver strategy",[
+    opt("adaptive","Halve the field",adaptive),opt("fixed","Fixed order",!adaptive)]);
+  const source=select("searchSource","Replies",[
+    opt("common","Hardest shared reply",s.source==="common"),opt("computed","Separate simulation",s.source==="computed")]);
+  const headline=done?"Wall "+two(live[0])+" identified":s.manual?"Preview a different angle":
+    !adaptive?"Follow the fixed list":live.length===2?"One last decision":"Separate the survivors";
+  const hint=done?"Every other candidate conflicts with at least one measurement. The teal outline magnifies radial departures from the unit circle by 30,000. All 64 shapes are strictly convex.":
+    adaptive?"The next angle puts "+(parts[0]?.n??0)+" possible walls in A and "+(parts[1]?.n??0)+" in B. Even at the allowed error, no reply can fit both sides.":
+      "Use the 63 angles in increasing order. A difficult wall can survive every comparison until the very last one.";
+  const opts=aperture.tests.filter(u=>u.split>=live[0]&&u.split<live[live.length-1]);
+  const manual=done||!adaptive?"":select("searchAngle","Choose the next receiver",[
+      opt("auto","Median · "+fmt(aim(live[Math.floor(live.length/2)-1]),3)+"°",s.manual===null),
+      ...opts.map(u=>opt(u.split,fmt(aim(u.split),3)+"° · after "+two(u.split),s.manual===u.split))]);
+  const forecasts=parts.map((o,i)=>o?'<div class="entry"><span>Side '+(i?"B":"A")+' · '+o.n+' wall'+(o.n===1?"":"s")+'</span><span class="mono">'+fmt(o.lo,3)+' to '+fmt(o.hi,3)+'</span></div>':"").join("");
+  const entries=s.hist.map((h,i)=>'<div class="entry"><span>'+two(i+1)+' · '+fmt(aim(h.j),3)+'°</span><span class="mono">'+asPair(h.reply)+'</span><b>'+h.after.length+' left</b></div>').join("");
+  const extra=s.hist.length?'<details class="details"><summary>All readings · '+s.hist.length+'</summary>'+entries+'</details>':"";
+  const chooser=live.length<2?"":'<details class="details"><summary>Complex predictions for the next receiver</summary><p class="minor">Centers after removing the disk response and multiplying by 600,000. Each solver disk has radius '+fmt(aperture.radius/aperture.unit,7)+'. The instrument can add a complex error of radius 0.30.</p>'+live.map(id=>'<div class="entry"><b>Wall '+two(id)+' · '+(id<=j?"A":"B")+'</b><span class="mono">'+asPair(t.predictions[id-1])+'</span></div>').join("")+'</details>';
+  const take=done?btn("searchAgain","Try another wall",true):btn("searchTake","Take reading",true);
+  const skip=done?"":btn("searchFinish","Finish run");
+  const undo=s.hist.length?btn("searchUndo","Undo"):"";
+  render(title("Find one wall among 64","A single plane wave hits a hidden obstacle. Predict how the surviving shapes will scatter it, then place the next receiver.",mode+source)+
+    '<div class="layout"><section class="board"><div class="board-head"><h3>One illumination · k = 120</h3><span class="minor">Each area is π</span></div>'+
+    '<div class="figure">'+canvas("searchView","Active receiver and surviving wall numbers, grouped by predicted noisy readings. The final view magnifies the recovered wall.")+'</div>'+
+    '<div class="legend">'+key(cool,done?"Surviving wall":"A · up to "+two(j))+key(hot,done?"Last comparison B":"B · above "+two(j))+key("#728d8f","Possible receivers")+'</div></section>'+
+    '<section class="sheet">'+grid([["Readings",s.hist.length],["Walls left",live.length],[done?"Last angle":"Next angle",'<span class="searchDeg">'+fmt(aim(j),2)+'°</span>']])+
+    '<div class="prompt" aria-live="polite"><h2>'+headline+'</h2><p>'+hint+'</p></div>'+manual+
+    '<div><h3>'+(done?"Last":"Predicted")+' ranges along the decision axis</h3>'+forecasts+
+    (last?'<div class="entry"><b>Last reply · '+fmt(aim(last.j),3)+'°</b><span class="mono">'+asPair(last.reply)+'</span></div>':'')+
+    '</div><div class="actions">'+undo+skip+take+'</div><div class="row">'+btn("searchReset","Reset this wall")+btn("searchHard","Worst fixed case")+'</div></section></div>'+
+    extra+chooser+'<div class="details split"><div class="stacked"><h2>Why six readings beat 63</h2><p>Each angle separates two groups of numbered walls. The median cuts the largest remaining group in half. Six answers can isolate any of the 64 shapes. Fixing the angles in advance requires a way to separate every neighboring pair.</p>'+
+    '<p>The proof checks the full circle between angles as well. Every receiver admits two shared replies, one for each side of some split. A fixed list of 62 leaves a neighboring pair that can share every reply. A tree of five decisions can distinguish at most 32 walls.</p></div>'+
+    '<div class="stacked"><h2>What the instrument measures</h2><p>One reading is a complex far-field value. The lab subtracts the unit disk response and multiplies by 600,000. The error radius is 0.30 in these units. Lines in each band mark predictions projected on the direction separating the groups.</p>'+
+    '<p>Shared replies deliberately keep an entire side possible. The other mode uses a separate boundary integral solver with added noise. Both compare the full complex numbers. Identification is restricted to this library of 64 simulated walls.</p></div></div>',
+    "One incident wave · 63 selectable directions · Bounded complex error");
+  draw=drawWallSearch;
+  const redraw=id=>{wallSearch();$(id)?.focus?.({preventScroll:true})};
+  const reset=id=>{s.hist=[];s.manual=null;redraw(id)};
+  $("searchMode").onchange=e=>{s.mode=e.target.value;reset("searchMode")};
+  $("searchSource").onchange=e=>{s.source=e.target.value;reset("searchSource")};
+  if(manual)$("searchAngle").onchange=e=>{s.manual=e.target.value==="auto"?null:Number(e.target.value);redraw("searchAngle")};
+  $("searchHard").onclick=()=>{s.hidden=63;s.source="common";s.mode="fixed";reset("searchTake")};
+  $("searchReset").onclick=()=>reset("searchReset");
+  if(undo)$("searchUndo").onclick=()=>{s.hist.pop();s.manual=null;redraw("searchTake")};
+  if(!done){
+    $("searchTake").onclick=()=>{takeFromWall(s);redraw(boardAlive(s).length===1?"searchAgain":"searchTake")};
+    $("searchFinish").onclick=()=>{for(let rep=0;rep<63&&boardAlive(s).length>1;rep++)takeFromWall(s);redraw("searchAgain")};
+  }else $("searchAgain").onclick=()=>{s.hidden=1+(s.hidden+Math.floor(63*Math.random()))%64;reset("searchTake")};
+  draw();
+}
+
+const pages={scattering,receivers:wallSearch,twins,bands:bandLab,split,passage,crossed,tank,resolution,reconstruct,waves,data:water,heat,design,bead,strip,walls};
 function route(){
   const name=Object.hasOwn(pages,location.hash.slice(1))?location.hash.slice(1):"scattering";
   for(const a of document.querySelectorAll("nav a")){
@@ -1700,7 +1886,7 @@ function route(){
   pages[name]();window.scrollTo(0,0);
 }
 $("about").onclick=()=>{
-  $("copy").innerHTML="<h2>How the instrument decides</h2><p>Fifth receiver uses a disk and the center of a certified parameter box. The four shared directions come from an exact existence proof. Other predictions use an explicit error allowance. Twin conductors shows two different internal profiles and replays common power readings checked by an exact transmission series. One disk or two replays simulated raw power losses and recomputes the protocol in this browser. One wave replays an ellipse fit. Pressure paths compares two stopping rules on the same measured signal. Two drives tests before and after readings with one active electrode pair at a time. The field image is computed from the known simulator. The estimator received only the 12 indicated complex amplitudes, the incidence, the frequency and an initial parameter guess.</p><p>In the tank library, each candidate predicts an interval of readings for each experiment. A measurement rules out exactly the candidates whose intervals miss it. The count is known within the library when all survivors have the same number of inclusions.</p><p>In Blind tank, the 25 candidates use a Fourier and electrode-panel solver. The hidden readings use an independent triangular mesh, with shifts in geometry, conductivity and contacts. The uncertainty allowance was calibrated on four other simulations. A larger noise setting widens the allowance on the same observations.</p><p>The ring shows a background field computed before any reading. It does not display the hidden material. Check the candidate comparison below the evidence log for a direct disagreement test.</p><p>Wave imaging searches a radial wall or traces an energy current. External probe compares a separate point-source solver against an angular expansion. Two wires replays 28 scalar readings and a passive matrix inversion. Tank shape inverts the selected raw voltages directly in this browser. Its ambiguity test uses a separate model with unknown contact and physical arc lengths.</p><p>Resolution uses rational error bounds for two specified physical models. Real data uses archived water-tank voltages. Heat flow compares a flux prediction bound with a separate ODE simulation. At the highest noise the lab returns the midpoint of the simulated range. Neither the translated disks nor the radial sound example answers the connected plane-wave conjecture.</p>";
+  $("copy").innerHTML="<h2>How the instrument decides</h2><p>Six readings uses 64 equal-area simulated obstacles. Each complex measurement rules out walls inconsistent with the error allowance. Fifth receiver uses a disk and the center of a certified parameter box. The four shared directions come from an exact existence proof. Other predictions use an explicit error allowance. Twin conductors shows two different internal profiles and replays common power readings checked by an exact transmission series. One disk or two replays simulated raw power losses and recomputes the protocol in this browser. One wave replays an ellipse fit. Pressure paths compares two stopping rules on the same measured signal. Two drives tests before and after readings with one active electrode pair at a time. The field image is computed from the known simulator. The estimator received only the 12 indicated complex amplitudes, the incidence, the frequency and an initial parameter guess.</p><p>In the tank library, each candidate predicts an interval of readings for each experiment. A measurement rules out exactly the candidates whose intervals miss it. The count is known within the library when all survivors have the same number of inclusions.</p><p>In Blind tank, the 25 candidates use a Fourier and electrode-panel solver. The hidden readings use an independent triangular mesh, with shifts in geometry, conductivity and contacts. The uncertainty allowance was calibrated on four other simulations. A larger noise setting widens the allowance on the same observations.</p><p>The ring shows a background field computed before any reading. It does not display the hidden material. Check the candidate comparison below the evidence log for a direct disagreement test.</p><p>Wave imaging searches a radial wall or traces an energy current. External probe compares a separate point-source solver against an angular expansion. Two wires replays 28 scalar readings and a passive matrix inversion. Tank shape inverts the selected raw voltages directly in this browser. Its ambiguity test uses a separate model with unknown contact and physical arc lengths.</p><p>Resolution uses rational error bounds for two specified physical models. Real data uses archived water-tank voltages. Heat flow compares a flux prediction bound with a separate ODE simulation. At the highest noise the lab returns the midpoint of the simulated range. Neither the translated disks nor the radial sound example answers the connected plane-wave conjecture.</p>";
   $("guide").showModal();
 };
 window.addEventListener("hashchange",route);

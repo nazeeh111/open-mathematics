@@ -11,6 +11,8 @@ ARTICLES = (
     "four-receivers",
     "one-or-two",
     "power-of-feedback",
+    "one-wave-menu",
+    "wall-detail",
     "one-sided",
     "one-tone",
     "second-look",
@@ -37,6 +39,30 @@ def dependencies(name):
                     queue.append(arg + ".tex")
             for arg in re.findall(r"\\includegraphics(?:\[.*?\])?\{([^}]+)\}", tex):
                 queue.append(f"art/{arg}.pdf")
+    if name in ("one-wave-menu", "wall-detail"):
+        bundle = ["proofs/receivers.py", "proofs/equator.py", "LICENSE"]
+        if name == "one-wave-menu":
+            bundle.extend(
+                [
+                    "proofs/receivers-input.json",
+                    "proofs/receiver-plan.json",
+                    "proofs/receivers.json",
+                    "inverse_physics/receivers.py",
+                    "inverse_physics/layers.py",
+                    "benchmarks/__init__.py",
+                    "benchmarks/receiver_check.py",
+                    "benchmarks/receiver_check.json",
+                    "benchmarks/receiver_design.py",
+                    "benchmarks/receiver_readings.json",
+                    "benchmarks/receiver_replay.py",
+                    "tests/test_receivers.py",
+                ]
+            )
+            files["inverse_physics/__init__.py"] = b""
+        else:
+            bundle.extend(["proofs/relative.py", "proofs/relative.json"])
+        for filename in bundle:
+            files[filename] = (PAPER.parent / filename).read_bytes()
     if name == "power-of-feedback":
         for filename in (
             "proofs/power.py",

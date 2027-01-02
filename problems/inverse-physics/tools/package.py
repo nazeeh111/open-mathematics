@@ -42,6 +42,8 @@ def sources():
                     "four-receivers-source.zip",
                     "one-or-two-source.zip",
                     "power-of-feedback-source.zip",
+                    "one-wave-menu-source.zip",
+                    "wall-detail-source.zip",
                     "one-sided-source.zip",
                     "one-tone-source.zip",
                     "second-look-source.zip",

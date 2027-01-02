@@ -2,6 +2,22 @@
 
 A single experiment may return one number or an entire function. Count both the physical controls and the information in the reply. Fix the allowed error before deciding whether two explanations can be distinguished.
 
+## One illumination and a movable receiver
+
+**A query is one complex value**, with known phase, at a receiver direction chosen before that reading. Errors are in a closed disk and can be chosen afresh. The rule must work on every candidate and every permitted error sequence.
+
+| Result | Scope and method |
+|---|---|
+| [Control on the whole sphere](../paper/menu-local.tex) | At any ball and any positive wavenumber in either dimension, measures annihilating the real shape derivative have analytic density on the backward hemisphere. Localized prescribed responses there can be approximated with error controlled everywhere, even after removing finitely many low input harmonics. |
+| [One plane wave realizes test problems](../paper/menu-realize.tex) | A continuous compact family of complex-valued tests transfers with an arbitrarily small slack in normalized noise. The nearby analytic obstacles are strictly convex and noncongruent with exactly equal volume moments up to a prescribed degree. The signal scale can shrink dramatically. |
+| [Exact fixed and adaptive counts](../paper/menu-cost.tex) | Every finite binary experiment transfers with its two optimal budgets. Ordered comparison gives q versus 2ᵠ − 1. A single compact countable family with injective full data also has an unbounded ratio at successively finer accuracies. No rate in the raw noise is claimed in this construction. |
+| [A numerical instance](../paper/menu-certificate.tex) | At k = 120, the [64 profiles](../proofs/receivers-input.json) have area π. Six adaptive or 63 fixed receivers are necessary and sufficient. The lower bound interpolates common responses over all 8,192 cells. This instance imposes only the area constraint. |
+| [Sharp local resolution](../paper/wall-detail.pdf) | On a small smoothness ball of order s ≥ 2 in dimension n, the minimax Hausdorff error with Q fixed complex samples and noise ε is comparable to the larger of Q^(−s/(n−1)) and (log log(1/ε) / log(1/ε))ˢ. No lower bound on wall pressure gradient is used. |
+| [Two kinds of impossibility](../paper/relative-limits.tex) | The sample count lower bound allows arbitrary fixed continuous scalar readings. The noise lower bound allows adaptive measurements of all illuminations and receivers on a fixed band with any fixed number of frequency derivatives. The pair remains distinct modulo rigid motions. These are separate quantifiers. |
+| [Six finite pairs](../paper/relative-check.tex) | At k = 3 the integer proof puts the largest signal gap of order 60 between 1.5588 × 10⁻⁵⁷ and 1.5658 × 10⁻⁵⁷. The positive lower endpoint is attained as a bound at one rational receiver. This is a severe instability example. |
+
+The [relative separation proof](../paper/relative-read.tex) compares waves using a local pressure scale. From a distant receiver patch it controls the low angular modes on a sphere through an interior point near a largest relative discrepancy. A narrow angular average then reads the discrepancy. This makes a slope bound on the wall difference into an information bound. The method also tolerates a [fraction of arbitrary errors](../paper/relative-beyond.tex) below one half. On general compact families the baseline identifies a bounded number of small sets. A separate second-frequency operation can select one. Local stability alone cannot exclude a distant exact rival.
+
 ## What a finite list cannot certify
 
 One full complex far-field pattern determines a ball among smooth rivals. Every finite transcript from that same ball can also come from a strictly convex analytic object that is **not round**. These claims have different quantifiers. The new rival can depend on the entire list of directions.

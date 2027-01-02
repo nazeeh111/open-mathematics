@@ -58,6 +58,26 @@ def bundle():
                 {k: s[k] for k in ("drive", "phase", "coefficients", "raw_reply")} for s in steps
             ]
     bench["feedback"] = {"plan": data["plan"], "traces": short}
+    # Use integer data for all decisions. The radial samples are for display
+    # only and describe millionths of a reference radius, times 1000.
+    receiver = read("proofs/receiver-plan.json")
+    obj = read("proofs/receivers-input.json")
+    z = np.asarray(obj["walls"], dtype=float)
+    coeff = np.zeros((receiver["candidates"], 1024), complex)
+    coeff[:, np.arange(-obj["m"], obj["m"] + 1)] = (z[:, :, 0] + 1j * z[:, :, 1]) / obj[
+        "wall_scale"
+    ]
+    radial = np.sqrt(1 + 2 * (np.fft.ifft(coeff) * 1024).real)
+    receiver["walls"] = np.rint(1e9 * (radial - 1)).astype(int).tolist()
+    separate = read("benchmarks/receiver_readings.json")
+    tick = receiver["unit"] * receiver["scale"]
+    for j, t in enumerate(receiver["tests"]):
+        t["observed"] = [
+            [round(v * tick) - r for v, r in zip(row[j], t["reference"], strict=True)]
+            for row in separate["readings"]
+        ]
+    bench["receivers"] = receiver
+
     power = read("benchmarks/bands.json")
     bench["bands"] = {
         "materials": [

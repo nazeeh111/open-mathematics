@@ -124,6 +124,8 @@ def check_math():
         "poles",
         "feedback",
         "power",
+        "relative",
+        "receivers",
         "jets",
         "twins",
         "sweep",
@@ -881,6 +883,71 @@ def band_checks():
     )
 
 
+def wall_checks():
+    from benchmarks.receiver_replay import audit
+    from inverse_physics.receivers import ReceiverPlan
+
+    plan = ReceiverPlan.read(ROOT / "proofs/receiver-plan.json")
+    require(plan.count == 64 and plan.interval == (F(1, 2400000), F(1, 1500000)), "receiver scales")
+    result = audit(plan, record("receiver_readings"))
+    require(
+        result["identified"] == 1024
+        and result["longest"] == 6
+        and result["max_scaled_prediction_difference"] < 1e-5,
+        "receiver readings",
+    )
+    data = record("receiver_check")
+    require(
+        data["unselected_angles"] == 113
+        and data["wall_numbers"] == list(range(1, 65))
+        and data["split_angles"] == 63,
+        "independent wall data",
+    )
+    require(
+        [q["nodes"] for q in data["comparisons"]] == [896, 1024]
+        and all(
+            0 < q["max_scaled_at_splits"] < 6.47e-8 and 0 < q["max_scaled_elsewhere"] < 6.47e-8
+            for q in data["comparisons"]
+        ),
+        "combined field",
+    )
+    cert = json.loads((ROOT / "proofs/receivers.json").read_text())
+    require(
+        cert["adaptive_minimum"] == 6
+        and cert["fixed_minimum"] == 63
+        and cert["distinct_splits"] == 63
+        and cert["bounds_units_1e8"]["per_side_radius"] < 19493100
+        and cert["minimum_projection_gap_units_1e7"] >= 8544067,
+        "wrong comparison bounds",
+    )
+    hard = json.loads((ROOT / "proofs/relative.json").read_text())
+    endpoints = [
+        (57497, 57510, 13),
+        (26501, 26512, 20),
+        (12530, 12539, 28),
+        (10529, 10540, 37),
+        (22411, 22441, 47),
+        (15588, 15658, 57),
+    ]
+    for j, (row, (a, b, d)) in enumerate(zip(hard["samples"], endpoints, strict=True)):
+        require(
+            row["order"] == 20 + 8 * j
+            and F(a, 10 ** (d + 4))
+            <= F(row["gap_min"], hard["scale"])
+            <= F(row["gap_max"], hard["scale"])
+            <= F(b, 10 ** (d + 4)),
+            "wall instability bounds",
+        )
+        x, y, r = row["receiver"]
+        require(
+            x * x + y * y == r * r and F(row["radial_gap"]) == F(1, 50 * row["order"] ** 3),
+            "wave example units",
+        )
+    print(
+        "64 walls, three independent grids, 1024 noisy identifications and six gap enclosures checked."
+    )
+
+
 def documents():
     for p in [ROOT / "README.md", ROOT / "THIRD_PARTY.md", *(ROOT / "docs").glob("*.md")]:
         for url in re.findall(r"\]\(([^)]+)\)", p.read_text()):
@@ -902,6 +969,8 @@ def documents():
         "four-receivers",
         "one-or-two",
         "power-of-feedback",
+        "one-wave-menu",
+        "wall-detail",
         "one-sided",
         "one-tone",
         "second-look",
@@ -926,6 +995,7 @@ if __name__ == "__main__":
     pole_checks()
     feedback_checks()
     band_checks()
+    wall_checks()
     documents()
     print(
         "Verification complete. Full numerical regeneration, browser layout and review of PDE proofs are separate checks."

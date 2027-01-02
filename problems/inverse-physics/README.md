@@ -10,6 +10,24 @@ A disk and a different smooth, strictly convex object give **exactly the same fo
 
 Save the HTML file and open it offline. Choose **Fifth receiver** and set the error to **±0.026945**. Select **Best whole degree** and take a reading. Then choose **Fine placement** and read again. The graph uses the computed complex signals. The [integer checks](proofs/twins.py) and [continuous bound](proofs/sweep.py) enclose the underlying continuum example.
 
+## Can six readings do the work of 63?
+
+[![A single incoming plane wave and 64 obstacles. Six successive receiver choices identify wall 47.](docs/wave-menu.png)](paper/one-wave-menu.pdf)
+
+**Exactly six with feedback. Exactly 63 with fixed angles.** All 64 walls are smooth, strictly convex and enclose the same area. Each reading is one complex number from the same incident wave. The [proof](paper/one-wave-menu.pdf) covers every possible angle, including those between all 8,192 grid points. It assumes a known library and an absolute error radius between 1/2,400,000 and 1/1,500,000.
+
+Open **Six readings** in the [offline lab](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/inverse-physics/demo/index.html). Preview the 64 complex predictions before the first reading. Each shared reply keeps an entire group possible. Try **Worst fixed case**, finish the run and undo the last reading. Now change the strategy to **Halve the field**. The hidden wall stays the same.
+
+The [construction](paper/menu-realize.tex) goes further. At any prescribed frequency, one plane wave can reproduce the decision costs of any finite collection of binary tests. That includes q adaptive readings versus 2ᵠ − 1 fixed readings. The obstacles can be arbitrarily close to a ball and agree on any prescribed finite number of polynomial moments. The noise level can be extremely small.
+
+## How much detail survives the trip?
+
+[![Six checked pairs. As ripple order rises from 20 to 60, the largest far-field difference falls from about 5.75 times ten to the minus 13 to about 1.56 times ten to the minus 57.](docs/wall-detail.png)](paper/wall-detail.pdf)
+
+Two different walls have a radial gap of **1/10,800,000** of the reference radius. The largest signal difference at any angle is below **1.566 × 10⁻⁵⁷**. An [integer calculation](proofs/relative.py) also gives a positive lower bound. The walls differ even after the best rigid alignment.
+
+The [resolution paper](paper/wall-detail.pdf) gives matching local bounds in two and three dimensions. For walls with bounded derivatives through order s, m angular samples per coordinate suffice for wall error of order m⁻ˢ when noise is small enough. At noise ε, useful m is of order log(1/ε) divided by log log(1/ε). Any fixed fraction of arbitrary bad readings below one half changes only the constants. The theorem requires a known neighborhood, an injective class, or a separate step to resolve distant alternatives. **Unrestricted single-wave uniqueness for smooth connected obstacles remains open here.**
+
 ## A finite list and a complete pattern
 
 **No finite list certifies roundness.** For any disk or ball at any positive frequency, a different nonround, strictly convex analytic wall can match every chosen complex sample of the same plane wave. A deterministic experimenter can choose the next direction after each reply. A rival exists for each finite transcript, even with angular derivatives. The fifth reading resolves the two pictured candidates. A new rival can match all five.
@@ -60,6 +78,8 @@ These are research manuscripts with reproducible computations and bounded indepe
 | Start with | What you can learn |
 |---|---|
 | [One wave and a hidden shape](paper/schiffer.pdf) · [TeX](paper/schiffer-source.zip) | Recognize ellipses and ellipsoids, recover their centers and differences of squared semiaxes, and see the limits of a general reconstruction rule. |
+| [Six readings of one wave](paper/one-wave-menu.pdf) · [TeX, engine and checks](paper/one-wave-menu-source.zip) | Find one of 64 walls. See why feedback can have an exponential advantage even with every angle available. |
+| [How much detail survives?](paper/wall-detail.pdf) · [TeX and checks](paper/wall-detail-source.zip) | Relate wall resolution to noise, sample count and smoothness. Test the six pairs including a gap below 10⁻⁵⁶. |
 | [Four matching readings](paper/four-receivers.pdf) · [TeX and proof checks](paper/four-receivers-source.zip) | Place the fifth receiver, see why finite samples can never certify a ball, and identify the mass moment that changes the answer. |
 | [Reading an exterior map](paper/exterior-maps.pdf) · [TeX](paper/exterior-maps-source.zip) | Distinguish rational exterior maps, compare a Laurent map with an algebraic rival, and quantify the loss of resolution for narrow features. |
 | [When feedback changes the exponent](paper/power-of-feedback.pdf) · [TeX, controller and checks](paper/power-of-feedback-source.zip) | Realize finite-dimensional linear decisions in a nonlinear tank. Test the two patterns and quantify how the result transfers to heat and acoustic sources. |

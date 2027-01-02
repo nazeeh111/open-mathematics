@@ -1,0 +1,59 @@
+\section{Six pairs at one prescribed frequency}\label{sec:relcheck}
+
+Can a calculation distinguish extremely small nonzero signals from exact equality? Here is a finite test in the plane using the actual exterior equation. Use $k=3$, incident field $e^{3ix_1}$, and graphs
+\[
+  \rho_{\pm}(\varphi)=1+\frac{g_0(\varphi)}{1000m}
+               \ \pm\frac{\cos(m\varphi)}{100 m^3},\qquad
+  g_0=-\tfrac12\cos(2\varphi)+\tfrac14(\cos(3\varphi)-\sin(3\varphi)).
+\]
+The profile $g_0$ is the planar polynomial $g$ from Section~\ref{sec:relhard} with its mean removed. These constants have been chosen for the finite calculation. The asymptotic argument there also permits the common perturbation $1/(1000m)$ when $s=3$, since $m a_m/t_m\to0$ and the geometric tail estimate only improves.
+
+\begin{proposition}\label{prop:relfinite}
+For each row below the two domains are strictly convex and noncongruent, and all raw volume moments through degree three are equal between them. Write $G=\max_{\theta}|F_+(\theta)-F_-(\theta)|$. The middle column is the maximum radial difference. In the last column the lower endpoint holds at one specified receiver and the upper endpoint holds on the entire circle.
+\begin{center}
+\begin{tabular}{rrl}
+\toprule
+$m$ & Radial difference & Interval for $G$\\
+\midrule
+20 & $1/400\,000$ & $[5.7497,5.7510]\cdot10^{-13}$\\
+28 & $1/1\,097\,600$ & $[2.6501,2.6512]\cdot10^{-20}$\\
+36 & $1/2\,332\,800$ & $[1.2530,1.2539]\cdot10^{-28}$\\
+44 & $1/4\,259\,200$ & $[1.0529,1.0540]\cdot10^{-37}$\\
+52 & $1/7\,030\,400$ & $[2.2411,2.2441]\cdot10^{-47}$\\
+60 & $1/10\,800\,000$ & $[1.5588,1.5658]\cdot10^{-57}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The test directions in the first four rows are $(-1,0)$. The last two are $(-262143,-1024)/262145$ and $(-262140,-2048)/262148$.
+\end{proposition}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{ripple-gap}
+\caption{Left, the two radial deviations from the common reference for three orders. The number above each pair is the full radial gap. Right, certified upper bounds for the maximum complex signal gap. The lower endpoints are within one percent and indistinguishable at this plot scale.}
+\end{figure}
+
+\begin{proof}
+The integer calculation is \code{proofs/relative.py}. The coefficient norms of the perturbation and its first two derivatives are below $.001,.01,.1$ respectively. They imply positive $\rho^2+2(\rho')^2-\rho\rho''$ and the bounds on $A,B,b$ in Section~\ref{sec:trialarithmetic}. For $z=x_1+i x_2$, the raw integral of $z^a\bar z^b$ divided by $2\pi$ equals the $(b-a)$th Fourier coefficient of $\rho^{a+b+2}$ divided by $a+b+2$. Compute by exact rational convolution through total degree three. Besides equality we check that the common tensors fix a frame. With $\mathbb E$ denoting normalized area average, put
+\[
+     c=\mathbb Ez,\qquad A_2=\mathbb E(z-c)^2,\qquad
+     v=\mathbb E\big((z-c)|z-c|^2\big).
+\]
+The check gives $\operatorname{Im}(A_2\bar v^2)\ne0$. A motion preserving the moments fixes the centroid and the nonzero vector $v$. Reflection in its line would conjugate $A_2\bar v^2$, so the motion is the identity. The radial functions differ.
+
+For the fields use Section~\ref{sec:trialarithmetic} with $Z=\rho-1$, $a=1/64$, $S=10^{69}$ and $|d_N|<10^{-72}$. In the variable $r-1$ the recurrence is
+\[
+ C_{j+2}=-(2j+1)C_{j+1}+(n^2-j^2-k^2)C_j
+                 -2k^2j C_{j-1}-k^2j(j-1) C_{j-2},
+\]
+omitting vanished terms. To find the trials, start with zero $a_l$ and repeatedly subtract the residual modes through order $N$. Only the final trials are used in the proof. Their derivative and far-field centers are recomputed by interval operations. Use the growth factor with $H$, the actual coefficient norm bound, for propagation of the initial rounding error. Replacing it with the larger Cauchy radius in that term would lose the last comparison.
+
+The two trial changes relative to the disk are subtracted in integer ticks before angular evaluation. Include the sum of the two far-field error bounds and $2/S$ per coefficient per trial for the center conversion. To bound the remaining trigonometric polynomial use the rational unit vectors
+\[
+        \frac{(L^2-j^2,2Lj)}{L^2+j^2},
+                 \qquad L=512,\qquad j=0,\ldots,L-1 ,
+\]
+and their quarter turns. Adjacent angles are separated by at most $2/L$, by the derivative of $2\arctan t$. Evaluate powers by repeated multiplication with flooring to integer ticks, losing at most $2|l|$ ticks in a power. The polynomial's coefficient norm is checked below one. Thus these errors cost at most $2N$ ticks together, and flooring the combined positive and negative order contributions at most another $2N$. The integer square root and evaluation are covered by $5N+2$ ticks plus outward rounding. The largest sampled magnitude then gives the lower bound, subtracting the error. Add the same errors and
+$\sum l^2|c_l|/(2L^2)$ for the upper bound by linear interpolation, with $c_l$ the differenced centers. The integer results in \code{proofs/relative.json} give the displayed outward enclosures.
+\end{proof}
+
+A pair with gap $G$ is distinguishable by one optimally placed receiver at closed complex error $\epsilon$ exactly when $2\epsilon<G$. When $2\epsilon\ge G$ common midpoints defeat even the full pattern. In the last row, $8\cdot10^{-58}$ already permits complete ambiguity and $7\cdot10^{-58}$ permits separation at the listed direction. These are mathematical noise scales. They are far beyond the precision of an ordinary physical instrument.

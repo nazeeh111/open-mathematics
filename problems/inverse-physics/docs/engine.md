@@ -218,6 +218,30 @@ print("Measured afterwards", complex(*case["decision"]["observations"][i]))
 
 The retry uses a bank of translated disks and ellipses, followed by short coefficient steps. The measured residual selects between fits. No withheld readings enter that decision. The original [benchmark](../benchmarks/maps.py) used the unguarded fit. The proposed angle minimizes the trace of a regularized parameter covariance in the local linearization. It is a heuristic. Small response residuals can coexist with wrong wall geometry, especially if the assumed degree is too small.
 
+## Identify one of 64 equal-area walls
+
+One plane wave, one receiver moved after each answer, and one hidden label. The immutable [plan](../proofs/receiver-plan.json) stores angles, predicted signals, uncertainty and hard replies. This replay needs only the standard library.
+
+```python
+from inverse_physics.receivers import ReceiverPlan, WallSearch
+
+plan = ReceiverPlan.read("proofs/receiver-plan.json")
+search = WallSearch(plan)
+while (t := search.propose()) is not None:
+    forecasts = {i: plan.predict(t.split, i) for i in search.survivors}
+    reading = plan.witness(t.split, 47)
+    search.observe(t.split, reading)
+    print(t.angle, len(search.survivors))
+assert search.identified == 47
+assert plan.separator(47, 48).split == 47
+```
+
+A setting is indexed by the last label on its first side. The angle is a fraction of a full turn measured counterclockwise from the incoming direction. Each forecast and observation is the real and imaginary pair in raw far-field units. Supply integers or exact fractions when reproducing a boundary decision. The numerical disk around each center has radius `plan.error`. The instrument error is separate. The default is the largest verified radius. Use `plan.interval` for both endpoints.
+
+Replace the witness call with the actual pair to condition on a measurement. A reply outside every remaining disk raises an error without changing the history. A survivor has passed the conservative enclosure tests. A narrower enclosure could still exclude it. For a pair and 63 known nonnegative costs, `plan.separator(a, b, costs)` returns the cheapest listed angle that forces a difference under the noise model. The two sides are separated and each side admits a shared reply, so this finite comparison is exact. It assumes these 63 settings. The proof comparing six adaptive and 63 fixed samples allows arbitrary directions on the entire circle.
+
+The [raw-data replay](../benchmarks/receiver_replay.py) replaces the common replies with independent numerical values perturbed in eight phase sequences. In the lab each projected strip is only a visualization. Elimination uses the full complex pair.
+
 ## Recover a wall from measured voltages
 
 The homogeneous planar model assumes known perimeter 2π, known unit conductivity, calibrated arclength labels, no contact layer and the prescribed current density −sin(t). Feed the samples in order from t = 0, omitting the repeated endpoint. A common voltage offset is immaterial. The following inverts a trace obtained with the independent triangular mesh.

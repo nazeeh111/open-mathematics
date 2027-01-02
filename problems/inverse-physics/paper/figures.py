@@ -1005,6 +1005,110 @@ def band_example():
     writer.save()
 
 
+def wave_menu():
+    """Response matrix on the designated axes and the actual transcript for wall 47."""
+    from math import hypot
+
+    d = json.loads((ROOT / "proofs/receiver-plan.json").read_text())
+    start("wave-menu", 241)
+    text(3, 227, "64 walls under one plane wave", 11, ink, bold=True)
+    text(257, 227, "Six readings find wall 47", 11, ink, bold=True)
+    unit = d["unit"]
+
+    def tone(g, pos):
+        a = min(1.0, max(0.0, g))
+        k = (12, 108, 97) if not pos else (178, 73, 14)
+        return "#" + "".join(
+            f"{round((1 - a) * v + a * b):02x}" for v, b in zip((238, 243, 241), k)
+        )
+
+    for j, row in enumerate(d["tests"]):
+        x, y = row["normal"]
+        d0 = row["twice_threshold"] / 2
+        for i, (u, v) in enumerate(row["predictions"]):
+            signed = (x * u + y * v - d0) / (unit * hypot(x, y))
+            block(
+                25 + j * 3.2, 202 - 2.7 * (i + 1), 3.23, 2.73, tone(abs(signed) / 0.7, signed > 0)
+            )
+    for val in (1, 16, 32, 48, 64):
+        text(18, 202 - 2.7 * (val - 0.5) - 3, str(val), 8, gray, "right")
+    for val in (1, 16, 32, 48, 63):
+        text(25 + 3.2 * (val - 0.5), 17, str(val), 8, gray, "mid")
+    text(126, 3, "Receiver in increasing angle order", 8.5, ink, "mid")
+    for val, name, x in ((False, "Below threshold", 26), (True, "Above threshold", 128)):
+        block(x, 209, 9, 7, tone(0.82, val))
+        text(x + 13, 209, name, 8, gray)
+    text(259, 207, "Angle", 8, gray)
+    text(308, 207, "Surviving labels", 8, gray)
+    text(444, 207, "Count", 8, gray, "right")
+    lo, hi = 1, 64
+    for j in range(6):
+        mid = (lo + hi) // 2
+        row = d["tests"][mid - 1]
+        ylim = 186 - 26 * j
+        color = copper if 47 > mid else green
+        text(259, ylim - 3, f"{row['slot'] * 360 / 4096:.2f}°", 8.7, ink)
+        block(308, ylim - 3.5, 102, 7, pale)
+        block(308 + (lo - 1) * 102 / 64, ylim - 3.5, (hi - lo + 1) * 102 / 64, 7, "#bed3ce")
+        if 47 > mid:
+            lo = mid + 1
+        else:
+            hi = mid
+        block(308 + (lo - 1) * 102 / 64, ylim - 5.5, (hi - lo + 1) * 102 / 64, 11, color)
+        text(444, ylim - 3, str(hi - lo + 1), 9, ink, "right", True)
+    stroke([(259, 39), (444, 39)], line, 0.75)
+    text(259, 23, "Each answer keeps one whole side.", 8.3, gray)
+    text(259, 9, "The last reply separates walls 47 and 48.", 8.3, gray)
+    writer.save()
+
+
+def wall_detail():
+    """Common frame plus radial ripple, with the checked all-angle separation."""
+    from math import cos, pi
+
+    data = json.loads((ROOT / "proofs/relative.json").read_text())
+    start("ripple-gap", 203)
+    text(2, 188, "Two walls with the same low moments", 10, ink, bold=True)
+    text(235, 188, "Largest complex signal gap", 10, ink, bold=True)
+    for j, row in enumerate(data["samples"][::2]):
+        m = row["order"]
+        yc = 145 - 54 * j
+        text(2, yc + 16, "Order " + str(m), 8.6, ink, bold=True)
+        text(211, yc + 16, "1 / " + row["radial_gap"].split("/")[1], 8.5, gray, "right")
+        # Displacements are displayed against their common reference and rescaled
+        # by each pair's common half-gap. The horizontal axis covers a full turn.
+        for sign, col in ((1, green), (-1, copper)):
+            stroke(
+                [
+                    (3 + 208 * i / 1792, yc + 10 * sign * cos(2 * pi * m * i / 1792))
+                    for i in range(1793)
+                ],
+                col,
+                0.66,
+            )
+    text(2, 5, "Each pair shown at its own vertical scale.", 8.3, gray)
+
+    def y(v):
+        return 27 + (v + 60) * 2.8
+
+    def x(m):
+        return 269 + 4.22 * (m - 20)
+
+    for exp in (-10, -20, -30, -40, -50, -60):
+        stroke([(264, y(exp)), (442, y(exp))], line, 0.6)
+        text(260, y(exp) - 3, f"1e{exp}", 7.5, gray, "right")
+    pts = []
+    for row in data["samples"]:
+        m = row["order"]
+        pts.append((x(m), y(log10(row["gap_max"] / data["scale"]))))
+        text(x(m), 16, str(m), 7.8, gray, "mid")
+    stroke(pts, green, 1.6)
+    for a, b in pts:
+        dot(a, b, 2.6, "#ffffff", green, 1.5)
+    text(354, 3, "Ripple order", 8, gray, "mid")
+    writer.save()
+
+
 if __name__ == "__main__":
     for fun in (
         rates,
@@ -1027,5 +1131,7 @@ if __name__ == "__main__":
         pole_resolution,
         feedback,
         band_example,
+        wave_menu,
+        wall_detail,
     ):
         fun()

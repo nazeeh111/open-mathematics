@@ -58,7 +58,7 @@ const native = process.env.RENDER_CHARTS ? require("@napi-rs/canvas") : null;
 const noop=()=>{};
 const fakeContext=()=>new Proxy({}, {get:(t,k)=>k in t?t[k]:noop});
 let nodes={},buttons=[];
-const sizes={bandBoard:[588,456],splitMap:[588,456],fifthMap:[588,456],tankMap:[500,500],bands:[420,136],pulse:[400,128],shapes:[560,213],polar:[620,452],
+const sizes={searchView:[588,456],bandBoard:[588,456],splitMap:[588,456],fifthMap:[588,456],tankMap:[500,500],bands:[420,136],pulse:[400,128],shapes:[560,213],polar:[620,452],
              signal:[560,190],splits:[530,190],bench:[620,380],recon:[320,320],known:[320,320],realPlot:[400,190]};
 function makeNode(id,tag="div"){
   const [w,h]=sizes[id]||[520,300];
@@ -391,4 +391,65 @@ for(const plan of ["adaptive","fixed","known"]){
 }
 console.log("Nonlinear witnesses, 2,017 precomputed power pairs and both last replies checked");
 
-console.log("All 16 views and primary interactions completed. Native drawing:",!!native);
+page("receivers");
+const planSearch=JSON.parse(read("proofs/receiver-plan.json"));
+const noiseless=JSON.parse(read("benchmarks/receiver_readings.json")).readings;
+assert.equal(info.receivers.tests.length,63);
+for(let j=0;j<63;j++){
+  const row=info.receivers.tests[j], expected=planSearch.tests[j];
+  const {observed,...record}=row;
+  assert.deepEqual(record,expected);
+  for(let i=0;i<64;i++)for(let a=0;a<2;a++){
+    const z=observed[i][a]+row.reference[a];
+    assert.ok(Math.abs(z-noiseless[i][j][a]*6e12)<=.51);
+  }
+}
+assert.match(fixed.screen.innerHTML,/Separate the survivors/);
+chart("searchView","search64");
+nodes.searchTake.onclick();
+assert.equal(run("boardAlive(wallGame).length"),32);
+nodes.searchUndo.onclick();
+assert.equal(run("nextSlot(wallGame)"),32);
+nodes.searchAngle.onchange({target:{value:"7"}});
+assert.equal(run("nextSlot(wallGame)"),7);
+assert.match(fixed.screen.innerHTML,/Preview a different angle/);
+nodes.searchTake.onclick();
+assert.equal(run("boardAlive(wallGame).length"),57);
+nodes.searchReset.onclick();
+for(let i=1;i<=6;i++){
+  nodes.searchTake.onclick();
+  assert.equal(run("boardAlive(wallGame).length"),64>>i);
+  if(i===3)chart("searchView","search8");
+}
+chart("searchView","search1");
+assert.match(fixed.screen.innerHTML,/Wall 63 identified/);
+nodes.searchHard.onclick();
+assert.equal(run("nextSlot(wallGame)"),1);
+nodes.searchFinish.onclick();
+assert.equal(run("wallGame.hist.length"),63);
+nodes.searchUndo.onclick();
+assert.equal(run("String(boardAlive(wallGame))"),"63,64");
+chart("searchView","search2");
+nodes.searchTake.onclick();
+nodes.searchAgain.onclick();
+assert.notEqual(run("wallGame.hidden"),63);
+nodes.searchMode.onchange({target:{value:"adaptive"}});
+nodes.searchSource.onchange({target:{value:"computed"}});
+assert.equal(run("wallGame.source"),"computed");
+nodes.searchFinish.onclick();
+assert.match(fixed.screen.innerHTML,/identified/);
+for(const mode of ["adaptive","fixed"])for(const source of ["common","computed"]){
+  const lengths=run("Array.from({length:64},(_,i)=>{const s={hidden:i+1,source:'"+source+"',mode:'"+mode+"',hist:[]};while(boardAlive(s).length>1&&s.hist.length<63)takeFromWall(s);return boardAlive(s).length===1&&boardAlive(s)[0]===s.hidden?s.hist.length:999})");
+  assert.ok(Math.max(...lengths)<=(mode==="adaptive"?6:63));
+  if(source==="common")assert.equal(Math.max(...lengths),mode==="adaptive"?6:63);
+}
+sizes.searchView=[288,358];
+nodes.searchHard.onclick();
+nodes.searchMode.onchange({target:{value:"adaptive"}});
+chart("searchView","searchNarrow");
+nodes.searchFinish.onclick();
+chart("searchView","searchNarrowFinal");
+sizes.searchView=[588,456];
+console.log("All 64 walls, both schedules, simulated replies and full-side witnesses replayed");
+
+console.log("All 17 views and primary interactions completed. Native drawing:",!!native);

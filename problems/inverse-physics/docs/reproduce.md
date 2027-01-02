@@ -32,6 +32,32 @@ node tests/ui.test.cjs
 
 The first command checks the supplied records and runs the core examples, plus archive hashes when a manifest is present. The following checks rerun integer and rational margins and the polynomial identities of the scattering proof. The JavaScript harness executes the scripts embedded in the actual single-file app against a minimal document fixture. It compares exact policy paths, greedy paths and all fourteen views, including 18 independent comparisons of JavaScript and Python area estimates. Optional native canvas rendering uses the RENDER_CHARTS environment flag and a separately installed @napi-rs/canvas. These tests do not run a browser layout engine.
 
+## Six readings and the local resolution limit
+
+From the project root the following commands use only the Python standard library. The first two use large integers and may take several minutes.
+
+```sh
+python3 -B proofs/receivers.py
+python3 -B proofs/relative.py
+python3 -B -m benchmarks.receiver_replay
+python3 -B -m unittest discover -s tests -p test_receivers.py
+```
+
+The [64-wall proof](../proofs/receivers.py) checks the archived [integer inputs](../proofs/receivers-input.json), the entire circle using 8,192 cells, and the [control plan](../proofs/receiver-plan.json). Compare its output with [receivers.json](../proofs/receivers.json). The [six-pair proof](../proofs/relative.py) computes its own outgoing trials, checks their residuals and then encloses both a near-optimal gap and the largest possible gap over the full circle. Its [output](../proofs/relative.json) uses integer multiples of 10⁻⁶⁹ for the gap and error fields. Keep assertions enabled. The first two checks are included in the full verifier.
+
+With NumPy and SciPy installed, these commands run the search and two independent propagation checks. Choose new file names for the outputs. A generated candidate must pass its own proof before use. Last digits of the search can vary by linear algebra library.
+
+```sh
+python3 -B -m benchmarks.receiver_design candidate.json
+python3 -B proofs/receivers.py --plan trial-plan.json --write-plan candidate.json
+python3 -B -m benchmarks.receiver_check
+python3 -B -m benchmarks.receiver_replay --generate separate.json
+```
+
+The [two comparison sweeps](../benchmarks/receiver_check.json) test all walls at 63 separating angles and 113 other angles off the proof grid. The [archived measurements](../benchmarks/receiver_readings.json) come from a shifted 960-node combined-field boundary integral calculation at the 63 settings. The replay challenges the analytic controller with errors at both endpoints of its allowed noise interval and eight successive phase choices. They are simulations. The solver's accuracy at these walls does not justify generalizing its observed error to a new wall.
+
+The [64-wall article archive](../paper/one-wave-menu-source.zip) has the first, third and fourth checks and the scientific scripts. The [resolution article archive](../paper/wall-detail-source.zip) contains the second check. The complete [lab](../demo/index.html) includes a reduced measurement table and display-only samples of the wall relief. The decision logic uses the integer predictions and replies.
+
 ## The disk, the fifth receiver and the general wall
 
 ~~~sh
