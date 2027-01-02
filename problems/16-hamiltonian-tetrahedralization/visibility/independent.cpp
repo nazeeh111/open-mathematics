@@ -20,6 +20,11 @@ using namespace std;
 using Z = int64_t;
 using Vec = array<Z, 4>;  // Cartesian coordinates, then homogeneous coordinate.
 
+#ifndef AXIAL_LENGTH
+#define AXIAL_LENGTH 5
+#endif
+constexpr int axis = AXIAL_LENGTH;
+static_assert(axis==3 || axis==5);
 constexpr int n = 14;
 constexpr int subsets = 1 << n;
 constexpr int triples = 364;
@@ -80,7 +85,7 @@ Z minor(int mask) {
 
 void geometry() {
     for (int i = 0; i < 6; ++i) {
-        sites[i][i/2] = (i % 2 ? 5 : -5);
+        sites[i][i/2] = (i % 2 ? axis : -axis);
         sites[i][3] = 1;
     }
     for (int i = 6; i < n; ++i) {
@@ -109,7 +114,7 @@ void geometry() {
             ++hull;
         }
     }
-    assert(nt == triples && vertices == subsets-1 && hull == 24 && volume == 1200);
+    assert(nt == triples && vertices == subsets-1 && hull == 24 && volume == (axis==5 ? 1200 : 576));
     int nc = 0;
     for (int t = 0; t < subsets; ++t) if (__builtin_popcount(t) == 4 && minor(t)) {
         int j = nc++;
@@ -117,7 +122,7 @@ void geometry() {
         Cell &c = cell[j];
         c.vertices = t;
         c.size = abs(minor(t));
-        assert(c.size >= 20);
+        assert(c.size >= (axis==5 ? 20 : 9));
         int k = 0;
         for (int i = 0; i < n; ++i) if (t >> i & 1) {
             int f = t ^ (1 << i);
@@ -279,11 +284,12 @@ void splitCounts(vector<Cone> parts) {
     }
     cout << "Interior, exterior, parallel " << inside << " "
          << parts.size() - inside << " " << parallel << endl;
-    assert(inside == 965 && parts.size() == 5961 && parallel == 75);
+    if (axis==5) assert(inside == 965 && parts.size() == 5961 && parallel == 75);
+    else assert(inside == 926 && parts.size() == 5286 && parallel == 68);
 }
 
 // Only non-hull planes matter for consecutive steps.
-constexpr int directions = 3530;
+constexpr int directions = axis==5 ? 3530 : 3289;
 constexpr int words = (directions+63)/64;
 
 struct Mask {
@@ -338,7 +344,7 @@ bool visit(int depth, int t, const Mask &view, const Pool &remaining, Z left) {
     assert(left >= 0);
     highest[depth] = max(highest[depth], volume - left);
     path[depth]=cell[t].vertices;
-    if (left==25) {
+    if (left==(axis==5 ? 25 : 12)) {
         cout << "Order";
         for (int i=1; i<=depth; ++i) cout << ' ' << path[i];
         cout << endl;
@@ -382,7 +388,7 @@ int main() {
         cout << i << " " << counts[i] << " " << highest[i] << endl;
         total += counts[i];
     }
-    assert(*max_element(highest.begin(), highest.end()) == 1175);
-    assert(total == 226312825 && counts[25] > 0 && counts[26] == 0);
+    assert(*max_element(highest.begin(), highest.end()) == (axis==5 ? 1175 : 564));
+    assert(total == (axis==5 ? 226312825 : 265575242) && counts[25] > 0 && counts[26] == 0);
     cout << "All prefixes " << total << ", no path reaching volume " << volume << endl;
 }

@@ -21,7 +21,7 @@ The [reduction to pentagons](pentagonal-reduction.pdf) gives two sufficient loca
 | When the sites farther than two steps from the cap induce a forest, all ten two-path requests and at least nine single pairs work. A smallest failure of sufficiency would have a cyclic component in the central region of the dissection. | [Quadrangular regions](square-forests.pdf#page=16) |
 | Under the polygonal block conditions, simultaneous insertions can preserve all three pairs of ends at an untouched triangular opening. | [Pentagonal insertions](pentagonal-insertions.pdf#page=2) |
 | A prescribed pair of adjacent sides can fail in a subdisk with two interior sites. Convex projection restores the guarantee at every rim size. | [Adjacent end faces](adjacent-rim.pdf#page=2) |
-| A path moving forward from one viewpoint can cover at most 47/48 of a particular solid. One flip gives a complete walk with one backward step. | [Visibility and Hamiltonian paths](visibility.pdf#page=2) |
+| A weighted matching decides which missed cells can be assigned to individual visits while keeping their contacts. On a 14-vertex solid, the best forward walk covers 47/48 of the volume, but the best that can be repaired this way covers 35/36. | [Matching](visibility.pdf#page=4) and [the sharp example](visibility.pdf#page=12) |
 
 The last two results concern extra restrictions. Every negative example there admits an unrestricted traversal. The [verification record](verification.md) separates proofs from finite computations and Lean checks.
 

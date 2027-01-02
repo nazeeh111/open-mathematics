@@ -8,12 +8,13 @@ Two triangles can meet the same rim edge, one at each pole of the star. The form
 
 ## Forest colorings, insertions and visibility
 
-These four files use Lean 4.19.0 and its standard library. All 18 dependency reports contain at most propositional extensionality, classical choice and quotient soundness. None adds a problem-specific axiom.
+These five files use Lean 4.19.0 and its standard library. All 23 dependency reports contain at most propositional extensionality, classical choice and quotient soundness. None adds a problem-specific axiom.
 
 * [ForestExtensions.lean](../forest-extensions/ForestExtensions.lean) checks the bounded parameter cases, two numerical estimates, the approximation of five boundary colors and the obstruction to one direct request on the eleven-triangle example.
 * [PentagonalInsertions.lean](../pentagonal-insertions/PentagonalInsertions.lean) checks the request count, two table identities and two distance estimates.
 * [AdjacentLadders.lean](../adjacent-rim/AdjacentLadders.lean) verifies the ordered traversal of the two odd ladders for arbitrary lengths, given their abstract graph.
 * [ViewShelling.lean](../visibility/ViewShelling.lean) verifies seven statements for one 22-cell order. These include the directions of the shared faces, the shelling incidences, the sum of the absolute determinants and 231 separating forms.
+* [InnerAxes.lean](../visibility/InnerAxes.lean) verifies five statements with no axiom dependencies on the second 14-site solid. It covers all 1,001 four-site determinants, the barycentric sign obstruction to a strict flip at small weights, and the weights and steps of the 23-cell and 25-cell orders.
 
 The interpretation of these calculations as geometric meshes, the two large enumerations and the general theorems are outside these files. The [quadrangular regions paper](../square-forests.pdf) has separate exact computations and no Lean claim.
 

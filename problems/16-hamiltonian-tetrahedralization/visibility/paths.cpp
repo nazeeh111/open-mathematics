@@ -19,11 +19,17 @@ namespace {
 using Row = std::array<long long,4>;
 using Flags = std::uint64_t;
 using Mask = unsigned;
+#ifndef AXIAL_LENGTH
+#define AXIAL_LENGTH 5
+#endif
+constexpr int axis = AXIAL_LENGTH;
+static_assert(axis==3 || axis==5);
 constexpr int points = 14;
 constexpr int cells = 878;
-constexpr int views = 3530;
+constexpr int views = axis==5 ? 3530 : 3289;
 constexpr int words = (views + 63) / 64;
-constexpr int volume = 1200;
+constexpr int volume = axis==5 ? 1200 : 576;
+constexpr int target = axis==5 ? 1175 : 564;
 using Set = std::bitset<cells>;
 
 long long dot(const Row &a, const Row &b) {
@@ -67,7 +73,7 @@ struct Cell {
 std::vector<Cell> cell;
 
 void input() {
-    for (int k=0; k<3; ++k) for (int i : {-5,5}) {
+    for (int k=0; k<3; ++k) for (int i : {-axis,axis}) {
         Row v{0,0,0,1};
         v[k]=i;
         X.push_back(v);
@@ -86,7 +92,7 @@ void input() {
                 if (z>0) f.positive|=1u<<h;
                 if (z<0) f.negative|=1u<<h;
                 if (h>k && z) {
-                    assert(std::abs(z)>=20);
+                    assert(std::abs(z)>=(axis==5 ? 20 : 9));
                     Mask m=s|(1u<<h);
                     cell.push_back({m,int(std::abs(z)),{s,m^(1u<<k),m^(1u<<j),m^(1u<<i)}});
                 }
@@ -233,7 +239,7 @@ void extend(int last, const Set &available, const Region &region, int n, int use
     best[n]=std::max(best[n],used);
     assert(used<volume);
     chain[n]=last;
-    if (used==1175) {
+    if (used==target) {
         std::cout << "Order";
         for (int i=1; i<=n; ++i) std::cout << ' ' << cell[chain[i]].labels;
         std::cout << '\n';
@@ -263,7 +269,7 @@ int main() {
     std::cout << "Length, paths, greatest sixfold volume\n";
     for (int i=1; i<100 && calls[i]; ++i)
         std::cout << i << ' ' << calls[i] << ' ' << best[i] << '\n';
-    assert(*std::max_element(best,best+100)==1175);
-    assert(std::accumulate(calls,calls+100,0LL)==226312825);
+    assert(*std::max_element(best,best+100)==target);
+    assert(std::accumulate(calls,calls+100,0LL)==(axis==5 ? 226312825 : 265575242));
     std::cout << "Total paths: " << std::accumulate(calls,calls+100,0LL) << '\n';
 }

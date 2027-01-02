@@ -12,7 +12,7 @@ pdfauthor={Nazeeh Abdul-Hadi}}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
-\newcommand{\source}[2]{\href{https://github.com/nazeeh111/open-mathematics/blob/3364a7ecb4d820b76862dc5c50d70e1626c2c8a7/problems/16-hamiltonian-tetrahedralization/#1}{\emph{#2}}}
+\newcommand{\source}[2]{\href{https://github.com/nazeeh111/open-mathematics/blob/1f54f03d72cc2aaada74e506ce142e26513e5f7e/problems/16-hamiltonian-tetrahedralization/#1}{\emph{#2}}}
 \definecolor{sea}{RGB}{15,77,108}
 \definecolor{rust}{RGB}{153,53,20}
 \tikzset{pic/.style={line cap=round,line join=round,font=\small,line width=.5pt},
@@ -21,27 +21,32 @@ walkedge/.style={-{Stealth[length=4.5pt]},sea,line width=1pt},
 rev/.style={-{Stealth[length=4.5pt]},rust,line width=1.1pt,dashed},
 cell/.style={circle,inner sep=1.5pt,minimum size=16pt,draw,fill=white,font=\footnotesize}}
 
-\title[Visibility and Hamiltonian paths]{Visibility and Hamiltonian paths through tetrahedra}
+\title[Visibility and Hamiltonian paths]{Visibility and Hamiltonian paths\\
+through tetrahedra}
 \author{Nazeeh Abdul-Hadi}
-\date{January 1, 2027}
+\date{January 2, 2027}
 \subjclass[2020]{Primary 52B45, 05C45. Secondary 52B10, 68U05}
 \keywords{Tetrahedralization, Hamiltonian path, visibility order, regular
-triangulation, geometric flip}
+triangulation, geometric flip, matching, projective transformation}
 \begin{document}
 \begin{abstract}
-A step between two tetrahedra sharing a triangle is forward
-if the first tetrahedron lies on the side of the triangle
-containing the viewpoint. We give a convex three-polytope on
-fourteen vertices for which a path of forward steps covers at
-most $47/48$ of the volume. This bound is sharp over all
-tetrahedralizations on the given vertices and all finite and
-parallel views. A computer-assisted proof classifies the four
-maximizing orders up to symmetry. In each case a single flip
-gives a Hamiltonian path with just one backward step, keeping
-the remainder of the order. Both meshes are regular and the new
-order is a shelling. Arbitrarily close realizations of the same
-combinatorial type in general position admit a Hamiltonian
-path all of whose steps are forward in one fixed direction.
+A path through tetrahedra is forward if each crossing goes from
+the viewpoint's side of a shared triangle to the other side.
+We give two convex three-polytopes on fourteen vertices for which
+the largest forward path covers exactly $47/48$ of the volume,
+over all vertex tetrahedralizations and all finite or parallel
+views. Both solids admit a traversal with one backward step.
+For the first, every maximizing path admits a single flip that
+inserts the missing cell. For the second, none admits a repair
+that assigns the missed cell to one visited neighbor and replaces
+just that visit, even with arbitrary retriangulation of the pair.
+The sharp forward fraction under this repair condition is $35/36$.
+We determine both optima under all projective changes of the
+second solid. For general meshes we characterize simultaneous
+replacements at individual visits by weighted matching and show
+that two rounds of flips suffice whenever the test succeeds.
+The two volume bounds use independently implemented exhaustive
+calculations.
 \end{abstract}
 \maketitle
 
@@ -73,18 +78,18 @@ forward. We impose no conditions at other shared faces,
 even between cells of the path. An order respecting all
 shared faces is called a \emph{visibility order}.
 
-\subsection{The polytope}
-Let $X$ be the convex hull of the following sites,
-shown in Figure~\ref{shape}.
+\subsection{The two polytopes}
+For $s=3,5$ take the convex hull of
 \[
- \{\pm 5e_i:1\le i\le 3\}\ \cup\ \{-2,2\}^3 .
+            \{\pm s e_i:1\le i\le 3\}\ \cup\ \{-2,2\}^3 .
 \]
-Number the axial points from $0$ to $5$ in coordinate order,
-negative before positive. Label the remaining sites in
-lexicographic order by $6,7,8,9,A,B,C,D$.
-For instance, $6=(-2,-2,-2)$ and $9=(-2,2,2)$.
-A string such as $0246$ denotes the convex hull of the
-indicated sites.
+Write $X$ for the solid with $s=5$ (Figure~\ref{shape}) and
+$Y$ for the one with $s=3$. Number the axial sites from
+$0$ to $5$ in coordinate order, negative before positive.
+Label the remaining sites in lexicographic order by
+$6,7,8,9,A,B,C,D$. For instance, $6=(-2,-2,-2)$ and
+$9=(-2,2,2)$. A string such as $0246$ denotes the convex
+hull of the indicated sites.
 
 \begin{theorem}\label{main}
 For every mesh of $X$ and every viewpoint, each forward path
@@ -95,14 +100,38 @@ unique completion to a mesh, obtained by adding one cell.
 \end{theorem}
 
 \begin{theorem}\label{flip}
-For each maximizing path, a two-to-three flip in its completion
-replaces one visit by three and gives a traversal with exactly
-one backward step for the same viewpoint. The entrance and
-exit faces of the replaced visit are unchanged. Both meshes
-are regular and the traversal is a shelling. For one common
-viewpoint in the chosen labeling, even among all internal
-triangles just the indicated step points backward.
+For each maximizing path on $X$, a two-to-three flip in its
+completion replaces one visit by three and gives a traversal
+with exactly one backward step for the same viewpoint.
+The entrance and exit faces of the replaced visit are unchanged.
+Both meshes are regular and the traversal is a shelling. For
+one common viewpoint in the chosen labeling, even among all
+internal triangles just the indicated step points backward.
 \end{theorem}
+
+In a \emph{local repair}, each missed cell is assigned to one
+visited neighbor. Refill the union of each visited cell and
+the cells assigned to it, keeping its boundary triangles, and
+replace that visit by a passage through all the new cells.
+The steps between these regions stay fixed. Section~\ref{local}
+gives an exact algorithm for this operation, including the case
+of two missed cells competing for the same visit.
+
+\begin{theorem}\label{inner}
+On $Y$ the largest forward path again covers $47/48$ of the
+volume. Every attaining path extends uniquely to a mesh, and
+none admits a local repair, even with the ends free. With free
+ends the largest fraction admitting such a repair is $35/36$.
+One flip at this optimum gives a traversal with one backward step.
+\end{theorem}
+
+Theorem~\ref{profile} gives the two shortfalls in volume for
+every projective image of $Y$. Their ratio can approach $7/3$.
+The fixed-mesh problem differs even between maximizers.
+One of the forced completions on $Y$ requires four backward
+steps even after choosing the viewpoint and order anew
+(Proposition~\ref{backcost}). Throughout, when counting
+backward steps we require that no step be a tie.
 
 \begin{theorem}\label{deform}
 There is a linear motion of the vertices of $X$ over
@@ -115,9 +144,8 @@ even their graph of whole-triangle adjacencies has no
 Hamiltonian path.
 \end{theorem}
 
-Theorem~\ref{main} is a bound on every mesh, with a restriction
-on the walk. Theorem~\ref{flip} answers the unrestricted
-question positively for $X$. Problem~29 remains open in general.
+Both examples therefore answer the unrestricted question
+positively. Problem~29 remains open in general.
 
 \begin{figure}[htbp]
 \centering
@@ -192,7 +220,246 @@ explains why an interior flat cell can obstruct taking a limit.
 Here the loss of a directed traversal at the limit holds
 over all meshes of the limiting polytope.
 
-\section{An exhaustive test for forward paths}
+The local question arises in earlier work on vertex
+insertion~\cite{fans} and on disjoint exchanges in a
+cone~\cite{round,forests}. In that cone setting a triangle
+visited through two sides has just one other side.
+Successive flips have also been used to insert two
+omissions~\cite{corners}. We allow any vertex mesh and solve
+the assignment and filling problems together when each
+replacement contains one visited cell. Changing a region
+that contains several visits is a wider problem. There are
+examples where such a repair has to extend arbitrarily far
+from the omissions~\cite{radii}.
+
+\section{Replacing several visits at once}\label{local}
+
+We first treat arbitrary convex three-polytopes. Fix a mesh and a
+collection of disjoint paths in its dual, possibly missing some cells.
+At each visited cell mark two distinct triangular faces. They record
+the actual steps of the paths, together with prescribed end faces.
+A one-cell path has two end faces. Each mark must stay available for
+the specified contact.
+
+Call a visited cell a \emph{host}. Assign each missed cell to one
+host sharing an unmarked triangle with it. The host and its assigned
+cells form a \emph{patch}. A patch need not be convex. Fill it face to
+face by positive tetrahedra on the original vertices, keeping
+every boundary triangle. Require a traversal of this filling
+between the host's two marks. We call such a simultaneous substitution a \emph{local
+repair}. We use no condition on the directions of the new steps.
+A patch of one cell needs no change.
+
+The face marks matter. In the eight-vertex example of~\cite{seam},
+paths on the two sides of a triangular section fail to give a
+traversal, even after flipping across the section. A change at a
+neighbor works. Here each old step specifies the triangle at which
+the two new passages must meet. They may have different cells on
+both sides of it.
+
+\begin{theorem}\label{matching}
+For fixed paths and marks, a maximum weight matching decides whether
+a local repair exists. If it does, two rounds of flips suffice.
+Each round uses disjoint sets of input cells. If there are $k$
+hosts and $m$ missed cells, the same matching gives both the
+fewest cells in the repaired mesh and the fewest flips within
+the patches.
+\end{theorem}
+
+Here a flip replaces two tetrahedra of a triangular bipyramid
+by the three around its other diagonal, or conversely. We use
+only \emph{strict} flips. The segment joining the tips must meet
+the relative interior of the common triangle in its own relative
+interior. Coning the six outer triangles to this intersection
+point verifies the two fillings. No new vertex is retained.
+The minimum over flips concerns just these moves, with the patch
+boundaries fixed throughout.
+
+\subsection{The only patches that need testing}
+
+There is at most one neighbor across each unmarked face, hence
+at most two assigned cells. Write the host as $abcd$, its marks
+as $abc,abd$ and its possible assigned cells as
+\[
+                         acdx,\qquad bcdy.
+\]
+All these letters denote sites of the input polytope. Only $x,y$
+may coincide. Extremality excludes any other input vertex from
+the patch. In any refilling, the relative interior of an edge
+that is not a prescribed boundary edge lies in the interior of the
+patch. Indeed, a boundary triangle meeting that open edge would
+have to contain the entire edge as a face. This argument also
+applies to coplanar boundary triangles.
+
+\begin{lemma}\label{patch}
+The following tests are necessary and sufficient for a passage
+between the marks.
+\begin{enumerate}
+\item With just $acdx$, the two cells must admit a strict flip.
+\item With both cells and $x=y$, a passage always exists.
+\item With both cells and $x\ne y$, first flip the host with
+one assigned cell, then flip one of the resulting cells with the
+other assigned cell. At least one of the two orders must allow
+both strict flips.
+\end{enumerate}
+The minimum numbers of cells in the three cases are $3,2,5$,
+respectively.
+\end{lemma}
+
+\begin{proof}
+In the first case $acdx$ has three boundary triangles and neither
+mark. It cannot remain, since it would have degree at most one in
+the patch dual. The face $acx$ now forces $abcx$, so the new edge
+$bx$ occurs. The segment from $x$ to $b$ must leave $acdx$
+through the relative interior of $acd$. All other faces, including
+the three edges of $acd$, are on the prescribed boundary. This
+proves the strict crossing. Conversely the flip gives the order
+\[
+                          abcx,\ bcdx,\ abdx .
+\]
+All three cells are forced by the three outer faces at $x$.
+
+If $x=y$, the three cells surround $cd$. In barycentric
+coordinates with respect to $abcd$ write
+$x=(-\lambda,-\beta,\gamma,\delta)$. The two negative
+coordinates follow from the opposite sides at $bcd$ and $acd$.
+If $\gamma\le0$, the identity
+$\delta d=x+\lambda a+\beta b-\gamma c$ expresses $d$ as a
+convex combination of other sites. Likewise $\delta\le0$
+contradicts extremality of $c$. Thus $cd$ crosses the interior
+of $abx$ strictly. The inverse flip gives $abcx,abdx$, and
+one cell cannot contain all five extreme sites.
+
+Now let $x\ne y$. The two assigned cells meet just along $cd$.
+Their six outer triangles and the two marks form the entire
+boundary. Again neither assigned cell may remain. If the edge
+$xy$ is absent, the faces $acx$ and $bcy$ force $abcx$ and
+$abcy$. These would both own the boundary face $abc$.
+So $xy$ is necessary. Also $abcd$ cannot remain, since it would
+be both ends of a passage through more than one cell. The new
+owner of $abc$ forces $bx$ or $ay$.
+
+Suppose $bx$ occurs. As in the first case, the segment $bx$
+certifies a strict first flip. The segment from $y$ to $x$
+must leave $bcdy$ through the relative interior of $bcd$.
+Indeed the three other faces and all three edges of $bcd$
+are on the boundary. After the first flip the owners of $bcd$
+are $bcdy$ and $bcdx$, so this very crossing certifies the
+second flip. The resulting order is
+\begin{equation}\label{fivestep}
+                  abcx,\ bcxy,\ cdxy,\ bdxy,\ abdx .
+\end{equation}
+For $ay$ interchange $a,b$ and $x,y$. This proves both directions,
+even if the initially given passage uses a different filling.
+
+Finally the three-cell patch is a ball, obtained by attaching
+two tetrahedra along faces of the host. It has six boundary
+vertices and eight boundary triangles. With $e$ interior edges
+a refilling has $3+e$ cells, by Euler's formula and the count
+of faces with multiplicity. We have forced two interior edges,
+and~\eqref{fivestep} attains the bound.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{matching}]
+Make a graph with a vertex for each missed cell and an optional
+vertex for each host. For an admissible single assignment add
+the corresponding edge to the host vertex. For an admissible
+double assignment join the two missed vertices by an edge
+labelled by the host. Keep parallel edges if needed.
+
+A matching covering all missed vertices is equivalent to a
+feasible assignment. Indeed, a host labelling a selected pair
+cannot be used again. Only the two
+already matched cells can be assigned to it. Conversely each assignment supplies the
+indicated matching. To see that the patches glue, observe that
+they have disjoint interiors and unchanged boundary complexes.
+Across each prescribed step the two passages still meet in
+precisely the marked triangle. Replacing the visits in their
+original order therefore gives the required paths.
+
+Give a selected pair a bonus of one when $x=y$. Maximize first
+the number of covered missed vertices and then the total bonus.
+This is a single weighted matching problem~\cite{edmonds}.
+For example, weight an edge by $m+1$ times the number of its
+missed endpoints, plus its bonus. If all are covered, write $r$
+for the maximum bonus. The two minima are
+\[
+             k+2m-3r\quad\text{cells},\qquad m-r\quad\text{flips}.
+\]
+Indeed each single assignment adds two cells to its host, each
+distinct-tip pair adds four and each common-tip pair adds one.
+A nontrivial patch needs at least one flip, and a distinct-tip pair needs at
+least two since each flip changes the cell count by one.
+The constructions attain both counts. Perform the first moves
+in parallel, then the remaining second moves.
+\end{proof}
+
+For a single path with free ends, the feasibility test still
+takes polynomially many arithmetic operations and comparisons.
+Enumerate assignments at the two end cells first. Each has
+at most three available neighbors, or at most four for a
+one-cell path. Each end patch thus has bounded size. Enumerate
+its tetrahedra and all subsets on its vertices, checking the
+specified boundary, compatibility, coverage and traversal with
+the remaining step, if any. For example, coverage can be checked
+on the open regions of the arrangement of all face planes of
+the old and candidate cells. Both unions are closures of their
+interiors. Remove the assigned cells and end hosts, and apply
+the matching test to the rest. The two numerical minima above
+refer to the problem with two marks at each host.
+
+\subsection{Why the order of the two flips matters}
+
+Take
+\[
+\begin{aligned}
+ a&=(4,0,0),& b&=(0,4,0),& c&=(0,0,4),\\
+ d&=(0,0,0),& x&=(3,-2,-1),& y&=(-2,2,2).
+\end{aligned}
+\]
+The eight facets are $abc$, $abx$, $acx$, $bcy$, $bdx$, $bdy$,
+$cdx$ and $cdy$. Use the mesh $abcd$, $acdx$, $bcdy$, $abdx$.
+The supporting triples,
+separating planes and total weight $144$ are checked by
+\texttt{sequential.py}~\cite{code}, using the determinant
+and separator test of Section~\ref{search}. Start with the
+two visits $abcd,abdx$ from $abc$ to $abx$. At neither host
+can the missed cell $acdx$ be inserted by a single flip.
+The two proposed changes would increase the weight of their
+respective regions from $96$ to $128$ and from $48$ to $176$.
+But $bcdy$ can be inserted first at $abcd$, whereupon $acdx$
+can be inserted at $acdy$. Figure~\ref{unlock} shows the
+result. This is why matching only initially flippable pairs
+of cells can fail.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[pic,font=\footnotesize,
+  block/.style={draw,rounded corners=1.5pt,minimum width=1.28cm,
+  minimum height=15pt,inner sep=1pt},
+  change/.style={rust,densely dashed,line width=.55pt}]
+\foreach \id/\x/\y/\word in {
+  h/2/0/abcd,g/5/0/abdx,
+  p/0/1/abcy,q/2/1/acdy,r/4/1/abdy,s/5/1/abdx,
+  a/0/2/abcy,b/1/2/acxy,c/2/2/cdxy,d/3/2/adxy,
+  e/4/2/abdy,f/5/2/abdx}
+  \node[block] (\id) at ({1.74*\x},{-1.22*\y}) {$\word$};
+\foreach \u/\v in {h/g,p/q,q/r,r/s,a/b,b/c,c/d,d/e,e/f}
+  \draw[walkedge] (\u)--(\v);
+\draw[change] (h.south west)--(p.north west)
+              (h.south east)--(r.north east)
+              (q.south west)--(b.north west)
+              (q.south east)--(d.north east);
+\node[rust,fill=white,inner sep=1pt] at (3.48,-.61) {insert $bcdy$};
+\node[rust,fill=white,inner sep=1pt] at (3.48,-1.83) {insert $acdx$};
+\end{tikzpicture}
+\caption{Read each row from left to right. The dashed lines
+indicate how a single visit becomes three. The initial and final
+contacts remain $abc$ and $abx$. Only steps of the walks are drawn.}
+\label{unlock}
+\end{figure}
+
+\section{An exhaustive test for forward paths}\label{search}
 
 \subsection{Geometry and compatibility}
 For convenience measure volume in units of $1/6$. A cell
@@ -204,6 +471,10 @@ containing all fourteen sites. They exhaust the facets
 by Euler's formula. The origin is interior by symmetry.
 Each facet contributes weight $50$ to the cones from the
 origin, so the total weight is $1200$.
+For $Y$ use the plane $x+y/2=3$, containing one axial
+site and two cube sites, and its signed permutations. This
+again gives $24$ supporting triangles, now of weight $24$
+each in the coning from the origin, for a total of $576$.
 
 Write $\widehat v=(v,1)$ for a site in homogeneous
 coordinates. We retain all four-sets with nonzero
@@ -256,7 +527,7 @@ A fixed finite sequence of strict signs at infinity survives
 a small increase of $w$ from zero. A finite view giving these
 signs can in turn be moved off all triple planes and symmetry
 walls. Signed permutations of the first three coordinates act
-on $X$. Hence it suffices to test the open cone
+on each solid. Hence it suffices to test the open cone
 \begin{equation}\label{sector}
                        x>y>z>0,\qquad w>0 .
 \end{equation}
@@ -309,9 +580,10 @@ one-term list. A list is reached just once since the last
 two cells determine their common triangle.
 
 \begin{proposition}[Finite calculation]\label{census}
-For views in~\eqref{sector} the maximum weight is $1175$.
-Exactly four lists attain it. In this display a row of cells is read from left to
-right. Choose $i,j\in\{0,1\}$ independently and concatenate
+In~\eqref{sector} the maximum weight is $1175$ on $X$
+and $564$ on $Y$, attained by four and sixteen ordered
+lists, respectively. For $X$ read each row from left to
+right, choose $i,j\in\{0,1\}$ independently and concatenate
 $P_i,M,Q_j,N$.
 \begin{equation}\label{four}
 \begin{aligned}
@@ -332,43 +604,53 @@ tested after a symmetry. This holds even for a path using a
 small fraction of the mesh. The calculation does not assume
 that a partial collection extends to a mesh.
 
-The exhaustive calculation in \texttt{paths.cpp}~\cite{code}
-takes all $\binom{14}{4}=1001$ determinants. We find $878$
-positive cells, with minimum weight $20$, and $121\,552$ unordered
-compatible pairs by Lemma~\ref{separate}. The $364$ triples
-give $127$ different nonsupporting planes. In
-Lemma~\ref{chamber} the first list has $2663$ rays and there
-are $3530$ final chambers. The search gives Table~\ref{counts},
-with no list of length $26$. Recording the ordered lists
-at weight $1175$ gives exactly~\eqref{four}. Section~\ref{verify}
+For each solid \texttt{paths.cpp}~\cite{code} takes all
+$\binom{14}{4}=1001$ determinants. There are $878$ positive
+cells in either case. The minimum weights are $20$ on $X$
+and $9$ on $Y$. Lemma~\ref{separate} gives $121\,552$ and
+$121\,612$ unordered compatible pairs, respectively. The
+$364$ triples give $127$ distinct nonsupporting planes in
+either case. In Lemma~\ref{chamber} there are initially
+$2663$ and $2315$ rays, and finally $3530$ and $3289$ chambers.
+Table~\ref{counts} gives the counts by length. No list has
+length $26$. The $226\,312\,825$ lists on $X$ give exactly
+the four orders~\eqref{four} at weight $1175$. Among
+$265\,575\,242$ lists on $Y$ the sixteen of weight $564$
+are recorded in \texttt{maxima.txt}. Section~\ref{verify}
 describes an independent calculation.
 \end{proof}
 
 \begin{table}[htbp]
-\caption{Number $n$ of ordered lists of length $k$ and their
-greatest weight $b$. A list counts once even when many
-viewpoints realize it. The total is $226\,312\,825$.}
+\caption{Count $n$ of forward lists with $k$ cells and their
+largest weight $b$, in the sector~\eqref{sector}. A list counts
+once even if several chambers realize it.}
 \label{counts}
 \centering
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{rrr@{\hspace{1em}}rrr@{\hspace{1em}}rrr}
+\small
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{rrrrr@{\qquad}rrrrr}
 \toprule
-$k$ & $n$ & $b$ & $k$ & $n$ & $b$ & $k$ & $n$ & $b$\\
+$k$ & $n_X$ & $b_X$ & $n_Y$ & $b_Y$ &
+$k$ & $n_X$ & $b_X$ & $n_Y$ & $b_Y$\\
 \midrule
-  1 & 878 & 275 & 10 & $26\,035\,321$ & 1080 & 19 & $892\,170$ & 1155 \\
-  2 & 8044 & 500 & 11 & $32\,863\,603$ & 1100 & 20 & $271\,474$ & 1175 \\
-  3 & $44\,567$ & 750 & 12 & $35\,461\,519$ & 1105 & 21 & $64\,952$ & 1175 \\
-  4 & $191\,163$ & 775 & 13 & $32\,797\,575$ & 1125 & 22 & $11\,892$ & 1160 \\
-  5 & $675\,739$ & 875 & 14 & $26\,085\,659$ & 1130 & 23 & 1688 & 1160 \\
-  6 & $1\,988\,239$ & 950 & 15 & $17\,900\,519$ & 1150 & 24 & 187 & 1140 \\
-  7 & $4\,887\,589$ & 1025 & 16 & $10\,618\,834$ & 1150 & 25 & 16 & 1120 \\
-  8 & $10\,086\,868$ & 1050 & 17 & $5\,442\,782$ & 1155 &  & &  \\
-  9 & $17\,584\,393$ & 1075 & 18 & $2\,397\,154$ & 1155 &  & &  \\
+1 & 878 & 275 & 878 & 128 & 14 & $26\,085\,659$ & 1130 & $32\,693\,393$ & 484 \\
+2 & 8044 & 500 & 8054 & 192 & 15 & $17\,900\,519$ & 1150 & $24\,152\,317$ & 496 \\
+3 & $44\,567$ & 750 & $44\,918$ & 256 & 16 & $10\,618\,834$ & 1150 & $15\,513\,139$ & 500 \\
+4 & $191\,163$ & 775 & $193\,129$ & 288 & 17 & $5\,442\,782$ & 1155 & $8\,613\,719$ & 512 \\
+5 & $675\,739$ & 875 & $686\,078$ & 320 & 18 & $2\,397\,154$ & 1155 & $4\,096\,310$ & 520 \\
+6 & $1\,988\,239$ & 950 & $2\,032\,363$ & 384 & 19 & $892\,170$ & 1155 & $1\,649\,888$ & 532 \\
+7 & $4\,887\,589$ & 1025 & $5\,027\,184$ & 400 & 20 & $271\,474$ & 1175 & $556\,335$ & 544 \\
+8 & $10\,086\,868$ & 1050 & $10\,441\,392$ & 416 & 21 & $64\,952$ & 1175 & $155\,455$ & 548 \\
+9 & $17\,584\,393$ & 1075 & $18\,352\,406$ & 432 & 22 & $11\,892$ & 1160 & $36\,429$ & 560 \\
+10 & $26\,035\,321$ & 1080 & $27\,529\,585$ & 432 & 23 & 1688 & 1160 & 7488 & 564 \\
+11 & $32\,863\,603$ & 1100 & $35\,521\,645$ & 448 & 24 & 187 & 1140 & 1281 & 564 \\
+12 & $35\,461\,519$ & 1105 & $39\,686\,727$ & 464 & 25 & 16 & 1120 & 128 & 528 \\
+13 & $32\,797\,575$ & 1125 & $38\,575\,001$ & 480 & & & & & \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\section{The unique missing cell and its insertion}\label{repair}
+\section{Repairing every maximizing path on the first solid}\label{repair}
 
 Put
 \[
@@ -447,11 +729,14 @@ Lemma~\ref{regular}. At the homogeneous viewpoint
 \end{equation}
 all its steps are forward. For an explicit check, for
 each consecutive pair take their common triple $f=abc$
-and the departing opposite vertex $u$. With
-$n=(X_b-X_a)\times(X_c-X_a)$ the sign test is
+and the departing opposite vertex $u$. In terms of the
+cross product $n$ of the two edge vectors the test is
 \begin{equation}\label{sign}
+\begin{gathered}
+ n=(X_b-X_a)\times(X_c-X_a),\\
  \bigl(n\cdot(X_u-X_a)\bigr)
  \bigl(n\cdot((x,y,z)-wX_a)\bigr)>0 .
+\end{gathered}
 \end{equation}
 Testing all internal triangles with their earlier cells gives
 only positive products in each old order. The least absolute
@@ -558,6 +843,376 @@ Cell $19$ has neighbors $7,18,20$ and must use $7,20$.
 Cell $20$ has only $19,3$ as neighbors. This closes a circuit
 on $3,4,5,6,7,19,20$, a contradiction.
 \end{proof}
+
+\section{A missed cell that cannot flip}\label{short}
+
+We turn to $Y$, with axial sites at distance three. We distinguish
+a change at a single visit from insertion between two visits.
+When a missed cell touches two consecutive visits we can simply
+put it between them. Even if all three cells are left intact,
+this changes the triangle used between the two old visits.
+It is therefore a different operation from a local repair.
+
+\begin{table}[htbp]
+\caption{The sixteen maximum-weight forward lists for $Y$ in
+the sector~\eqref{sector}, grouped by the positions of the visits
+touching the gap. The last column minimizes the number of backward
+steps over all traversals of the completed mesh and all views
+without ties on the steps.}
+\label{innerrows}
+\centering
+\begin{tabular}{rrrrr}
+\toprule
+Length & Lists & Positions & Missed cell & Minimum\\
+\midrule
+23&1&$5,19$&$246A$&2\\
+23&3&$5,19$&$246A,257B,348C$&4\\
+24&3&$3,4$&$359D,15BD$&1\\
+24&9&$21,22$&$0579,0468,246A$&1\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{inner}]
+The maximum possible weight in the search is $564$ by
+Proposition~\ref{census}. The missing weight is $12$, less
+than twice the least cell weight. For each equality list, take
+the triangles occurring once and form their symmetric difference
+with the hull triangles. The result consists of the four faces
+of the one possible missing cell. For example, consider
+\begin{equation}\label{hardrow}
+\begin{aligned}
+ &(1ACD,1ABD,2ABD,2ACD,24AC,24CD,\\
+ &\phantom{(}34CD,348C,348D,389D,489D,249D,\\
+ &\phantom{(}29BD,59BD,259B,257B,2579,2479,\\
+ &\phantom{(}2467,4679,4689,0689,0679).
+\end{aligned}
+\end{equation}
+The four triangles are $246,24A,26A,46A$, giving $246A$.
+The first two are shared with visits $19$ and $5$.
+This list and the fifteen others, with integer homogeneous
+witnesses, are in \texttt{maxima.txt}~\cite{code}.
+The program \texttt{repairs.py} checks the forward signs,
+weight sum, boundary and Lemma~\ref{separate} for each completed
+mesh. Thus every attaining list extends uniquely, and the
+fraction is $564/576=47/48$. The third column of
+Table~\ref{innerrows} follows by intersecting the four labels
+of the added cell with each list member.
+
+For a strict flip on five sites there is an affine dependence
+with two coefficients of one sign and three of the other.
+The two sites in the smaller class are the tips. Conversely,
+normalizing the positive and negative sums to one gives exactly
+the required strict crossing. Compute the coefficients as
+alternating maximal minors on each of the $\binom{14}{5}=2002$
+five-sets and discard those with any zero minor. This gives
+$916$ strict pairs, with $506$ different cells on their two-cell
+sides. The least weight of such a cell is $16$. In particular
+no possible contact of the missing cell of weight $12$ allows
+this flip. Neither contact is an end of the original list.
+By Lemma~\ref{patch} there is no local repair, even with free
+ends.
+
+To attain the best locally repairable weight, take the forward
+list
+\begin{equation}\label{shortlist}
+\begin{aligned}
+ &(1BCD,3BCD,35BD,359D,359B,39BC,\\
+ &\phantom{(}69BC,26BC,12BC,12AB,12AC,26AC,\\
+ &\phantom{(}46AC,469C,349C,348C,3489,4689,\\
+ &\phantom{(}0689,069B,079B,067B,267B)
+\end{aligned}
+\end{equation}
+at the homogeneous view $(90,49,41,17)$. Its weight is $560$.
+Its completion adds $579B$ of weight $16$. The segment $05$
+meets $79B$ at $(-1,0,2)$ with barycentric coordinates
+$(1/4,1/2,1/4)$ on that triangle. Flip the missed cell with
+$079B$, and replace that visit by
+\[
+                        059B,\ 0579,\ 057B .
+\]
+The respective entrance and exit remain $09B$ and $07B$.
+Test~\eqref{sign} gives exactly one backward crossing, step
+$22$ at $057$. For the upper bound, the only positive weights
+below $16$ among the $1001$ determinants are $9$ and $12$.
+A path of weight exceeding $560$ in a mesh would therefore
+miss just one cell, necessarily of weight $12$ by the maximum
+of $564$. We have already excluded a local repair in that case.
+This proves the second fraction $560/576=35/36$.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[pic,font=\footnotesize]
+\foreach \i/\ct/\v/\l/\r/\t in
+  {0/23/246A/5/19/{Visits 5 and 19},1/24/0579/21/22/{Visits 21 and 22}}{
+ \begin{scope}[yshift=-2.18cm*\i]
+ \pgfmathsetmacro{\step}{10/(\ct-1)}
+ \pgfmathsetmacro{\xx}{(\l+\r-2)*\step/2}
+ \draw[sea,line width=.95pt] (0,0)--(10,0);
+ \draw[rust,thick,dashed] ({(\l-1)*\step},0)--(\xx,.99)--({(\r-1)*\step},0);
+ \foreach \j in {1,...,\ct}{
+   \node[dot,fill=sea] at ({(\j-1)*\step},0) {};
+ }
+ \foreach \j in {1,\l,\r,\ct}
+    \node[below] at ({(\j-1)*\step},-.035) {$\j$};
+ \node[draw=rust,fill=white,inner sep=2pt,rounded corners=1pt] at (\xx,.99) {$\v$};
+ \end{scope}
+}
+\end{tikzpicture}
+\caption{Two ways to miss weight $12$. Dots are the visits in
+order. Dashed lines are all contacts with the omitted cell.
+Above, inserting it at one step of~\eqref{hardrow} is impossible.
+Below, deleting $0579$ from the repaired order yields a forward
+path of weight $564$. Inserting it back changes one transition.}
+\label{twoholes}
+\end{figure}
+
+\subsection{The effect of fixing the completion}
+
+\begin{proposition}\label{backcost}
+The last column of Table~\ref{innerrows} gives the minima over
+all traversals and views without ties on the steps. At $(11,3,1)$
+only the path~\eqref{hardrow} attains the forward bound.
+Keeping that view and the completed mesh, every traversal has
+at least six backward steps, and six suffice.
+\end{proposition}
+
+\begin{proof}
+The twelve lists of length $24$ admit the direct insertion
+of Figure~\ref{twoholes} at the indicated consecutive positions.
+The sign check at their listed views gives one backward step.
+No traversal is entirely forward by Theorem~\ref{inner}.
+
+Number the visits of~\eqref{hardrow} from $1$ to $23$ and the
+missing cell $24$. Two other completions of the second row of
+Table~\ref{innerrows} are obtained by reflecting the third
+coordinate, or the first two together. For the first row
+replace just the initial four terms of~\eqref{hardrow} by
+\[
+                      12AB,\ 12BD,\ 12CD,\ 12AC .
+\]
+It remains to test these two meshes. Enumerate directed orders
+starting at each cell, successively appending each unused
+neighbor. Retain the orders of length $24$. There are respectively
+$212$ and $204$ in the first and second rows of the table.
+
+For a given mesh retain only its $36$ internal face planes.
+Use Lemma~\ref{chamber} in all eight coordinate orthants, with
+the three coordinate planes and $w=0$ as walls. No symmetry
+reduction is made on a fixed mesh. After equal sign patterns
+on the internal planes are identified, there are respectively
+$2192$ and $1748$ patterns. For each order take the least number
+of disagreements on its $23$ steps with any of these patterns.
+The distribution of these minima is
+\[
+\begin{array}{c|rrrrrrrr}
+ \text{Backward steps}&2&3&4&5&6&7&8&9\\ \hline
+ \text{First row}&1&5&17&44&55&57&33&0\\
+ \text{Second row}&0&0&4&26&76&60&30&8 .
+\end{array}
+\]
+These calculations are reproduced in \texttt{repairs.py}.
+For example, at $(3,-8,5)$ the order
+\[
+\begin{aligned}
+ &(6,12,18,17,16,15,14,13,3,2,1,4,\\
+ &\phantom{(}5,24,19,20,23,22,21,11,10,9,7,8)
+\end{aligned}
+\]
+has backward steps $3,4,9,18$ on the second mesh.
+Finally $(11,3,1)$ lies in~\eqref{sector} and avoids all
+triple planes. Checking the sixteen lists at this view gives
+just~\eqref{hardrow}. On the $204$ traversals the counts for
+six through eleven backward steps are $14,26,8,6,19,29$.
+Reversal gives the rest.
+\end{proof}
+
+\section{Which forward paths can be repaired?}\label{projective}
+
+We now vary the geometry continuously. Viewpoints can change with
+the geometry. The competition between the two types of missed cell
+in $Y$ persists on an open set, and the optimum changes at a
+specific plane in the parameter space.
+
+For a polytope $P$, let $g(P)$ be the least weight missed by
+a forward path, over all meshes and views. Define $g_{\rm loc}(P)$
+by the same minimum restricted to forward paths admitting a local
+repair in their mesh, in the sense of Section~\ref{local}, with
+free ends. Only the original path is required to be forward.
+We take the minimum of an empty family to be $+\infty$.
+
+For $h(u)=1+(a,b,c)\cdot u$ put
+\[
+             Y_h=\{u/h(u):u\in Y\}.
+\]
+Up to an affine change of the image and a symmetry of $Y$, all
+projective maps finite on $Y$ have this form, with
+\begin{equation}\label{domain}
+ a\ge b\ge c\ge0,\qquad 3a<1,\qquad 2(a+b+c)<1 .
+\end{equation}
+Indeed, scale the denominator to have constant term one, translate
+the image of the origin to zero and undo the remaining invertible
+linear map in the numerator. The two strict inequalities are
+precisely positivity of the denominator on the two sets of sites.
+An affine change multiplies all weights by the same positive
+constant.
+
+Use the following values of $h$ on sites of $Y$:
+\[
+\begin{aligned}
+ A&=1+3a,& B&=1+3b,& C&=1+3c,\\
+ M&=1+2(a+b+c),& L&=1+2(a+b-c),& K&=1+2(a-b+c).
+\end{aligned}
+\]
+In this section $D=AMLK$ and these capital letters in formulas
+are numbers. The site labels in strings such as $13CD$ retain
+their original meaning.
+
+\begin{theorem}\label{profile}
+Throughout~\eqref{domain},
+\[
+   g(Y_h)=\frac{1}{D}\min\left\{\frac{12K}{B},16\right\},
+   \qquad
+   g_{\rm loc}(Y_h)=\frac{16}{D}.
+\]
+Every minimizing path in either problem misses exactly one cell.
+Some forward path of maximum volume admits a local repair
+precisely for $a-3b+c\ge 1/6$. The supremum of
+$g_{\rm loc}(Y_h)/g(Y_h)$ is $7/3$, and it is not attained.
+\end{theorem}
+
+\begin{proof}
+The projective map and its inverse preserve simplices, their
+intersections, and the existence of the required fillings with
+all face marks. In homogeneous coordinates the matrix is
+\[
+             H=\begin{pmatrix}I_3&0\\ (a,b,c)&1\end{pmatrix}.
+\]
+A face form $\ell$ becomes $\ell H^{-1}$ and a view $q$
+becomes $Hq$. The sign at the departing site is preserved,
+since the denominator is positive there. If the last coordinate
+of $Hq$ is negative, negate $Hq$ and reverse the walk. Both
+changes reverse the sign comparison at every crossing. A last
+coordinate of zero already gives a parallel view. Applying the
+inverse proves that the same cell sets can be traversed forward
+before and after the change. Local repairs reverse with the path.
+For a cell of weight $w$ let $Q$ be the product of the four
+denominators. The image weight is $w/Q$ by $\det H=1$.
+
+We compare these weights after multiplication by $D$. The four
+largest axial factors are $A,B,C,1-3c$ in decreasing order.
+The first three cube factors are $M,L,K$, from $+++,++-,+-+$.
+Indeed changing signs from $+++$ subtracts four times the sum
+of the corresponding parameters. The fourth factor is at most
+$1+2a\le A$. In a tie use the sites just indicated and the three
+positive axes first.
+
+Here are the needed determinant bounds. With at most one axial
+site the positive weights are multiples of $16$, by subtracting
+one cube site from the others. With two opposite axial sites
+they are multiples of $48$. With two perpendicular axial sites
+use symmetry to take $3e_1,3e_2$. For tips $2u,2v$ the weight is
+\[
+  6\left|v_3(3-2u_1-2u_2)-u_3(3-2v_1-2v_2)\right|,
+\]
+a multiple of $12$. Three axial sites including an opposite pair
+give weight $36$. On three distinct axes and one cube site the
+weight is $9|4j-3|$, where $j$ is the number of sign disagreements
+between the axes and that site. Four axial sites give positive
+weight $54$ when they span space.
+
+The cell $13CD$ on the first two axes and first two cube sites
+has weight $12$ and $Q=ABML$. Its scaled cost is $12K/B$.
+Every other cell on two axes and two cube sites has
+\[
+    Q\le\max\{ACML,ABMK\}
+        =D\max\{C/K,B/L\}<7D/6 .
+\]
+Here $b,c<1/4$, $K\ge1+2c$ and $L\ge1+2b$. With at most one
+axis $Q\le D$. With at least three axes $Q\le ABCM<(7/6)^2D$.
+It follows from the weight bounds that every cell of weight
+at least $16$ has scaled cost at least $16$. The cell $1BCD$
+attains equality.
+
+It remains to control weight $9$, especially when several cells
+are missed. If the three axes are positive, one cube sign
+disagrees. Otherwise an axis factor is at most $1-3c$. Hence
+\begin{equation}\label{nine}
+    Q\le\max\{ABCL,AB(1-3c)M\}\le \frac{DB}{1+4b}.
+\end{equation}
+For the last inequality use
+\[
+ MK-C(1+4b)\ge c(1-4b+4c)\ge0,\qquad
+ LK=(1+2a)^2-4(b-c)^2\ge1+4b.
+\]
+Consequently every cell except the distinguished $13CD$ costs
+at least $9(1+4b)/B$. For the other cells of weight $12$
+this follows from $9(1+4b)/B<72/7$. Two such nondistinguished
+cells cost at least $18$. A pair including $13CD$ costs at least
+\[
+                   \frac{12K+9(1+4b)}{B}
+                   \ge\frac{21+36b}{1+3b}>16 .
+\]
+
+No projective change gives a forward traversal. A sole missed cell of original
+weight $9$ is impossible by the bound for $Y$ in
+Theorem~\ref{inner}. At weight $12$ the minimum scaled cost is
+$12K/B$, attained by $13CD$, a symmetry image of $246A$ in
+Table~\ref{innerrows}. No such sole omission permits a local
+repair. At weight $16$ the minimum is $16$, attained by $1BCD$,
+a symmetry image of the repairable omission $579B$. This proves
+both formulas and excludes equality with several omissions.
+
+Figure~\ref{charts} illustrates the formulas.
+The two alternatives agree at $3K=4B$, or $a-3b+c=1/6$.
+The ratio is $\max\{1,4B/(3K)\}$. It is strictly below $7/3$,
+since $B<7/4$ and $K\ge1$. Take $c=0$ and let $a=b$ increase
+to $1/4$ to approach the bound.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[pic,font=\footnotesize,
+  omitted/.style={circle,fill=white,draw,inner sep=0pt,minimum size=4.5pt}]
+\begin{scope}
+  \draw[->] (0,0)--(0,4.05);
+  \draw[->] (0,0)--(4.22,0) node[right] {$a$};
+  \node at (1.93,4.47) {Scaled weight missed};
+  \foreach \y/\t in {.4/12,2/16,3.6/20}
+    \draw (0,\y)--(-.06,\y) node[left] {$\t$};
+  \foreach \x/\t in {0/0,1.8/{1/6},3.6/{1/3}}
+    \draw (\x,0)--(\x,-.06) node[below] {$\t$};
+  \draw[densely dotted] (1.8,0)--(1.8,2);
+  \draw[sea,line width=1pt] (0,.4)--(1.8,2);
+  \draw[sea,dashed] (1.8,2)--(3.6,3.6);
+  \draw[rust,line width=1pt] (0,2)--(3.6,2);
+  \node[omitted,draw=sea] at (3.6,3.6) {};
+  \node[omitted,draw=rust] at (3.6,2) {};
+  \node[sea,above left] at (2.85,2.99) {$13CD$};
+  \node[rust,above] at (.78,2.06) {$1BCD$};
+  \node at (1.85,-.81) {$b=c=0$};
+\end{scope}
+\begin{scope}[xshift=6.05cm]
+  \draw[->] (0,0)--(0,4.05);
+  \draw[->] (0,0)--(4.22,0) node[right] {$a$};
+  \node at (1.93,4.47) {Ratio of shortfalls};
+  \foreach \y/\t in {.4/{4/3},3.6/{7/3}}
+    \draw (0,\y)--(-.06,\y) node[left] {$\t$};
+  \draw (0,0)--(0,-.06) node[below] {$0$};
+  \draw (3.6,0)--(3.6,-.06) node[below] {$1/4$};
+  \draw[densely dotted] (0,3.6)-|(3.6,0);
+  \draw[sea,line width=1pt] (0,.4)--(3.6,3.6);
+  \node[omitted,draw=sea] at (3.6,3.6) {};
+  \node at (1.85,-.81) {$a=b,\ c=0$};
+\end{scope}
+\end{tikzpicture}
+\caption{Two slices of Theorem~\ref{profile}. The lower cost in
+the left plot gives $Dg$. The horizontal line gives $Dg_{\rm loc}$.
+At right the ratio $g_{\rm loc}/g$ approaches its supremum.
+Open circles mark excluded parameter values.}
+\label{charts}
+\end{figure}
 
 \section{Approach from general position}\label{limit}
 
@@ -685,11 +1340,11 @@ in~\eqref{order}. Each of the three branches requires an end.}
 
 \section{Verification and scope}\label{verify}
 
-All coordinates and cell lists needed for the two constructions
-are given above. The volume bound is computer-assisted.
+The coordinates and explicit walks above suffice to exhibit
+a traversal on each solid. The upper bounds are computer-assisted.
 The supplement~\cite{code} contains both implementations of
-the exhaustion, the shorter checks for the examples and a
-Lean~4 certificate.
+the exhaustion, the shorter checks for the examples and two
+Lean~4 files.
 
 \subsection{Independent calculations}
 The second implementation, \texttt{independent.cpp}, tests
@@ -716,11 +1371,16 @@ of dimension at least three still leaves local dimension at
 least two. The two boundary rays of each crossed two-face have
 two independent tight planes in common. For rays $u,v$ of
 opposite signs, $au>0>av$, the new ray is generated by
-$(au)v-(av)u$. This gives the same $3530$ chambers.
-Both programs reproduce the counts and maxima in
-Table~\ref{counts} and all four orders~\eqref{four}.
+$(au)v-(av)u$. This gives the same $3530$ and $3289$ chambers.
+Both programs reproduce Table~\ref{counts} and all the
+ordered lists attaining the two bounds.
+For the fixed meshes in Proposition~\ref{backcost}, a separate
+audit used rational Fourier--Motzkin elimination. An infeasible
+set of strict sign requirements must lose at least one of
+its members. Branching on such deletions reproduced both
+minimum numbers of backward steps.
 
-For the arithmetic, all raw plane rows on $X$ have entries
+For the arithmetic, all raw plane rows on both solids have entries
 of magnitude at most $125$, directly from the triples.
 Expanding a $3\times3$ minor bounds each coordinate of
 a primitive extreme ray by $D=6\cdot125^3$.
@@ -733,22 +1393,33 @@ of a plane on either sum also fits signed $64$-bit arithmetic.
 The Python checks use unbounded integers and exact fractions.
 
 \subsection{Formal verification}
-The file \texttt{ViewShelling.lean} checks the new order
-for $i=j=0$ at~\eqref{chosen}. Its kernel calculations
-verify the site lists, cell determinants, volume sum, face
-incidences, sides of the face planes, ordered steps and
-attaching triangles. They also verify separating forms for
-all $231$ cell pairs. The interpretation of the integer
-certificates in Euclidean space, regularity, the exhaustive
-exclusion and the deformation are outside the Lean proof.
+The files \texttt{ViewShelling.lean} and \texttt{InnerAxes.lean}
+use Lean~4.19.0 and its standard library. The first checks the
+new order for $X$ at $i=j=0$ and~\eqref{chosen}. Its kernel
+calculations verify the site lists, cell determinants, volume
+sum, face incidences, sides of face planes, ordered steps and
+attaching triangles. They also verify separating forms for all
+$231$ cell pairs.
+
+For $Y$ the second file counts the small absolute determinants.
+It checks that in each positive cell of weight below $16$ no
+site has one negative and three positive barycentric coordinates,
+the sign pattern needed for a strict two-to-three flip. It
+also checks the weights and directions of~\eqref{shortlist}
+and its repaired order. The geometric interpretation of the
+certificates, the two exhaustive searches, the matching and
+projective theorems, regularity and the deformation are outside
+the Lean proofs.
 
 \subsection{Limitations}
-For this particular polytope a path of largest forward volume
-can always be repaired at a single visit. The argument uses
-the complete list of maximizers. For a general polytope it
-supplies neither a bound on the number of missed regions nor
-compatible entrance and exit faces for their simultaneous
-insertion. No obstruction to an unrestricted traversal follows.
+The matching theorem starts with a mesh and a collection of
+visits. It does not choose them. In particular, a change at two
+visited cells together, or changing a boundary diagonal of a
+patch, lies outside the test. The volume comparison shows that
+finding a forward path of greatest volume need not supply
+the required contacts. Both examples have traversals. Neither
+yields an obstruction to an arbitrary Hamiltonian path on every
+mesh of a polytope.
 
 \subsection*{Contributions}
 Nazeeh Abdul-Hadi selected the problem, developed the research
@@ -759,11 +1430,33 @@ and manuscript. The independent calculations and reviews
 were internal to the project.
 
 \begin{thebibliography}{10}
+\bibitem{corners}
+N.~Abdul-Hadi,
+\source{corner-assignments.pdf}{Corner assignments, cycles in
+cubic plane graphs and marked tetrahedralizations},
+Open Mathematics, preprint (2026).
+
+\bibitem{radii}
+N.~Abdul-Hadi,
+\source{repair-radius.pdf}{Exact repair radii for two omissions
+in a cone tetrahedralization}, Open Mathematics, preprint (2026).
+
+\bibitem{forests}
+N.~Abdul-Hadi,
+\source{forest-extensions.pdf}{Extending forest colorings and routing
+paths through pentagonal regions}, Open Mathematics, preprint (2027).
+
 \bibitem{equator}
 N.~Abdul-Hadi,
 \source{equator-layers.pdf}{Hamiltonian equators and positive
 polygon flips in convex three-polytopes},
 Open Mathematics, preprint (2026).
+
+\bibitem{fans}
+N.~Abdul-Hadi,
+\source{fan-insertion.pdf}{Vertex insertion in Hamiltonian
+tetrahedralizations of convex three-polytopes}, Open Mathematics,
+preprint (2026).
 
 \bibitem{arkin}
 E.~M.~Arkin, M.~Held, J.~S.~B.~Mitchell and S.~S.~Skiena,
@@ -784,11 +1477,26 @@ H.~Edelsbrunner,
 theorem for cell complexes in $d$ dimensions}},
 Combinatorica \textbf{10} (1990), 251--260.
 
+\bibitem{edmonds}
+J.~Edmonds,
+\href{https://nvlpubs.nist.gov/nistpubs/jres/69B/jresv69Bn1-2p125_A1b.pdf}{\emph{Maximum matching and a polyhedron with $0,1$-vertices}},
+J. Res. Nat. Bur. Standards Sect. B \textbf{69B} (1965), 125--130.
+
 \bibitem{esc}
 F.~Escalona, R.~Fabila-Monroy and J.~Urrutia,
 \href{https://doi.org/10.1007/s40590-015-0080-8}{\emph{Hamiltonian
 tetrahedralizations with Steiner points}}, Bol. Soc. Mat. Mex.
 \textbf{23} (2017), 537--547.
+
+\bibitem{round}
+Open Mathematics,
+\source{factors/cone-flip-round.md}{Exact criterion for one
+round of flips from a vertex cone}, Problem~16, project note.
+
+\bibitem{seam}
+Open Mathematics,
+\source{gluing/seam.md}{Why a separating triangle does not give
+an immediate induction}, Problem~16, project note.
 
 \bibitem{place}
 Open Mathematics,

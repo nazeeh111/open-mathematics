@@ -1,49 +1,77 @@
-# Visibility and Hamiltonian paths through tetrahedra
+# Visibility, local repairs and Hamiltonian paths
 
-[Paper](../visibility.pdf) · [LaTeX](../visibility.tex) · [Standalone source archive](../visibility-arxiv.tar.gz)
+[Preprint](../visibility.pdf) · [LaTeX](../visibility.tex) · [Standalone arXiv archive](../visibility-arxiv.tar.gz)
 
-The fourteen sites are the six axial points at distance five and the eight triples of signed twos. A step is forward if its departing cell is on the viewpoint's side of the shared triangle. For a parallel view use the sign of the inward normal dotted with the viewing vector. Ties are excluded. Only consecutive steps need to point forward.
+A step is forward if the departing cell and the viewpoint are on the same open side of the shared triangle’s plane. The test for a parallel view uses an inward normal of the departing cell. Only the steps of the path are tested. A tie counts in neither direction.
 
-**A forward path covers at most 47/48 of the volume.** The bound holds across all vertex-only meshes of this solid and all viewpoints. In each of the four maximizing orders up to symmetry, one flip gives a Hamiltonian path with one backward step. The same labeled facets admit nearby realizations with a fully forward traversal. The solid satisfies the unrestricted requirement in [TOPP 29](https://topp.openproblem.net/p29).
+Take eight cube corners with coordinates ±2 and the six points at distance $s$ on the coordinate axes. We use $s=5$ for $X$ and $s=3$ for $Y$.
 
-## Reproduce the result
+| Choice of initial walk | $X$ | $Y$ |
+|---|---:|---:|
+| Largest forward fraction of the volume | 47/48 | 47/48 |
+| Largest forward fraction admitting a local repair | 47/48 | 35/36 |
+| Least number of backward steps in a complete walk without ties | 1 | 1 |
+
+A local repair assigns each missed cell to one visited neighbor. Refill each such region on the original vertices, keeping its entire boundary and the old contacts between visits. A matching decides whether all the substitutions can be made together. Two successive flips at a single visit can be necessary. [The six-site example](sequential.py) exhibits this order dependence.
+
+In $Y$ some optimal forward walks allow direct insertion **between** two consecutive visits. That changes the shared contact. Other optimal walks have widely separated contacts. At the viewpoint $(11,3,1)$ there is exactly one optimal order, the second row of [maxima.txt](maxima.txt). Its unique completed mesh needs six backward steps from that view and at least four even with a free choice of view.
+
+The paper also determines the two minimum volumes missed throughout the projective class of $Y$. The ratio of the locally repairable shortfall to the unrestricted forward shortfall can approach $7/3$. Both solids satisfy [TOPP 29](https://topp.openproblem.net/p29). The general existence problem remains open.
+
+## Reproduce the checks
 
 Use Python 3.10 or newer, C++17 with Clang or GCC and Lean 4.19.0 with its standard library. Keep assertions enabled. The Python programs need no external packages. Run in this directory.
 
+### Short tests
+
 ```sh
+python3 -B sequential.py
 python3 -B example.py
 python3 -B limit.py
+python3 -B repairs.py
 lean -j1 -t0 -s 40000 -DwarningAsError=true ViewShelling.lean
-
-scratch=$(mktemp -d)
-for checker in paths independent
-do
-  c++ -std=c++17 -O3 -Wall -Wextra -Wpedantic -Werror "$checker.cpp" -o "$scratch/$checker"
-  "$scratch/$checker" > "$scratch/$checker.log"
-  grep -E '^(Order|[0-9]+ )' "$scratch/$checker.log" | LC_ALL=C sort > "$scratch/$checker.rows"
-done
-cmp "$scratch/paths.rows" "$scratch/independent.rows"
-python3 -B example.py "$scratch/paths.log" "$scratch/independent.log"
+lean -j1 -t0 -s 40000 -DwarningAsError=true InnerAxes.lean
 ```
 
-Each search prints 25 length rows giving the length, number of ordered paths and maximum weight, plus four lines beginning with `Order`. The weight is six times the volume. A number in an order is a vertex mask. For instance, 533 is the sum of powers of two with exponents 0, 2, 4 and 9, hence the cell 0249. The labels A through D in the paper are sites 10 through 13.
+### Full searches
 
-## Two exhaustive checks
+```sh
+set -eu
+scratch=$(mktemp -d)
+for s in 3 5
+do
+  for program in paths independent
+  do
+    out="$scratch/$program-$s"
+    c++ -std=c++17 -O3 -Wall -Wextra -Wpedantic -Werror \
+      -DAXIAL_LENGTH="$s" "$program.cpp" -o "$out"
+    "$out" > "$out.log"
+    grep -E '^(Order|[0-9]+ )' "$out.log" | LC_ALL=C sort > "$out.rows"
+  done
+  cmp "$scratch/paths-$s.rows" "$scratch/independent-$s.rows"
+done
+python3 -B repairs.py "$scratch/paths-3.log" "$scratch/independent-3.log"
+python3 -B example.py "$scratch/paths-5.log" "$scratch/independent-5.log"
+```
 
-[paths.cpp](paths.cpp) tests pairs by separating planes and generates all candidate rays by triple intersections. [independent.cpp](independent.cpp) tests pairs by signed affine dependences and clips the viewpoint cones one plane at a time. Both work in the sector obtained by sorting the absolute values of the three coordinates. Perturbing off unused planes and taking a distant view for strict parallel signs preserve the requested steps.
+Omitting the compile-time option keeps $s=5$. Each search prints 25 length rows giving length, number of ordered lists and greatest weight, plus the equality orders. Weight means six times volume. A number in an order is a site mask. For example, 533 is the sum of powers of two with exponents 0, 2, 4 and 9, hence the cell 0249. The letters A through D are sites 10 through 13.
 
-Each program requires the prescribed order to satisfy all of the following conditions.
+| Axial distance | Chambers | Ordered lists | Maximum / hull weight | Equality lists in the sector |
+|---|---:|---:|---:|---:|
+| 3 | 3,289 | 265,575,242 | 564 / 576 | 16 |
+| 5 | 3,530 | 226,312,825 | 1,175 / 1,200 | 4 |
 
-- Every cell is one of the 878 positive tetrahedra on the input sites.
-- Pairs of cells meet in precisely the convex hull of their common vertices, possibly empty.
-- Each step crosses a whole triangle and retains at least one possible viewpoint among the 3,530 chambers.
+[paths.cpp](paths.cpp) tests pairs by separating planes and constructs candidate rays by triple intersections. [independent.cpp](independent.cpp) tests pairs by signed affine dependences and clips viewpoint cones one plane at a time. Its extra split at supporting planes is diagnostic only. Signed coordinate permutations, perturbations off unused planes and a distant view realizing strict parallel signs justify the sector in the paper.
 
-They count 226,312,825 ordered lists. Many may never extend to a mesh. Allowing them is safe for an upper bound. The greatest weight is 1,175, the total weight of the hull is 1,200 and all four maximizing lists do extend. Only the independent program further splits at supporting planes as a diagnostic. Those additional chambers play no role in the search.
+The two searches allow any ordered list of distinct pairwise compatible positive cells with a common forward viewpoint and whole triangular contacts. These include candidates that might not extend to a mesh. This gives a valid upper bound. Both short positive checks prove attainability and compare the exact equality lists with both logs.
 
-## Geometric and formal checks
+## Verification scope
 
-[example.py](example.py) verifies the matching old and new meshes, all four regular lifts on each side of the flip, the single backward contact and the shelling attachments. With the two optional logs it checks that the attaining lists match the paper exactly. [limit.py](limit.py) checks every determinant and projected sign as a polynomial on the entire indicated interval. It verifies the nonconforming edges and the three endpoint requirements at the limit.
+* [example.py](example.py) verifies the four regular completions for $X$, their new regular meshes, the single backward contact and the shelling attachments. [limit.py](limit.py) checks the deformation by polynomial signs over the whole indicated interval and verifies what fails at zero.
+* [repairs.py](repairs.py) verifies the small weights, strict flip pairs, sixteen completions on $Y$ and the weight-560 repair. It counts directed Hamiltonian orders and enumerates sign patterns on the internal faces of the two fixed meshes with nonconsecutive contacts, without a symmetry restriction. [maxima.txt](maxima.txt) gives one homogeneous view, the missed tetrahedron and the path in each row.
+* [ViewShelling.lean](ViewShelling.lean) checks seven finite statements for one 22-cell order on $X$, including 231 separating forms. The only reported dependency is propositional extensionality.
+* [InnerAxes.lean](InnerAxes.lean) checks five finite statements with no axiom dependencies. These include the small weights among the 1,001 four-sets, the barycentric sign obstruction for every cell of weight below 16, and the weights and steps of the weight-560 and repaired orders. These statements use kernel reduction.
 
-[ViewShelling.lean](ViewShelling.lean) verifies seven finite statements for the 22-cell repaired order in the first row. These cover the sites, volume sum, boundary and internal face counts, strict sidedness, the crossing from cell 18 to 19 at face 469, the attaching triangles in the given order and 231 separating forms for pairs of cells. These checks reduce in the kernel. The only printed axiom dependency is propositional extensionality. The geometry interpreting these tests, the exclusion for arbitrary views, regularity and the deformation proof remain outside Lean.
+The Euclidean interpretation, the global searches, the general matching theorem, the projective bounds, regularity and the deformation argument are outside the Lean proofs. The release contains no formal proof of TOPP 29.
 
 Nazeeh Abdul-Hadi selected and directed the investigation and set its requirements. OpenAI Codex developed the arguments, software, figures, formal checks and drafts. The reviews are internal to the project.

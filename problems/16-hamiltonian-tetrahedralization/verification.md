@@ -99,8 +99,8 @@ For this release, each source and each extracted archive was built separately us
 | [adjacent-rim](adjacent-rim.pdf) | 15 | 4 | [adjacent-rim](adjacent-rim/) |
 | [square-forests](square-forests.pdf) | 20 | 6 | [square-forests](square-forests/) |
 | [forest-extensions](forest-extensions.pdf) | 28 | 9 | [forest-extensions](forest-extensions/) |
-| [visibility](visibility.pdf) | 10 | 3 | [visibility](visibility/) |
-| **Total** | **1386** | **418** | |
+| [visibility](visibility.pdf) | 19 | 6 | [visibility](visibility/) |
+| **Total** | **1395** | **421** | |
 
 ## Which computations enter a proof?
 
@@ -236,7 +236,9 @@ For [quadrangular regions](square-forests/), two implementations reproduce the s
 
 The [adjacent end-face checker](adjacent-rim/check.py) enumerated 21 fillings of the eight-sided patch and 49 of the ten-sided patch. None works at the specified corner. It also checked the surrounding traversals. The obstruction applies to a visit with fixed ends.
 
-The [visibility searches](visibility/) use two different geometric tests for compatible pairs and two constructions of the viewpoint regions. The 25 length rows, including maximum volumes, and the four equality orders agreed. The 226,312,825 ordered lists include candidates that may fail to extend to a mesh. This is valid for the upper bound. The separate [positive check](visibility/example.py) verifies that all four maximizing lists extend. [The deformation check](visibility/limit.py) tests polynomial signs on the whole interval. Lean treats one positive order. It does not certify the negative search.
+The [visibility searches](visibility/) use different tests for compatible cells and different constructions of the viewpoint regions. They agree on all 25 length rows, all maximum weights and the exact maximizing lists for each of two 14-site solids. For axial distances 5 and 3, the numbers of ordered lists in the chosen sector were 226,312,825 and 265,575,242. Candidates need not extend to a mesh, which is safe for an upper bound. The [first check](visibility/example.py) and [second check](visibility/repairs.py) verify that all four and all sixteen equality lists, respectively, do extend.
+
+For the second solid, the [fixed-mesh check](visibility/repairs.py) tested 212 orders against 2,192 side patterns and 204 orders against 1,748 patterns. A separate audit by rational elimination gave the same minima of two and four backward steps. The printed frequencies include the eight orders with minimum nine in the second mesh. The [deformation check](visibility/limit.py) tests polynomial signs on the entire interval for the first solid. Lean verifies finite statements on the input coordinates, flip eligibility and selected orders. The general theorems and the exclusions over all views remain outside Lean.
 
 ## Review and limits
 

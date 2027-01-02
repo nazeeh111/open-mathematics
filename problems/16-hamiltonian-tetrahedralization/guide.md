@@ -42,11 +42,15 @@ One construction begins with triangles on the surface. Pick a vertex $p$ and loo
 
 ### What has to change to get a walk?
 
-**[Visibility and Hamiltonian paths through tetrahedra](visibility.pdf)** · 10 pages · 3 figures
+**[Visibility and Hamiltonian paths through tetrahedra](visibility.pdf)** · 19 pages · 6 figures
 
-Fix a viewpoint. Call a crossing forward if the cell you leave and the viewpoint are on the same side of the shared triangle. On one 14-vertex solid, even with a free choice of viewpoint and mesh, a path of forward crossings can cover at most **47/48 of the volume**. The four attaining orders up to symmetry each miss one cell. [Figure 2](visibility.pdf#page=7) shows the same repair in each case. Replacing a visit by three visits keeps the entrance and exit. Only one step goes backward. Nearby realizations of the very same graph allow an entirely forward walk. Three of their cells flatten in the limit.
+**When can we repair a walk one visit at a time?** Assign each missed cell to one visited neighbor. Refill each group on its original vertices, keeping its boundary triangles and the two faces used by the old visit. [Theorem 2.1](visibility.pdf#page=4) turns all these choices into one weighted matching. A compatible assignment gives the fewest cells and flips when the matching maximizes the number of three-cell rings it can remove. [Figure 2](visibility.pdf#page=6) shows why applying one flip can make the next possible.
 
-[LaTeX](visibility.tex) · [arXiv source](visibility-arxiv.tar.gz) · [Two independent searches and Lean scope](visibility/) · [Check the four repairs](visibility/example.py)
+**Should we cover as much volume as possible first?** Fix a viewpoint. Call a crossing forward if you move from the viewpoint’s side of a shared triangle to the far side. Two 14-vertex solids have the same best forward fraction, **47/48**, over all meshes and views. On the first, every best walk has a one-flip repair. On the second, none can be repaired one visit at a time. The best fraction that allows such a repair is **35/36**. Both solids have complete walks with just one backward step.
+
+[Figure 4](visibility.pdf#page=13) shows how the same missed volume can touch two consecutive visits or two far apart. [Theorem 6.1](visibility.pdf#page=14) gives the exact optima after any projective change of coordinates finite on the second solid. On the first solid, a small motion preserving every labeled facet can allow a fully forward traversal. Three cells flatten at the limit.
+
+[LaTeX](visibility.tex) · [arXiv source](visibility-arxiv.tar.gz) · [Independent searches and Lean scope](visibility/) · [Six-site example](visibility/sequential.py) · [Sixteen maximizing orders](visibility/maxima.txt)
 
 **[Adjacent end faces in a cone on a disk with two interior vertices](adjacent-rim.pdf)** · 15 pages · 4 figures
 
@@ -625,6 +629,10 @@ For **every** such remaining disk, one needs all ten ways to pair four sides wit
 The [central component theorem](square-forests.pdf#page=16) pinpoints where the argument stops. Cut the polygon formed by sites two steps from the cap along its chords. A smallest failure would leave a central piece whose more distant sites contain a cycle. Its size, depth and internal degrees have no known bounds here. The [coloring method](forest-extensions.pdf#page=3) can already handle some such pieces. Its failure certifies a limit on joining the chosen pieces directly. A flip can change the answer.
 
 **U. Can we find even one passage in the remaining polygonal cases?** At a suitable vertex of a polytope with polygonal facets, the projected rim can have straight corners. In the [unmarked test, Definition 9.2](pentagonal-reduction.pdf#page=18) we need one pair of ends after the four-sided cuts. The only unbounded rim in the curvature list comes from a vertex with three triangular facets and one polygonal facet. The straight corners then lie on one side. The tests for one or two temporary end triangles do not handle an arbitrary chain. Theorem 9.3 proves that P and U together imply existence for all convex three-polytopes.
+
+### Why a local repair test still leaves an existence problem
+
+The [matching theorem](visibility.pdf#page=4) takes the mesh, the visits and their contacts as input. It does not produce the starting paths. Choosing a walk that covers the largest possible volume while moving away from one viewpoint can fail, even with the freedom to choose the viewpoint and mesh. The [second solid](visibility.pdf#page=12) has a forward walk covering less volume that can be completed by one flip, so failure of this rule gives no counterexample to TOPP 29. A proof using these repairs would have to construct the initial visits and establish a matching covering every omission.
 
 ### What would justify reopening this route?
 
