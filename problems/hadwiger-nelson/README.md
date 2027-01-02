@@ -34,9 +34,17 @@ The largest example is unique. Truncate a dodecahedron and join the centre of ea
 
 [Second paper](unit-circles.pdf) · [LaTeX](unit-circles.tex) · [Source archive](unit-circles-source.zip) · [Interactive figures](circles.html)
 
-* **Finite bounds.** A seven-chromatic plane unit-distance graph needs at least **11,161 vertices and 315,529 edges**. The [vertex proof](points.md) uses [Hungerländer’s crossing inequality](https://arxiv.org/abs/2612.44886). The [edge proof](star.md) uses simultaneous recolourings of a [periodic pattern](wave.md). Both are computer-assisted, with separate [vertex](checks/point-audit.mjs) and [edge](checks/star-audit.mjs) replays. The [literature comparison](audit.md#finite-unit-graphs) gives the earlier bounds. The papers here have not been externally refereed.
+* **Finite bounds.** A seven-chromatic plane unit-distance graph needs at least **11,161 vertices and 315,529 edges**. The [vertex proof](points.md) uses [Hungerländer’s crossing inequality](https://arxiv.org/abs/2612.44886). The [edge proof](star.md) uses simultaneous recolourings of a [periodic pattern](wave.md). Both are computer-assisted, with separate [vertex](checks/point-audit.mjs) and [edge](checks/star-audit.mjs) replays. These are the bounds proved here. The [literature comparison](audit.md#finite-unit-graphs) includes stronger numerical claims from Electric that we have not independently verified. The papers here have not been externally refereed.
 * **Two circles.** Two unit circumferences have a three-colourable open neighbourhood exactly when their centres are separated by a distance outside $[d_0,\sqrt7]$, where $d_0=0.6301192196\ldots$. The proofs cover the [lower](small.md) and [upper](bicycle.md) endpoints and the [singular case](tangent.md). The [boundary theorem](necessity.md) is conditional on a six-colour patch system. The global theorem rules out such a system.
 * **Local proportions.** In the [24-gon test](proportions.md) the proposed coefficient 2 can be lowered to $5/3$, which is [optimal](lean/Proportions.lean). The Bessel candidate violates even the original inequality by [more than 0.01387637](checks/compass.json). This rejects that candidate. The [spectral estimates](spectrum.md) have additional hypotheses.
+
+## From local colour statistics to a finite graph
+
+[Paper](finite/finite.pdf) · [Construction and checks](finite/)
+
+A contradiction between agreement probabilities on small configurations can be converted into a finite graph. If the comparisons form a tree, one copy of each configuration suffices. [Theorem 2](finite/finite.pdf#page=2) determines when matching the placement distributions around cycles has polynomial or exponential cost.
+
+A [9,190-point example](finite/finite.pdf#page=6) shows why agreement probabilities matter. Its graph needs three colours. Requiring each individual pair and its translates to have the same equal-or-different answer raises the minimum to eight. Both [Python](finite/heptagon.py) and [C++](finite/heptagon.cpp) check the finite calculation.
 
 ## Where the search stops
 
@@ -44,7 +52,7 @@ The largest example is unique. Truncate a dodecahedron and join the centre of ea
 
 The [radial search](search/duel.py) tests necessary conditions. Its [surviving spectra](search/duel.json) need not come from jointly distributed labels. [Finite joint tests](marginals.md) are complete using the known obstruction theorem, but give no practical stopping bound. Both large graphs in the [lattice search](search/graph.py) lie in a [five-colourable family](residue.md), so enlarging either search cannot succeed.
 
-A useful reason to reopen the search would be an effective bound on a finite test, or a new family of exact unit vectors that escapes the residue colourings and forces incompatible labellings on overlapping subgraphs. A certificate would need exact coordinates, verified unit edges and a checkable proof that all six-labellings fail.
+The decisive missing input for the [finite construction](finite/) is a rational comparison score with strictly positive summed minimum over all proper six-labellings of manageable configurations. No such score is known here. A certificate would need exact coordinates, verified unit edges and a checkable proof that all six-labellings fail.
 
 ## Reproduce the calculations
 
