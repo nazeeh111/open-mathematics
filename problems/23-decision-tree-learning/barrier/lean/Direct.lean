@@ -133,3 +133,13 @@ import Direct.RepeatLearn
 import Direct.RepeatMarkState
 import Direct.RepeatPivotAccuracy
 import Direct.FitFinite
+import Direct.SectionDepthIndividual
+import Direct.SectionEdgeReplay
+import Direct.SectionEdgeSample
+import Direct.SectionFit
+import Direct.SectionMaskExecutable
+import Direct.SectionPriceFilter
+import Direct.SectionSkipEnd
+import Direct.SectionSpliceAnchor
+import Direct.SectionTransferReads
+import Direct.SectionTransferTotal

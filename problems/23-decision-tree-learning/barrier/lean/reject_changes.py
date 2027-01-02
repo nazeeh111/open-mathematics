@@ -872,5 +872,29 @@ if __name__ == "__main__":
            ".leaves) ≤ s^r", TYPE_ERROR)
     reject("FitAcceptance.lean", "bound (Fintype.card I) L u t * s",
            "bound (Fintype.card I) L u t", TYPE_ERROR)
+    reject("SectionAcceptance.lean", "t ≤ Nat.log 2 s / (k-1)",
+           "t ≤ Nat.log 2 s / k", TYPE_ERROR)
+    reject("SectionAcceptance.lean", "p ≤ 2 ^ b * q",
+           "p < 2 ^ b * q", TYPE_ERROR)
+    reject("SectionAcceptance.lean", "* 2^(b - 1)",
+           "* 2^(b - 2)", TYPE_ERROR)
+    reject("SectionAcceptance.lean", "f F i) / 2",
+           "f F i) / 3", TYPE_ERROR)
+    reject("SectionAcceptance.lean", "≤ Price.sampleCap (Fintype.card I)\n        (Price.edgeTolerance",
+           "< Price.sampleCap (Fintype.card I)\n        (Price.edgeTolerance", TYPE_ERROR)
+    reject("SectionAcceptance.lean", "(1 / 2^(6*(q*b)+1))",
+           "(1 / 2^(5*(q*b)+1))", TYPE_ERROR)
+    reject("SectionAcceptance.lean", "≤ M * n ∧",
+           "< M * n ∧", TYPE_ERROR)
+    reject("SectionAcceptance.lean", "≤ M * 2^(q*b)",
+           "≤ M * 2^q", TYPE_ERROR)
+    reject("SectionAcceptance.lean", "depth out.1 ≤ d",
+           "depth out.1 < d", TYPE_ERROR)
+    reject("SectionAcceptance.lean", "out.1.leaves ≤ 2^d",
+           "out.1.leaves < 2^d", TYPE_ERROR)
+    reject("SectionAcceptance.lean", "(Input I) ≤ ε/2",
+           "(Input I) ≤ ε/3", TYPE_ERROR)
+    reject("SectionAcceptance.lean", "out.2.length ≤ (Fintype.card I + 1)*s",
+           "out.2.length ≤ Fintype.card I*s", TYPE_ERROR)
     reject("Replay.lean", ", `Quot.sound]", "]",
            "Unapproved transitive axiom Quot.sound", ("all",))
